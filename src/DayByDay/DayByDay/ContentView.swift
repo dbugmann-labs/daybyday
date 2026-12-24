@@ -2608,7 +2608,9 @@ struct ContentView: View {
                 } else {
                     Spacer(minLength: 0)
                 }
-                if screen.offersNotingAHappening {
+                if hasField, oneOffFocus == .entry {
+                    oneOffCheckmark
+                } else if screen.offersNotingAHappening {
                     happeningBolt
                 }
             }
@@ -2637,6 +2639,29 @@ struct ContentView: View {
         .menuOrder(.fixed)
         .accessibilityLabel("Note a happening")
         .accessibilityIdentifier("NoteHappening")
+    }
+
+    /// The bolt's place while the entry is typed in: the toolbar's green checkmark, in reach of
+    /// the thumb, calling the same `commitFocusedOneOffField()`. Shown on every day the entry is
+    /// offered, a later day included, where there is no bolt for it to replace. Laid over a hidden
+    /// bolt so its capsule is the bolt's own size and the field keeps its width as the two swap.
+    private var oneOffCheckmark: some View {
+        Button {
+            commitFocusedOneOffField()
+        } label: {
+            Image(systemName: "bolt")
+                .hidden()
+                .overlay {
+                    Image(systemName: "checkmark")
+                        .foregroundStyle(Color.green)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(Color(.tertiarySystemGroupedBackground), in: .capsule)
+                .overlay(Capsule().strokeBorder(.separator, lineWidth: 0.5))
+        }
+        .accessibilityLabel("Add one-off")
+        .accessibilityIdentifier("OneOffCheckmark")
     }
 
     private var oneOffEntry: some View {
