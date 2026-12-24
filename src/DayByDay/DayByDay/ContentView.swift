@@ -2608,7 +2608,7 @@ struct ContentView: View {
                 } else {
                     Spacer(minLength: 0)
                 }
-                if hasField, oneOffFocus == .entry {
+                if hasField, oneOffFocusNamesALiveField {
                     oneOffCheckmark
                 } else if screen.offersNotingAHappening {
                     happeningBolt
@@ -2641,10 +2641,11 @@ struct ContentView: View {
         .accessibilityIdentifier("NoteHappening")
     }
 
-    /// The bolt's place while the entry is typed in: the toolbar's green checkmark, in reach of
-    /// the thumb, calling the same `commitFocusedOneOffField()`. Shown on every day the entry is
-    /// offered, a later day included, where there is no bolt for it to replace. Laid over a hidden
-    /// bolt so its capsule is the bolt's own size and the field keeps its width as the two swap.
+    /// The bolt's place while any one-off name is typed, the entry's or a row's: the toolbar's
+    /// green checkmark, in reach of the thumb, shown by the same test and calling the same
+    /// `commitFocusedOneOffField()`. Shown on every day the entry is offered, a later day
+    /// included, where there is no bolt for it to replace. Laid over a hidden bolt so its capsule
+    /// is the bolt's own size and the field keeps its width as the two swap.
     private var oneOffCheckmark: some View {
         Button {
             commitFocusedOneOffField()
@@ -2660,7 +2661,7 @@ struct ContentView: View {
                 .background(Color(.tertiarySystemGroupedBackground), in: .capsule)
                 .overlay(Capsule().strokeBorder(.separator, lineWidth: 0.5))
         }
-        .accessibilityLabel("Add one-off")
+        .accessibilityLabel("Save one-off")
         .accessibilityIdentifier("OneOffCheckmark")
     }
 
