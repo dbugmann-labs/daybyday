@@ -206,6 +206,11 @@ Things that are built, or deliberately not built, in a state someone will trip o
   and it is the same restore that hid the Birthdays search under the keyboard; #425 fixed that one
   for its own screen only. The rename field at `ContentView.swift:2442` goes through the same
   restore and was not tried.
+- **A refused rename of a one-off can be told where nobody sees it.** The cause is drawn under the
+  row's name field, and with the keyboard up the one-off bar can cover that line: the field stays
+  open and nothing says why. Seen on 2026-12-24 on an iPhone 18 Pro simulator, iOS 27.0, renaming
+  the first of two one-offs to the second's name, while `chore/one-off-bar-checkmark` was walked.
+  That chore leaves the bar's place and size as they were; an earlier build was not tried.
 - **At the largest text sizes a Birthdays line with a long name beside a long day squeezes the name
   to nothing.** The line's words and its day share one row at every text size, so at accessibility
   XL the day takes the width. Measured on an iOS 26.5 simulator at #425's G7 on 2026-10-14: on an

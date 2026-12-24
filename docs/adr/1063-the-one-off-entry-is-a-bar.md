@@ -5,6 +5,8 @@
   `chore/one-off-bar`
 - Date: 2026-09-28
 - Deciders: Diego Bugmann
+- Amended: 2026-12-24 — while any one-off name is typed, the toolbar's green checkmark stands in the
+  bar instead, where the happening bolt does, § *Decision*, by `chore/one-off-bar-checkmark`
 
 ## Context
 
@@ -62,6 +64,13 @@ It is drawn as an opaque pill, and so is a refusal told under it.
   18). The owner asked for the checkmark to match Return at the phone walk on 2026-09-28.
   Everything else the archived section says about committing — on losing focus, and before the day
   moves — stands.
+- **While any one-off name has focus, the entry's or a row's, a green checkmark stands right of the
+  bar's field, in the happening bolt's place, and the toolbar's is gone.** *Added 2026-12-24, the
+  owner's ask.* It is the same checkmark moved within the thumb's reach, shown by the same test and
+  through the same one path, so what is said of the toolbar checkmark above is now said of this one;
+  the bolt comes back when focus drops. It is drawn on every day the entry is offered, a later day
+  included, where there is no bolt to replace. The kit still *offers* noting a
+  happening while the bolt is covered; only the drawing gives way, so no scenario moves.
 - **The toolbar `+` is gone.** Its only job was to bring the field into view, and a bar is always
   in view.
 - **The day's rows run under the bar** rather than stopping flat at its top edge: the lists fade
