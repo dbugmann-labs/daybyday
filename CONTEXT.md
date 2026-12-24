@@ -2269,8 +2269,8 @@ A horizontal drag on the bar does not move the day.
 
 **Amended 2026-12-24**, by `chore/one-off-bar-checkmark` (ADR-1063). While any one-off
 name is being typed, a new one's or a row's, the bar carries a green checkmark right of its field,
-where the button that notes a **happening** otherwise stands, and it commits exactly as the
-toolbar's does.
+where the button that notes a **happening** otherwise stands. It is the one checkmark now: the
+toolbar's is gone, and this one commits exactly as that did.
 
 **Happening** — something that comes to a person rather than something they owe: an eye migraine, a
 bad night, a sick day. It is a **name** and nothing else — no rhythm, no day it is kept from, no kind

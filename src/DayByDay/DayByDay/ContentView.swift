@@ -734,24 +734,6 @@ struct ContentView: View {
                 }
                 .accessibilityLabel("Settings")
             }
-            // The green checkmark: shown while any one-off field is focused, and commits and
-            // drops focus exactly as Return does, minus the fresh entry Return leaves focused.
-            // `design.md` § *The shell*. Gated on `oneOffFocusNamesALiveField`, not a bare
-            // `oneOffFocus != nil` — see that property's own doc comment for why.
-            if oneOffFocusNamesALiveField {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button {
-                        // `commitFocusedOneOffField()` already drops focus itself once it
-                        // has committed — except where a rename it just made is refused, in
-                        // which case the row stays focused on purpose (grill answer 18): see
-                        // its own doc comment.
-                        commitFocusedOneOffField()
-                    } label: {
-                        Image(systemName: "checkmark")
-                            .foregroundStyle(Color.green)
-                    }
-                }
-            }
         }
     }
 
@@ -2641,11 +2623,13 @@ struct ContentView: View {
         .accessibilityIdentifier("NoteHappening")
     }
 
-    /// The bolt's place while any one-off name is typed, the entry's or a row's: the toolbar's
-    /// green checkmark, in reach of the thumb, shown by the same test and calling the same
-    /// `commitFocusedOneOffField()`. Shown on every day the entry is offered, a later day
-    /// included, where there is no bolt for it to replace. Laid over a hidden bolt so its capsule
-    /// is the bolt's own size and the field keeps its width as the two swap.
+    /// The green checkmark, in the bolt's place while any one-off name is typed, the entry's or a
+    /// row's: it commits and drops focus exactly as Return does, through the same
+    /// `commitFocusedOneOffField()`, a refused name keeping its field focused. Gated on
+    /// `oneOffFocusNamesALiveField`, not a bare `oneOffFocus != nil` — see that property's own doc
+    /// comment. Shown on every day the entry is offered, a later day included, where there is no
+    /// bolt for it to replace. Laid over a hidden bolt so its capsule is the bolt's own size and
+    /// the field keeps its width as the two swap.
     private var oneOffCheckmark: some View {
         Button {
             commitFocusedOneOffField()
