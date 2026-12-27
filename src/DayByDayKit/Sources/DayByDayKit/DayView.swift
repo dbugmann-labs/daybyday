@@ -686,7 +686,7 @@ public struct DayView: Hashable, Sendable {
 /// on `Commitment.Range` itself: this Story's own fix reaches no file but `DayView.swift`,
 /// `DayScreen.swift` and their tests (`tasks.md` § 1).
 extension Commitment.Range {
-    fileprivate var isShort: Bool {
+    var isShort: Bool {
         guard lowest.isWholeNumber, highest.isWholeNumber else {
             return false
         }

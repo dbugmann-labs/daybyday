@@ -12,26 +12,26 @@ watching it fail, and putting the code back.
 
 ## 1. Before a line is written
 
-- [ ] 1.1 From the repo root, `pnpm run check:scenarios` reports exactly this change's 8 new scenarios uncovered and no other, and `openspec validate fit-the-number-graph --strict` exits 0 on a branch rebased onto current `main`
-- [ ] 1.2 `bounds(over:)` and `Bounds` exist with the signatures in `design.md` § *The seam*, beside the four stored members and answering what they answer whatever days are shown, and every carried test still passes
+- [x] 1.1 From the repo root, `pnpm run check:scenarios` reports exactly this change's 8 new scenarios uncovered and no other, and `openspec validate fit-the-number-graph --strict` exits 0 on a branch rebased onto current `main`
+- [x] 1.2 `bounds(over:)` and `Bounds` exist with the signatures in `design.md` § *The seam*, beside the four stored members and answering what they answer whatever days are shown, and every carried test still passes
 
 ## 2. `LookBack` — the bounds of the days shown
 
-- [ ] 2.1 a number commitment's graph with a range too wide to pick from runs between the values its points say — catches the range's ends still taken, a second short-range rule with its limit elsewhere, or an older era's range deciding
-- [ ] 2.2 a number commitment's graph says the lowest and the highest of the points on the days shown — catches a run one day too long or too short at either end, or bounds taken over every day
-- [ ] 2.3 a number commitment's graph with no point on the days shown says the lowest and the highest of every point it says — catches a crash, zeros, or the nearest value alone
-- [ ] 2.4 a number commitment's graph keeps a short range whole on days shown that hold no point — catches the rule of 2.3 reaching a short range
-- [ ] 2.5 a number commitment's graph with fewer days than are shown says the lowest and the highest of the points it has — catches a run past either end of `days` trapping or refused
-- [ ] 2.6 a number commitment's graph widens a short range only while a point outside it is on a day shown — catches widening by every point the graph says
-- [ ] 2.7 a number commitment's graph takes neither its lowest nor its highest from its trend — catches trend points read beside the points
-- [ ] 2.8 a total commitment's graph says the same lowest and highest whichever of its days are shown — catches a total fitted to the days shown
+- [x] 2.1 a number commitment's graph with a range too wide to pick from runs between the values its points say — catches the range's ends still taken, a second short-range rule with its limit elsewhere, or an older era's range deciding
+- [x] 2.2 a number commitment's graph says the lowest and the highest of the points on the days shown — catches a run one day too long or too short at either end, or bounds taken over every day
+- [x] 2.3 a number commitment's graph with no point on the days shown says the lowest and the highest of every point it says — catches a crash, zeros, or the nearest value alone
+- [x] 2.4 a number commitment's graph keeps a short range whole on days shown that hold no point — catches the rule of 2.3 reaching a short range
+- [x] 2.5 a number commitment's graph with fewer days than are shown says the lowest and the highest of the points it has — catches a run past either end of `days` trapping or refused
+- [x] 2.6 a number commitment's graph widens a short range only while a point outside it is on a day shown — catches widening by every point the graph says
+- [x] 2.7 a number commitment's graph takes neither its lowest nor its highest from its trend — catches trend points read beside the points
+- [x] 2.8 a total commitment's graph says the same lowest and highest whichever of its days are shown — catches a total fitted to the days shown
 
 ## 3. The carried tests
 
-- [ ] 3.1 `Graph` no longer holds `lowest`, `lowestInWords`, `highest` or `highestInWords`, and the eight carried tests in `LookBackTests.swift` that read them read `bounds(over:)` for every day of the graph instead, seven with their expected values untouched
-- [ ] 3.2 a look-back says a number below zero with a leading minus — the eighth: its graph now says "-3" and "-3", its range of -10 to 10 being too wide to pick from
-- [ ] 3.3 a number commitment's graph runs between the range its newest era declares — gains the range of 0 to 10, which catches a short range of ten numbers rather than eleven
-- [ ] 3.4 `Commitment.Range.isShort` is the one short-range rule in the Kit, read by `DayView` and `LookBack` alike, and no day-screen test is edited
+- [x] 3.1 `Graph` no longer holds `lowest`, `lowestInWords`, `highest` or `highestInWords`, and the eight carried tests in `LookBackTests.swift` that read them read `bounds(over:)` for every day of the graph instead, seven with their expected values untouched
+- [x] 3.2 a look-back says a number below zero with a leading minus — the eighth: its graph now says "-3" and "-3", its range of -10 to 10 being too wide to pick from
+- [x] 3.3 a number commitment's graph runs between the range its newest era declares — gains the range of 0 to 10, which catches a short range of ten numbers rather than eleven
+- [x] 3.4 `Commitment.Range.isShort` is the one short-range rule in the Kit, read by `DayView` and `LookBack` alike, and no day-screen test is edited
 
 ## 4. The shell (ADR-1019: no rule the Kit does not state)
 
