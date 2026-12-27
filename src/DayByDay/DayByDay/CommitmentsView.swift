@@ -174,6 +174,26 @@ private func stoppedRowRefusalText(_ refusal: CommitmentsScreen.Refusal) -> some
     }
 }
 
+/// In reorder mode, a row is one accessibility element of its own carrying the actions given.
+/// The row's link is disabled there, and SwiftUI refuses every action on a disabled element
+/// (measured on an iOS 27.0 simulator), so they cannot hang on the link.
+private struct ReorderingRowElement<Actions: View>: ViewModifier {
+    let isReordering: Bool
+    let label: Text
+    @ViewBuilder let actions: () -> Actions
+
+    func body(content: Content) -> some View {
+        if isReordering {
+            content
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(label)
+                .accessibilityActions { actions() }
+        } else {
+            content
+        }
+    }
+}
+
 /// The days away the change sheet is opened on.
 private struct DaysAwayTarget: Identifiable {
     let daysAway: DaysAway
@@ -336,9 +356,17 @@ struct CommitmentsView: View {
                             )
                         }
                         if editMode?.wrappedValue.isEditing == true {
-                            reorderHandle(for: commitment)
+                            reorderHandle
                         }
                     }
+                    .modifier(
+                        ReorderingRowElement(
+                            isReordering: editMode?.wrappedValue.isEditing == true,
+                            label: commitmentLine(
+                                Text(commitment.name), rhythmInWords: commitment.rhythmInWords)
+                        ) {
+                            moveActions(for: commitment, in: group)
+                        })
                     .swipeActions(edge: .leading) {
                         Button {
                             sheetTarget = .changing(commitment)
@@ -436,16 +464,35 @@ struct CommitmentsView: View {
     }
 
     /// The three lines the platform drew on a row while it could be moved. A sign and nothing
-    /// more: the drag starts on a press and hold anywhere on the row. Its size, colour and name
-    /// are the platform handle's own.
-    private func reorderHandle(for commitment: Commitment) -> some View {
+    /// more: the drag starts on a press and hold anywhere on the row. Its size and colour are
+    /// the platform handle's own.
+    private var reorderHandle: some View {
         Image(systemName: "line.3.horizontal")
             .resizable()
             .frame(width: 22, height: 11)
             .frame(width: 27)
             .padding(.trailing, -1.5)
             .foregroundStyle(Color(uiColor: .tertiaryLabel))
-            .accessibilityLabel("Reorder \(commitment.name) - \(commitment.rhythmInWords)")
+            .accessibilityHidden(true)
+    }
+
+    /// What an assistive technology moves a row with in reorder mode, in place of a drag: one
+    /// place up or down within its group, the offset counted as `move(_:)` counts it.
+    @ViewBuilder private func moveActions(for commitment: Commitment, in group: Roster.Group)
+        -> some View
+    {
+        if let index = group.commitments.firstIndex(of: commitment) {
+            if index > 0 {
+                Button("Move up") {
+                    screen.move(commitment, toOffset: index - 1, under: group.category)
+                }
+            }
+            if index + 1 < group.commitments.count {
+                Button("Move down") {
+                    screen.move(commitment, toOffset: index + 2, under: group.category)
+                }
+            }
+        }
     }
 
     /// Hands a drop to the screen in its own terms: the commitment, the group it landed in, and
