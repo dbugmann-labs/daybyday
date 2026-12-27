@@ -2778,8 +2778,15 @@ struct ContentView: View {
     /// horizontally locked drag from also scrolling the `List` underneath. The page tracks the
     /// finger live (`dragTranslation`) once locked horizontal, and resists where the neighbour it
     /// would reveal is absent, settling back on release rather than carrying.
+    ///
+    /// **`minimumDistance` is 10 because that is about where the `List`'s own scroll begins.** At
+    /// 40 the list was free to scroll until the lock landed: at the foot of a day a slightly
+    /// slanted swipe pulled it past its end, and `.scrollDisabled` then snapped it back in one
+    /// frame as the page began to move (measured: 4 to 8pt on an ordinary thumb path; 20 still
+    /// snapped, 10 did not move it at all). A tap that slides further than this is a drag and
+    /// ticks nothing.
     private func daySwipeGesture(pageWidth: CGFloat) -> some Gesture {
-        DragGesture(minimumDistance: 40)
+        DragGesture(minimumDistance: 10)
             .updating($isDraggingDay) { _, isDraggingDay, _ in
                 isDraggingDay = true
             }
@@ -2904,8 +2911,9 @@ struct ContentView: View {
     /// the strip's own width a released drag carries: `pageWeekStrip(_:)`. A mostly vertical drag
     /// does nothing, checked fresh on every sample rather than locked once: unlike
     /// `daySwipeGesture`, nothing beneath this view scrolls, so there is no competing gesture for
-    /// an axis lock to arbitrate. `minimumDistance` mirrors `daySwipeGesture`'s own 40pt, which
-    /// keeps a plain tap on a cell from ever reaching this gesture's closures at all.
+    /// an axis lock to arbitrate. `minimumDistance` stays at 40pt where `daySwipeGesture` takes 10,
+    /// for the same reason: there is no scroll here to beat to the lock. It keeps a plain tap on a
+    /// cell from ever reaching this gesture's closures at all.
     ///
     /// `onChanged` tracks the finger from its first sample with no jump at recognition
     /// (`design.md` § *The shell*) by subtracting `weekDragStartWidth` — that first sample's own
