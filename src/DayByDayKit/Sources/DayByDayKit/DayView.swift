@@ -682,9 +682,9 @@ public struct DayView: Hashable, Sendable {
 
 /// A range is short where both its bounds are whole numbers and it holds eleven whole numbers or
 /// fewer, both bounds counted — `CONTEXT.md` § *Short range*. A short range's number entry is
-/// chosen from `wholeNumbers`; every other range is typed. Kept here, `fileprivate`, rather than
-/// on `Commitment.Range` itself: this Story's own fix reaches no file but `DayView.swift`,
-/// `DayScreen.swift` and their tests (`tasks.md` § 1).
+/// chosen from `wholeNumbers`; every other range is typed. Kept here rather than on
+/// `Commitment.Range` itself, where the day view's entries are; `LookBack` reads `isShort` too, so
+/// the Kit has one short-range rule.
 extension Commitment.Range {
     var isShort: Bool {
         guard lowest.isWholeNumber, highest.isWholeNumber else {
