@@ -76,8 +76,8 @@ is today. Either way today holds a shifted "Nails" row.
   and thirteen more than a run on `main` reports — both counts read off runs
 - [x] 6.2 `openspec validate quiet-the-rhythm --strict` exits 0 and `pnpm run checks` is clean but for the
   one word-budget warning `design.md` § *Risks* names
-- [ ] 6.3 **G7** — the reviewer's findings answered, and the PR rebased onto current `main`
-- [ ] 6.4 The **implementer** ticks this box in its last commit before the archive, on the evidence that
+- [x] 6.3 **G7** — the reviewer's findings answered, and the PR rebased onto current `main`
+- [x] 6.4 The **implementer** ticks this box in its last commit before the archive, on the evidence that
   the change folder is committed, no other box here is unticked and W.5 carries its URL. The janitor
   then runs `/opsx:archive` itself and checks afterwards that `openspec/specs/day-screen/spec.md`
   gained this delta's four requirements and thirteen scenarios, that *A row gives back what a screen
