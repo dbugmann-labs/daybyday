@@ -302,7 +302,11 @@ struct LookBackView: View {
             }
         }
 
+        // A card of its own for each span, so a change of span shows that span's newest days,
+        // fitted to them and with no point picked, wherever the graph was. Writing the new left
+        // edge into the old chart does not do it: a chart still gliding drops the write.
         LookBackGraphCard(graph: graph, span: span, showsTrend: showsTrend)
+            .id(span)
 
         // The average over the picked span, a card of its own under the graph's, drawn only where
         // the Kit says one — `design.md` § *What the shell draws*.
@@ -320,9 +324,9 @@ struct LookBackView: View {
 /// walks every day to form the look-back. `fit-the-number-graph`, `design.md` § *The shell*.
 ///
 /// **The days shown** are the scroll's left edge to the nearest whole day and as many as the
-/// span's `lengthInDays`, or every day under All. They are taken on opening, on a change of span
-/// and when the scroll phase returns to `idle`, and `LookBack.Graph.bounds(over:)` says the two
-/// ends of the values axis for them.
+/// span's `lengthInDays`, or every day under All. They are taken on opening and when the scroll
+/// phase returns to `idle`, and `LookBack.Graph.bounds(over:)` says the two ends of the values
+/// axis for them. The page makes a new card for each span, so `span` never changes under one.
 private struct LookBackGraphCard: View {
     let graph: LookBack.Graph
     let span: LookBack.Span
@@ -365,8 +369,8 @@ private struct LookBackGraphCard: View {
     @State private var plotBottomInset: CGFloat = 0
     // The day of the point a tap picked, whose value draws in a callout above it — shell drawing
     // state, crossing no seam: the point already says its value in words, the graph only never
-    // showed it. Cleared by a second tap on the same point, a tap away from every point, or a
-    // change of span.
+    // showed it. Cleared by a second tap on the same point or a tap away from every point; a
+    // change of span makes a new card, with none picked.
     @State private var selectedDay: Int?
 
     init(graph: LookBack.Graph, span: LookBack.Span, showsTrend: Bool) {
@@ -401,6 +405,26 @@ private struct LookBackGraphCard: View {
         let domainStart: Double
         let domainEnd: Double
         let openingPosition: Double
+
+        /// The days the dates axis labels under Month and 3 months: the three at the sixths of
+        /// the opening window, a third of it apart, carried on at that distance back to the
+        /// first day, oldest first. Only those on the graph — a history shorter than the window
+        /// leaves the rest as blank space — and its newest day where none is, as a one-day
+        /// history under Month has it. `design.md` § *The dates follow the graph*.
+        var labelledDays: [Int] {
+            let third = visibleSpan / 3
+            var days: [Int] = []
+            var step = 2.0
+            while true {
+                let day = Int((openingPosition + third * (step + 0.5)).rounded())
+                guard day >= 0 else { break }
+                if day <= Int(domainEnd) {
+                    days.append(day)
+                }
+                step -= 1
+            }
+            return days.isEmpty ? [Int(domainEnd)] : days.reversed()
+        }
 
         init(dayCount: Int, span: LookBack.Span) {
             let visibleDayCount = span.lengthInDays ?? dayCount
@@ -450,27 +474,9 @@ private struct LookBackGraphCard: View {
         let domainEnd = window.domainEnd
         let openingPosition = window.openingPosition
         let domainStart = window.domainStart
-        // Three day labels at the sixths of the fixed-length window (so a label centred on the
-        // window's own first or last day is not half clipped by the chart's own edge), keeping
-        // only the ones landing on a real day — a history shorter than the window leaves the
-        // rest as blank space, so early on this says one day or two rather than crowding three
-        // dates that would otherwise overlap. `design.md` § *What the shell draws*'s designer
-        // note: "about three across the width", true once the window is full.
-        let dayTickValues: [Int] = {
-            let sampled = (0..<3).compactMap { step -> Int? in
-                let day = Int((openingPosition + visibleSpan * (Double(step) + 0.5) / 3).rounded())
-                return graph.days.indices.contains(day) ? day : nil
-            }
-            // A history short enough against the window's own length can miss all three sixths
-            // — a one-day history under "Month" always does — leaving the page saying no day at
-            // all. The newest real day is the fallback: it is what the trace's own rightmost
-            // point already sits on.
-            guard sampled.isEmpty, let newestRealDay = graph.days.indices.last else {
-                return sampled
-            }
-            return [newestRealDay]
-        }()
-
+        // The labelled days of Month and 3 months, each with a gridline; Year and All label
+        // their months instead.
+        let dayTickValues = showsMonths ? [] : window.labelledDays
         // The values-axis lane's own width: wide enough for the widest value any day of the graph
         // could put at either end, so a scroll that changes what the two labels say moves neither
         // the plot nor the days under it — plus the same 16pt inset the dates card's own labels
@@ -721,6 +727,10 @@ private struct LookBackGraphCard: View {
             // read off this proxy that would mean anything — only their own fixed y-position,
             // cached in state below and read by the lane.
             //
+            // The overlay is drawn again at each step of a scroll: `plotFrame` is then the whole
+            // record, sliding, and the overlay's own width is what is on screen. So the dates
+            // are placed from those two, with no state of their own.
+            //
             // Charts' own axes were tried again on 2026-09-28 (`look-back-one-title`) and not
             // taken. `AxisValueLabel(collisionResolution: .greedy)` on the days that hold a point
             // dropped the newest day's label and still clipped one mid-swipe at the plot's right
@@ -757,14 +767,11 @@ private struct LookBackGraphCard: View {
                     if let plotFrame = proxy.plotFrame {
                         let frame = geometry[plotFrame]
                         // Finding B, fourth round: `Self.clampedCenterX` alone only keeps a label
-                        // inside the card's own edges, not clear of its neighbour — the values-axis
-                        // lane (finding 3) narrowed the plot enough that the three-sixths day
-                        // sampling's own labels could abut. `Self.degapped` drops whichever
-                        // candidate would touch the last one already kept, reading left to right,
-                        // so the month-span page still says two dates where two do fit — off each
-                        // candidate's own `naturalX`, fifth round, so the trailing clamp below
-                        // cannot manufacture a collision between two labels that do not touch at
-                        // their own positions.
+                        // inside the card's own edges, not clear of its neighbour. Months go
+                        // through `Self.degapped`, which compares each candidate's own
+                        // `naturalX`, fifth round, so the trailing clamp cannot manufacture a
+                        // collision between two that do not touch at their own positions. The
+                        // days of Month and 3 months are placed by `dayLabels(...)`.
                         if showsMonths {
                             let candidates = graph.months.compactMap { month -> XAxisTick? in
                                 guard let x = proxy.position(forX: month.day) else { return nil }
@@ -785,19 +792,10 @@ private struct LookBackGraphCard: View {
                                     .position(x: tick.x, y: frame.maxY + Self.datesLabelOffset)
                             }
                         } else {
-                            let candidates = dayTickValues.compactMap { day -> XAxisTick? in
-                                guard let x = proxy.position(forX: day) else { return nil }
-                                let text = graph.days[day]
-                                let width = Self.measuredWidth(text)
-                                let naturalX = frame.minX + x
-                                return XAxisTick(
-                                    day: day, text: text,
-                                    naturalX: naturalX,
-                                    x: Self.clampedCenterX(
-                                        naturalX, in: frame, width: width, trailingInset: 16),
-                                    width: width)
-                            }
-                            ForEach(Self.degapped(candidates), id: \.day) { tick in
+                            let ticks = dayLabels(
+                                dayTickValues, proxy: proxy, record: frame,
+                                plotWidth: geometry.size.width)
+                            ForEach(ticks, id: \.day) { tick in
                                 Text(tick.text)
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
@@ -851,15 +849,6 @@ private struct LookBackGraphCard: View {
         .padding(.top)
         .padding(.bottom, plotBottomInset + Self.datesLabelOffset + Self.measuredHeight() / 2)
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
-        // A change of span writes the left edge itself — where it was, moved only as far as the
-        // new window needs to stay within the graph, which is what the chart does unasked but
-        // does not say back through the binding. The axis refits at once.
-        .onChange(of: span) { _, newSpan in
-            selectedDay = nil
-            let window = Window(dayCount: graph.days.count, span: newSpan)
-            scrollX = min(max(scrollX, window.domainStart), window.openingPosition)
-            shownFrom = Int(scrollX.rounded())
-        }
     }
 
     /// Where the two values-axis labels, and each distinct target's own, sit in the lane beside
@@ -960,6 +949,47 @@ private struct LookBackGraphCard: View {
         .accessibilityIdentifier("LookBackGraphCallout")
     }
 
+    /// The dates of Month and 3 months, placed for where the graph now stands. Each stands under
+    /// its own day, moved in at the two ends of `record` as the months are. From the newest back,
+    /// one drawn within 8pt of the last kept is left out, whatever is on screen, so the set does
+    /// not change under a scroll; one is then drawn only while all of it is on the plot, and
+    /// where none is, the one nearest the middle is held at the edge. `design.md` § *The dates
+    /// follow the graph*.
+    private func dayLabels(
+        _ days: [Int], proxy: ChartProxy, record: CGRect, plotWidth: CGFloat
+    ) -> [XAxisTick] {
+        var kept: [XAxisTick] = []
+        for day in days.reversed() {
+            guard let x = proxy.position(forX: day) else { continue }
+            let text = graph.days[day]
+            let width = Self.measuredWidth(text)
+            let naturalX = record.minX + x
+            let drawnX = Self.clampedCenterX(
+                naturalX, in: record, width: width, trailingInset: 16)
+            if let last = kept.last, drawnX + width / 2 + 8 > last.x - last.width / 2 {
+                continue
+            }
+            kept.append(
+                XAxisTick(day: day, text: text, naturalX: naturalX, x: drawnX, width: width))
+        }
+        // Half a point of slack: at either end of the record a label stands exactly on the edge.
+        let whole = kept.filter {
+            $0.x - $0.width / 2 >= -0.5 && $0.x + $0.width / 2 <= plotWidth + 0.5
+        }
+        guard whole.isEmpty else { return whole }
+        let middle = plotWidth / 2
+        guard let nearest = kept.min(by: { abs($0.x - middle) < abs($1.x - middle) }) else {
+            return []
+        }
+        let plot = CGRect(x: 0, y: 0, width: plotWidth, height: 0)
+        return [
+            XAxisTick(
+                day: nearest.day, text: nearest.text, naturalX: nearest.naturalX,
+                x: Self.clampedCenterX(nearest.x, in: plot, width: nearest.width),
+                width: nearest.width)
+        ]
+    }
+
     /// The fixed offset, in points, from the plot's own bottom edge to a dates-axis label's
     /// centre — shared by where the card's `body` draws each label and where
     /// `updateValueLabelPositions(...)` derives the padding that keeps it inside the card, so the
@@ -995,14 +1025,11 @@ private struct LookBackGraphCard: View {
         return min(max(x, frame.minX + halfWidth), frame.maxX - trailingInset - halfWidth)
     }
 
-    /// A candidate dates-axis label at both its own natural centre (`naturalX`, before the
-    /// trailing clamp) and where it actually draws (`x`, after it) — fifth G7 round: the newest
-    /// candidate's natural centre can sit close enough to the plot's trailing edge that
-    /// `Self.clampedCenterX` pulls it back toward its neighbour, and comparing *clamped* centres
-    /// in `Self.degapped` then reads that clamp-induced closeness as a real collision between two
-    /// labels that do not in fact touch at their own positions. `Self.degapped` reads `naturalX`;
-    /// only the rendered `Text` reads `x`. `day` is either a real day index or a month's own, and
-    /// is unique either way, so it doubles as `ForEach`'s `id`.
+    /// A dates-axis label at both its own natural centre (`naturalX`, before the clamp) and where
+    /// it draws (`x`, after it). `Self.degapped` compares months by `naturalX`, since comparing
+    /// clamped centres reads a clamp-induced closeness as a collision (fifth G7 round);
+    /// `dayLabels(...)` compares days by `x`, where they are drawn. `day` is a real day index or
+    /// a month's own, unique either way, so it doubles as `ForEach`'s `id`.
     private struct XAxisTick: Identifiable {
         var id: Int { day }
         let day: Int
@@ -1025,18 +1052,14 @@ private struct LookBackGraphCard: View {
         let y: CGFloat
     }
 
-    /// Keeps a candidate only where it would not touch the last one already kept, reading left to
-    /// right — finding B, fourth G7 round: `Self.clampedCenterX` alone only keeps a label inside
-    /// the card's own edges, not clear of its neighbour, and the values-axis lane (finding 3)
-    /// narrowed the plot enough that the three-sixths day sampling's own labels could abut.
-    /// Compares `naturalX`, each candidate's own unclamped position, rather than `x` — fifth G7
-    /// round: comparing the clamped `x` instead let the trailing clamp manufacture a collision
-    /// between the newest candidate and its neighbour that was not there at their own positions,
-    /// dropping the newest day's label under exactly the month spans this exists to serve. On a
-    /// genuine collision the *older* of the pair is dropped, replacing it in `kept` rather than
-    /// skipping the newer one, so a chain of near candidates still settles on the newest — the
-    /// newest real day is always the last candidate `candidates` hands this, and never loses a
-    /// collision to an older one.
+    /// Keeps a month's label only where it would not touch the last one already kept, reading
+    /// left to right — finding B, fourth G7 round: `Self.clampedCenterX` alone only keeps a label
+    /// inside the card's own edges, not clear of its neighbour. Compares `naturalX`, each
+    /// candidate's own unclamped position, rather than `x` — fifth G7 round: comparing the
+    /// clamped `x` let the trailing clamp manufacture a collision between the newest candidate
+    /// and its neighbour that was not there at their own positions. On a genuine collision the
+    /// *older* of the pair is dropped, replacing it in `kept` rather than skipping the newer one,
+    /// so a chain of near candidates still settles on the newest.
     private static func degapped(_ candidates: [XAxisTick], minimumGap: CGFloat = 8) -> [XAxisTick]
     {
         var kept: [XAxisTick] = []
