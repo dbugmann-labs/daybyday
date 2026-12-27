@@ -136,24 +136,11 @@ tree — the questions, their answers, and the terms they land — and never the
 question turns on. Reasoning about what a requirement should say, rather than about what to ask
 next, is the line; on the far side of it the work belongs to `spec-author`.
 
-**Every gate stop takes one form, and the question comes first** — the question, *if you take
-the recommendation* against *if you don't*, **the recommendation**, the exact reply, and only
-then `Detail`: the trail since the human last replied, the links, and the decisions it turns on,
-in about ten lines and never a relayed agent report. The recommendation is never omitted, and
-G7's reviewer findings are the one exemption from that budget. **A gate carries one decision, so
-do not ask four things when one decides it** — that is a rule about gates, and only about gates.
-
-**Everything between gates takes one of two other forms.** The three-line step report — what ran,
-what it left behind, what comes next — printed before every spawn, after every return, and as the
-shape of a rule-5 stop. And the round, which is a grill's turn: each question with the answer the
-conductor would give, **asked with `AskUserQuestion`** and never inside a five-part block, because
-that block's one question and ten-line budget force out exactly the questions a grill exists to
-ask. The tool takes four at a time, so a wider frontier is consecutive calls in one round — the
-cap never shrinks a round. At a grill the
-opposite of the gate rule applies: **ask the whole frontier** — if four questions are ready, ask
-four, because the fourth is the product. **A five-part block asks for a decision, a round asks for
-answers, a `▸` line tells; there is no fourth shape.** Worked examples in
-`.claude/commands/atlas.md`, ADR-1012.
+**What the conductor prints has three shapes: a five-part block asks for a decision, a round asks
+for answers, a `▸` line tells. There is no fourth.** Every gate stop puts the question first and
+never omits the recommendation. **A gate carries one decision, so do not ask four things when one
+decides it** — a rule about gates, and only about gates: at a grill, **ask the whole frontier**,
+with `AskUserQuestion`. The forms and worked examples are in `.claude/commands/atlas.md`, ADR-1012.
 
 ## Agent roles and model routing
 
@@ -197,21 +184,14 @@ Every artifact also has a **budget** (ADR-1047, `openspec/config.yaml`), enforce
 at G7 and warned about by `pnpm run check:budgets`.
 **Walk** — a Story's list of screens to show, and the run that shows them (ADR-1053). Owed by
 every Story whose diff reaches `src/DayByDay/`: `spec-author` writes `## The walk` in `tasks.md`,
-one line per screenshot; `implementer` drives the simulator through it with a throwaway XCUITest
-at the end of Stage 6, posts the pictures to the PR with `pnpm run walk -- --post-only <pr>` —
-never a hand-written `gh pr comment --attach`, which shows them at full width — and deletes the
-test; `reviewer` reads the pictures at G7 and the human sees them from the G7 stop. It fails only
-when a step cannot be driven and asserts nothing about what is shown — the seam tests say what,
-the walk shows it. A line marked `phone:` is a step no simulator can prove, and the human walks
-that one on the phone. `docs/running-the-app.md` § *The walk* has the commands.
-**Mockup** — the drawing a Story's screen is chosen from before it is built (ADR-1057): two or
-three options as phone screens, light and dark, on the seam's real strings, drawn by `designer`
-from `grill.md` and published by the conductor as an artifact. It is asked as the **layout
-round**, the last round of any Story grill whose diff reaches `src/DayByDay/`; the option chosen
-lands in `grill.md` § *Layout* with its wireframe, `spec-author` carries the wireframe into
-`design.md` § *What the shell draws*, the implementer builds to it, and the reviewer reads the
-walk against it. A decision aid, never a requirement: nothing in it is a rule, and a later Story
-may change the layout without a delta. The rest of the vocabulary is in `CONTEXT.md`.
+`implementer` drives it and posts the pictures with `pnpm run walk -- --post-only <pr>`, never a
+hand-written `gh pr comment --attach`, and `reviewer` reads them at G7. A line marked `phone:` is
+one the human walks on the phone. `docs/running-the-app.md` § *The walk*.
+**Mockup** — the drawing a Story's screen is chosen from before it is built (ADR-1057), drawn by
+`designer`, published by the conductor and asked as the **layout round**, the last round of any
+Story grill whose diff reaches `src/DayByDay/`. The option chosen lands in `grill.md` § *Layout*,
+and `spec-author` carries its wireframe into `design.md` § *What the shell draws*. A decision aid,
+never a requirement. The rest of the vocabulary is in `CONTEXT.md`.
 
 ## Context discipline
 
@@ -223,60 +203,25 @@ ask. A session that has drifted onto a second Story is a bug: stop and start a f
 
 ## Skills
 
-**The conductor's, and no one else's:** `/atlas` and `grill`. Every worker holds `Skill` and
-could fire either, so this is convention rather than a flag — a subagent that invokes `/atlas` has
-started conducting, which ADR-1002 forbids because it cannot ask a question, and **both grills are
-the conductor's for the same reason**: a subagent runs to completion and returns one report, so an
-interview inside one collapses to a single pass. A subagent that finds itself invoking `grill`
-should stop and say so rather than write a round nobody can answer.
+The inventory and the reasons are `docs/process.md` §10. The rules:
 
-**Any agent holding `Skill` may invoke:** `/opsx:propose`, `/opsx:apply`, `/opsx:archive`,
-`/opsx:explore`, `mattpocock-skills:tdd`, `mattpocock-skills:code-review`,
-`mattpocock-skills:diagnosing-bugs`, `mattpocock-skills:research`.
-
-**Name every plugin skill with its `mattpocock-skills:` prefix.** A bare name resolves only where
-nothing else claims it. `tdd`, `research` and `diagnosing-bugs` do reach the plugin's today —
-**`code-review` does not.** Claude Code registers a built-in of that name, a bare call reaches
-that one, and it is a different tool carrying a `--fix` flag that edits the working tree, which
-is the one thing `reviewer` must never do. Prefixing all four costs nothing and survives the next
-built-in that claims a name.
-
-**Only the human can type:** `grill-with-docs`, `to-tickets`, `triage`, `handoff` — all four
-declare `disable-model-invocation: true`, so **no agent can fire them, the conductor included.**
-Wherever this process says to run one, the step is *ask the human to type it* and act on what it
-produces. That bites at Stage 2 (`.claude/commands/atlas.md` § *Intake*) and at `/handoff`
-above. Nothing routes to `grill-with-docs` any more: it was needed at a step where nobody could
-type it, so `grill` wraps the two skills it calls (ADR-1009).
-
-**`/to-tickets` proposes a breakdown; it never publishes one.** Its step 5 publishes straight to
-GitHub in a shape this repo forbids three times over (`docs/process.md` §10). **Stop it after
-step 4 — the numbered breakdown and the quiz.** You accept that at G2 and `orchestrator` writes
-the issues. Stories on the tracker before you have said yes mean it ran a step too far: report
-it, do not tidy the diff.
-
-**Never invoke:** `to-spec`, `implement`, `wayfinder`, `improve-codebase-architecture`. The
-first two duplicate `/opsx:propose` and `/opsx:apply` while breaking rule 4 and bypassing
-review; the other two are premature here. All four also declare `disable-model-invocation:
-true`, so the flag is not what separates them from the list above — not naming them is
-convention for every agent here, you included.
-
-**The flag is the truth, not this section.** Read `disable-model-invocation` out of the skill's
-own `SKILL.md` frontmatter before assuming anything here is invocable; a plugin upgrade moves it
-and nothing in this repo checks. `docs/process.md` §10 has the one-liner that prints the whole
-picture — run it rather than trusting either list.
-
-**The two ways a `Skill` call fails mean opposite things.** Both observed 2026-09-01:
-
-```
-Skill <name> cannot be used with Skill tool due to disable-model-invocation
-    → the flag. The skill is installed and healthy; ask the human to type it.
-Unknown skill: <name>
-    → not in the session at all. A plugin or naming problem — never a flag.
-```
-
-Reading the second as the first is how a working install gets diagnosed as broken. The flag is
-enforced by the tool itself, by name, not merely by omission from your roster — so a flagged
-skill is unreachable to every agent, and there is no wording that gets around it.
+- **The conductor's, and no one else's:** `/atlas` and `grill`. A subagent that finds itself
+  invoking either stops and says so, because it cannot ask a question. ADR-1002.
+- **Any agent holding `Skill` may invoke:** `/opsx:propose`, `/opsx:apply`, `/opsx:archive`,
+  `/opsx:explore`, `mattpocock-skills:tdd`, `mattpocock-skills:code-review`,
+  `mattpocock-skills:diagnosing-bugs`, `mattpocock-skills:research`. **Keep the prefix:** a bare
+  `code-review` reaches Claude Code's built-in, whose `--fix` flag edits the working tree.
+- **Only the human can type:** `grill-with-docs`, `to-tickets`, `triage`, `handoff`. Wherever this
+  process says to run one, *ask the human to type it* and act on what it produces.
+- **`/to-tickets` proposes a breakdown; it never publishes one.** Stop it after step 4, the
+  numbered breakdown and the quiz. Stories on the tracker before the human has said yes mean it
+  ran a step too far: report it, do not tidy the diff.
+- **Never invoke:** `to-spec`, `implement`, `wayfinder`, `improve-codebase-architecture`.
+- **The flag is the truth, not this section.** Read `disable-model-invocation` out of the skill's
+  own `SKILL.md` before assuming it is invocable; a plugin upgrade moves it.
+- **The two ways a `Skill` call fails mean opposite things.** `cannot be used with Skill tool due
+  to disable-model-invocation` is the flag: the skill is healthy, ask the human to type it.
+  `Unknown skill: <name>` is a plugin or naming problem, never a flag.
 
 Where a skill asks about this repo's conventions: the tracker is GitHub Issues on
 `dbugmann-labs/daybyday` via `gh` (`docs/agents/issue-tracker.md`), triage uses the five
