@@ -476,6 +476,13 @@ cold simulator boot of about two minutes that nothing makes cheaper, and a runne
 capacity to absorb that boot alongside `swift test`; a second runner does, and standard runners
 are free on a public repository.
 
+**In CI it runs Xcode 27.2 on an iPhone with iOS 27.2**, on the `xcode-27` runner label, and not the
+image's default Xcode 27.1. The default's matching runtimes are iOS 27.0, where a booted simulator
+can hang `xcodebuild` on image 20261216.0451.1 (actions/runner-images #15374 and #15553), and iOS
+27.1, whose only iPhone is the folding `iPhone Duo`. The workflow chooses the device itself; on its
+first green run, 2026-12-27, that was an `iPhone 18 Pro Max`. The `swift` job boots no simulator and
+stays on the default Xcode.
+
 **`ui-smoke` is one of the `main` ruleset's required checks**, added on 2026-09-07 alongside
 `verify` and `swift`, so a red smoke test blocks a merge. That is a repository setting rather than
 anything in the workflow — the job's existence is not the gate, and nothing in the tree would
@@ -483,7 +490,7 @@ notice the setting being changed back. Run it yourself with:
 
 ```bash
 device=$(xcrun simctl list devices available --json \
-  | python3 -c "import json,sys; ds=json.load(sys.stdin)['devices']; ps=[d for rt in sorted(ds, reverse=True) for d in ds[rt] if d['name'].startswith('iPhone')]; b=[d for d in ps if d['state']=='Booted']; print((b or ps)[0]['udid'])")
+  | python3 -c "import json,sys; ds=json.load(sys.stdin)['devices']; ps=[d for rt in sorted(ds, reverse=True) for d in ds[rt] if d['name'].startswith('iPhone') and d['name']!='iPhone Duo']; b=[d for d in ps if d['state']=='Booted']; print((b or ps)[0]['udid'])")
 
 xcrun simctl bootstatus "$device" -b
 

@@ -359,12 +359,13 @@ jobs:
     # `needs:` edge — 20-30s added to the critical path of every run that does
     # want the smoke test, to save a free runner on the runs that do not.
     if: github.event.pull_request.draft != true
-    # **Not the image's default Xcode, so that the simulator is not an iOS 27.0
-    # one.** On `xcode-27-arm64` 20261216.0451.1 a booted 27.0 simulator can pin
-    # the runner and `xcodebuild` never returns (actions/runner-images #15374 and
-    # #15553); the maintainers' workaround is the 27.2 runtime. It hung this
-    # job's build twice, for 37 and 19 minutes. Drop this once a fixed image is
-    # out.
+    # **Xcode 27.2 rather than the image's default, so that the simulator is an
+    # iOS 27.2 one and not 27.0.** On `xcode-27-arm64` 20261216.0451.1 a booted
+    # 27.0 simulator can pin the runner so that `xcodebuild` never returns
+    # (actions/runner-images #15374 and #15553), and the maintainers' workaround
+    # is the 27.2 runtime. This job's build hung twice on 27.0, for 37 and 19
+    # minutes, leaving no log to prove it was this; on 27.2 it built in 6. Drop
+    # the line once a fixed image is out.
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
@@ -463,10 +464,9 @@ jobs:
       #
       # **Two things are passed over, since the move to `xcode-27` on
       # 2026-12-27.** A runtime newer than the selected Xcode's SDK: the image
-      # carries several Xcodes and their runtimes side by side, and its default is
-      # not the newest of them. And the `iPhone Duo`, which is the only device of
-      # the runtime matching that default: it folds, and the app is held on a
-      # phone that does not.
+      # carries several Xcodes and their runtimes side by side, and the one this
+      # job selects is not the newest of them. And the `iPhone Duo`: it folds, and
+      # the app is held on a phone that does not.
       #
       # **An already-booted iPhone wins, if there is one — and on 2026-09-07, on
       # the `macos-26` image of the time, there was not.** The boot below is the
@@ -521,17 +521,10 @@ jobs:
       # compiled `-profile-generate -profile-coverage-mapping` for no reader.
       - name: xcodebuild build-for-testing
         if: steps.scope.outputs.reached == 'yes'
-        # It takes 4-6 minutes; a hang must end here, with its log, not at six hours.
+        # It takes about 6 minutes; a hang must end here, with its log, not at six hours.
         timeout-minutes: 15
         run: |
           set -eu
-          ( while sleep 120; do
-              echo "== probe $(date -u +%T) load $(sysctl -n vm.loadavg)"
-              ps -Ao pid,etime,state,%cpu,%mem,comm -r | head -12
-              pgrep -fl 'xcodebuild|swift-frontend|actool|ibtoold|XCBBuildService|SWBBuildService' | cut -c1-160 || true
-            done ) &
-          probe=$!
-          trap 'pkill -P "$probe" || true; kill "$probe" || true' EXIT
           xcodebuild build-for-testing \
             -project src/DayByDay/DayByDay.xcodeproj \
             -scheme DayByDay \
@@ -552,7 +545,7 @@ jobs:
       # against this same device.
       - name: xcodebuild test — the app shell draws
         if: steps.scope.outputs.reached == 'yes'
-        # About 2 minutes; same reason as the limit on the build.
+        # About 5 minutes on this image; same reason as the limit on the build.
         timeout-minutes: 10
         run: |
           set -eu

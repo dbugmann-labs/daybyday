@@ -222,9 +222,10 @@ phone.
   SDK, to GitHub's `xcode-27` label, a standard runner carrying Xcode 27.0 to 27.3 with 27.1 as the
   default (actions/runner-images, `xcode-27-arm64-Readme.md`, image 20261216.0451.1). The simulator
   `ui-smoke` takes is the newest runtime no newer than the selected Xcode's SDK, passing over the
-  `iPhone Duo`. `ui-smoke` selects Xcode 27.2 rather than the default, because on image
-  20261216.0451.1 a booted iOS 27.0 simulator can hang the job (actions/runner-images #15553).
-
+  `iPhone Duo`. `ui-smoke` selects Xcode 27.2 rather than the default, so its simulator is an
+  iPhone on iOS 27.2: on image 20261216.0451.1 a booted iOS 27.0 simulator can hang the job
+  (actions/runner-images #15374 and #15553). `swift` boots no simulator and stays on the default.
+  `ui-smoke`'s build and test steps carry time limits.
 
 ## Alternatives considered
 
