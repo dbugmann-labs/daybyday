@@ -292,11 +292,13 @@ private struct TakeOutShare: Identifiable {
 }
 /// Settings, reached from the day screen's toolbar: everything that once sat below the lists on
 /// the Commitments screen — the copy place, the birthday switch, making, taking out and restoring
-/// a copy — and the app's version. Draws what `screen` and `birthdaySwitch` already say and adds
-/// no rule of its own (ADR-1019); `openspec/changes/add-settings-screen/design.md` § *The shell*.
+/// a copy — the rhythm switch, and the app's version. Draws what `screen`, `birthdaySwitch` and
+/// `rhythmSwitch` already say and adds no rule of its own (ADR-1019);
+/// `openspec/changes/add-settings-screen/design.md` § *The shell*.
 struct SettingsView: View {
     let screen: CommitmentsScreen
     let birthdaySwitch: BirthdaySwitch
+    let rhythmSwitch: RhythmSwitch
 
     @Environment(\.dismiss) private var dismiss
     /// The last copy made, wrapped in `CopyShare` — `nil` until a copy is made, and drives the
@@ -418,6 +420,26 @@ struct SettingsView: View {
                         }
                     }
                     .font(.caption)
+                }
+
+                Section {
+                    Toggle(
+                        "Rhythm",
+                        isOn: Binding(
+                            get: { rhythmSwitch.isOn },
+                            set: { isOn in
+                                if isOn {
+                                    rhythmSwitch.turnOn()
+                                } else {
+                                    rhythmSwitch.turnOff()
+                                }
+                            }
+                        )
+                    )
+                    .tint(.accentColor)
+                } footer: {
+                    Text("Every commitment's rhythm, on the day screen.")
+                        .font(.caption)
                 }
 
                 Section {

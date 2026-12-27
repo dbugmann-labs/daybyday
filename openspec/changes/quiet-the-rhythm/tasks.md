@@ -40,21 +40,21 @@ scenario, one acceptance test named identically to it, one red-green cycle.
 
 ## 4. The shell
 
-- [ ] 4.1 `ContentView.init` builds one `RhythmSwitch` and hands it to the day screen and to
+- [x] 4.1 `ContentView.init` builds one `RhythmSwitch` and hands it to the day screen and to
   `SettingsView`, as `design.md` § *The shell* says
-- [ ] 4.2 The day screen's rows draw what `wordsInRhythmsPlace(of:)` answers; for `nil` the name stands
+- [x] 4.2 The day screen's rows draw what `wordsInRhythmsPlace(of:)` answers; for `nil` the name stands
   alone, with no hyphen, and VoiceOver reads the name alone
-- [ ] 4.3 `SettingsView` draws the card in `design.md` § *What the shell draws*, directly after
+- [x] 4.3 `SettingsView` draws the card in `design.md` § *What the shell draws*, directly after
   Birthdays, with "Rhythm" and "Every commitment's rhythm, on the day screen." verbatim
-- [ ] 4.4 The app target builds for the simulator; `CommitmentsView.swift` and `LookBackView.swift` are
+- [x] 4.4 The app target builds for the simulator; `CommitmentsView.swift` and `LookBackView.swift` are
   untouched, and `git diff --stat origin/main -- src/DayByDayKit/Sources` lists `RhythmSwitch.swift`,
   `DayScreen.swift` and `DayView.swift` alone
 
 ## 5. The records
 
-- [ ] 5.1 Confirm ADR-1034's 2026-12-27 amendment and `CONTEXT.md` § *Rhythm switch* describe what
+- [x] 5.1 Confirm ADR-1034's 2026-12-27 amendment and `CONTEXT.md` § *Rhythm switch* describe what
   shipped; a sentence that turns out wrong is a stop and a report, never an edit
-- [ ] 5.2 Confirm `openspec/specs/` was not hand-edited on this branch (rule 2):
+- [x] 5.2 Confirm `openspec/specs/` was not hand-edited on this branch (rule 2):
   `git diff --stat origin/main... -- openspec/specs/` reports nothing
 
 ## The walk

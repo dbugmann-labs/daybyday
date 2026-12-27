@@ -469,6 +469,9 @@ struct ContentView: View {
     // one instance, built here and handed to `SettingsView`, reading and asking through the
     // shell's own adapter in `BirthdayCalendarAccess.swift`.
     @State private var birthdaySwitch: BirthdaySwitch
+    // Whether every row says its rhythm: built once here, handed to the day screen and to
+    // `SettingsView`, as `birthdaySwitch` is.
+    @State private var rhythmSwitch: RhythmSwitch
     // The one phone calendar, handed to the day screen and to every Birthdays screen, so one
     // `EKEventStore` backs both — `add-birthdays-screen/design.md` § *The shell*.
     @State private var birthdayCalendar: BirthdayCalendar
@@ -648,13 +651,15 @@ struct ContentView: View {
         let birthdaySwitch = BirthdaySwitch(
             readingAccess: currentCalendarAccess, askingForAccess: askForCalendarAccess)
         _birthdaySwitch = State(initialValue: birthdaySwitch)
+        let rhythmSwitch = RhythmSwitch()
+        _rhythmSwitch = State(initialValue: rhythmSwitch)
         let birthdayCalendar = makeBirthdayCalendar()
         _birthdayCalendar = State(initialValue: birthdayCalendar)
         _screen = State(
             initialValue: DayScreen(
                 startingFrom: dayOneCommitments, asOf: today(),
                 readingBirthdaysFrom: birthdayCalendar, whileOn: birthdaySwitch,
-                copyingTo: copyPlace))
+                sayingRhythmsWhileOn: rhythmSwitch, copyingTo: copyPlace))
     }
 
     /// Runs `change` against `screen`, ignoring anything it throws — every caller already does,
@@ -1006,7 +1011,8 @@ struct ContentView: View {
                 lastSettingsScreen = nil
             }
         ) { open in
-            SettingsView(screen: open.screen, birthdaySwitch: birthdaySwitch)
+            SettingsView(
+                screen: open.screen, birthdaySwitch: birthdaySwitch, rhythmSwitch: rhythmSwitch)
         }
         // Losing focus commits (`design.md` § *The shell*): whichever one-off field just gave up
         // focus — by a tap elsewhere, which is what this exists to catch, or by the checkmark or
@@ -2046,7 +2052,7 @@ struct ContentView: View {
                 Text(row.name)
                     .foregroundStyle(nameColor)
                     .strikethrough(row.isKept),
-                rhythmInWords: row.rhythmInWords,
+                rhythmInWords: screen.wordsInRhythmsPlace(of: row),
                 mark: screen.mark(on: row)
             )
             .foregroundStyle(Color.primary)
