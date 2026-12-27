@@ -4,6 +4,8 @@
   (#148) and `rework-commitment-row-actions`; this record is written by `condense-commitment-spec`
   (#204), the Story that deletes the requirement prose which had been carrying the reasoning
 - Date: 2026-09-10
+- Amended: 2026-12-28 — keeping a waiting day writes the roster place first, the one exception,
+  because its record cannot form until the due day has moved. ADR-1070.
 - Amended: 2026-09-23 — a deletion writes the record place first too, erasing its records, and puts
   it back where the roster place refuses; a kill between the two leaves the commitment listed with
   no records rather than records under no commitment. ADR-1060.
@@ -35,13 +37,18 @@ that obeys it from one that does not.
 
 ## Decision
 
-**The record place is written before the roster place, on every change that touches both.** Written
-the other way round, a roster that took the change and a record place that then refused it leaves a
-past day drawing a commitment it holds no record of, silently. In the order stated, a failure leaves
-records under a commitment the roster never took on — a **torn save** — which the decision below
-makes whole. **Where nothing is carried over, nothing at all is written at the record place**; a
-change that moves no record leaves that file untouched rather than rewriting it with what it already
-held.
+**The record place is written before the roster place, on every change that touches both but one.**
+Written the other way round, a roster that took the change and a record place that then refused it
+leaves a past day drawing a commitment it holds no record of, silently. In the order stated, a
+failure leaves records under a commitment the roster never took on — a **torn save** — which the
+decision below makes whole. **Where nothing is carried over, nothing at all is written at the record
+place**; a change that moves no record leaves that file untouched rather than rewriting it with what
+it already held.
+
+**The one exception is keeping a waiting day**, which writes the roster place first: a record on a day
+that is not due is refused, so the due day has to be there before the record can be. What a stop in
+between leaves is a shift marked as a keeping's onto a day with no record, which says so by itself and
+is taken back when the places are next read (ADR-1070).
 
 **The kinds of refused change are counted in one requirement and numbered nowhere else.** A
 requirement that introduces one names it — a refused move, a refused group move, a refused change —

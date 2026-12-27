@@ -4,6 +4,9 @@
   this record is written by that Story and approved at its G4
 - Date: 2026-10-07
 - Deciders: Diego Bugmann
+- Amended: 2026-12-28 — `wait-for-an-interval-day` (#446): a day one shift put a due day on and
+  another took it from is not due, and the roster says of every shift whether a keeping made it.
+  ADR-1070
 - Amended: 2026-10-08 — `shift-an-interval-day` (#393): an every-N-days shift runs its count on from
   where it landed, the record store keeps that shift beside every record its count reaches, and the
   roster form moves with no change of shape so an older app refuses it
@@ -34,22 +37,23 @@ would make the record store unreadable the next time the app opened.
 ## Decision
 
 **A shift is part of the commitment, beside its schedule, and `isDue(on:)` answers it.** A date a
-shift took a due day from is not due, a date it put one on is due, and every other date answers
-its schedule — an every-N-days schedule counting from the latest day on or before the date that a
-shift of one of its own due days put a due day on, in place of its start date. A shift counts as one
-of its own where both of its days are on or after the earlier of that start date and the day the era
-is kept from, so a shift made under an older interval never reaches a new one, even one whose origin
-is the day of the change, and one made before a range or target change, which keeps the count,
-still does. Every era of a commitment carries the same shifts, as it carries the same name, so
-the answer does not depend on which era is asked or on an era beginning between a shift's two days.
-Identity stays the whole of equality: two values of one commitment differing only in shifts are the
-same commitment.
+shift took a due day from is not due, even where another shift put one on it; any other date a shift
+put one on is due, and every other date answers its schedule — an every-N-days schedule counting
+from the latest day on or before the date that a shift of one of its own due days put a due day on,
+in place of its start date. A shift counts as one of its own where both of its days are on or after
+the earlier of that start date and the day the era is kept from, so a shift made under an older
+interval never reaches a new one, even one whose origin is the day of the change, and one made
+before a range or target change, which keeps the count, still does. Every era of a commitment
+carries the same shifts, as it carries the same name, so the answer does not depend on which era is
+asked or on an era beginning between a shift's two days. Identity stays the whole of equality: two
+values of one commitment differing only in shifts are the same commitment.
 
 **Each store keeps the shifts it needs and no more.** The roster store writes every shift on every
-era. The record store writes, beside a record on a day a shift put due, the day that shift took it
-from — enough for the record to re-form; beside a record on a later day an every-N-days count
-reaches from a landing, both days of that shift, for the same reason; and nothing beside any other
-record, so a history does not grow with every shift ever made.
+era, and says of each whether a keeping made it (ADR-1070). The record store writes, beside a record
+on a day a shift put due, the day that shift took it from — enough for the record to re-form; beside
+a record on a later day an every-N-days count reaches from a landing, both days of that shift, for
+the same reason; and nothing beside any other record, so a history does not grow with every shift
+ever made.
 
 ## Consequences
 
@@ -60,8 +64,9 @@ record, so a history does not grow with every shift ever made.
   beside a later record, the roster's with no change of shape, because an app reading the earlier
   form would take an every-N-days shift for a weekday one and answer the wrong days due. The reach
   past the week moves both again with no change of shape, so an older app refuses a shift across
-  weeks as a later form rather than as content that is not a store. A copy
-  nests both as written and needs no form of its own.
+  weeks as a later form rather than as content that is not a store. The roster's moves once more for
+  whether a keeping made a shift, an earlier form reading every shift as a person's. A copy nests
+  both as written and needs no form of its own.
 - **A store judges a shift's shape, never its reach.** The reach is judged where the shift is made;
   one judged again when a store is read is one a later change of era or of the day kept from can
   turn into a refused store, and a refused roster store loses every commitment at once. So the

@@ -1,0 +1,111 @@
+**Anything that fails or surprises is a stop and a report, never a workaround** (`AGENTS.md` rule 5): a
+rebase conflict in this folder or in `openspec/specs/`, a scenario that cannot be written as a test
+without changing its title, a test that passes before the code it names is written, a carried test that
+has to be edited or turns red but for § 2.3's form sweep, or a Kit signature that has to differ from
+`design.md` § *The seam*.
+
+Rule 3 governs §§ 3–9: take the next unticked box, write the one test named for it — the title verbatim,
+which `pnpm run check:scenarios` checks — watch it fail, make it pass, then the next.
+
+## 1. Before a line is written
+
+- [ ] 1.1 From the repo root, `pnpm run check:scenarios` reports exactly the titles boxed in §§ 3–9 uncovered and no other
+- [ ] 1.2 The new tests go in new files under `src/DayByDayKit/Tests/DayByDayKitTests/`, one per section or so; every place a test opens is a fresh temporary one, never a default
+
+## 2. The form
+
+- [ ] 2.1 The roster form is 13, a shift's mark judged shape-against-form at the form it was first written at, as `design.md` § *Migration* says; the record form and the copy form are not moved
+- [ ] 2.2 `Commitment.keepings` goes wherever a commitment's shifts go: a rename, a further era, a stop, a taking up again, and the store's own check that what it wrote reads back
+- [ ] 2.3 The form sweep, the one sanctioned edit of carried tests: the lines naming roster form 13 as the later form or 12 as the current one, in `RosterStoreTests.swift`, `DayScreenTests.swift` and `CommitmentsScreenTests.swift`, name the later or the current form again and assert what they asserted before — each listed before and after in the PR body
+
+## 3. `day-screen` — which days wait, and what the row says
+
+- [ ] 3.1 an every-N-days due day that went by with nothing recorded waits on the today, in its commitment's own place — catches the row put last, or held by every page
+- [ ] 3.2 a due day waits until the day before its commitment's next due day, and is let go on it — catches a second row on the next due day's own page
+- [ ] 3.3 a due day holding any record does not wait, a decline and a total short of its target included — catches "nothing recorded" read as "not kept"
+- [ ] 3.4 a due day does not wait while something of its commitment stands after it — catches the due day before a shifted one brought back
+- [ ] 3.5 nothing waits while days away cover the today, and the count begun again after them is waited for from there — catches the count read from the era and not through days away
+- [ ] 3.6 a commitment on any other schedule, one due every day and one stopped have no day waiting — catches a row waiting on a stopped commitment, or on a day of the month
+- [ ] 3.7 a day a shift put a due day on waits as any other due day does — catches only days the schedule names are looked at
+- [ ] 3.8 a day screen that cannot read its record draws no waiting row — catches an unread record taken for an empty one
+- [ ] 3.9 a waiting row says the day it waits since in place of its rhythm, by weekday and date — catches the weekday said without its date
+- [ ] 3.10 a waiting row says the day it waits since in the rhythm's place while the rhythm switch is off, and while it is on — catches words the quiet screen leaves out
+- [ ] 3.11 a waiting row carries the mark Waiting until it is kept — catches one mark answered for every row that waits or owes
+- [ ] 3.12 a waiting row is a different row from the one its due day makes once shifted to the today — catches `waitsSince` left out of what makes two rows equal
+
+## 4. `commitment` — the marked shift, and where it is kept
+
+- [ ] 4.1 a roster makes a keeping's shift only from the day waiting on the date it is handed — catches a keeping asked for on any two days
+- [ ] 4.2 a commitment is not due on a day one shift put a due day on and another took it from, and its count runs on from the last — catches the count run on from the day between
+- [ ] 4.3 a roster store opened again tells a keeping's shift from one a person made — catches one mark for the whole commitment
+- [ ] 4.4 a roster written before a keeping's shift was told apart is read with every shift a person's, and left as it was — catches an old shift read as a keeping, or the file rewritten at opening
+- [ ] 4.5 a roster store whose shape and declared form disagree about which shifts a keeping made is refused — catches a missing mark read as false
+- [ ] 4.6 a roster store whose eras of one commitment disagree about which shift a keeping made is refused — catches eras compared by their shifts alone
+
+## 5. `day-screen` — keeping
+
+- [ ] 5.1 a tick on a waiting row keeps the today and moves its due day there, its count running on from it — catches the tick kept and the due day left
+- [ ] 5.2 a number, a note and a total's first addition kept on a waiting row each move its due day as a tick does — catches one of the entries writing the record alone
+- [ ] 5.3 a value refused or blank on a waiting row shifts nothing and leaves it waiting — catches the shift made before the value is read
+- [ ] 5.4 a keeping its record place cannot take is refused, and leaves the due day where it was — catches the shift left behind
+- [ ] 5.5 a keeping its roster place cannot take is refused, and keeps no record — catches the record written first
+- [ ] 5.6 a waiting day a shift put there is moved on, and both shifts stand — catches the person's shift replaced
+- [ ] 5.7 a row of a day one shift put a due day on and another took it from says where the due day went — catches "from" said of the day between
+- [ ] 5.8 a waiting day kept on its own page ends the wait and leaves the count where it was — catches every keeping of a past day made to shift
+
+## 6. `day-screen` — taking back
+
+- [ ] 6.1 a kept waiting row unticked waits again, its due day and its count where they were — catches the mark held only in memory
+- [ ] 6.2 a number, a note and a total's last addition taken back make the day wait again, and an addition left keeps the shift — catches the shift taken back at the first addition removed
+- [ ] 6.3 a kept waiting row unticked on a later day puts its due day back — catches only a today's keeping taken back
+- [ ] 6.4 a shift a person made to the today stays when its day is ticked and unticked — catches every shift onto an emptied day taken back
+- [ ] 6.5 a keeping taken back leaves the shift a person made before it — catches the whole chain taken back
+- [ ] 6.6 a kept waiting day unticked while a later day is kept keeps its shift, as one a person made — catches a later record stranded, or the mark left on
+- [ ] 6.7 a take-back either place cannot take leaves the day kept and its due day moved — catches the record lost when the roster refuses
+- [ ] 6.8 a keeping's shift is still one once its commitment is renamed and put under another category — catches the mark lost when an entry is formed again
+
+## 7. `day-screen` — a keeping stopped part-way
+
+- [ ] 7.1 a keeping whose record was never kept is undone when a day screen is opened, shown again or returned to — catches the undo run at opening alone
+- [ ] 7.2 a keeping that could not be undone is undone once the roster place can be written — catches one failed undo remembered for good
+- [ ] 7.3 a day screen that cannot read its record undoes no keeping — catches an unread record taken for an empty one
+
+## 8. `day-screen` — the waiting row's menu
+
+- [ ] 8.1 a waiting row offers the days its due day's own row offers, the today among them, and shifted past the today it leaves it — catches the days counted from the today
+- [ ] 8.2 a waiting row declined leaves the today, and its due day says it is declined, with the reason — catches the decline put on the today
+- [ ] 8.3 a waiting row's decline taken back on its due day's own page makes it wait again — catches a declined day never asked about again
+
+## 9. `restore`
+
+- [ ] 9.1 a waiting row ticked, and ticked again, writes one copy each time, holding both places as they then stand — catches one copy for each place written
+- [ ] 9.2 a keeping refused at either place writes no copy at the copy place — catches a copy made between the two writes
+- [ ] 9.3 a kept waiting row, restored from a copy, is unticked back to waiting — catches the mark dropped on the way through a copy
+- [ ] 9.4 a keeping undone when a day screen is opened writes no copy at the copy place — catches the undo counted as a change a person made
+
+## 10. The shell
+
+- [ ] 10.1 `commitmentLine` draws `clock` where the row is waiting and `exclamationmark.circle` otherwise, alike in size and colour, read aloud as the mark; no other line of `src/DayByDay/DayByDay/` changes, and no word is composed there
+
+## 11. The records
+
+- [ ] 11.1 `git diff --stat origin/main... -- openspec/specs/` reports nothing (rule 2); `CONTEXT.md` and ADRs 1049, 1066 and 1070 are as this folder's PR left them, and not edited since G4
+
+## 12. The gates and the archive handover
+
+- [ ] 12.1 `openspec validate wait-for-an-interval-day --strict` exits 0, and `pnpm run checks` is clean but for `check:budgets` warnings on the carried requirements
+- [ ] 12.2 `pnpm run verify` green, and `swift test` in `src/DayByDayKit` passing with one more test for each box of §§ 3–9 than a run on `origin/main` reports, and one more for each unit test the PR body names, both read off runs
+- [ ] 12.3 **G7** — the reviewer's findings answered, and the PR rebased onto current `main`
+- [ ] 12.4 **The archive handover — `implementer` ticks this in its last commit before the archive**, on the evidence that every other box is ticked and the walk comment's URL is in W.5. The janitor runs `/opsx:archive` itself, never a hand-applied version of the sync it prints, then reads the spec diff: `day-screen`, `commitment` and `restore` move, and no other spec file does. **Any other drift is a stop and a report, never a hand-edit** — the archive path is denied to every edit, so a box left unticked here cannot be reached afterwards.
+
+## The walk
+
+A fresh install, light, on the real date, the rhythm switch off. Nothing is made: the day-one "Nails",
+every 4 days, and "Contact Lenses", every 14 days, are walked as they stand. On a date when only one of
+them waits, W.4 is that one: its tick is taken back, it waits again, and it is declined.
+
+- [ ] W.1 Today as installed — the waiting row in its commitment's usual place, "- since" and a weekday and date in small grey words, then the small clock in the name's colour; the other rows carry no clock.
+- [ ] W.2 The same day, that row ticked — its name grey and struck, "- from" and the same weekday and date, the green check, no clock.
+- [ ] W.3 The day it came from, paged back to — the row says "- to" and today's weekday and date, the whole row faded.
+- [ ] W.4 Today, the other waiting row declined with no reason from its long-press menu — its row is gone, and the ticked row stands.
+- [ ] W.5 **The handover** — W.1–W.4, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and this box is ticked on that comment's URL.

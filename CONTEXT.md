@@ -508,6 +508,13 @@ commitment, carried by every era of it alike, and the day it lands on is due whi
 record on the day refuses it, a total short of its target included, and a change of rhythm, day kept
 from, range or target, and a stop, are refused while a shift has either day after today.
 
+**Amended 2026-12-28**, while writing the delta of `wait-for-an-interval-day` (#446). A shift is one **a
+person made** or one **a keeping made**: keeping a **waiting day** moves its due day to today, and the
+roster holds which of the two each shift is, because unticking takes back a keeping's and leaves a
+person's. A keeping's may take a due day on from the day a person's put it on; both then stand, the day
+between them is not due, and its row says "to". Once something stands on a keeping's shift, unticking
+leaves it and it is a person's from then on.
+
 **Free day** — a day a **shift** may put a due day on. For a weekday set or a day of the month, a
 day held by the same **era**, that the era's rhythm is not due on and that no other shift has put a
 due day on, lying in that due day's Monday-to-Sunday week or between the days its rhythm is due on
@@ -745,6 +752,14 @@ act. A weekday set and a **weekly quota** never wait: their next chance is days 
 a **one-off**, which follows today for good because it has no next due day. Agreed 2026-12-27 at the
 Feature grill of B-092, reversing the eighth grooming pass, which had declined a late row while a
 restart was the way to put a slipped day right.
+
+**Amended 2026-12-28**, at the grill of `wait-for-an-interval-day` (#446) and while writing its delta.
+Unticking the day it was kept on, or taking away its number, its note or its total's last addition, puts
+everything back and it waits again. Kept on its own page instead, it stays where it was and so does the
+count. Declined from today's row, the decline is its own day's, the row leaves today, and the count does
+not move; taken back there, it waits again. It waits only while nothing of its commitment stands after
+it — a shift to or from a later day, a later era, a record on a later day — and never while **days away**
+cover today. A waiting day is worked out each time a day is drawn and never stored (ADR-1070).
 
 **Declined** — a **due** day a person chose not to keep, and said so: a record of its own, with an
 optional short reason typed beside it. A declined day is still owed and still not **kept** — it is
@@ -1269,6 +1284,12 @@ is now what a row *says* and no longer what a day screen *draws*. Until the **rh
 on, the screen draws a row's words only where they are news: a weekly quota's standing, and the day a
 **shift** brought its due day from or took it to. Every other row is drawn by its name alone. What a row
 **is** has not changed, so turning the switch makes no row a different row.
+
+**Amended 2026-12-28**, at the grill of `wait-for-an-interval-day` (#446). The row of a **waiting day**
+says "since Thu 24 Dec" in its rhythm's place, switch on or off, and carries a small clock after those
+words, read aloud as "Waiting", where a quota's "!" is read "Needed today"; no row carries both. What a
+row **is** grows by the day it waits since. It stands on today, in its commitment's own place, and what
+it offers is today's: the tick or the entry of its commitment on today.
 
 **Today** — the day a screen is being looked at on, and the only thing in the system that does not
 come from the calendar. It is always handed in and never asked for: nothing in the rule engine reads
