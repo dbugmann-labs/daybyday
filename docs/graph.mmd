@@ -136,6 +136,24 @@ flowchart TD
   I424["Story 424 — say-an-average"]
   I425["Story 425 — find-a-birthday-from-the-day"]
   I433["Story 433 — shift-a-day-across-weeks"]
+  I442["Epic 442 — Meals"]
+  I443["Feature 443 — meal"]
+  I444["Feature 444 — week"]
+  I445["Story 445 — quiet-the-rhythm"]
+  I446["Story 446 — wait-for-an-interval-day"]
+  I447["Story 447 — wait-for-a-monthly-day"]
+  I448["Story 448 — move-to-tabs"]
+  I449["Story 449 — fit-the-number-graph"]
+  I450["Story 450 — add-month-calendar"]
+  I451["Story 451 — read-a-day-in-the-calendar"]
+  I452["Story 452 — open-a-page-from-its-row"]
+  I453["Story 453 — fold-a-finished-group"]
+  I454["Story 454 — add-week-screen"]
+  I455["Story 455 — open-a-day-from-the-week"]
+  I456["Story 456 — add-meal"]
+  I457["Story 457 — change-or-delete-meal"]
+  I458["Story 458 — reorder-meals"]
+  I459["Story 459 — carry-meals-in-a-copy"]
 
   I1 --> I26
   I1 --> I27
@@ -178,6 +196,8 @@ flowchart TD
   I26 --> I402
   I26 --> I42
   I26 --> I433
+  I26 --> I446
+  I26 --> I447
   I263 --> I264
   I264 --> I266
   I264 --> I267
@@ -185,6 +205,7 @@ flowchart TD
   I264 --> I270
   I264 --> I353
   I269 --> I271
+  I269 --> I444
   I27 --> I100
   I27 --> I174
   I27 --> I175
@@ -202,6 +223,10 @@ flowchart TD
   I27 --> I391
   I27 --> I413
   I27 --> I419
+  I27 --> I445
+  I27 --> I448
+  I27 --> I452
+  I27 --> I453
   I27 --> I70
   I27 --> I71
   I27 --> I72
@@ -217,6 +242,9 @@ flowchart TD
   I271 --> I369
   I271 --> I403
   I271 --> I424
+  I271 --> I449
+  I271 --> I450
+  I271 --> I451
   I321 --> I322
   I321 --> I405
   I322 --> I326
@@ -235,6 +263,13 @@ flowchart TD
   I405 --> I408
   I405 --> I409
   I405 --> I410
+  I442 --> I443
+  I443 --> I456
+  I443 --> I457
+  I443 --> I458
+  I443 --> I459
+  I444 --> I454
+  I444 --> I455
   I53 --> I137
   I53 --> I138
   I53 --> I139
@@ -256,14 +291,14 @@ flowchart TD
   I6 --> I8
   I6 --> I9
 
-  class I1 epic,done
+  class I1 epic
   class I6 feature,done
   class I8 story,done
   class I9 story,done
   class I10 story,done
   class I11 story,done
-  class I26 feature,done
-  class I27 feature,done
+  class I26 feature
+  class I27 feature
   class I42 story,done
   class I53 feature,done
   class I55 story,done
@@ -326,9 +361,9 @@ flowchart TD
   class I266 story,done
   class I267 story,done
   class I268 story,done
-  class I269 epic,done
+  class I269 epic
   class I270 story,done
-  class I271 feature,done
+  class I271 feature
   class I272 story,done
   class I273 story,done
   class I274 story,done
@@ -380,3 +415,21 @@ flowchart TD
   class I424 story,done
   class I425 story,done
   class I433 story,done
+  class I442 epic
+  class I443 feature
+  class I444 feature
+  class I445 story
+  class I446 story
+  class I447 story
+  class I448 story
+  class I449 story
+  class I450 story
+  class I451 story
+  class I452 story
+  class I453 story
+  class I454 story
+  class I455 story
+  class I456 story
+  class I457 story
+  class I458 story
+  class I459 story
