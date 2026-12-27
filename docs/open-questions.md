@@ -217,6 +217,12 @@ Things that are built, or deliberately not built, in a state someone will trip o
   open and nothing says why. Seen on 2026-12-24 on an iPhone 18 Pro simulator, iOS 27.0, renaming
   the first of two one-offs to the second's name, while `chore/one-off-bar-checkmark` was walked.
   That chore leaves the bar's place and size as they were; an earlier build was not tried.
+- **A refused move of a commitment can be told where nobody sees it.** The words are drawn under the
+  group the row came from (`keptGroupRefusal`, `CommitmentsView.swift`), and a drag can end far from
+  there: Contact Lenses dragged up into Health with nine commitments, at a roster place that could not be
+  written, went back to its group and the words stood below the screen. The placement is older than the
+  drag; the drag across groups (`chore/drag-between-groups`, PR #464) only makes it easier to meet. Seen
+  on an iOS 27.0 simulator, 2026-12-28.
 - **At the largest text sizes a Birthdays line with a long name beside a long day squeezes the name
   to nothing.** The line's words and its day share one row at every text size, so at accessibility
   XL the day takes the width. Measured on an iOS 26.5 simulator at #425's G7 on 2026-10-14: on an

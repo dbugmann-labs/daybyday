@@ -720,7 +720,7 @@ delta on answers rather than on its own recommendations. ADR-1006, amended.
    edges that are invisible until someone tries to phrase the requirement. Dispatch an agent for
    every fact; ask only what is genuinely theirs. **If the Story will reach `src/DayByDay/`, the
    walk is on the frontier**: which screens and states the human wants to see before it merges,
-   and which steps only a phone can prove — a drag, paging feel, a long press. Record the
+   and which steps only a phone can prove — how paging, a drag or a long press feels. Record the
    answers under `## Settled`; `spec-author` writes `## The walk` from them (ADR-1053). A Story
    that stays behind the seam has no walk and no question about one. **The layout is on the same
    frontier, and it is asked last**, as its own round once `grill.md` exists — step 5 — because

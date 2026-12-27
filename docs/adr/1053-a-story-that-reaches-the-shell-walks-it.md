@@ -7,6 +7,9 @@
 - Amended: 2026-09-16 — decision 5 also reads each picture against the wireframe `design.md`
   § *What the shell draws* carries, the layout the owner chose at the grill from a mockup
   (ADR-1057); a picture of a different layout is a finding by box like the ones named there.
+- Amended: 2026-12-28 — synthetic touch drives a drag across groups since iOS 27's reorder container
+  (`chore/drag-between-groups`, PR #464), so what a drag or a long press does is a picture; decision 7's
+  phone keeps only how it feels.
 
 ## Context
 
