@@ -391,9 +391,9 @@ unexpected exit, crash, or test timeout` and no crash report — once at `app.la
 step ran, twice mid-test on a tap that then read as a control that would not open — and the
 pictures a run did capture could have been of another Story's build. So the walk runs on
 `DayByDay walk <worktree directory>` — `DayByDay walk daybyday-add-version-command` for a Story
-in `../daybyday-add-version-command` — created on its first run as the newest runtime's first
-stock iPhone (26 seconds for that first boot
-here, measured 2026-09-16), kept booted between runs so a
+in `../daybyday-add-version-command` — created on its first run from the first stock iPhone,
+other than the folding `iPhone Duo`, on the newest runtime the selected Xcode's SDK covers (26
+seconds for that first boot here, measured 2026-09-16), kept booted between runs so a
 fix round reruns warm, and never shared. The stock devices are not touched: `iPhone 17` stays the
 one the top of this file runs the app on by hand, and CI's `ui-smoke` still discovers its own on
 the runner. The device goes with the worktree — the janitor deletes it at Stage 9

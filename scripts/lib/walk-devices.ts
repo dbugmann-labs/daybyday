@@ -20,6 +20,27 @@ export const DEVICE_PREFIX = 'DayByDay walk '
 
 export type Device = { name: string; udid: string; state: string; deviceTypeIdentifier: string }
 
+/**
+ * The stock iPhone a new walk device is modelled on, chosen as CI's `ui-smoke` chooses: the newest
+ * iOS runtime no newer than the selected Xcode's SDK, and never the folding `iPhone Duo`, which is
+ * not a screen the app is held on. `listed` is `simctl list devices available --json`'s `devices`.
+ */
+export function stockPhone<D extends { name: string }>(
+  listed: Readonly<Record<string, readonly D[]>>,
+  sdkVersion: string,
+): { runtime: string; device: D } | undefined {
+  const [sdkMajor = 0, sdkMinor = 0] = sdkVersion.split('.').map(Number)
+  return Object.keys(listed)
+    .flatMap((runtime) => {
+      const match = /SimRuntime\.iOS-(\d+)-(\d+)/.exec(runtime)
+      return match ? [{ runtime, major: Number(match[1]), minor: Number(match[2]) }] : []
+    })
+    .filter((r) => r.major < sdkMajor || (r.major === sdkMajor && r.minor <= sdkMinor))
+    .sort((a, b) => b.major - a.major || b.minor - a.minor)
+    .flatMap(({ runtime }) => (listed[runtime] ?? []).map((device) => ({ runtime, device })))
+    .find(({ device }) => device.name.startsWith('iPhone') && device.name !== 'iPhone Duo')
+}
+
 /** The walk devices whose worktree directory is no longer in `git worktree list`. */
 export function staleWalkDevices<D extends { name: string }>(devices: readonly D[], worktreeDirs: ReadonlySet<string>): D[] {
   return devices.filter((d) => d.name.startsWith(DEVICE_PREFIX) && !worktreeDirs.has(d.name.slice(DEVICE_PREFIX.length)))
