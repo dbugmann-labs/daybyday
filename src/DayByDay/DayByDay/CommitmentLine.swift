@@ -19,11 +19,17 @@ import SwiftUI
 /// commitment already kept and the commitments screen does not, and that is the caller's choice
 /// to make.
 ///
+/// `rhythmInWords` is `nil` where the day screen says nothing in the rhythm's place: the name then
+/// stands alone, with no hyphen, and a `mark` handed with no words is not drawn.
+///
 /// `mark` is the words `DayScreen.mark(on:)` says for a row with no slack, or `nil` for a row with
 /// none. Where given, a caption-size glyph follows the rhythm inside the same `Text`, so it wraps
 /// with the words, in the label colour, and is read aloud as `mark` — the words are the Kit's and
 /// nothing here composes them. The symbol is a build-time value, `design.md` § *The shell*.
-func commitmentLine(_ name: Text, rhythmInWords: String, mark: String? = nil) -> Text {
+func commitmentLine(_ name: Text, rhythmInWords: String?, mark: String? = nil) -> Text {
+    guard let rhythmInWords else {
+        return name
+    }
     let rhythm = Text(verbatim: "- " + rhythmInWords)
         .font(.caption)
         .foregroundStyle(.secondary)

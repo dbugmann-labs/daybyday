@@ -1256,6 +1256,12 @@ back last (35)" — the amount of the day's last **addition**, said as the sum i
 the sum: two total rows whose days sum alike but end in different amounts say different words, so
 they are different rows. It is the one addition a row holds; the ones before it stay the history's.
 
+**Amended 2026-12-27**, while writing the delta of `quiet-the-rhythm` (#445). "On every row and always"
+is now what a row *says* and no longer what a day screen *draws*. Until the **rhythm switch** is turned
+on, the screen draws a row's words only where they are news: a weekly quota's standing, and the day a
+**shift** brought its due day from or took it to. Every other row is drawn by its name alone. What a row
+**is** has not changed, so turning the switch makes no row a different row.
+
 **Today** — the day a screen is being looked at on, and the only thing in the system that does not
 come from the calendar. It is always handed in and never asked for: nothing in the rule engine reads
 a clock, a time zone or a locale (ADR-1004), so *today* arrives as an argument at the moment a
@@ -2035,6 +2041,16 @@ own Settings app is *the phone's Settings*, never plain Settings. Agreed 2026-09
 pass for B-067, which moves these off the commitments screen so that screen is the roster alone. How
 the screen is drawn is for that Story's grill.
 
+**Amended 2026-12-27**, while writing the delta of `quiet-the-rhythm` (#445). The **rhythm switch** is
+the third setting, after the copy place and the birthday switch.
+
+**Rhythm switch** — the **setting** that brings back the **rhythm in words** on every **row** of the day
+screen. Off, which it is until a person turns it on, a row says only what is news. It reaches the day
+screen and nothing else: the **commitments screen**, its change sheet and a **look-back** say the rhythm
+either way. Like the **birthday** switch it is kept across the app being closed, is in no **copy**, and
+is left as it was by a **restore**. Agreed 2026-12-27 at the grill of `quiet-the-rhythm` (#445): the
+owner wanted the quiet row, and to be able to turn the rhythm on "if I want it added again".
+
 **Shown** — the moment the app comes in front of a person: opened from nothing, or brought back from
 behind whatever was in front of it. It is the only moment a day screen is handed a **today**, and so
 the only moment the day it holds can change — nothing else moves a day screen onto another day, and
@@ -2501,6 +2517,8 @@ commitment's **standing** — "1/3x a week" — since 2026-09-14. Agreed 2026-09
 (#236): the words with a standing are still the schedule's own English and composed nowhere else. A
 schedule can be said *given a count*: a weekly quota says the count before its words, as the number
 it was given and judging none, and every other shape says its plain words and ignores the count.
+**Amended 2026-12-27**, while writing the delta of `quiet-the-rhythm` (#445): a day screen draws a row's
+words "on every row, always" only while the **rhythm switch** is on; see **Row**.
 
 **Rule engine** — the pure logic that answers whether a commitment is due, with no UI and no
 storage under it. It lives in the `DayByDayKit` Swift package and is driven from the terminal by
