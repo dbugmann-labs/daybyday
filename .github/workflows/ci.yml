@@ -359,6 +359,14 @@ jobs:
     # `needs:` edge — 20-30s added to the critical path of every run that does
     # want the smoke test, to save a free runner on the runs that do not.
     if: github.event.pull_request.draft != true
+    # **Not the image's default Xcode, so that the simulator is not an iOS 27.0
+    # one.** On `xcode-27-arm64` 20261216.0451.1 a booted 27.0 simulator can pin
+    # the runner and `xcodebuild` never returns (actions/runner-images #15374 and
+    # #15553); the maintainers' workaround is the 27.2 runtime. It hung this
+    # job's build twice, for 37 and 19 minutes. Drop this once a fixed image is
+    # out.
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
       - uses: actions/checkout@v7
         with:
@@ -513,8 +521,17 @@ jobs:
       # compiled `-profile-generate -profile-coverage-mapping` for no reader.
       - name: xcodebuild build-for-testing
         if: steps.scope.outputs.reached == 'yes'
+        # It takes 4-6 minutes; a hang must end here, with its log, not at six hours.
+        timeout-minutes: 15
         run: |
           set -eu
+          ( while sleep 120; do
+              echo "== probe $(date -u +%T) load $(sysctl -n vm.loadavg)"
+              ps -Ao pid,etime,state,%cpu,%mem,comm -r | head -12
+              pgrep -fl 'xcodebuild|swift-frontend|actool|ibtoold|XCBBuildService|SWBBuildService' | cut -c1-160 || true
+            done ) &
+          probe=$!
+          trap 'pkill -P "$probe" || true; kill "$probe" || true' EXIT
           xcodebuild build-for-testing \
             -project src/DayByDay/DayByDay.xcodeproj \
             -scheme DayByDay \
@@ -535,6 +552,8 @@ jobs:
       # against this same device.
       - name: xcodebuild test — the app shell draws
         if: steps.scope.outputs.reached == 'yes'
+        # About 2 minutes; same reason as the limit on the build.
+        timeout-minutes: 10
         run: |
           set -eu
           xcodebuild test-without-building \
