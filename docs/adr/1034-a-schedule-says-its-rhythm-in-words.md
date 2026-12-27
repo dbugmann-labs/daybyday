@@ -4,6 +4,10 @@
   shows a rule to a person
 - Date: 2026-09-06
 - Deciders: Diego Bugmann
+- Amended: 2026-12-27 — `quiet-the-rhythm` (#445): a row still says its rhythm always, and a day screen
+  no longer draws it always. With the new rhythm switch off, which it is until a person turns it on, the
+  screen draws a row's words only where they are news. The paragraph on what a row says in § *Decision*
+  gains one that says so. The words, who composes them and what a row *is* are untouched.
 - Amended: 2026-09-14 — records that the form's rhythm preview and `Rhythm.inWords` went at
   `add-commitment-editing` (#148, merged as #188; B-036), which this file went on describing as
   live. The sentence in § *Decision*, the three-readers consequence and the `nil` consequence are
@@ -91,6 +95,15 @@ whose commitment is not on a weekly quota, the rhythm is still not a further thi
 words are read off the commitment the row already holds, so two such rows alike in commitment, date
 and record agree on the rhythm they say. A weekly quota's row says its words given its **standing**,
 and holds that standing, so two quota rows saying different counts are different rows.
+
+**What a day screen draws of those words is the screen's own answer, and by default it is only the
+news.** The argument above, that a rhythm is part of reading the day, did not survive living with it:
+on the owner's sample day six rows of ten said "Every day", on a screen where everything is due anyway.
+So since 2026-12-27 the screen draws a weekly quota's standing and where a shifted due day came from or
+went, draws nothing for any other row, and draws every row's words again while the rhythm switch in
+Settings is on. The alternative rejected above stays rejected: which rows go quiet is read off each row
+alone and never off the rows beside it. The commitments screen, the change sheet and a look-back say
+the rhythm whatever the switch says.
 
 **What the words leave out, and the two places they could have said something else, are each
 decided for a reason.** An every-N-days schedule does not say its start date because, on every
