@@ -108,8 +108,9 @@ No layout question (`grill.md`), so no wireframe. For a number and a total, whic
 
 ## Risks / Trade-offs
 
-- [Everything about the chart was measured on iOS 27.0 alone, and the project's target is 26.0] → no
-  26 runtime is installed here. The `phone:` line proves it on the phone the app is for.
+- [Everything about the chart was measured on iOS 27.0 alone, the app's minimum, and on no later one] →
+  the walk here runs on 27.0 too, and CI's `ui-smoke`, on 27.2, opens no look-back. W.6 is the only
+  check on a later iOS, and a failure there comes back to this design.
 - [Not measured: whether a scroll of a long record is smooth on a phone, since the card and its chart
   are evaluated at each step, and whether a change of span flashes] → W.6 judges both.
 - [Year says no date once it is scrolled back on a record longer than a year, and All says one month
