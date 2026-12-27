@@ -4,6 +4,14 @@
   2026-09-09, where that Story dissolved; this record is written by `chore/mark-the-offered-row`,
   which that grill named in its place
 - Date: 2026-09-09
+- Amended: 2026-12-27 — **many days' marks may stand side by side, in green, on two screens a person
+  opens to look.** The week screen (B-093) shows every commitment against one week, and a commitment's
+  page (B-094) shows a month calendar; both draw a kept day as a green dot. This record defended green
+  on the ground that no screen puts two days' marks next to each other, and said the next want of that
+  shape is judged against that paragraph. It was: the paragraph was put to the owner at the Feature
+  grill, with neutral marks recommended, and the owner chose green. What still holds is that nothing is
+  added up. The week screen says no total, percentage or run, and shows one week at a time, and neither
+  screen is the day screen.
 - Amended: 2026-10-13 — the week strip no longer fades a day for being early. The 2026-09-28
   amendment's fade on a strip day earlier than the reach is withdrawn with the reach itself: every
   strip day that holds a date takes a tap and full opacity, except the day being shown, which is

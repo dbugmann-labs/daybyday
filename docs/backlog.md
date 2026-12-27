@@ -70,90 +70,6 @@ shape it lacks, not the quota.
 
 ## Wants
 
-
-### B-041 — put a commitment in another group by dragging it there
-
-*Captured 2026-09-08, at the grill of `add-category-order` (#168). The wording is the grill's; the
-decision it records is the owner's, twice.*
-
-> "The drop into another group is the gesture § Settled 14 was chosen for, and the owner has not
-> changed their mind about it." — `add-commitment-category`'s `grill.md` § *Settled* 26
-
-- **Trigger** — reorganising the list after a few commitments have piled up under the wrong words,
-  with a thumb, on the phone.
-- **Touches** — `commitment`, and only the app shell. **The requirement already exists and is
-  tested**: *an offset a commitments screen is given is counted over the group a drop landed in and
-  not over the roster's own order* and its neighbours are shipped scenarios of the commitments
-  screen, reached at `CommitmentsScreen.move(_:toOffset:under:)`. Nothing is owed below the seam —
-  what is missing is a gesture that reaches them. This named *a commitment dropped among another
-  group's entries is put under that group's category* until 2026-09-12, when #216 dropped that
-  scenario as one the keeper above already asserts.
-- **Principle** — tested against *five percent of seven things*: **it loses.** The row's *Category*
-  action already refiles across groups in one tap, so this deepens something that works rather than
-  making a new thing possible. *An iPhone, in your hand* is the principle that argues for it — a
-  drag is what a thumb reaches for — and it is not enough on its own.
-
-  **Amended 2026-09-10**, after `rework-commitment-row-actions` (#192) shipped. **The one tap that
-  argument rests on is gone.** That Story withdrew the row's *Category* action, and with it
-  `CommitmentsScreen.put(_:under:)` and the requirement behind it; refiling across groups is now the
-  change sheet's category field, reached by swiping right on the row for the pencil, opening the
-  sheet, setting the word and saving. The verdict is left where it was on purpose — this entry is
-  not the place to re-decide it, and the next grooming pass is — but the margin it was decided by is
-  narrower than the line above reads, and a pass that quotes "already refiles in one tap" is quoting
-  something that stopped being true. `grill.md` § *Settled* 14 of #192 recorded that this was owed.
-- **Re-read 2026-09-15**, at the ninth pass, as the amendment above asked: **leave**, not drop. The
-  one-tap argument is gone, but the two Open lines below still price it at an evening per attempt
-  with no test, and the iOS 27 API may make it free. Re-decide when the SDK carries it.
-- **Re-read 2026-09-30**, at the twenty-second pass: the SDK carries it — this machine builds with
-  Xcode 27 and the iOS 27 SDK — but the project's deployment target is iOS 26, so using
-  `reorderable(collectionID:)` means raising the minimum to iOS 27 for one gesture. **Leave**; the
-  decision it now waits on is the deployment target, which is the owner's.
-- **Open** — is it buildable at all? Two things were measured rather than guessed at #147, and any
-  future attempt starts from them: **`.onMove` and `.dropDestination(for:)` cannot share a
-  `ForEach`** — instrumented, `.onMove` won every long press and `.dropDestination` never fired —
-  and **an abstract `UTType` was not what was missing**, the payload having been moved to an
-  exported type of the app's own with no change. Apple documents nothing either way.
-- **Open** — is it testable? **No, on this machine.** The Simulator has no GUI here and XCUITest's
-  synthetic touch never triggered `.dropDestination` in any configuration, so every attempt is a
-  round trip through the owner's phone. Two evenings went that way. Price the want with that in it.
-- **Open** — does iOS 27 make it free? `DynamicViewContent.reorderable(collectionID:)` is documented
-  as moving items *within and between sections*, which is exactly this want — but it is beta, it is
-  not in the SDK this project builds against, and its `sources` are item ids. Worth re-reading
-  before anyone hand-writes a gesture again.
-
-### B-066 — come back from Commitments to a day screen that is whole at once
-
-*Captured 2026-09-28. Sent to `chore/day-paging` (PR #362) at the twenty-second pass and returned
-to Wants the same day, 2026-09-30, unfixed, by the owner's choice.*
-
-> "When moving from commitmens back to the day screen, the heading (e.g. Monday) is loaded after
-> the rest, with a small delay - this is not so nice visually"
-
-- **Trigger** — leaving the Commitments screen for the day screen, when the rows are drawn and the
-  day title ("Monday") arrives a moment after them. A defect the owner saw on the phone, not a new
-  thing to do.
-- **Touches** — `day-screen`, and only the app shell. *A day screen says which day it is showing*
-  says what the title is and never when it is drawn, so no requirement is broken; how the title
-  lands during the return is shell work, a chore under ADR-1019 the way B-050 was. It sits beside
-  B-061, B-062 and B-064 as a defect in how the day screen is drawn rather than in what it says.
-- **Principle** — tested against *an iPhone, in your hand*: **passes.** The day title is how the
-  screen says which day a tick lands on, and a screen that settles in two steps reads as a screen
-  still loading, on a return made several times a day.
-- **Open** — is it every return from Commitments, or only some — after a change was saved there,
-  on the first return after launch, only when the day shown is not today?
-- **Open** — does the same late title show on returning from a look back or any other pushed
-  screen, or only from Commitments? That decides whether the chore is about one transition or all
-  of them.
-- **Open** — can it be shown in the Simulator? A delay this short may only be visible on the phone,
-  which would make it a `phone:` step.
-- **Measured 2026-09-30**, on the simulator at `chore/day-paging`, by recording the return and reading
-  the frames: the rows and date row draw first and the weekday title about 0.4 s later. Not caused by
-  `returnedTo` or the `commitmentsScreen = nil` in `onChange(of: showingCommitments)` — both disabled,
-  the lag stayed — and `.toolbarTitleDisplayMode(.large)` does not help. **`.inlineLarge` removes it**
-  and moves the title up beside the toolbar buttons on every day screen; the owner chose to keep the
-  large title and leave the lag rather than take a layout nobody chose. The next attempt starts from
-  a cause, not a workaround.
-
 ### B-072 — read dates and weekdays in my phone's language
 *Captured 2026-09-29.*
 
@@ -178,23 +94,8 @@ to Wants the same day, 2026-09-30, unfixed, by the owner's choice.*
   step of translating the app?
 - **Open** — ADR-1022 argued against this for reasons it names; the grill should read them before
   reversing it, not after.
-
-### B-086 — read back why I declined the days I declined
-*Captured 2026-10-16, from the grill of `count-declined-days` (#403). The wording is the grill's;
-the owner chose it as a want when settling that Story to count only.*
-
-> "A list of declined days with their reasons becomes a new want in the backlog." — the option the
-> owner took at #403's grill, Q3
-
-- **Trigger** — on a look-back, seeing "3 declined" on a month and wanting to know why: today a
-  decline's reason is said only on its day screen row, so reading it back means paging to each day.
-- **Touches** — `look-back`. It would be a list of declined days, each with its reason, alongside
-  the count #403 adds; the note look-back's list of dated notes, newest first, is the nearest shape.
-- **Principle** — tested against *five percent of seven things*: **passes, but late.** It deepens a
-  record that #403 already makes visible rather than making a new one possible; it is worth having
-  once the count has been lived with.
-- **Open** — every declined day, or only those with a reason? A long reason: whole, or clipped as
-  the row clips it? On every kind's page, or a page of its own?
+- **Re-read 2026-12-27** — the owner marked it Later, as the first step of a full translation rather than
+  on its own.
 
 ## Decided
 
@@ -202,6 +103,51 @@ One line per entry that has left, newest first. This is the dedup index: `/atlas
 before writing a new entry, so a want that was dropped once is not re-argued from scratch three
 months later.
 
+- 2026-12-27 — read how my weight moved on its own graph (B-088) → Story #449 `fit-the-number-graph` under
+  `FEAT: look-back` (#271). The axis fits the values in view; a range a person picks from, as the
+  day screen already tells it (`day-screen`, a short range), keeps its full axis.
+- 2026-12-27 — read a day without every row repeating its rhythm (B-089) → Story #445 `quiet-the-rhythm`
+  under `FEAT: day-screen` (#27). A row keeps the words that tell something, a quota's standing and where a
+  shift came from or went. The owner's condition: "it should in my opinion be configurable, so it can be
+  turned on if I want it added again." So the quiet row is the default and a switch in Settings brings the
+  rhythm back.
+- 2026-12-27 — have a finished group out of my way (B-090) → Story #453 `fold-a-finished-group` under #27.
+  Finished means nothing in it is left to do: kept, declined, moved to another day, and a quota already
+  met all count. It folds at the next opening, never while ticking.
+- 2026-12-27 — open a commitment's page from its row on the day (B-091) → Story #452
+  `open-a-page-from-its-row` under #27, with a Change button on the page.
+- 2026-12-27 — keep a slipped day on the day I get to it (B-092) → Stories #446 `wait-for-an-interval-day`
+  and #447 `wait-for-a-monthly-day` under `FEAT: commitment` (#26). **Reverses** the eighth pass, which on
+  2026-09-14 took no late row. Weekday sets and quotas do not wait. `CONTEXT.md` § *Waiting day*.
+- 2026-12-27 — see how a whole week went on one screen (B-093) → `FEAT: week` (#444) under `EPIC: Looking
+  back` (#269), Stories #454 `add-week-screen` and #455 `open-a-day-from-the-week`. Kept days are green, the
+  owner's choice over neutral marks with ADR-1045's warning in front of them. `CONTEXT.md` § *Week screen*.
+- 2026-12-27 — see which days I kept a commitment, and why I declined the others (B-094, with B-086) →
+  Stories #450 `add-month-calendar` and #451 `read-a-day-in-the-calendar` under #271. Green too.
+- 2026-12-27 — reach the week and my lists with a thumb (B-095) → Story #448 `move-to-tabs` under #27. It
+  comes **before** the week screen, the other way round from the want: the tabs start as Day and Lists, and
+  Week joins them, so the week never needs an icon that is then taken away.
+- 2026-12-27 — keep my meals, and the ones I picked for the next days, in the app (B-096) → `FEAT: meal`
+  (#443) under a new `EPIC: Meals` (#442), Stories #456 to #459. Thinner than the drawing of 2026-10-18: a
+  name and a link, no ingredients and no steps. Put in order by hand, which the owner chose over A to Z, so
+  the want's line saying otherwise is withdrawn. `CONTEXT.md` § *Meal*.
+- 2026-12-27 — see more of my day once I scroll (B-097), and come back from Commitments to a day screen that
+  is whole at once (B-066) → `chore/shrink-the-head`, after #448, since the tabs take the icons out of the
+  head. B-066's late title should go with the system title; confirm it on a recording of the return.
+- 2026-12-27 — put a commitment in another group by dragging it there (B-041) → `chore/drag-between-groups`,
+  after `chore/raise-minimum-to-ios-27` (PR #441). The owner said yes to iOS 27 on 2026-12-27. The drag
+  itself cannot be tried in the simulator, so it ends on the phone.
+- 2026-12-27 — read back why I declined the days I declined (B-086) → **merged into B-094**, where a tap
+  on a declined day says its reason.
+- 2026-12-27 — write a few words on a day I kept (B-098) → **dropped** by the owner on the proposal it was
+  made in: "not needed, did not have the urge to full something in like that even once since I am using
+  the App."
+- 2026-12-27 — log without opening the app, from Shortcuts, Siri or the Action button (B-099) →
+  **dropped** by the owner on the proposal it was made in, no reason given.
+- 2026-12-27 — see and tick today on the Home Screen, a widget (B-100) → **dropped** by the owner on the
+  proposal it was made in, no reason given.
+- 2026-12-27 — have Apple Health propose a weight or a run (B-101) → **dropped** by the owner on the
+  proposal it was made in, no reason given.
 - 2026-10-23 — keep a slipped day in the week after it (B-087) → Story #433
   `shift-a-day-across-weeks` under `FEAT: commitment` (#26), reopened with Epic #1. Captured and
   groomed in one session from a Friday-only "public pool" the owner could not shift to the next
@@ -1661,3 +1607,17 @@ found nothing.
     grill settled. No G1, and presented at G2 by the conductor without `/to-tickets`, one Story under
     an existing Feature as B-081 to B-085 were.
   - **Not re-judged** — B-041, B-066, B-072, B-086; a targeted pass holds one entry.
+- 2026-12-27 — pass over 14 wants, the thirty-fifth, on `chore/backlog` (PR #440), `origin/main` at 4f13fb1.
+  It carried more than one cluster by the owner's decision: they answered a proposal of 17 cards made on
+  2026-12-24, and the choices were captured (B-088 to B-101) and groomed in one session.
+  - **Sweep** — no silence that the proposal had not already named. No issue was open.
+  - **Grill** — four fact agents, four questions in one round. Green marks and meals sorted by hand were
+    taken against the recommendation; folding when nothing is left to do, and two Stories at a time, with it.
+  - **Promoted** — 15 Stories, #445 to #459, G1 and G2 on 2026-12-27. New: `EPIC: Meals` (#442), `FEAT: meal`
+    (#443), `FEAT: week` (#444). Reopened: #1, #26, #27, #269, #271. `/to-tickets` was not typed.
+  - **Order** — two tracks. #445 → #446 → #447 → #448 → #452 → #453 all touch `day-screen`; #449 → #450 → #451
+    touch `look-back`; #454 → #455 and #456 → #459 wait for #448. If #455 turns out to change `day-screen`,
+    its grill adds an edge on whichever of #452 and #453 is open.
+  - **Three chores** — iOS 27, the drag between groups, the head that shrinks.
+  - **Dropped** — B-098 to B-101. **Not taken** — B-072, which the owner put off until the whole app is
+    translated.

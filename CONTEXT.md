@@ -729,6 +729,15 @@ is never keeping, and it is still at most one per commitment per day.
 results. A tick is of a *due* commitment: a day on which the commitment is not due takes no
 tick. The past is writable: a day other than today can be ticked.
 
+**Waiting day** — a **due** day of an every-N-days or a day-of-the-month commitment that went by with
+nothing recorded and has not been answered yet. Its **row** stands on today and says since when, until
+the day is kept, **declined**, or the commitment's next due day comes; a commitment has at most one.
+Keeping it from that row records it on today, which makes it a **shift** to today and a record in one
+act. A weekday set and a **weekly quota** never wait: their next chance is days away at most. It is not
+a **one-off**, which follows today for good because it has no next due day. Agreed 2026-12-27 at the
+Feature grill of B-092, reversing the eighth grooming pass, which had declined a late row while a
+restart was the way to put a slipped day right.
+
 **Declined** — a **due** day a person chose not to keep, and said so: a record of its own, with an
 optional short reason typed beside it. A declined day is still owed and still not **kept** — it is
 what happened, not a day taken out of the rhythm — but it reads apart from a day nobody recorded,
@@ -2223,6 +2232,19 @@ the present ideas, every one the store holds whether or not it is seen, and is r
 **present-idea place** cannot be read, as for the other five; a **restore** puts them back and counts
 them, given and not given together, and a copy made before copies held them restores as holding none.
 
+**Meal** — something a person cooks: a name and, if they add one, a link to where the recipe is. It
+belongs to no day and is neither a **record** nor a **commitment**: the app never asks when it is
+cooked and keeps no date for it. It holds no ingredients and no steps. It stands on the **Meals screen**
+and nowhere else, can be changed and deleted, and is put in order by hand. Agreed 2026-12-27 at the
+Feature grill of B-096, thinner than the one drawn on 2026-10-18; the capability is `meal`.
+
+**Selected** — of a **meal**: moved to the top of the Meals screen because a person means to buy for it
+and cook it in the next days. Selecting is one act and taking it back is another; neither keeps a date.
+Agreed 2026-10-18, confirmed 2026-12-27.
+
+**Meals screen** — the screen listing the **meals** in two groups, the **selected** ones first, each in
+the order the person put them. Agreed 2026-12-27 at the Feature grill of B-096.
+
 **Happening store** — the store that keeps the **happenings**: each one's identity and name, in the
 order they were made, and nothing another store holds. It is the fifth store, at a place of its own,
 and it is in no **copy** until `carry-happenings-in-a-copy` (#380). Agreed 2026-10-02 while writing
@@ -2678,6 +2700,13 @@ holding each day, so it steps where a target changed: the step is the target, no
 one target is a **stretch** of the rule, and a rule with no step is one stretch. Called a rule because a
 **line** on the look-back is a row of text. Agreed 2026-09-23 at the grill of
 `look-back-at-a-total` (#275).
+
+**Week screen** — every **commitment** against the seven days of one **week**, Monday to Sunday, each
+day kept, missed, declined or not due. It is paged a week at a time and shows no more than one, and a
+day on it is a way to that day. A screen for looking: it enters nothing, and says no total, percentage
+or run. It differs from a **look-back**, which is one commitment over everything, and from the **week
+strip**, which marks no day kept or missed. Agreed 2026-12-27 at the Feature grill of B-093; the
+capability is `week`.
 
 **Era** — one commitment's span of being kept on one rhythm: from the day it is kept from through
 the day it was kept until, or through today while it is still kept. A **rhythm change** ends
