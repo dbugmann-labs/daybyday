@@ -79,6 +79,7 @@ public final class DayScreen {
     private let happeningPlace: URL
     private let calendar: BirthdayCalendar?
     private let birthdaySwitch: BirthdaySwitch?
+    private let rhythmSwitch: RhythmSwitch?
     private var today: CalendarDate
     private var shownDay: CalendarDate
     private var recordStore: RecordStore?
@@ -166,6 +167,8 @@ public final class DayScreen {
     /// `readingBirthdaysFrom` and `whileOn` are `nil` by default for the same reason — every
     /// existing call site draws no Birthdays group and asks no calendar, `design.md` § *One
     /// state, the calendar first*: birthdays are off wherever either is missing.
+    /// `sayingRhythmsWhileOn` is `nil` by default too, and a screen handed none answers as one
+    /// whose rhythm switch is off.
     public init(
         startingFrom dayOne: [Commitment],
         asOf today: CalendarDate,
@@ -176,6 +179,7 @@ public final class DayScreen {
         keepingHappeningsAt happeningPlace: URL? = nil,
         readingBirthdaysFrom calendar: BirthdayCalendar? = nil,
         whileOn birthdaySwitch: BirthdaySwitch? = nil,
+        sayingRhythmsWhileOn rhythmSwitch: RhythmSwitch? = nil,
         copyingTo copyPlace: CopyPlace? = nil
     ) {
         self.commitments = dayOne
@@ -188,6 +192,7 @@ public final class DayScreen {
         self.happeningPlace = happeningPlace ?? Self.happeningPlace(besideRecordAt: recordPlace)
         self.calendar = calendar
         self.birthdaySwitch = birthdaySwitch
+        self.rhythmSwitch = rhythmSwitch
         self.copyPlace = copyPlace
 
         let read = Self.readRecordAndRoster(
@@ -1088,6 +1093,13 @@ public final class DayScreen {
     /// days as are left in it. Changes nothing the screen holds.
     public func mark(on row: DayView.Row) -> String? {
         row.hasNoSlack(on: today) ? "Needed today" : nil
+    }
+
+    /// What this screen says in `row`'s rhythm's place: the row's own words where its rhythm
+    /// switch is on or the words are news, and `nil` otherwise — a screen handed no switch
+    /// included. The switch is read here, at the ask, and never when a day view is formed.
+    public func wordsInRhythmsPlace(of row: DayView.Row) -> String? {
+        rhythmSwitch?.isOn == true || row.saysNews ? row.rhythmInWords : nil
     }
 
     /// Makes the tick `row` offers, or takes it back where `row` says its commitment is kept, and

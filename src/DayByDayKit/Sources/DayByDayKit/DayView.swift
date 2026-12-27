@@ -161,6 +161,10 @@ public struct DayView: Hashable, Sendable {
 
         public var name: String { commitment.name }
 
+        /// Whether this row's words tell something a rhythm does not: a weekly quota's standing,
+        /// or where a shifted due day came from or went.
+        var saysNews: Bool { weekStanding != nil || shift != nil }
+
         /// The rhythm this row's commitment runs on, in words — given this row's standing and
         /// what its week owes on a weekly quota, and plainly otherwise. See
         /// `docs/adr/1034-a-schedule-says-its-rhythm-in-words.md`.

@@ -6,37 +6,37 @@ scenario, one acceptance test named identically to it, one red-green cycle.
 
 ## 1. Before a line is written
 
-- [ ] 1.1 From the repo root, `pnpm run check:scenarios` names this change's uncovered scenarios; they
+- [x] 1.1 From the repo root, `pnpm run check:scenarios` names this change's uncovered scenarios; they
   are exactly the thirteen titles boxed in § 3. Any other uncovered title is a stop.
-- [ ] 1.2 The tests of 3.1–3.7 go in a new `DayScreenRhythmTests.swift` and those of 3.8–3.13 in a new
+- [x] 1.2 The tests of 3.1–3.7 go in a new `DayScreenRhythmTests.swift` and those of 3.8–3.13 in a new
   `RhythmSwitchTests.swift`, both under `src/DayByDayKit/Tests/DayByDayKitTests/`; every place a test
   opens, the switch's included, is a fresh temporary one, never a default.
 
 ## 2. The seam
 
-- [ ] 2.1 `RhythmSwitch`, `DayScreen.wordsInRhythmsPlace(of:)`, the day screen's new argument and
+- [x] 2.1 `RhythmSwitch`, `DayScreen.wordsInRhythmsPlace(of:)`, the day screen's new argument and
   `Row.saysNews` exist with the signatures in `design.md` § *The seam*, and 3.1 is red before any of
   them does more than compile
-- [ ] 2.2 `rhythmInWords`, `mark(on:)` and what makes two rows equal are untouched; the switch is read at
+- [x] 2.2 `rhythmInWords`, `mark(on:)` and what makes two rows equal are untouched; the switch is read at
   the ask and never when a day view is formed
-- [ ] 2.3 The form on disk is `design.md` § *A switch of its own, in the birthday switch's shape*, and
+- [x] 2.3 The form on disk is `design.md` § *A switch of its own, in the birthday switch's shape*, and
   opening a switch writes nothing
 
 ## 3. The thirteen new scenarios — one test each
 
-- [ ] 3.1 a row on a weekday set, an interval or a day of the month says nothing in the rhythm's place while the rhythm switch is off — catches hiding "Every day" alone
-- [ ] 3.2 a weekly-quota row says its standing in the rhythm's place while the rhythm switch is off, met or not and on any day — catches a met quota, or a day other than today, going quiet
-- [ ] 3.3 a shifted row says where its due day came from or went in the rhythm's place while the rhythm switch is off — catches a shift read as a plain rhythm
-- [ ] 3.4 a row that is kept, declined or on a day not yet arrived says nothing in the rhythm's place while the rhythm switch is off — catches quiet decided by what the row offers
-- [ ] 3.5 a total row's entry says its sum of its target whether the rhythm switch is off or on — catches the sum hidden with the rhythm
-- [ ] 3.6 every row says its own words in the rhythm's place while the rhythm switch is on — catches a second wording, or a shift overwritten by its rhythm
-- [ ] 3.7 a rhythm switch turned on or off is followed at once, and changes nothing else a day screen holds — catches the switch read at forming, or stored in the row
-- [ ] 3.8 a rhythm switch opened where nothing has been kept is off — catches a switch on by default, or one sharing the birthday switch's file
-- [ ] 3.9 a rhythm switch opened again is on or off as it was left — catches a switch held only in memory
-- [ ] 3.10 a rhythm switch opened where what is kept cannot be read is off, and leaves it as it was — catches a later form read as on, or cleaned up at opening
-- [ ] 3.11 a rhythm switch turned the way it already is changes nothing at its place — catches a write on every turn
-- [ ] 3.12 a rhythm switch whose place cannot be written is still turned for as long as it is open — catches a failed write turning it back
-- [ ] 3.13 a restore confirmed leaves the rhythm switch as it was before the restore — catches the switch carried in a copy
+- [x] 3.1 a row on a weekday set, an interval or a day of the month says nothing in the rhythm's place while the rhythm switch is off — catches hiding "Every day" alone
+- [x] 3.2 a weekly-quota row says its standing in the rhythm's place while the rhythm switch is off, met or not and on any day — catches a met quota, or a day other than today, going quiet
+- [x] 3.3 a shifted row says where its due day came from or went in the rhythm's place while the rhythm switch is off — catches a shift read as a plain rhythm
+- [x] 3.4 a row that is kept, declined or on a day not yet arrived says nothing in the rhythm's place while the rhythm switch is off — catches quiet decided by what the row offers
+- [x] 3.5 a total row's entry says its sum of its target whether the rhythm switch is off or on — catches the sum hidden with the rhythm
+- [x] 3.6 every row says its own words in the rhythm's place while the rhythm switch is on — catches a second wording, or a shift overwritten by its rhythm
+- [x] 3.7 a rhythm switch turned on or off is followed at once, and changes nothing else a day screen holds — catches the switch read at forming, or stored in the row
+- [x] 3.8 a rhythm switch opened where nothing has been kept is off — catches a switch on by default, or one sharing the birthday switch's file
+- [x] 3.9 a rhythm switch opened again is on or off as it was left — catches a switch held only in memory
+- [x] 3.10 a rhythm switch opened where what is kept cannot be read is off, and leaves it as it was — catches a later form read as on, or cleaned up at opening
+- [x] 3.11 a rhythm switch turned the way it already is changes nothing at its place — catches a write on every turn
+- [x] 3.12 a rhythm switch whose place cannot be written is still turned for as long as it is open — catches a failed write turning it back
+- [x] 3.13 a restore confirmed leaves the rhythm switch as it was before the restore — catches the switch carried in a copy
 
 ## 4. The shell
 
