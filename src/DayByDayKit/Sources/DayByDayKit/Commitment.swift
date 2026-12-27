@@ -136,6 +136,14 @@ public struct Commitment: Sendable {
         self.keepings = keepings
     }
 
+    /// This era with the shift a keeping makes of `day`'s due day onto `today`, standing beside
+    /// every shift it carries. ADR-1070.
+    func keeping(_ day: CalendarDate, on today: CalendarDate) -> Commitment {
+        var shifts = self.shifts
+        shifts[day] = today
+        return Commitment(self, shifts: shifts, keepings: keepings.union([day]))
+    }
+
     /// Whether a shift took a due day of this era's commitment from `date`, a day it is kept from.
     func tookDueDay(from date: CalendarDate) -> Bool {
         keptFrom.days(until: date) >= 0 && shifts[date] != nil

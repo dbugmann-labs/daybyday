@@ -130,6 +130,13 @@ public struct DayView: Hashable, Sendable {
 
         let shift: Shift?
 
+        /// The day a waiting row waits since, or `nil` on every other row. Its commitment already
+        /// carries the shift keeping it would make, so what it offers is offered as of its date.
+        let waitsSince: CalendarDate?
+
+        /// Whether this row waits for a due day that went by with nothing recorded.
+        public var isWaiting: Bool { waitsSince != nil }
+
         /// Whether a shift took this row's commitment's due day from this row's date: the row
         /// offers nothing at all.
         private var tookItsDueDay: Bool {
@@ -169,6 +176,9 @@ public struct DayView: Hashable, Sendable {
         /// what its week owes on a weekly quota, and plainly otherwise. See
         /// `docs/adr/1034-a-schedule-says-its-rhythm-in-words.md`.
         public var rhythmInWords: String {
+            if let waitsSince {
+                return "since \(DayTitle.shiftedDayInWords(waitsSince))"
+            }
             switch shift {
             case .cameFrom(let day):
                 return "from \(DayTitle.shiftedDayInWords(day))"
@@ -512,10 +522,11 @@ public struct DayView: Hashable, Sendable {
     /// give; nothing outside the package needs a day view read this way.
     init(
         of groups: [Roster.Group], on date: CalendarDate, in history: History, roster: Roster?,
-        birthdayGroup: BirthdayGroup? = nil
+        birthdayGroup: BirthdayGroup? = nil, waiting: [Commitment.Identity: CalendarDate] = [:]
     ) {
         self.date = date
-        self.groups = Self.makeGroups(from: groups, on: date, in: history, roster: roster)
+        self.groups = Self.makeGroups(
+            from: groups, on: date, in: history, roster: roster, waiting: waiting)
         self.oneOffGroup = nil
         self.birthdayGroup = birthdayGroup
     }
@@ -539,10 +550,11 @@ public struct DayView: Hashable, Sendable {
     init(
         of groups: [Roster.Group], oneOffs: OneOffs, asOf today: CalendarDate,
         on date: CalendarDate, in history: History, roster: Roster?,
-        birthdayGroup: BirthdayGroup? = nil
+        birthdayGroup: BirthdayGroup? = nil, waiting: [Commitment.Identity: CalendarDate] = [:]
     ) {
         self.date = date
-        self.groups = Self.makeGroups(from: groups, on: date, in: history, roster: roster)
+        self.groups = Self.makeGroups(
+            from: groups, on: date, in: history, roster: roster, waiting: waiting)
 
         let standing = oneOffs.standing(on: date, asOf: today)
         self.oneOffGroup = OneOffGroup(
@@ -558,10 +570,15 @@ public struct DayView: Hashable, Sendable {
     /// commitment not due and, with it, a group left holding none. A weekly-quota row's standing
     /// is read off `WeekQuota`, against `commitment`'s whole chain where `roster` holds one.
     private static func makeGroups(
-        from groups: [Roster.Group], on date: CalendarDate, in history: History, roster: Roster?
+        from groups: [Roster.Group], on date: CalendarDate, in history: History, roster: Roster?,
+        waiting: [Commitment.Identity: CalendarDate]
     ) -> [Group] {
         groups.compactMap { group in
             let rows = group.commitments
+                .map { commitment in
+                    waiting[commitment.identity].map { commitment.keeping($0, on: date) }
+                        ?? commitment
+                }
                 .filter { $0.isDue(on: date) || $0.tookDueDay(from: date) }
                 .map { commitment -> Row in
                     let weekStanding: Row.WeekStanding?
@@ -602,7 +619,8 @@ public struct DayView: Hashable, Sendable {
                         usualAmounts: (roster?.usualAmounts(of: commitment) ?? []).map {
                             UsualAmount(amount: "\($0.amount)", name: $0.name)
                         },
-                        weekStanding: weekStanding, shift: shift)
+                        weekStanding: weekStanding, shift: shift,
+                        waitsSince: waiting[commitment.identity])
                 }
             guard !rows.isEmpty else {
                 return nil

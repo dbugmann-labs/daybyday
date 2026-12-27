@@ -20,16 +20,16 @@ which `pnpm run check:scenarios` checks — watch it fail, make it pass, then th
 
 ## 3. `day-screen` — which days wait, and what the row says
 
-- [ ] 3.1 an every-N-days due day that went by with nothing recorded waits on the today, in its commitment's own place — catches the row put last, or held by every page
-- [ ] 3.2 a due day waits until the day before its commitment's next due day, and is let go on it — catches a second row on the next due day's own page
-- [ ] 3.3 a due day holding any record does not wait, a decline and a total short of its target included — catches "nothing recorded" read as "not kept"
-- [ ] 3.4 a due day does not wait while something of its commitment stands after it — catches the due day before a shifted one brought back
-- [ ] 3.5 nothing waits while days away cover the today, and the count begun again after them is waited for from there — catches the count read from the era and not through days away
-- [ ] 3.6 a commitment on any other schedule, one due every day and one stopped have no day waiting — catches a row waiting on a stopped commitment, or on a day of the month
-- [ ] 3.7 a day a shift put a due day on waits as any other due day does — catches only days the schedule names are looked at
-- [ ] 3.8 a day screen that cannot read its record draws no waiting row — catches an unread record taken for an empty one
-- [ ] 3.9 a waiting row says the day it waits since in place of its rhythm, by weekday and date — catches the weekday said without its date
-- [ ] 3.10 a waiting row says the day it waits since in the rhythm's place while the rhythm switch is off, and while it is on — catches words the quiet screen leaves out
+- [x] 3.1 an every-N-days due day that went by with nothing recorded waits on the today, in its commitment's own place — catches the row put last, or held by every page
+- [x] 3.2 a due day waits until the day before its commitment's next due day, and is let go on it — catches a second row on the next due day's own page
+- [x] 3.3 a due day holding any record does not wait, a decline and a total short of its target included — catches "nothing recorded" read as "not kept"
+- [x] 3.4 a due day does not wait while something of its commitment stands after it — catches the due day before a shifted one brought back
+- [x] 3.5 nothing waits while days away cover the today, and the count begun again after them is waited for from there — catches the count read from the era and not through days away
+- [x] 3.6 a commitment on any other schedule, one due every day and one stopped have no day waiting — catches a row waiting on a stopped commitment, or on a day of the month
+- [x] 3.7 a day a shift put a due day on waits as any other due day does — catches only days the schedule names are looked at
+- [x] 3.8 a day screen that cannot read its record draws no waiting row — catches an unread record taken for an empty one
+- [x] 3.9 a waiting row says the day it waits since in place of its rhythm, by weekday and date — catches the weekday said without its date
+- [x] 3.10 a waiting row says the day it waits since in the rhythm's place while the rhythm switch is off, and while it is on — catches words the quiet screen leaves out
 - [ ] 3.11 a waiting row carries the mark Waiting until it is kept — catches one mark answered for every row that waits or owes
 - [ ] 3.12 a waiting row is a different row from the one its due day makes once shifted to the today — catches `waitsSince` left out of what makes two rows equal
 

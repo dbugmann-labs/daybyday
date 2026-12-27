@@ -230,7 +230,7 @@ public final class DayScreen {
         self.dayView = Self.formDayView(
             of: read.roster.groups(on: today, recordedIn: read.recordStore?.history), roster: read.roster,
             oneOffs: read.oneOffStore, asOf: today, on: today,
-            in: read.recordStore?.history ?? History(),
+            in: read.recordStore?.history,
             birthdayGroup: Self.birthdayGroup(
                 on: today, from: reading, calendar: calendar, ticks: openedBirthdays.store?.ticks)
         ).withHappenings(openedHappenings.store?.happenings ?? Happenings())
@@ -428,17 +428,23 @@ public final class DayScreen {
     /// compile clean and silently drop the group instead of failing to build.
     private static func formDayView(
         of groups: [Roster.Group], roster: Roster, oneOffs oneOffStore: OneOffStore?,
-        asOf today: CalendarDate, on date: CalendarDate, in history: History,
+        asOf today: CalendarDate, on date: CalendarDate, in history: History?,
         birthdayGroup: DayView.BirthdayGroup?
     ) -> DayView {
+        // Only the today holds a waiting row, and only a record that was read says that
+        // nothing was recorded.
+        let waiting =
+            date == today ? history.map { roster.waitingDays(on: today, recordedIn: $0) } ?? [:] : [:]
+        let history = history ?? History()
         guard let oneOffStore else {
             return DayView(
-                of: groups, on: date, in: history, roster: roster, birthdayGroup: birthdayGroup
+                of: groups, on: date, in: history, roster: roster, birthdayGroup: birthdayGroup,
+                waiting: waiting
             ).withDaysAway(of: roster)
         }
         return DayView(
             of: groups, oneOffs: oneOffStore.oneOffs, asOf: today, on: date, in: history,
-            roster: roster, birthdayGroup: birthdayGroup
+            roster: roster, birthdayGroup: birthdayGroup, waiting: waiting
         ).withDaysAway(of: roster)
     }
 
@@ -1584,7 +1590,7 @@ public final class DayScreen {
         Self.formDayView(
             of: roster.groups(on: day, recordedIn: recordStore?.history), roster: roster,
             oneOffs: oneOffStore, asOf: today, on: day,
-            in: recordStore?.history ?? History(),
+            in: recordStore?.history,
             birthdayGroup: birthdayGroup(on: day)
         ).withHappenings(heldHappenings)
     }
@@ -1838,7 +1844,7 @@ public final class DayScreen {
 
         self.dayView = Self.formDayView(
             of: read.roster.groups(on: shownDay, recordedIn: read.recordStore?.history), roster: read.roster,
-            oneOffs: read.oneOffStore, asOf: self.today, on: shownDay, in: read.recordStore?.history ?? History(),
+            oneOffs: read.oneOffStore, asOf: self.today, on: shownDay, in: read.recordStore?.history,
             birthdayGroup: birthdayGroup(on: shownDay)
         ).withHappenings(heldHappenings)
     }
@@ -1904,7 +1910,7 @@ public final class DayScreen {
             self.birthdayTicksState = openedBirthdays.state
             refreshBirthdays(for: shownDay)
             self.dayView = Self.formDayView(
-                of: [], roster: Roster(), oneOffs: nil, asOf: today, on: shownDay, in: History(),
+                of: [], roster: Roster(), oneOffs: nil, asOf: today, on: shownDay, in: nil,
                 birthdayGroup: birthdayGroup(on: shownDay))
             return
         }
@@ -1930,7 +1936,7 @@ public final class DayScreen {
             refreshBirthdays(for: shownDay)
             self.dayView = Self.formDayView(
                 of: readOnly.roster.groups(on: shownDay, recordedIn: nil), roster: readOnly.roster,
-                oneOffs: openedOneOffs.store, asOf: today, on: shownDay, in: History(),
+                oneOffs: openedOneOffs.store, asOf: today, on: shownDay, in: nil,
                 birthdayGroup: birthdayGroup(on: shownDay))
             return
         }
@@ -1956,7 +1962,7 @@ public final class DayScreen {
         self.dayView = Self.formDayView(
             of: openedRoster.roster.groups(on: shownDay, recordedIn: recordStore?.history),
             roster: openedRoster.roster, oneOffs: openedOneOffs.store, asOf: today, on: shownDay,
-            in: recordStore?.history ?? History(),
+            in: recordStore?.history,
             birthdayGroup: birthdayGroup(on: shownDay))
     }
 
@@ -2038,7 +2044,7 @@ public final class DayScreen {
         refreshBirthdays(for: shownDay)
         self.dayView = Self.formDayView(
             of: openedRoster.roster.groups(on: shownDay, recordedIn: recordStore?.history),
-            roster: openedRoster.roster, oneOffs: oneOffStore, asOf: today, on: shownDay, in: recordStore?.history ?? History(),
+            roster: openedRoster.roster, oneOffs: oneOffStore, asOf: today, on: shownDay, in: recordStore?.history,
             birthdayGroup: birthdayGroup(on: shownDay))
     }
 }
