@@ -288,11 +288,10 @@ struct CommitmentsView: View {
             }
         }
         // A `Section` per group, not one flat list: the category is the section's own
-        // header, and the group with none draws no header. Each section's `ForEach` carries
-        // one `.onMove`, over an offset already counted inside that section's own entries —
-        // `design.md` § *The shell rides this Story*. It passes that offset straight through
-        // to `screen.move` beside the section's own `group.category`: nothing here adds,
-        // subtracts, counts rows or asks where a finger is.
+        // header, and the group with none draws no header. Each section's `ForEach` is one
+        // collection of the list's reorder container, named by its category, so a drag can
+        // carry a row from one group into another; `move(_:)` below hands the drop to the
+        // screen.
         //
         // `.sectionActions` draws two icon buttons below a categorised section's content, the
         // one documented per-section action surface — `design.md` § *The shell rides this
@@ -315,13 +314,11 @@ struct CommitmentsView: View {
         // tap can reach a refusal; nothing here counts rows or asks where a finger is.
         ForEach(Array(screen.keptGroups.enumerated()), id: \.element.category) { groupIndex, group in
             Section {
-                // Keyed on the commitment's own value, not its position — as the flat list
-                // was before this Story's group move started carrying whole blocks through
-                // this `ForEach`. `.onMove` still takes its offsets from the underlying
-                // `group.commitments`, whatever the `id:` is keyed on. Redrawing a row whose
+                // Keyed on the commitment's identity, not its position — the same id the
+                // reorder container names in a drop. Redrawing a row whose
                 // commitment changed in value but not in identity — `tasks.md` § 14.4 — does
                 // not turn on this key: see the sheet states read at the top of `CommitmentsView.body`.
-                ForEach(group.commitments, id: \.self) { commitment in
+                ForEach(group.commitments, id: \.identity) { commitment in
                     // `LookBackView(screen:commitment:)` is cheap to construct — two
                     // references — so building it here, in the trailing closure this
                     // initializer resolves to, costs nothing on every redraw of every row on
@@ -363,10 +360,7 @@ struct CommitmentsView: View {
                         .accessibilityLabel("Delete")
                     }
                 }
-                .onMove { source, offset in
-                    guard let rowIndex = source.first else { return }
-                    screen.move(group.commitments[rowIndex], toOffset: offset, under: group.category)
-                }
+                .reorderable(collectionID: group.category)
             } header: {
                 if let category = group.category {
                     // Same insets as the day screen's category heading, for the same reason
@@ -426,6 +420,24 @@ struct CommitmentsView: View {
                 }
             }
         }
+    }
+
+    /// Hands a drop to the screen in its own terms: the commitment, the group it landed in, and
+    /// the offset counted over that group's entries as they stand before the move.
+    private func move(_ difference: ReorderDifference<Commitment.Identity, String?>) {
+        let category = difference.destination.collectionID
+        guard let identity = difference.sources.first,
+            let commitment = screen.kept.first(where: { $0.identity == identity }),
+            let group = screen.keptGroups.first(where: { $0.category == category })
+        else { return }
+
+        let offset: Int? =
+            switch difference.destination.position {
+            case .before(let next): group.commitments.firstIndex { $0.identity == next }
+            case .end: group.commitments.count
+            }
+        guard let offset else { return }
+        screen.move(commitment, toOffset: offset, under: category)
     }
 
     @ViewBuilder private var stoppedSection: some View {
@@ -640,6 +652,9 @@ struct CommitmentsView: View {
     private var list: some View {
         List {
             rows
+        }
+        .reorderContainer(for: Commitment.self, itemID: \.identity, in: String?.self) { difference in
+            move(difference)
         }
         // Apple documents `.default` and `.compact` but publishes no point value for either.
         // Measured directly on device (iPhone 17 simulator, iOS 26.5, this SDK): the platform
