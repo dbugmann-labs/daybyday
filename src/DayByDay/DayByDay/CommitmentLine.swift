@@ -28,7 +28,7 @@ import SwiftUI
 /// nothing here composes them. The symbol is a build-time value, `design.md` § *The shell*.
 func commitmentLine(_ name: Text, rhythmInWords: String?, mark: String? = nil) -> Text {
     guard let rhythmInWords else {
-        return Text("\(name)")
+        return name
     }
     let rhythm = Text(verbatim: "- " + rhythmInWords)
         .font(.caption)
