@@ -735,6 +735,49 @@ reachability probe only, since grilling itself is the conductor's:
 Invoke the Skill tool for `grill`, report the first line it returns, then stop. Write nothing.
 ```
 
+### If the plugin's skills go missing
+
+`claude plugin details mattpocock-skills` answers it
+without a session and should report `Skills (25)`. **Enabling is not installing:**
+`.claude/settings.json` enables `mattpocock-skills` per-project, but the install is recorded
+separately in `~/.claude/plugins/installed_plugins.json`, against the `projectPath` it was
+installed from. A record pointing elsewhere reads as enabled while no skill ever loads, and no
+session restart fixes it — this repo ran that way from its creation until 2026-08-31, on a
+record inherited from Atlas. So diagnose from that file, never from the fact that
+`.claude/settings.json` lists the plugin; if it holds no entry for this repo, run this from
+the repo root and restart:
+
+```bash
+claude plugin install mattpocock-skills@claude-plugins-official --scope project
+```
+
+**Never use a flagged skill as the canary.** `to-tickets`, `triage`, `handoff` and
+`grill-with-docs` are absent from an agent's `Skill` roster *even on a healthy install* — the
+`disable-model-invocation` flag removes them, not a broken plugin — so testing for one there
+reports the plugin broken every time. Test with `mattpocock-skills:tdd`, `:code-review`,
+`:research` or `:diagnosing-bugs` instead.
+
+### OpenSpec's second surface
+
+`/opsx:*` are generated into `.claude/commands/opsx/` by
+`openspec update` — do not hand-edit them. **That generator has a second surface, and what
+holds it off does not live in this repo.** OpenSpec's `delivery` defaults to `both`, which
+renders each workflow twice: once as `/opsx:*`, once as a model-invocable
+`.claude/skills/openspec-*` skill. Nothing here routes to those, they had already drifted from
+the commands they duplicate, and `openspec-apply-change` sat in every worker's roster as an
+ungated twin of `/opsx:apply` — so they were deleted and delivery pinned:
+
+```bash
+openspec config get delivery            # must print: commands
+openspec config set delivery commands   # ~/.config/openspec/config.json — global, per machine
+```
+
+**It is a machine setting, not a repo one**, and there is no project scope for it. A new machine
+starts at `both`, and the next `openspec update` run there re-creates all six. Check before
+running `openspec update` anywhere. A gitignored `settings.local.json` cannot cover this — a
+worktree never gets that file, which is how the duplicates stayed live on every chore and Story
+branch until 2026-09-04 while looking disabled from the repo root.
+
 ### Where `to-tickets` stops
 
 `to-tickets` is the only skill this process uses for part of what it does. Steps 3 and 4 — the
