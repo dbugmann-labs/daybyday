@@ -120,6 +120,9 @@ decision it records is the owner's, twice.*
   as moving items *within and between sections*, which is exactly this want — but it is beta, it is
   not in the SDK this project builds against, and its `sources` are item ids. Worth re-reading
   before anyone hand-writes a gesture again.
+- **Re-read 2026-12-27** — the deployment target is decided: the owner said yes to raising the minimum
+  to iOS 27, the phone running iOS 27.2.1 (read off the paired device that day). The drag is buildable
+  once that has landed.
 
 ### B-066 — come back from Commitments to a day screen that is whole at once
 
@@ -153,6 +156,8 @@ to Wants the same day, 2026-09-30, unfixed, by the owner's choice.*
   and moves the title up beside the toolbar buttons on every day screen; the owner chose to keep the
   large title and leave the lag rather than take a layout nobody chose. The next attempt starts from
   a cause, not a workaround.
+- **Re-read 2026-12-27** — taken with B-097: a head the shell draws itself has no system title to arrive
+  late. Confirm on a recording of the return before saying it is gone.
 
 ### B-072 — read dates and weekdays in my phone's language
 *Captured 2026-09-29.*
@@ -178,23 +183,143 @@ to Wants the same day, 2026-09-30, unfixed, by the owner's choice.*
   step of translating the app?
 - **Open** — ADR-1022 argued against this for reasons it names; the grill should read them before
   reversing it, not after.
+- **Re-read 2026-12-27** — the owner marked it Later, as the first step of a full translation rather than
+  on its own.
 
-### B-086 — read back why I declined the days I declined
-*Captured 2026-10-16, from the grill of `count-declined-days` (#403). The wording is the grill's;
-the owner chose it as a want when settling that Story to count only.*
+### B-088 — read how my weight moved on its own graph
 
-> "A list of declined days with their reasons becomes a new want in the backlog." — the option the
-> owner took at #403's grill, Q3
+*Captured 2026-12-27, from the "next steps" proposal of 2026-12-24. The wording is the proposal's; the owner marked it In.*
 
-- **Trigger** — on a look-back, seeing "3 declined" on a month and wanting to know why: today a
-  decline's reason is said only on its day screen row, so reading it back means paging to each day.
-- **Touches** — `look-back`. It would be a list of declined days, each with its reason, alongside
-  the count #403 adds; the note look-back's list of dated notes, newest first, is the nearest shape.
-- **Principle** — tested against *five percent of seven things*: **passes, but late.** It deepens a
-  record that #403 already makes visible rather than making a new one possible; it is worth having
-  once the count has been lived with.
-- **Open** — every declined day, or only those with a reason? A long reason: whole, or clipped as
-  the row clips it? On every kind's page, or a page of its own?
+> "A typed number's axis fits the values in view. A short range you pick from, like Mood 1 to 10,
+> keeps its full axis, because its ends mean something."
+
+- **Trigger** — opening Weight's look-back and seeing a flat line: four weeks between 73.6 and 74.9 on an axis
+  that runs the declared 60 to 90.
+- **Touches** — `look-back`, and **it reverses a shipped requirement**: a number commitment's graph says the
+  lowest and the highest its values run between.
+- **Principle** — tested against *five percent of seven things*: **passes.** It deepens nothing; it makes a page
+  that exists readable.
+- **Open** — what tells a range one types into from one a person picks from?
+
+### B-089 — read a day without every row repeating its rhythm
+
+*Captured 2026-12-27, from the "next steps" proposal of 2026-12-24. The wording is the proposal's; the owner marked it In.*
+
+> "The day screen keeps the words that tell you something: '2/5x a week', 'from Mon 21 Dec'. The
+> Commitments screen still says every rhythm."
+>
+> The owner's note: "I like this, but it should in my opinion be configurable, so it can be turned
+> on if I want it added again."
+
+- **Trigger** — every visit: most rows say "Every day" on a screen where everything is due anyway.
+- **Touches** — `day-screen`, whose rows say their rhythm kept or not, and a switch in Settings.
+- **Principle** — tested against *entered where you stand*: **passes.** Less to read before the tap.
+- **Open** — which way does the switch stand on a phone that updates, and does it travel in a copy?
+
+### B-090 — have a finished group out of my way
+
+*Captured 2026-12-27, from the "next steps" proposal of 2026-12-24. The wording is the proposal's; the owner marked it In.*
+
+> "The next time you open the app, a finished group is one line: 'Supplements ✓'. Tap to unfold.
+> Nothing moves while you're ticking."
+
+- **Trigger** — the evening visit, scrolling past groups that are done.
+- **Touches** — `day-screen`.
+- **Principle** — tested against *nothing congratulates you*: **passes**, as long as the line is the group's
+  name and its checkmark and nothing more.
+- **Open** — does a declined row count as finished? A total below its target? A past day?
+
+### B-091 — open a commitment's page from its row on the day
+
+*Captured 2026-12-27, from the "next steps" proposal of 2026-12-24. The wording is the proposal's; the owner marked it In.*
+
+> "Long-press the row, then 'Look back'. The page gets a Change button that opens the sheet you know."
+
+- **Trigger** — wondering about a commitment while ticking it; today that is Commitments, then the row, and
+  changing it means finding the swipe there.
+- **Touches** — `day-screen` for the row's menu, `look-back` for the way in and the button.
+- **Principle** — tested against *entered where you stand*: **passes.** A page for looking is not a daily entry.
+
+### B-092 — keep a slipped day on the day I get to it, from the row in front of me
+
+*Captured 2026-12-27, from the "next steps" proposal of 2026-12-24. The wording is the proposal's; the owner marked it In.*
+
+> "The row stays, saying 'since Thu 24 Dec', until you keep it, decline it, or its next due day comes.
+> One tick keeps it today and moves the due day along, by the Shift rules you already have."
+
+- **Trigger** — contact lenses due on the 24th and changed on the 26th: the row is gone, and putting it right is
+  six actions through the day it was due.
+- **Touches** — `day-screen`, `record` and `commitment`. The owner took *every N days and monthly*: a weekday
+  set and a quota do not wait.
+- **Principle** — tested against *entered where you stand*: **passes.** It is the principle's own case.
+- **Open** — **this reopens a decision**, and the owner was told so on the card: the eighth pass
+  (2026-09-14) recorded that a late row was not taken, in favour of restart, which shift has since
+  replaced. ADR-1052 says a commitment's missed day does not carry over.
+
+### B-093 — see how a whole week went on one screen
+
+*Captured 2026-12-27, from the "next steps" proposal of 2026-12-24. The wording is the proposal's; the owner marked it In.*
+
+> "Every commitment against Monday to Sunday: kept, missed, declined or not due. Page back week by
+> week, and tap a day to go to it."
+
+- **Trigger** — asking how last week went, which today is one look-back per commitment.
+- **Touches** — unclaimed; nearest `look-back`, whose Epic (#269) looks at one commitment at a time.
+- **Principle** — tested against *nothing congratulates you*: **passes with a guard.** One week at a time, no
+  totals, no percentages, so nothing longer than seven days can read as a run.
+- **Open** — what is an open day of a weekly quota: missed, or nothing?
+
+### B-094 — see which days I kept a commitment, and why I declined the others
+
+*Captured 2026-12-27, from the "next steps" proposal of 2026-12-24. The wording is the proposal's; the owner marked it In.*
+
+> "A month calendar with the same four marks as the week. Tap a day to read its words, a decline's
+> reason included, which settles B-086."
+
+- **Trigger** — a look-back that says "December 5/11" and not which five.
+- **Touches** — `look-back`. **B-086 is folded in here**: reading a decline's reason back is a tap on its day.
+- **Principle** — tested against *nothing congratulates you*: **passes, narrowly.** It is the nearest thing here to
+  a streak chart; it counts no runs and is only seen by someone who went looking.
+- **Open** — B-086 asked whether a long reason is said whole or clipped.
+- **Open** — does the calendar stand on every kind's page, a number's and a total's beside the graph?
+
+### B-095 — reach the week and my lists with a thumb
+
+*Captured 2026-12-27, from the "next steps" proposal of 2026-12-24. The wording is the proposal's; the owner marked it In.*
+
+> "Day, Week and Lists along the bottom, in thumb reach. Lists holds commitments, happenings,
+> birthdays, days away, meals and settings. The one-off bar rides on the tab bar and tucks in as you
+> scroll."
+
+- **Trigger** — the growing row of small icons at the top right, where Meals would be the fourth.
+- **Touches** — the app shell; whether any requirement says how a screen is reached is a fact to check.
+- **Principle** — tested against *an iPhone, in your hand*: **passes.** The reach is the argument.
+- **Open** — needs B-093 first: Week is one of the three.
+
+### B-096 — keep my meals, and the ones I picked for the next days, in the app
+
+*Captured 2026-12-27, from the "next steps" proposal of 2026-12-24. The wording is the proposal's; the owner marked it In.*
+
+> "The same two sections in the app. A meal is a name and, if you like, a link, which can be a
+> Kochbuch recipe."
+
+- **Trigger** — the Menüs note: the dishes picked for the next days on top, the rest below.
+- **Touches** — unclaimed, a capability of its own. The owner took the thin version over the one drawn on
+  2026-10-18: no ingredients, no steps, no order set by hand.
+- **Principle** — tested against *five percent of seven things*: **passes.** A new kind of thing, thinly.
+- **Open** — how is a meal picked and put back: a tap, or a swipe?
+
+### B-097 — see more of my day once I scroll
+
+*Captured 2026-12-27, from the "next steps" proposal of 2026-12-24. The wording is the proposal's; the owner marked it In.*
+
+> "At rest it looks as it does now. Scrolled, weekday and date share one line above the strip,
+> which frees roughly a tenth of the screen."
+
+- **Trigger** — a long day: the head keeps 29% of the screen while the rows move under it.
+- **Touches** — `day-screen`, and only the app shell. Taken with B-066, whose late title comes from the system
+  title this would replace.
+- **Principle** — tested against *an iPhone, in your hand*: **passes.**
 
 ## Decided
 
@@ -202,6 +327,17 @@ One line per entry that has left, newest first. This is the dedup index: `/atlas
 before writing a new entry, so a want that was dropped once is not re-argued from scratch three
 months later.
 
+- 2026-12-27 — read back why I declined the days I declined (B-086) → **merged into B-094**, where a tap
+  on a declined day says its reason.
+- 2026-12-27 — write a few words on a day I kept (B-098) → **dropped** by the owner on the proposal it was
+  made in: "not needed, did not have the urge to full something in like that even once since I am using
+  the App."
+- 2026-12-27 — log without opening the app, from Shortcuts, Siri or the Action button (B-099) →
+  **dropped** by the owner on the proposal it was made in, no reason given.
+- 2026-12-27 — see and tick today on the Home Screen, a widget (B-100) → **dropped** by the owner on the
+  proposal it was made in, no reason given.
+- 2026-12-27 — have Apple Health propose a weight or a run (B-101) → **dropped** by the owner on the
+  proposal it was made in, no reason given.
 - 2026-10-23 — keep a slipped day in the week after it (B-087) → Story #433
   `shift-a-day-across-weeks` under `FEAT: commitment` (#26), reopened with Epic #1. Captured and
   groomed in one session from a Friday-only "public pool" the owner could not shift to the next

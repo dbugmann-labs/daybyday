@@ -23,6 +23,12 @@ want the app to *do*, it was in the wrong file: capture it with `/atlas idea` an
 
 ## Open technical decisions
 
+- **When the Apple Developer Program is paid for.** ADR-1001 treats the membership as mandatory; the app
+  runs on the free tier and its seven-day profile. The owner answered on 2026-12-27, to a proposal
+  recommending it now: "I am thinking about doing it, yes.. but I will wait a little bit before doing
+  so, after all these changes are implemented." So nothing built from B-088 to B-097 may assume a paid
+  team, and the question comes back when the last of them has merged.
+
 - **When an ADR number is claimed.** Today it is taken at Stage 4, when the file is written,
   and merged at Stage 9 — so two branches open at once can both write the same number and
   neither learns of it until a rebase conflicts in `docs/adr/README.md`. Story #11 hit it twice
