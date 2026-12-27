@@ -102,7 +102,9 @@ public struct CommitmentRecord: Codable, Hashable {
     /// written before a commitment carried one — mints a fresh identity, exactly as forming a
     /// commitment for the first time does; `identity` present but not a UUID refuses the whole
     /// record, as an unreadable `schedule` or `keptFrom` already does.
-    func commitment(shifts: [CalendarDate: CalendarDate] = [:]) -> Commitment? {
+    func commitment(
+        shifts: [CalendarDate: CalendarDate] = [:], keepings: Set<CalendarDate> = []
+    ) -> Commitment? {
         guard let schedule = schedule.schedule(), let keptFrom = keptFrom.calendarDate() else {
             return nil
         }
@@ -125,7 +127,7 @@ public struct CommitmentRecord: Codable, Hashable {
         }
         return Commitment(
             identity: identity, name: name, schedule: schedule, keptFrom: keptFrom,
-            kind: resolvedKind, shifts: shifts)
+            kind: resolvedKind, shifts: shifts, keepings: keepings)
     }
 
     /// The commitment of a record made on `date`, carrying the shift kept beside it — `nil` where
@@ -463,13 +465,16 @@ struct RangeRecord: Equatable, Hashable {
     }
 }
 
-/// One shift as a roster entry writes it: the day it took a due day from and the day it put it on.
+/// One shift as a roster entry writes it: the day it took a due day from, the day it put it on and,
+/// at forms at or after `RosterDocument.keepingsIntroducedInVersion`, whether a keeping made it.
 struct ShiftRecord: Codable, Hashable {
     var from: DateRecord
     var to: DateRecord
+    var keeping: Bool?
 
-    init(from: CalendarDate, to: CalendarDate) {
+    init(from: CalendarDate, to: CalendarDate, keeping: Bool) {
         self.from = DateRecord(from)
         self.to = DateRecord(to)
+        self.keeping = keeping
     }
 }

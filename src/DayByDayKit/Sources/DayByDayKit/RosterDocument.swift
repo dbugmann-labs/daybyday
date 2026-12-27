@@ -10,7 +10,7 @@ import Foundation
 struct RosterDocument: Codable {
     /// The form this app writes. A document whose `version` is higher is a later form; `Envelope`
     /// below reads it before this whole shape is decoded, as `design.md` requires.
-    static let currentVersion = 12
+    static let currentVersion = 13
 
     /// The form a commitment record first carried an `identity` key at: forms at or after this
     /// one carry it on every entry's commitment, forms before it never do, on the same footing as
@@ -55,6 +55,10 @@ struct RosterDocument: Codable {
     /// do, and are read as holding none. ADR-1069.
     static let daysAwayIntroducedInVersion = 10
 
+    /// The form a shift first said whether a keeping made it: forms at or after this one say it
+    /// of every shift, and forms before it of none, and are read as holding no keeping's. ADR-1070.
+    static let keepingsIntroducedInVersion = 13
+
     var version: Int
     var commitments: [RosterEntryRecord]
 
@@ -77,7 +81,11 @@ struct RosterDocument: Codable {
                 category: entry.category,
                 usualAmounts: entry.usualAmounts.map(UsualAmountRecord.init),
                 shifts: entry.commitment.shifts
-                    .map { ShiftRecord(from: $0.key, to: $0.value) }
+                    .map {
+                        ShiftRecord(
+                            from: $0.key, to: $0.value,
+                            keeping: entry.commitment.keepings.contains($0.key))
+                    }
                     .sorted { $0.from < $1.from })
         }
         emptied = roster.emptied
@@ -180,8 +188,9 @@ struct RosterDocument: Codable {
         }
 
         for entry in commitments {
-            guard let shifts = shifts(of: entry),
-                let commitment = entry.commitment.commitment(shifts: shifts)
+            guard let held = shifts(of: entry),
+                let commitment = entry.commitment.commitment(
+                    shifts: held.shifts, keepings: held.keepings)
             else {
                 return nil
             }
@@ -258,14 +267,17 @@ struct RosterDocument: Codable {
     /// and these say something no roster could hold — a shift from a day to itself, or two shifts
     /// from one day or onto one day. How far apart a shift's two days lie is judged where the shift
     /// is made, never here.
-    private func shifts(of entry: RosterEntryRecord) -> [CalendarDate: CalendarDate]? {
+    private func shifts(
+        of entry: RosterEntryRecord
+    ) -> (shifts: [CalendarDate: CalendarDate], keepings: Set<CalendarDate>)? {
         guard version >= Self.shiftsIntroducedInVersion else {
-            return [:]
+            return ([:], [])
         }
         guard let records = entry.shifts else {
             return nil
         }
         var formed: [CalendarDate: CalendarDate] = [:]
+        var keepings: Set<CalendarDate> = []
         for record in records {
             guard let from = record.from.calendarDate(), let to = record.to.calendarDate(),
                 from != to, formed[from] == nil,
@@ -274,8 +286,11 @@ struct RosterDocument: Codable {
                 return nil
             }
             formed[from] = to
+            if record.keeping == true {
+                keepings.insert(from)
+            }
         }
-        return formed
+        return (formed, keepings)
     }
 
     /// Whether one commitment's eras carry the same shifts, as they carry the same name.

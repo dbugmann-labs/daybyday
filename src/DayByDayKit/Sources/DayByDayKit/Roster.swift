@@ -539,7 +539,9 @@ public struct Roster: Hashable, Sendable {
         // An era is formed from a commitment its maker was handed, which may be older than a
         // shift made since: every era of a commitment carries the shifts the roster holds.
         entries[index] = Entry(
-            commitment: Commitment(era, shifts: entries[index].commitment.shifts), keptUntil: nil, category: Self.normalized(category),
+            commitment: Commitment(
+                era, shifts: entries[index].commitment.shifts,
+                keepings: entries[index].commitment.keepings), keptUntil: nil, category: Self.normalized(category),
             usualAmounts: usualAmounts)
         entries.insert(precedingEntry, at: index + 1)
 
@@ -873,7 +875,9 @@ public struct Roster: Hashable, Sendable {
         }
 
         entries[index] = Entry(
-            commitment: Commitment(changed, shifts: entries[index].commitment.shifts),
+            commitment: Commitment(
+                changed, shifts: entries[index].commitment.shifts,
+                keepings: entries[index].commitment.keepings),
             keptUntil: entries[index].keptUntil,
             category: Self.normalized(category), usualAmounts: entries[index].usualAmounts)
         return true
@@ -1016,7 +1020,8 @@ public struct Roster: Hashable, Sendable {
         }
 
         if other != anchor {
-            let without = Commitment(holder.commitment, shifts: shifts)
+            // Asked only what is due, which no mark changes.
+            let without = Commitment(holder.commitment, shifts: shifts, keepings: [])
             // The first due day of a count begun again after days away is the next due day after
             // the last one before them, however near: a free day lies before it. `design.md` §
             // *Shift bounds around days away*.
@@ -1037,12 +1042,17 @@ public struct Roster: Hashable, Sendable {
     }
 
     /// Writes `shifts` on every era of `commitment`, leaving everything else about each exactly as
-    /// it was.
+    /// it was. A shift left as it was stays a keeping's where it was one; a shift made or moved
+    /// is a person's.
     private mutating func writeShifts(_ shifts: [CalendarDate: CalendarDate], on commitment: Commitment) {
         for index in entries.indices
         where entries[index].commitment.identity == commitment.identity {
             entries[index] = Entry(
-                commitment: Commitment(entries[index].commitment, shifts: shifts),
+                commitment: Commitment(
+                    entries[index].commitment, shifts: shifts,
+                    keepings: entries[index].commitment.keepings.filter {
+                        shifts[$0] == entries[index].commitment.shifts[$0]
+                    }),
                 keptUntil: entries[index].keptUntil, category: entries[index].category,
                 usualAmounts: entries[index].usualAmounts)
         }

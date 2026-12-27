@@ -111,6 +111,12 @@ public final class RosterStore {
                     == (document.version >= RosterDocument.usualAmountsIntroducedInVersion)
                 && $0.shiftsKeyPresent
                     == (document.version >= RosterDocument.shiftsIntroducedInVersion)
+                // A shift says whether a keeping made it at the forms that carry that and at no
+                // other.
+                && ($0.shifts ?? []).allSatisfy {
+                    ($0.keeping != nil)
+                        == (document.version >= RosterDocument.keepingsIntroducedInVersion)
+                }
         }
         let emptiedKeyAgrees =
             (document.emptied != nil)
@@ -404,6 +410,7 @@ public final class RosterStore {
                 && a.commitment.kind == b.commitment.kind && a.keptUntil == b.keptUntil
                 && a.category == b.category && a.usualAmounts == b.usualAmounts
                 && a.commitment.shifts == b.commitment.shifts
+                && a.commitment.keepings == b.commitment.keepings
         }
     }
 }

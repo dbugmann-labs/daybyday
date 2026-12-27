@@ -9,14 +9,14 @@ which `pnpm run check:scenarios` checks — watch it fail, make it pass, then th
 
 ## 1. Before a line is written
 
-- [ ] 1.1 From the repo root, `pnpm run check:scenarios` reports exactly the titles boxed in §§ 3–9 uncovered and no other
+- [x] 1.1 From the repo root, `pnpm run check:scenarios` reports exactly the titles boxed in §§ 3–9 uncovered and no other
 - [ ] 1.2 The new tests go in new files under `src/DayByDayKit/Tests/DayByDayKitTests/`, one per section or so; every place a test opens is a fresh temporary one, never a default
 
 ## 2. The form
 
-- [ ] 2.1 The roster form is 13, a shift's mark judged shape-against-form at the form it was first written at, as `design.md` § *Migration* says; the record form and the copy form are not moved
-- [ ] 2.2 `Commitment.keepings` goes wherever a commitment's shifts go: a rename, a further era, a stop, a taking up again, and the store's own check that what it wrote reads back
-- [ ] 2.3 The form sweep, the one sanctioned edit of carried tests: the lines naming roster form 13 as the later form or 12 as the current one, in `RosterStoreTests.swift`, `DayScreenTests.swift` and `CommitmentsScreenTests.swift`, name the later or the current form again and assert what they asserted before — each listed before and after in the PR body
+- [x] 2.1 The roster form is 13, a shift's mark judged shape-against-form at the form it was first written at, as `design.md` § *Migration* says; the record form and the copy form are not moved
+- [x] 2.2 `Commitment.keepings` goes wherever a commitment's shifts go: a rename, a further era, a stop, a taking up again, and the store's own check that what it wrote reads back
+- [x] 2.3 The form sweep, the one sanctioned edit of carried tests: the lines naming roster form 13 as the later form or 12 as the current one, in `RosterStoreTests.swift`, `DayScreenTests.swift` and `CommitmentsScreenTests.swift`, name the later or the current form again and assert what they asserted before — each listed before and after in the PR body
 
 ## 3. `day-screen` — which days wait, and what the row says
 

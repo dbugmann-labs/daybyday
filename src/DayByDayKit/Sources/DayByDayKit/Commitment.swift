@@ -56,6 +56,11 @@ public struct Commitment: Sendable {
     /// the-commitment.md`.
     let shifts: [CalendarDate: CalendarDate]
 
+    /// The days the shifts a keeping made took a due day from: the keys of `shifts` whose shift
+    /// a keeping made rather than a person, written alike on every era. `docs/adr/1070-a-waiting-
+    /// day-is-worked-out-and-keeping-it-is-a-marked-shift.md`.
+    let keepings: Set<CalendarDate>
+
     public init?(name: String, schedule: Schedule, keptFrom: CalendarDate, kind: Kind = .tick) {
         guard !Blank.saysNothing(name) else {
             return nil
@@ -67,6 +72,7 @@ public struct Commitment: Sendable {
         self.keptFrom = keptFrom
         self.kind = kind
         self.shifts = [:]
+        self.keepings = []
     }
 
     /// Forms a further era of `of` — the same commitment, carrying its identity and its name,
@@ -80,6 +86,7 @@ public struct Commitment: Sendable {
         self.keptFrom = keptFrom
         self.kind = kind
         self.shifts = of.shifts
+        self.keepings = of.keepings
     }
 
     /// Re-forms a commitment carrying `identity` already given, rather than minting a new one —
@@ -87,7 +94,7 @@ public struct Commitment: Sendable {
     /// `CommitmentRecord.commitment()` is the one caller. `design.md` § *The form on disk*.
     init?(
         identity: Identity, name: String, schedule: Schedule, keptFrom: CalendarDate, kind: Kind,
-        shifts: [CalendarDate: CalendarDate] = [:]
+        shifts: [CalendarDate: CalendarDate] = [:], keepings: Set<CalendarDate> = []
     ) {
         guard !Blank.saysNothing(name) else {
             return nil
@@ -99,6 +106,7 @@ public struct Commitment: Sendable {
         self.keptFrom = keptFrom
         self.kind = kind
         self.shifts = shifts
+        self.keepings = keepings
     }
 
     /// Forms `of`, renamed to `name` — the same identity, schedule, day kept from and kind.
@@ -111,18 +119,21 @@ public struct Commitment: Sendable {
         self.keptFrom = of.keptFrom
         self.kind = of.kind
         self.shifts = of.shifts
+        self.keepings = of.keepings
     }
 
-    /// Forms `of` carrying `shifts` in place of the ones it carries — every other part as it was.
+    /// Forms `of` carrying `shifts`, those of `keepings` among them a keeping's, in place of the
+    /// ones it carries — every other part as it was.
     /// Package-internal: `Roster.shift(_:from:to:)` writes a shift on every era of an identity
     /// through it, and a reader gives a stored commitment the shifts its document keeps.
-    init(_ of: Commitment, shifts: [CalendarDate: CalendarDate]) {
+    init(_ of: Commitment, shifts: [CalendarDate: CalendarDate], keepings: Set<CalendarDate> = []) {
         self.identity = of.identity
         self.name = of.name
         self.schedule = of.schedule
         self.keptFrom = of.keptFrom
         self.kind = of.kind
         self.shifts = shifts
+        self.keepings = keepings
     }
 
     /// Whether a shift took a due day of this era's commitment from `date`, a day it is kept from.
