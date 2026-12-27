@@ -318,7 +318,7 @@ struct CommitmentsView: View {
                 // reorder container names in a drop. Redrawing a row whose
                 // commitment changed in value but not in identity — `tasks.md` § 14.4 — does
                 // not turn on this key: see the sheet states read at the top of `CommitmentsView.body`.
-                ForEach(group.commitments, id: \.identity) { commitment in
+                let groupRows = ForEach(group.commitments, id: \.identity) { commitment in
                     // `LookBackView(screen:commitment:)` is cheap to construct — two
                     // references — so building it here, in the trailing closure this
                     // initializer resolves to, costs nothing on every redraw of every row on
@@ -327,12 +327,17 @@ struct CommitmentsView: View {
                     // `design.md:117-119` accepted that walk only because nothing on the
                     // daily path calls it — this screen redrawing every row's destination was
                     // the path it missed. G7 finding 2 on #272.
-                    NavigationLink {
-                        LookBackView(screen: screen, commitment: commitment)
-                    } label: {
-                        commitmentLine(
-                            Text(commitment.name), rhythmInWords: commitment.rhythmInWords
-                        )
+                    HStack(spacing: 6.5) {
+                        NavigationLink {
+                            LookBackView(screen: screen, commitment: commitment)
+                        } label: {
+                            commitmentLine(
+                                Text(commitment.name), rhythmInWords: commitment.rhythmInWords
+                            )
+                        }
+                        if editMode?.wrappedValue.isEditing == true {
+                            reorderHandle(for: commitment)
+                        }
                     }
                     .swipeActions(edge: .leading) {
                         Button {
@@ -360,7 +365,15 @@ struct CommitmentsView: View {
                         .accessibilityLabel("Delete")
                     }
                 }
-                .reorderable(collectionID: group.category)
+                // The rows are reorderable in reorder mode only. The container's `isEnabled:`
+                // and a row's `moveDisabled` both still let a press and hold move a row in a
+                // `List` (measured on an iOS 27.0 simulator), so outside it the modifier is
+                // left off.
+                if editMode?.wrappedValue.isEditing == true {
+                    groupRows.reorderable(collectionID: group.category)
+                } else {
+                    groupRows
+                }
             } header: {
                 if let category = group.category {
                     // Same insets as the day screen's category heading, for the same reason
@@ -420,6 +433,19 @@ struct CommitmentsView: View {
                 }
             }
         }
+    }
+
+    /// The three lines the platform drew on a row while it could be moved. A sign and nothing
+    /// more: the drag starts on a press and hold anywhere on the row. Its size, colour and name
+    /// are the platform handle's own.
+    private func reorderHandle(for commitment: Commitment) -> some View {
+        Image(systemName: "line.3.horizontal")
+            .resizable()
+            .frame(width: 22, height: 11)
+            .frame(width: 27)
+            .padding(.trailing, -1.5)
+            .foregroundStyle(Color(uiColor: .tertiaryLabel))
+            .accessibilityLabel("Reorder \(commitment.name) - \(commitment.rhythmInWords)")
     }
 
     /// Hands a drop to the screen in its own terms: the commitment, the group it landed in, and
