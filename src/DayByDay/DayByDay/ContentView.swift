@@ -148,10 +148,11 @@ private final class FocusOnAppearTextView: UITextView {
     }
 }
 
-/// Slides the drawn day pages sideways without moving the `List`s inside them, which `.offset` and
-/// `.visualEffect` both do. From iOS 27.1 a `List` that is moved works its margins out again and
-/// forgets the row heights it had measured, so one resting at its very foot comes out shorter and
-/// scrolls up by itself, under a finger moving dead level.
+/// Slides the day pages sideways, in place of `.offset` or `.visualEffect`. From iOS 27.1 those make
+/// a `List` inside work its margins out again and forget the row heights it had measured, so one
+/// resting at its very foot comes out shorter and scrolls up by itself, under a finger moving dead
+/// level. This held still where both of those moved; a page that slides into a side safe area can
+/// still set it off, and a portrait iPhone 15 Pro has none.
 private struct PageSlide: GeometryEffect {
     var x: CGFloat
 
@@ -561,8 +562,8 @@ struct ContentView: View {
     @State private var pickingDay = false
     // The paged day content's own width, measured off `GeometryReader` and used both to size the
     // full slide a carry settles to and as the threshold a drag must cross to carry.
-    // `dragTranslation` is the live offset applied to the three-list `HStack`: the drag's own
-    // `width` while a finger is down, and the settle's target while one is not.
+    // `dragTranslation` is the live slide `PageSlide` applies to the three-list `HStack`: the
+    // drag's own `width` while a finger is down, and the settle's target while one is not.
     @State private var pageWidth: CGFloat = 0
     @State private var dragTranslation: CGFloat = 0
     // A day swipe's own settle, kept so a jump can cancel it and a cancelled drag can be told
