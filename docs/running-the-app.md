@@ -17,7 +17,8 @@ The shell also no longer *quite* decides nothing, which is a known drift rather 
 
 ## Once, before the first run
 
-The Simulator needs a runtime, and Xcode ships without one. This is an 8.52 GB download that runs
+The app's minimum is iOS 27, so it needs Xcode 27, a simulator on an iOS 27 runtime and a phone on
+iOS 27 or later. The Simulator needs a runtime, and Xcode ships without one. This is an 8.52 GB download that runs
 unattended and needs no interaction:
 
 ```bash
@@ -390,9 +391,9 @@ unexpected exit, crash, or test timeout` and no crash report — once at `app.la
 step ran, twice mid-test on a tap that then read as a control that would not open — and the
 pictures a run did capture could have been of another Story's build. So the walk runs on
 `DayByDay walk <worktree directory>` — `DayByDay walk daybyday-add-version-command` for a Story
-in `../daybyday-add-version-command` — created on its first run as the newest runtime's first
-stock iPhone, the same `iPhone 17 Pro` CI's discovery lands on (26 seconds for that first boot
-here, measured 2026-09-16), kept booted between runs so a
+in `../daybyday-add-version-command` — created on its first run from the first stock iPhone,
+other than the folding `iPhone Duo`, on the newest runtime the selected Xcode's SDK covers (26
+seconds for that first boot here, measured 2026-09-16), kept booted between runs so a
 fix round reruns warm, and never shared. The stock devices are not touched: `iPhone 17` stays the
 one the top of this file runs the app on by hand, and CI's `ui-smoke` still discovers its own on
 the runner. The device goes with the worktree — the janitor deletes it at Stage 9
@@ -475,6 +476,13 @@ cold simulator boot of about two minutes that nothing makes cheaper, and a runne
 capacity to absorb that boot alongside `swift test`; a second runner does, and standard runners
 are free on a public repository.
 
+**In CI it runs Xcode 27.2 on an iPhone with iOS 27.2**, on the `xcode-27` runner label, and not the
+image's default Xcode 27.1. The default's matching runtimes are iOS 27.0, where a booted simulator
+can hang `xcodebuild` on image 20261216.0451.1 (actions/runner-images #15374 and #15553), and iOS
+27.1, whose only iPhone is the folding `iPhone Duo`. The workflow chooses the device itself; on its
+first green run, 2026-12-27, that was an `iPhone 18 Pro Max`. The `swift` job boots no simulator and
+stays on the default Xcode.
+
 **`ui-smoke` is one of the `main` ruleset's required checks**, added on 2026-09-07 alongside
 `verify` and `swift`, so a red smoke test blocks a merge. That is a repository setting rather than
 anything in the workflow — the job's existence is not the gate, and nothing in the tree would
@@ -482,7 +490,7 @@ notice the setting being changed back. Run it yourself with:
 
 ```bash
 device=$(xcrun simctl list devices available --json \
-  | python3 -c "import json,sys; ds=json.load(sys.stdin)['devices']; ps=[d for rt in sorted(ds, reverse=True) for d in ds[rt] if d['name'].startswith('iPhone')]; b=[d for d in ps if d['state']=='Booted']; print((b or ps)[0]['udid'])")
+  | python3 -c "import json,sys; ds=json.load(sys.stdin)['devices']; ps=[d for rt in sorted(ds, reverse=True) for d in ds[rt] if d['name'].startswith('iPhone') and d['name']!='iPhone Duo']; b=[d for d in ps if d['state']=='Booted']; print((b or ps)[0]['udid'])")
 
 xcrun simctl bootstatus "$device" -b
 
@@ -522,8 +530,8 @@ derived scheme was compiling the kit with `-profile-generate -profile-coverage-m
 reader.
 
 **On a runner the boot is the whole story, and here it is nearly free.** These simulators have
-been booted hundreds of times on this machine, so `bootstatus -b` returns in seconds. On a
-`macos-26` runner the device has never been booted since the image was built, and the same
+been booted hundreds of times on this machine, so `bootstatus -b` returns in seconds. On a CI
+runner (`macos-26` when this was measured) the device has never been booted since the image was built, and the same
 command takes **114-135s across four runs** — measured on 2026-09-07 once it was given a step of
 its own, which is the first time anybody could see it. That number was always being paid; ADR-1029
 booked it as the UI test being slow, because it was hidden inside `xcodebuild test` along with the

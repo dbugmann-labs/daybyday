@@ -31,7 +31,8 @@
  * 2026-09-15, with three worktrees walking, every overlapping run died about twenty-three
  * seconds after its last step with `Restarting after unexpected exit, crash, or test timeout`
  * and no crash report. So the walk creates `DayByDay walk <worktree directory>` on first use,
- * from the newest runtime's stock iPhone, keeps it booted between runs, and never touches a
+ * from a stock iPhone (`stockPhone` in `scripts/lib/walk-devices.ts`: newest runtime the selected
+ * Xcode's SDK covers, never the `iPhone Duo`), keeps it booted between runs, and never touches a
  * stock device — `iPhone 17` stays the one `docs/running-the-app.md` runs the app on by hand.
  * The device goes with the worktree: the janitor deletes it at Stage 9, and every walk and every
  * `pnpm run status` deletes any walk device whose worktree no longer exists
@@ -53,7 +54,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { homedir, tmpdir } from 'node:os'
 import path from 'node:path'
 
-import { DEVICE_PREFIX, pruneWalkDevices, type Device } from './lib/walk-devices.ts'
+import { DEVICE_PREFIX, pruneWalkDevices, type Device, stockPhone } from './lib/walk-devices.ts'
 
 const PROJECT = 'src/DayByDay/DayByDay.xcodeproj'
 const SCHEME = 'DayByDay'
@@ -155,20 +156,16 @@ if (dirty.length > 0) {
 const started = Date.now()
 const seconds = () => `${Math.round((Date.now() - started) / 1000)}s`
 
-// This worktree's own device, made on first use and pruned once a worktree is gone. Runtimes
-// newest first, as CI's ui-smoke chooses; the device is modelled on that runtime's first stock
-// iPhone.
+// This worktree's own device, made on first use and pruned once a worktree is gone, and modelled on
+// the stock iPhone CI's ui-smoke would choose.
 for (const name of pruneWalkDevices()) console.log(`walk: deleted ${name} — its worktree is gone`)
 const listed = JSON.parse(run('xcrun', ['simctl', 'list', 'devices', 'available', '--json'])).devices as Record<string, Device[]>
-const simulators = Object.keys(listed)
-  .sort()
-  .reverse()
-  .flatMap((runtime) => (listed[runtime] ?? []).map((device) => ({ runtime, device })))
+const simulators = Object.entries(listed).flatMap(([runtime, devices]) => devices.map((device) => ({ runtime, device })))
 
 const deviceName = `${DEVICE_PREFIX}${path.basename(run('git', ['rev-parse', '--show-toplevel']).trim())}`
 let device = simulators.find(({ device: d }) => d.name === deviceName)?.device
 if (!device) {
-  const stock = simulators.find(({ device: d }) => d.name.startsWith('iPhone'))
+  const stock = stockPhone(listed, run('xcrun', ['--sdk', 'iphonesimulator', '--show-sdk-version']).trim())
   if (!stock) fail('no iPhone simulator to model this worktree\'s on — docs/running-the-app.md § Once, before the first run')
   const udid = run('xcrun', ['simctl', 'create', deviceName, stock.device.deviceTypeIdentifier, stock.runtime]).trim()
   device = { ...stock.device, name: deviceName, udid, state: 'Shutdown' }

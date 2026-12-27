@@ -3,6 +3,8 @@
 - Status: accepted — the first two decisions were the owner's at the Feature grill on 2026-09-02;
   the third, what the target is called, is this record's own recommendation and is accepted by the
   chore PR that carries it
+- Amended: 2026-12-27 — the app's minimum is iOS 27, raised from iOS 26 by the owner, and CI builds
+  it on the `xcode-27` runner label. See the last consequence.
 - Amended: 2026-09-06 — CI now builds the app. The trigger this record named for adding the step
   has fired, so the consequence that said it does not has been rewritten to say what CI does.
 - Date: 2026-09-02
@@ -213,6 +215,17 @@ phone.
   not be a shell change. A row that reads better, an order, a date to move between: each is a
   requirement, and the guard above is what keeps them from being typed into the shell on a `chore/`
   branch because the file is already open.
+- **Amended 2026-12-27: the minimum is iOS 27.** The owner raised it from iOS 26; the paired phone
+  runs iOS 27.2.1. `IPHONEOS_DEPLOYMENT_TARGET` is 27.0, and this record, ADR-1043, ADR-1045 and
+  ADR-1064 say 26 as of their own dates. No behaviour changes, and `DayByDayKit` keeps its own floor
+  of iOS 17 and macOS 14. The `swift` and `ui-smoke` jobs moved from `macos-26`, which has no iOS 27
+  SDK, to GitHub's `xcode-27` label, a standard runner carrying Xcode 27.0 to 27.3 with 27.1 as the
+  default (actions/runner-images, `xcode-27-arm64-Readme.md`, image 20261216.0451.1). The simulator
+  `ui-smoke` takes is the newest runtime no newer than the selected Xcode's SDK, passing over the
+  `iPhone Duo`. `ui-smoke` selects Xcode 27.2 rather than the default, so its simulator is an
+  iPhone on iOS 27.2: on image 20261216.0451.1 a booted iOS 27.0 simulator can hang the job
+  (actions/runner-images #15374 and #15553). `swift` boots no simulator and stays on the default.
+  `ui-smoke`'s build and test steps carry time limits.
 
 ## Alternatives considered
 

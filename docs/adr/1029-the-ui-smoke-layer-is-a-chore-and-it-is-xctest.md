@@ -4,6 +4,9 @@
   recommendation that a Story could not carry it; everything below it is this record's own and is
   accepted by the chore PR that carries it
 - Date: 2026-09-06
+- Amended: 2026-12-27 — `ui-smoke` runs on the `xcode-27` runner label rather than `macos-26`,
+  because the app's minimum is now iOS 27 (ADR-1019). Every timing and runtime list below was
+  measured on `macos-26` and is left as measured; none has been re-measured on the new image.
 - Amended: 2026-09-07 — the cost this record booked was wrong within a day, and the first
   consequence below is rewritten to say what it actually is. Nothing in the Decision moves: the
   lane, the framework and the thin assertion are untouched, and so is the rule that this layer
