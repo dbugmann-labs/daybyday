@@ -148,6 +148,23 @@ private final class FocusOnAppearTextView: UITextView {
     }
 }
 
+/// Slides the drawn day pages sideways without moving the `List`s inside them, which `.offset` and
+/// `.visualEffect` both do. From iOS 27.1 a `List` that is moved works its margins out again and
+/// forgets the row heights it had measured, so one resting at its very foot comes out shorter and
+/// scrolls up by itself, under a finger moving dead level.
+private struct PageSlide: GeometryEffect {
+    var x: CGFloat
+
+    var animatableData: CGFloat {
+        get { x }
+        set { x = newValue }
+    }
+
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        ProjectionTransform(CGAffineTransform(translationX: x, y: 0))
+    }
+}
+
 /// The total entry's Amount field, for the same reason as `NoteEditorField`: a `UITextField` with
 /// the decimal pad that takes first responder in `didMoveToWindow`, so the keyboard rises with the
 /// sheet rather than after it. The text goes back as typed, through the binding.
@@ -1718,7 +1735,8 @@ struct ContentView: View {
                     .frame(width: width)
                     .id("next-\(shownDay)")
             }
-            .offset(x: -width + dragTranslation)
+            .offset(x: -width)
+            .modifier(PageSlide(x: dragTranslation))
             // Horizontal-only clip: `.clipped()` (dropped) clips to the *whole* rendered
             // frame, both axes at once, and that frame's height is `proxy.size.height` —
             // already shortened by `.safeAreaInset`'s own reservation for `oneOffBar` — so it
