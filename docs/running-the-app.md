@@ -17,7 +17,8 @@ The shell also no longer *quite* decides nothing, which is a known drift rather 
 
 ## Once, before the first run
 
-The Simulator needs a runtime, and Xcode ships without one. This is an 8.52 GB download that runs
+The app's minimum is iOS 27, so it needs Xcode 27, a simulator on an iOS 27 runtime and a phone on
+iOS 27 or later. The Simulator needs a runtime, and Xcode ships without one. This is an 8.52 GB download that runs
 unattended and needs no interaction:
 
 ```bash
@@ -391,7 +392,7 @@ step ran, twice mid-test on a tap that then read as a control that would not ope
 pictures a run did capture could have been of another Story's build. So the walk runs on
 `DayByDay walk <worktree directory>` — `DayByDay walk daybyday-add-version-command` for a Story
 in `../daybyday-add-version-command` — created on its first run as the newest runtime's first
-stock iPhone, the same `iPhone 17 Pro` CI's discovery lands on (26 seconds for that first boot
+stock iPhone (26 seconds for that first boot
 here, measured 2026-09-16), kept booted between runs so a
 fix round reruns warm, and never shared. The stock devices are not touched: `iPhone 17` stays the
 one the top of this file runs the app on by hand, and CI's `ui-smoke` still discovers its own on
@@ -522,8 +523,8 @@ derived scheme was compiling the kit with `-profile-generate -profile-coverage-m
 reader.
 
 **On a runner the boot is the whole story, and here it is nearly free.** These simulators have
-been booted hundreds of times on this machine, so `bootstatus -b` returns in seconds. On a
-`macos-26` runner the device has never been booted since the image was built, and the same
+been booted hundreds of times on this machine, so `bootstatus -b` returns in seconds. On a CI
+runner (`macos-26` when this was measured) the device has never been booted since the image was built, and the same
 command takes **114-135s across four runs** — measured on 2026-09-07 once it was given a step of
 its own, which is the first time anybody could see it. That number was always being paid; ADR-1029
 booked it as the UI test being slow, because it was hidden inside `xcodebuild test` along with the

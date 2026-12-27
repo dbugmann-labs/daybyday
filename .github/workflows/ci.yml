@@ -163,7 +163,7 @@ jobs:
   # `swift test` to wait behind it. It runs about 90 seconds.
   swift:
     name: swift
-    runs-on: macos-26
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v7
         with:
@@ -273,10 +273,13 @@ jobs:
       # gap is about proving SwiftUI draws, which needs XCUITest; this step only
       # proves the shell still compiles.
       #
-      # No runtime download and no signing identity. ADR-1019 verified that the
-      # `macos-26` image ships the iOS 26.2, 26.4 and 26.5 simulator runtimes, so
-      # `generic/platform=iOS Simulator` resolves without one, and the project
-      # carries `CODE_SIGNING_ALLOWED = NO`.
+      # No runtime download and no signing identity. The `xcode-27` image ships
+      # its iOS 27 simulator runtimes installed (actions/runner-images,
+      # `xcode-27-arm64-Readme.md`, read 2026-12-27), so
+      # `generic/platform=iOS Simulator` resolves without a download, and the
+      # project carries `CODE_SIGNING_ALLOWED = NO`. The label is `xcode-27`
+      # rather than a macOS one because the app's minimum is iOS 27 and the
+      # `macos-26` image carries no SDK that can build it.
       #
       # **`build` against the generic destination, and the narrowings of
       # 2026-09-07 are given back.** For one day this was a `build-for-testing`
@@ -333,7 +336,7 @@ jobs:
   # the shape ADR-0013 warns about: do not read this comment as the guarantee.
   ui-smoke:
     name: ui-smoke
-    runs-on: macos-26
+    runs-on: xcode-27
     # **The draft half of the gate is here rather than on the steps, and that is
     # the whole of what a job-level `if:` buys: on a draft the runner is never
     # allocated.** It was step-level until 2026-09-08 because until the day
@@ -445,31 +448,37 @@ jobs:
 
       # **The device is discovered, not named.** A hard-coded `name=iPhone 17` is a
       # bet on the runner image's device list, which moves with Xcode and is not
-      # ours to pin. The runtimes shipped on `macos-26` create devices at image
-      # build time, so this asks `simctl` which iPhone is actually there and says
-      # which one it took — a green run against a device nobody can identify is
-      # the failure mode being avoided.
+      # ours to pin. The image creates devices at build time, so this asks
+      # `simctl` which iPhone is actually there and says which one it took — a
+      # green run against a device nobody can identify is the failure mode being
+      # avoided.
       #
-      # **An already-booted iPhone wins, if there is one — and on 2026-09-07 there
-      # was not.** The boot below is the largest thing in this job at 114-135s
-      # across four runs, and it is only owed on a cold device, so it was worth
-      # asking whether the image leaves one up. It does not: `simctl list devices
-      # booted` on `macos-26` prints the iOS 26.2, 26.4, 26.5 and tvOS 26.2
-      # runtime headers and no device rows at all. The preference is kept anyway
-      # because it costs a couple of seconds, falls back to exactly the previous
-      # choice, and would take the saving if an image ever changed — and the probe
-      # is kept with it so the answer stays on the record instead of becoming a
-      # claim in a comment. Ordering is otherwise unchanged: newest runtime first,
-      # first iPhone in it.
+      # **Two things are passed over, since the move to `xcode-27` on
+      # 2026-12-27.** A runtime newer than the selected Xcode's SDK: the image
+      # carries several Xcodes and their runtimes side by side, and its default is
+      # not the newest of them. And the `iPhone Duo`, which is the only device of
+      # the runtime matching that default: it folds, and the app is held on a
+      # phone that does not.
+      #
+      # **An already-booted iPhone wins, if there is one — and on 2026-09-07, on
+      # the `macos-26` image of the time, there was not.** The boot below is the
+      # largest thing in this job at 114-135s across four runs, and it is only
+      # owed on a cold device, so it was worth asking whether the image leaves one
+      # up. The preference is kept because it costs a couple of seconds and would
+      # take the saving if an image ever did, and the probe is kept with it so the
+      # answer stays on the record instead of becoming a claim in a comment.
+      # Ordering is otherwise: newest eligible runtime first, first iPhone in it.
       - name: which simulator?
         id: sim
         if: steps.scope.outputs.reached == 'yes'
         run: |
           set -eu
+          xcodebuild -version
           echo "Already booted on this runner:"
           xcrun simctl list devices booted | sed 's/^/  /'
+          sdk=$(xcrun --sdk iphonesimulator --show-sdk-version)
           device=$(xcrun simctl list devices available --json \
-            | python3 -c "import json,sys; ds=json.load(sys.stdin)['devices']; ps=[d for rt in sorted(ds, reverse=True) for d in ds[rt] if d['name'].startswith('iPhone')]; b=[d for d in ps if d['state']=='Booted']; print((b or ps)[0]['udid'])")
+            | python3 -c "import json,re,sys; sdk=tuple(map(int,sys.argv[1].split('.')[:2])); ds=json.load(sys.stdin)['devices']; rts=sorted(((tuple(map(int,m.groups())),k) for k in ds for m in [re.search(r'SimRuntime\.iOS-(\d+)-(\d+)',k)] if m), reverse=True); ps=[d for v,k in rts if v<=sdk for d in ds[k] if d['name'].startswith('iPhone') and d['name']!='iPhone Duo']; b=[d for d in ps if d['state']=='Booted']; d=(b or ps)[0]; print('Chose',d['name'],'for SDK',sys.argv[1],file=sys.stderr); print(d['udid'])" "$sdk")
           echo "Building against and testing on simulator ${device}."
           echo "device=$device" >> "$GITHUB_OUTPUT"
 
