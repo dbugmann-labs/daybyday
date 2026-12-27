@@ -64,17 +64,17 @@ of 140 on every day, kept from today, and 37 is added to it on today. "Nails"' l
 before today is shifted through its menu: to today where it is before today, to the day before where it
 is today. Either way today holds a shifted "Nails" row.
 
-- [ ] W.1 Today, the switch never touched — "Creatine", "Magnesium" and "Weight" by name alone with no hyphen, "Yuno" with its count of 5x a week, "Protein" over "37 of 140", "Nails" with "from" or "to" and a date.
-- [ ] W.2 Settings — the *Rhythm* card directly after *Birthdays*, off, its own footer below it.
-- [ ] W.3 Today, straight after the switch is turned on and Settings closed with Done — the same rows in the same places, "Every day" after "Creatine", "Magnesium", "Protein" and "Weight", "Yuno" and "Nails" saying what W.1 shows.
-- [ ] W.4 Commitments, the switch turned off again — every commitment still with its rhythm, "Nails - Every 4 days" and "Yuno - 5x a week" among them.
-- [ ] W.5 **The handover** — W.1–W.4, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and the implementer ticks this on that comment's URL.
+- [x] W.1 Today, the switch never touched — "Creatine", "Magnesium" and "Weight" by name alone with no hyphen, "Yuno" with its count of 5x a week, "Protein" over "37 of 140", "Nails" with "from" or "to" and a date.
+- [x] W.2 Settings — the *Rhythm* card directly after *Birthdays*, off, its own footer below it.
+- [x] W.3 Today, straight after the switch is turned on and Settings closed with Done — the same rows in the same places, "Every day" after "Creatine", "Magnesium", "Protein" and "Weight", "Yuno" and "Nails" saying what W.1 shows.
+- [x] W.4 Commitments, the switch turned off again — every commitment still with its rhythm, "Nails - Every 4 days" and "Yuno - 5x a week" among them.
+- [x] W.5 **The handover** — W.1–W.4, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and the implementer ticks this on that comment's URL.
 
 ## 6. Gates and the archive handover
 
-- [ ] 6.1 `pnpm run verify` green, and `swift test` from `src/DayByDayKit` reporting every test passing
+- [x] 6.1 `pnpm run verify` green, and `swift test` from `src/DayByDayKit` reporting every test passing
   and thirteen more than a run on `main` reports — both counts read off runs
-- [ ] 6.2 `openspec validate quiet-the-rhythm --strict` exits 0 and `pnpm run checks` is clean but for the
+- [x] 6.2 `openspec validate quiet-the-rhythm --strict` exits 0 and `pnpm run checks` is clean but for the
   one word-budget warning `design.md` § *Risks* names
 - [ ] 6.3 **G7** — the reviewer's findings answered, and the PR rebased onto current `main`
 - [ ] 6.4 The **implementer** ticks this box in its last commit before the archive, on the evidence that
