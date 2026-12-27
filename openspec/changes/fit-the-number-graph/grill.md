@@ -1,7 +1,7 @@
 # Grill — fit-the-number-graph
 
-*One question at this Story grill, 2026-12-27, on top of the owner's answers to the "next steps" proposal
-and B-088's Feature grill (one fact agent).*
+*One question at this Story grill, 2026-12-27, and two more once building had begun, on top of the owner's
+answers to the "next steps" proposal and B-088's Feature grill (one fact agent).*
 
 ## Settled
 
@@ -25,6 +25,20 @@ and B-088's Feature grill (one fact agent).*
 8. **One `phone:` line**: on the owner's phone, Weight's graph is no longer flat, and scrolling back lets the
    top and bottom settle without a jolt. *Their own months of values are the case this Story is for, and
    no simulator holds them.*
+
+### Asked again after the first approval, 2026-12-27
+
+*The first approval rested on a fact that was wrong: that a change of span keeps the graph where it was
+scrolled to. Read off a build of `origin/main` at 69fa864, the shipped page goes back to the newest days in
+three of the five cases tried and stays back in two, where Month was left nearly empty in one and empty in
+the other. Built as `design.md` said, Month was empty after Year and back.*
+
+9. **A change of span always shows the newest days**, whichever span is picked and wherever the graph had
+   been scrolled to. *The same days the average is for. The owner chose this over keeping what the page does
+   today, knowing they scroll back again for older days.*
+10. **The dates under the graph show wherever it is scrolled to**, on Month and on 3 months. *Shipped, a Month
+    scrolled past the opening window says no date at all, because its labels are worked out for the days the
+    page opens on. The owner wants it fixed in this Story and not later.*
 
 ## Terms landed in CONTEXT.md
 

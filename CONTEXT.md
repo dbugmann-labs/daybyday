@@ -2697,12 +2697,12 @@ because its ends mean something, so mood's 6, 7, 7, 6 is still no mountain range
 knowing that one kilo then looks taller over a calm month than over a year. A total's axis is as it
 was.
 
-**Days shown** — the days of a **graph** on screen: as many as the picked **span** holds, wherever the
-graph has been scrolled to. A number's graph says its lowest and its highest for them, and where no day
-of them holds a number, for every number it has. Not the span, which says how many days and always
-ends on the newest: the **average** is of the span and stays put as the graph scrolls. Not a
-**stretch**, which is the **target rule**'s. Named 2026-12-27 while writing the delta of
-`fit-the-number-graph` (#449).
+**Days shown** — the days of a **graph** on screen: as many as the picked **span** holds, the newest of
+them on opening and after every change of span, and from there wherever the graph has been scrolled to.
+A number's graph says its lowest and its highest for them, and where no day of them holds a number,
+for every number it has. Not the span, which says how many days and always ends on the newest: the
+**average** is of the span and stays put as the graph scrolls. Not a **stretch**, which is the
+**target rule**'s. Named 2026-12-27 while writing the delta of `fit-the-number-graph` (#449).
 
 **Trend** — a second trace a number commitment's **graph** can draw over its own: for a day, the
 average of the numbers held in the seven calendar days ending on it, so a daily wobble evens out and

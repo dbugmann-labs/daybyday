@@ -35,12 +35,13 @@ watching it fail, and putting the code back.
 
 ## 4. The shell (ADR-1019: no rule the Kit does not state)
 
-- [ ] 4.1 The graph card's axis, gridlines and two labels read `bounds(over:)` for the days shown, as `design.md` § *The shell* has them, taken on opening, on a change of span and when the scroll phase returns to `idle`, and at no other moment
+- [ ] 4.1 The graph card's axis, gridlines and two labels read `bounds(over:)` for the days shown, as `design.md` § *The shell* has them, taken on opening and when the scroll phase returns to `idle`, and at no other moment
 - [ ] 4.2 The scroll's state lives in a view that is handed the graph, and scrolling does not evaluate `LookBackView.body`, read off a `Self._printChanges()` that is not committed
-- [ ] 4.3 A change of span leaves the graph where the shipped page leaves it, and the labels say the days then on screen
-- [ ] 4.4 Nothing is drawn above or below the plot, the dots at the lowest and the highest are whole, and the label lane keeps one width through a scroll
-- [ ] 4.5 The comments in `LookBackView.swift` and `LookBack.swift` that say the bounds never move, or come from the range, say what is now so
-- [ ] 4.6 `git diff --stat origin/main... -- src/DayByDay/` lists `LookBackView.swift` alone; the app target builds for the simulator, and `WalkthroughUITests` passes unedited
+- [ ] 4.3 The graph card is a new view for each span, so a change of span shows that span's newest days with the axis fitted to them and no point picked, wherever the graph was; nothing writes the new span's left edge into the old chart
+- [ ] 4.4 On Month and 3 months the dates follow the graph as `design.md` § *The dates follow the graph* has them, one of them whole wherever it stands, on a history shorter than the window and at both ends of a scroll; Year's and All's are placed as shipped
+- [ ] 4.5 Nothing of a number's graph is drawn outside the plot, which a total's need not be clipped for; the dots at the lowest and the highest are whole, and the label lane keeps one width through a scroll
+- [ ] 4.6 The comments in `LookBackView.swift` and `LookBack.swift` that say the bounds never move, or come from the range, say what is now so, as do those on how the dates are placed
+- [ ] 4.7 `git diff --stat origin/main... -- src/DayByDay/` lists `LookBackView.swift` alone; the app target builds for the simulator, and `WalkthroughUITests` passes unedited
 
 ## 5. The records
 
@@ -51,7 +52,7 @@ watching it fail, and putting the code back.
 - [ ] 6.1 `openspec validate fit-the-number-graph --strict` exits 0, and `pnpm run checks` is clean
 - [ ] 6.2 `pnpm run verify` is green, and `swift test` in `src/DayByDayKit` passes with 8 more tests than a run on `origin/main` reports, both counts read off runs
 - [ ] 6.3 **G7** — the reviewer's findings are answered, and the PR is rebased onto current `main`
-- [ ] 6.4 **The archive handover — `implementer` ticks this in its last commit before the archive**, once every other box is ticked and the walk comment's URL is in W.6. The janitor runs `/opsx:archive` itself, never a hand-applied version of the sync it prints, then reads the spec diff: `look-back` alone moves, gaining one requirement and 8 scenarios and changing three requirements. **Any other drift is a stop and a report, never a hand-edit**: the archive path is denied to every edit, so a box left unticked here cannot be reached afterwards.
+- [ ] 6.4 **The archive handover — `implementer` ticks this in its last commit before the archive**, once every other box is ticked and the walk comment's URL is in W.7. The janitor runs `/opsx:archive` itself, never a hand-applied version of the sync it prints, then reads the spec diff: `look-back` alone moves, gaining one requirement and 8 scenarios and changing three requirements. **Any other drift is a stop and a report, never a hand-edit**: the archive path is denied to every edit, so a box left unticked here cannot be reached afterwards.
 
 ## The walk
 
@@ -63,9 +64,10 @@ spread over the weeks before, between 76 and 80, the last within ten days of the
 between 1 and 10 kept every day, is added on the commitments screen and takes two or three values
 between 5 and 8.
 
-- [ ] W.1 Weight's look-back on Month, as it opens: "74.9" over "73.6" at the axis, a trace that rises and falls between them, and nothing drawn above or below the plot where the trace comes in from an older value.
+- [ ] W.1 Weight's look-back on Month, as it opens: "74.9" over "73.6" at the axis, a trace that rises and falls between them. Where it comes in from an older, higher value it passes a little above the top gridline, into the plot's 6pt margin, and is cut at the plot's edge: that is right, since the gridline is the highest value shown and the older one is higher.
 - [ ] W.2 The same visit after tapping "Year": "73.6" still at the foot and the greatest of the older values at the top, every value on screen.
-- [ ] W.3 A fresh visit, on Month, swiped back until only the older values are on screen, and at rest: both labels between 76 and 80, being the least and the greatest of the values drawn, and the average card saying the figure W.1's did.
-- [ ] W.4 Mood's look-back on Month: "10" over "1", its few values between them.
-- [ ] W.5 phone: on the owner's phone, Weight's graph is no longer flat, and scrolling it back leaves the top and bottom alone under the finger, then lets them settle without a jolt.
-- [ ] W.6 **The handover**: W.1 to W.4, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>` before hand-back, never with `gh pr comment --attach`, and this box is ticked on that comment's URL.
+- [ ] W.3 A fresh visit, on Month, swiped back until only the older values are on screen, and at rest: both labels between 76 and 80, being the least and the greatest of the values drawn, at least one date whole under the graph, on its own gridline and among the days drawn, and the average card saying the figure W.1's did.
+- [ ] W.4 From W.3, after tapping "3 months", swiping a little back and tapping "Month": the newest days again, with W.1's two labels, trace and dates.
+- [ ] W.5 Mood's look-back on Month: "10" over "1", its few values between them.
+- [ ] W.6 phone: on the owner's phone, Weight's graph is no longer flat; scrolling it back is smooth, moves the dates with it and leaves the top and bottom alone under the finger, then lets them settle without a jolt; and a change of span does not flash.
+- [ ] W.7 **The handover**: W.1 to W.5, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>` before hand-back, never with `gh pr comment --attach`, and this box is ticked on that comment's URL.
