@@ -68,7 +68,7 @@ is today. Either way today holds a shifted "Nails" row.
 - [x] W.2 Settings — the *Rhythm* card directly after *Birthdays*, off, its own footer below it.
 - [x] W.3 Today, straight after the switch is turned on and Settings closed with Done — the same rows in the same places, "Every day" after "Creatine", "Magnesium", "Protein" and "Weight", "Yuno" and "Nails" saying what W.1 shows.
 - [x] W.4 Commitments, the switch turned off again — every commitment still with its rhythm, "Nails - Every 4 days" and "Yuno - 5x a week" among them.
-- [x] W.5 **The handover** — W.1–W.4, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and the implementer ticks this on that comment's URL.
+- [x] W.5 **The handover** — W.1–W.4, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and the implementer ticks this on that comment's URL. https://github.com/dbugmann-labs/daybyday/pull/462#issuecomment-8128209190
 
 ## 6. Gates and the archive handover
 
