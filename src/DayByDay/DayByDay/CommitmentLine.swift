@@ -23,9 +23,10 @@ import SwiftUI
 /// stands alone, with no hyphen, and a `mark` handed with no words is not drawn.
 ///
 /// `mark` is the words `DayScreen.mark(on:)` says for a waiting row or a row with no slack, or
-/// `nil` for a row with neither. `symbol` is the glyph drawn for it. Where given, a caption-size glyph follows the rhythm inside the same `Text`, so it wraps
-/// with the words, in the label colour, and is read aloud as `mark` — the words are the Kit's and
-/// nothing here composes them. The symbol is a build-time value, `design.md` § *The shell*.
+/// `nil` for a row with neither. `symbol` is the glyph drawn for it. Where given, a caption-size
+/// glyph follows the rhythm inside the same `Text`, so it wraps with the words, in the label
+/// colour, and is read aloud as `mark` — the words are the Kit's and nothing here composes them.
+/// The symbol is a build-time value, `design.md` § *The shell*.
 func commitmentLine(
     _ name: Text, rhythmInWords: String?, mark: String? = nil,
     symbol: String = "exclamationmark.circle"

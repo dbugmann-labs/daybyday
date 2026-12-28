@@ -196,3 +196,31 @@ func aKeepingsShiftIsStillOneOnceItsCommitmentIsRenamedAndPutUnderAnotherCategor
     #expect(day.dayView.rows.map(\.isWaiting) == [true])
     #expect(day.dayView.rows.map(\.rhythmInWords) == ["since Tue 8 Sep"])
 }
+
+@MainActor
+@Test("a kept waiting day unticked once a later era is kept keeps its shift, as one a person made")
+func aKeptWaitingDayUntickedOnceALaterEraIsKeptKeepsItsShiftAsOneAPersonMade() throws {
+    let places = KeepingPlaces()
+    let lenses = keepingLenses()
+    let day = keepingScreen(of: [lenses], asOf: today, at: places)
+    try day.tick(day.dayView.rows[0])
+    let store = try RosterStore(at: places.roster)
+    var roster = store.roster
+    let held = try #require(roster.commitments.first)
+    let later = try #require(
+        Commitment(
+            era: held, schedule: .everyNDays(DayInterval(days: 7)!, from: keepingDate(2026, 9, 11)),
+            keptFrom: keepingDate(2026, 9, 11), kind: held.kind))
+    let put = roster.put(era: later, on: held, keptUntil: today, under: nil)
+    #expect(put)
+    try store.replace(with: roster)
+    let again = keepingScreen(asOf: today, at: places)
+
+    try again.tick(again.dayView.rows[0])
+
+    #expect(again.dayView.rows.map(\.isKept) == [false])
+    #expect(again.dayView.rows.map(\.rhythmInWords) == ["from Tue 8 Sep"])
+    let eras = try RosterStore(at: places.roster).roster.eras(of: lenses)
+    #expect(eras.map(\.shifts) == [[dueDay: today], [dueDay: today]])
+    #expect(eras.map(\.keepings) == [[], []])
+}
