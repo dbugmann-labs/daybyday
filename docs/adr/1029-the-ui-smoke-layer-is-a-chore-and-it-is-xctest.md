@@ -4,6 +4,10 @@
   recommendation that a Story could not carry it; everything below it is this record's own and is
   accepted by the chore PR that carries it
 - Date: 2026-09-06
+- Amended: 2026-12-28 — `ui-smoke` runs after a merge and no longer on a pull request, so it does
+  not block one; the owner's decision. § *Amended 2026-12-28* below says why, and what it gives up.
+  The lane, the framework and the thin assertion are untouched. Everything below about the draft
+  half, the diff half and the required check describes the job as it was until then.
 - Amended: 2026-12-27 — `ui-smoke` runs on the `xcode-27` runner label rather than `macos-26`,
   because the app's minimum is now iOS 27 (ADR-1019). Every timing and runtime list below was
   measured on `macos-26` and is left as measured; none has been re-measured on the new image.
@@ -277,6 +281,40 @@ Anything that needs to assert *what* is a requirement, and requirements live beh
 - **The app target's own unit tests are still absent and still not wanted here.** `DayByDayKit` is
   where logic lives and `swift test` is where it is tested; the app target holds a shell that
   decides nothing, and giving it a unit test bundle would invite putting logic there.
+
+## Amended 2026-12-28: the smoke test runs after the merge
+
+**What was measured.** Over the 400 CI runs from 2026-10-01 to 2026-12-28 the smoke test itself ran
+73 times to a pass and never once found a screen that did not draw. The job went red once, on a
+type-check timeout in `CommitmentsView.swift` that the `swift` job's compile step reported on the
+same commit. It took 7 to 16 minutes, 10 at the median. Until now that cost was hidden, because
+`swift` took 17; the chore that carries this amendment makes `swift` faster, which would have left
+the smoke test as the one thing every merge waits for.
+
+**So it runs on the push to `main` and on request, and not on a pull request.** GitHub reports the
+skipped job as a success, so the `main` ruleset's entry for it no longer means anything and is to
+be dropped. Its place there is taken by `app-build`, the compile step that used to be the last
+third of the `swift` job and is now a job of its own.
+
+**What this gives up, plainly:** a shell that compiles and draws nothing can reach `main`, and is
+found some 10 minutes after rather than before. Three things bound it. A Story whose diff reaches
+the shell has been walked (ADR-1053), which launches the app and photographs it. Nothing reaches
+the phone except by `pnpm run phone`, which a person types. And a chore that touches the shell can
+be smoke-tested first with `gh workflow run ci.yml --ref <branch>`. What is left is a shell chore
+merged with neither, and a rebase onto `main` that breaks drawing without breaking the build.
+
+**A red smoke test on `main` blocks nothing, so somebody has to look.** GitHub tells whoever merged.
+Look before installing on the phone; a run that failed or never got a runner is made up by the next
+merge, because the job asks whether the app as it now stands has ever drawn rather than what the
+last push changed.
+
+**Both gates described above are gone with it**, and the third job this record declined is what
+replaced them. `scope` runs on Linux, keys each macOS job on the git hashes of the files it reads,
+and skips it where they are the same as `main`'s or have already passed. The objection was that a
+failing scope job would skip the required checks, and a skipped required check passes. It does not
+hold as built: the jobs run unless `scope` says the word `skip`, so a failure there costs a full
+run. The 20-30 seconds it adds are real, and are paid back by the 90 of 193 `swift` runs that had
+been testing code already green.
 
 ## Alternatives considered
 
