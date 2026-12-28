@@ -81,6 +81,15 @@ private func names(_ lookBack: LookBack) -> [String] {
     lookBack.months.map(\.inWords)
 }
 
+private func month(_ lookBack: LookBack, _ inWords: String) throws -> LookBack.Month {
+    try #require(lookBack.months.first { $0.inWords == inWords })
+}
+
+/// The day numbers of each row, `nil` for a place holding no day.
+private func places(_ month: LookBack.Month) -> [[Int?]] {
+    month.rows.map { row in row.map { $0?.number } }
+}
+
 @MainActor
 @Test(
     "a look-back at a commitment of any kind says a month calendar for each month since the day it is kept from, newest first"
@@ -121,4 +130,31 @@ func aLookBackAtACommitmentKeptFromADayAfterTodaySaysNoMonthCalendar() throws {
 
     let weight = commitment("Weight", everyDay, keptFrom: april, kind: .number(range: nil))
     #expect(try lookBack(at: weight, asOf: today).months.isEmpty)
+}
+
+@MainActor
+@Test("a month calendar says every day of its month in the place of its weekday, Monday first")
+func aMonthCalendarSaysEveryDayOfItsMonthInThePlaceOfItsWeekday() throws {
+    let held = try lookBack(
+        at: commitment(keptFrom: date(2026, 2, 1)), asOf: date(2026, 3, 15))
+
+    let march = places(try month(held, "March 2026"))
+    #expect(march.count == 6)
+    #expect(march.allSatisfy { $0.count == 7 })
+    #expect(march.flatMap { $0 }.compactMap { $0 } == Array(1...31))
+    #expect(march.first == [nil, nil, nil, nil, nil, nil, 1])
+    #expect(march.last == [30, 31, nil, nil, nil, nil, nil])
+
+    let february = places(try month(held, "February 2026"))
+    #expect(february.count == 5)
+    #expect(february.flatMap { $0 }.compactMap { $0 } == Array(1...28))
+    #expect(february.first == [nil, nil, nil, nil, nil, nil, 1])
+    #expect(february.last?.last == .some(nil))
+
+    let later = try lookBack(
+        at: commitment(keptFrom: date(2026, 6, 1)), asOf: date(2026, 6, 30))
+    let june = places(try month(later, "June 2026"))
+    #expect(june.count == 5)
+    #expect(june.flatMap { $0 }.compactMap { $0 } == Array(1...30))
+    #expect(june.first?.first == .some(1))
 }

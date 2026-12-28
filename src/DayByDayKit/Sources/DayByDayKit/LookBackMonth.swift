@@ -14,16 +14,32 @@ extension LookBack {
         public let declinedInWords: String?
         /// Newest week first.
         public let weeks: [Week]
+        let year: Int
+        let month: Int
 
         /// The month's days in rows of seven, Monday first, a place outside the month holding
         /// none. Formed on being read, not with the look-back — `design.md` § *What is computed
         /// when*.
-        public var rows: [[Day?]] { [] }
+        public var rows: [[Day?]] {
+            let first = CalendarDate(year: year, month: month, day: 1)!
+            // Off the weekday, not by walking back to a Monday: January 1583 opens the range.
+            var places: [Day?] = Array(repeating: nil, count: first.weekday.placeFromMonday)
+            for number in 1...first.daysInMonth {
+                let date = CalendarDate(year: year, month: month, day: number)!
+                places.append(Day(date: date, reading: .uncounted, isToday: false))
+            }
+            while places.count % 7 != 0 {
+                places.append(nil)
+            }
+            return stride(from: 0, to: places.count, by: 7).map { Array(places[$0..<$0 + 7]) }
+        }
 
         /// This month as a number's, a total's or a note's look-back says it: no month line, no
         /// declined count and no week line.
         var namedAlone: Month {
-            Month(inWords: inWords, fraction: nil, declinedInWords: nil, weeks: [])
+            Month(
+                inWords: inWords, fraction: nil, declinedInWords: nil, weeks: [], year: year,
+                month: month)
         }
     }
 
@@ -35,8 +51,8 @@ extension LookBack {
 
     /// One day of a month calendar.
     public struct Day: Hashable, Sendable {
-        private let date: CalendarDate
-        private let reading: DayReading
+        fileprivate let date: CalendarDate
+        fileprivate let reading: DayReading
         public let isToday: Bool
 
         public var number: Int { date.day }

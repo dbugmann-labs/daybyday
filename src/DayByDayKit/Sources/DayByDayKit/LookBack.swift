@@ -184,7 +184,7 @@ public struct LookBack: Hashable, Sendable {
                 inWords: LookBackWords.month(year: yearMonth.year, month: yearMonth.month),
                 fraction: hasNonQuotaDay ? LookBackWords.fraction(kept: kept, due: due) : nil,
                 declinedInWords: declined > 0 ? LookBackWords.declined(declined) : nil,
-                weeks: weeks)
+                weeks: weeks, year: yearMonth.year, month: yearMonth.month)
         }
     }
 
