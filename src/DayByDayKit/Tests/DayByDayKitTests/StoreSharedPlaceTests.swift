@@ -83,3 +83,58 @@ func aRecordStoreWhosePlaceHasGoneKeepsTheNextChangeOnTheHistoryItHolds() throws
     #expect(afterwards.holdsRecord(of: gym, on: monday))
     #expect(afterwards.holdsRecord(of: run, on: monday))
 }
+
+@Test("commitments taken on through two roster stores open at one place are both kept")
+func commitmentsTakenOnThroughTwoRosterStoresOpenAtOnePlaceAreBothKept() throws {
+    let place = KeepingPlaces().roster
+    let first = try RosterStore(at: place)
+    let second = try RosterStore(at: place)
+    let gym = daily("Gym")
+
+    #expect(try first.add(gym))
+    #expect(try second.add(daily("Run")))
+    #expect(try first.rename(gym, to: "Gym 🏋️"))
+
+    let afterwards = try RosterStore(at: place).roster
+    #expect(afterwards.commitments.map(\.name) == ["Gym 🏋️", "Run"])
+    #expect(first.roster.commitments.map(\.name) == ["Gym 🏋️", "Run"])
+    #expect(first.roster == afterwards)
+}
+
+@Test("a roster store refuses a change where something else has written what it cannot read")
+func aRosterStoreRefusesAChangeWhereSomethingElseHasWrittenWhatItCannotRead() throws {
+    let place = KeepingPlaces().roster
+    let store = try RosterStore(at: place)
+    #expect(try store.add(daily("Gym")))
+    try unreadableBytes.write(to: place)
+
+    #expect(throws: RosterStoreError.cannotWrite(at: place)) { try store.add(daily("Run")) }
+
+    #expect(try Data(contentsOf: place) == unreadableBytes)
+    #expect(store.roster.commitments.map(\.name) == ["Gym"])
+}
+
+@Test("a whole roster handed to a roster store is refused where its place holds what it has not read")
+func aWholeRosterHandedToARosterStoreIsRefusedWhereItsPlaceHoldsWhatItHasNotRead() throws {
+    let place = KeepingPlaces().roster
+    let first = try RosterStore(at: place)
+    let second = try RosterStore(at: place)
+    #expect(try second.add(daily("Gym")))
+    let written = try Data(contentsOf: place)
+
+    #expect(throws: RosterStoreError.cannotWrite(at: place)) { try first.replace(with: Roster()) }
+
+    #expect(try Data(contentsOf: place) == written)
+}
+
+@Test("a roster store whose place has gone keeps the next change on the roster it holds")
+func aRosterStoreWhosePlaceHasGoneKeepsTheNextChangeOnTheRosterItHolds() throws {
+    let place = KeepingPlaces().roster
+    let store = try RosterStore(at: place)
+    #expect(try store.add(daily("Gym")))
+    try FileManager.default.removeItem(at: place)
+
+    #expect(try store.add(daily("Run")))
+
+    #expect(try RosterStore(at: place).roster.commitments.map(\.name) == ["Gym", "Run"])
+}

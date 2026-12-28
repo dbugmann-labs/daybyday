@@ -29,10 +29,10 @@ has gone will be, is shown red with the wrong implementation its box names and i
 - [x] 3.2 `record`: a record store refuses a change where something else has written what it cannot read — catches bytes that cannot be read taken for an empty record and written over
 - [x] 3.3 `record`: a whole history handed to a record store is refused where its place holds what it has not read — catches the guard put in the changes and not in the one write
 - [x] 3.4 `record`: a record store whose place has gone keeps the next change on the history it holds — catches a missing file read as an empty record
-- [ ] 3.5 `commitment`: commitments taken on through two roster stores open at one place are both kept — catches a change made on the roster read at opening
-- [ ] 3.6 `commitment`: a roster store refuses a change where something else has written what it cannot read — catches the same for a roster
-- [ ] 3.7 `commitment`: a whole roster handed to a roster store is refused where its place holds what it has not read — catches a stop or a definition, which hand the store a whole roster, writing over it
-- [ ] 3.8 `commitment`: a roster store whose place has gone keeps the next change on the roster it holds — catches a missing file read as an empty roster
+- [x] 3.5 `commitment`: commitments taken on through two roster stores open at one place are both kept — catches a change made on the roster read at opening
+- [x] 3.6 `commitment`: a roster store refuses a change where something else has written what it cannot read — catches the same for a roster
+- [x] 3.7 `commitment`: a whole roster handed to a roster store is refused where its place holds what it has not read — catches a stop or a definition, which hand the store a whole roster, writing over it
+- [x] 3.8 `commitment`: a roster store whose place has gone keeps the next change on the roster it holds — catches a missing file read as an empty roster
 - [ ] 3.9 `happening`: an occurrence and a happening kept through two happening stores open at one place are both kept — catches the loss the tabs would bring first
 - [ ] 3.10 `happening`: a happening store refuses a change where something else has written what it cannot read — catches the same for happenings
 - [ ] 3.11 `happening`: a happening store whose place has gone keeps the next change on what it holds — catches a missing file read as no happenings
