@@ -70,7 +70,7 @@ DayByDay's own records start here.
 
 | ADR | Decision |
 |---|---|
-| [1001](1001-swift-and-swiftui.md) | The app is built in Swift and SwiftUI, native to iPhone |
+| [1001](1001-swift-and-swiftui.md) | The app is built in Swift and SwiftUI, native to iPhone. Amended 2026-12-28: CI tests the kit on Linux before a merge and on a Mac after it |
 | [1002](1002-the-conductor-is-the-main-session.md) | The conductor is the main session; `pnpm run status` is a projection; it holds no work context but the grill's question tree |
 | [1003](1003-the-pr-is-the-gate-surface.md) | The PR opens at Stage 4 as a draft; both human gates are read through it |
 | [1004](1004-the-rule-engine-speaks-calendar-dates.md) | The rule engine speaks calendar dates, not instants; amended 2026-09-11 so a formed calendar date gives back its year, month and day for the edge to convert, and none of the three can be assigned |

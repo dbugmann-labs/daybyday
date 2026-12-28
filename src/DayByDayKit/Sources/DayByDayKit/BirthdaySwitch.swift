@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 
 /// The phone's calendar access, as `BirthdaySwitch` reads it — five states, never fewer:
 /// `openspec/changes/turn-birthdays-on/design.md` § *The seam*. The shell maps every

@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 
 /// The screen that lists the birthdays the phone's calendar hands over for the coming year,
 /// soonest first. See this change's `design.md` § *The seam*. It takes the calendar and the switch

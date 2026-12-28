@@ -458,8 +458,8 @@ Everything else is a picture.
 
 ## What CI does with all this
 
-**It builds the app, and it does not run it.** CI's `swift` job runs the kit's tests,
-which cannot see the app target, and `app-build` compiles the shell. Nothing installs anything or takes a screenshot; the
+**It builds the app, and it does not run it.** CI's `swift` job runs the kit's tests
+on Linux, which cannot see the app target, and `app-build` compiles the shell. Nothing installs anything or takes a screenshot; the
 commands above are still the only way anyone *sees* the app.
 
 The compile step was added on 2026-09-06 and is deliberately narrow. It answers "does the shell
@@ -480,8 +480,8 @@ are free on a public repository.
 image's default Xcode 27.1. The default's matching runtimes are iOS 27.0, where a booted simulator
 can hang `xcodebuild` on image 20261216.0451.1 (actions/runner-images #15374 and #15553), and iOS
 27.1, whose only iPhone is the folding `iPhone Duo`. The workflow chooses the device itself; on its
-first green run, 2026-12-27, that was an `iPhone 18 Pro Max`. `swift` and `app-build` boot no
-simulator and stay on the default Xcode.
+first green run, 2026-12-27, that was an `iPhone 18 Pro Max`. `app-build` and `swift-mac` boot
+no simulator and stay on the default Xcode.
 
 **`ui-smoke` runs after a merge, not before it, since 2026-12-28** (ADR-1029). A red one blocks
 nothing, so look at `main`'s last run before `pnpm run phone`:

@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 
 /// The one folder a person picks for the app to keep a mirror of itself in, and the copy written
 /// there after every change a person keeps. See `openspec/specs/restore/spec.md` for the
@@ -139,9 +140,14 @@ public final class CopyPlace {
         }
         // `.minimalBookmark`, per `design.md` § *The folder is bookmark data beside its path*:
         // the smallest form, and the one `.withSecurityScope` — macOS-only — is not.
+#if canImport(Darwin)
         let bookmark = Self.withSecurityScopedAccess(to: folder) {
             try? folder.bookmarkData(options: .minimalBookmark)
         }
+#else
+        // Linux, where CI tests the kit, has no bookmarks: the plain path is all there is.
+        let bookmark: Data? = nil
+#endif
         self.folder = Folder(path: folder.path, name: folder.lastPathComponent, bookmark: bookmark)
         self.folderName = folder.lastPathComponent
         self.lastCopy = nil
@@ -171,6 +177,7 @@ public final class CopyPlace {
             return
         }
 
+#if canImport(Darwin)
         if let bookmark = folder.bookmark {
             var isStale = false
             if let url = try? URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &isStale),
@@ -180,6 +187,7 @@ public final class CopyPlace {
                 return
             }
         }
+#endif
 
         let url = URL(fileURLWithPath: folder.path, isDirectory: true)
         if Self.withSecurityScopedAccess(to: url, { attemptCopyWhereDirectory(url, asOf: moment) }) {
@@ -462,12 +470,14 @@ public final class CopyPlace {
     /// access at all, answering `false` there, so every read and write at the picked folder goes
     /// through this rather than only the ones known to need it.
     private static func withSecurityScopedAccess<T>(to url: URL, _ body: () throws -> T) rethrows -> T {
+#if canImport(Darwin)
         let accessing = url.startAccessingSecurityScopedResource()
         defer {
             if accessing {
                 url.stopAccessingSecurityScopedResource()
             }
         }
+#endif
         return try body()
     }
 

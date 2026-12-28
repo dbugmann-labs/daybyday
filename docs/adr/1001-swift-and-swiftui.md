@@ -3,6 +3,9 @@
 - Status: accepted
 - Date: 2026-08-29
 - Deciders: Diego Bugmann
+- Amended: 2026-12-28 — CI tests the kit on Linux before a merge and on a Mac after it, the owner's
+  decision. The app is no less native: only where its rules are tested has moved. § *Amended
+  2026-12-28* below.
 
 ## Context
 
@@ -95,6 +98,30 @@ definition and both are cheaper to answer with a real requirement in hand:
 - **ADR 0008 stands.** TypeScript on Node 24 keeps running this repository's own tooling — the
   checks, the graph, the CI scripts. Two languages now live here, doing unrelated jobs. Whether
   the Node tooling stays long-term is not decided by this ADR.
+
+## Amended 2026-12-28: the kit is tested on Linux
+
+**GitHub had too few Macs.** Between 2026-12-26 and 28, 23 of 59 jobs asking for `xcode-27` were
+cancelled after about 15 minutes without ever getting a machine, and the rest waited 5 at the
+median. GitHub's staff call it a capacity problem (actions/runner-images #15291, open since
+November). The kit's tests were most of what a pull request asked a Mac for.
+
+**The kit is plain Swift, so they moved.** All its tests but one pass on Linux, measured on GitHub's
+own runner: a machine in 6 to 8 seconds and 4 minutes of work, against 9 on a Mac. `app-build` is
+what a pull request still needs a Mac for, and it takes a minute and a half.
+
+**What this asks of the kit:** it compiles without Apple's frameworks. Where one is wanted anyway the
+line sits behind `#if canImport(Darwin)` with something true on the other side. There are two such
+places: the bookmark `CopyPlace` keeps beside a folder's path, and the log line `DayScreen` writes
+when it cannot undo a torn save. A third is a reason to ask whether the code belongs in the app.
+
+**What it gives up.** The phone runs Apple's Foundation and the tests now meet another one first. A
+difference between the two is found by `swift-mac`, which runs the same tests on a Mac after the
+merge, and so are the lines Linux does not compile and the one test of them. It blocks nothing,
+like `ui-smoke` (ADR-1029). Whoever builds on a Mac has usually run them there before either.
+
+**A run that only wanted for a Mac restarts itself**, up to three times (`restart-ci.yml`). One with
+any other failure in it stays red.
 
 ## Alternatives considered
 

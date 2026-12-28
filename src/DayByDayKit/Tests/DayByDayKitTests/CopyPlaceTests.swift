@@ -1386,6 +1386,7 @@ func theCommitmentsADayScreenTakesOnWhereItsRosterPlaceHoldsNothingWriteNoCopy()
     #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path).isEmpty)
 }
 
+#if canImport(Darwin)
 /// Finding 1 (#268 G7): the bookmark was taken with no options before the folder existed, so
 /// `bookmarkData()` threw in every test that reopened a `CopyPlace` and `keptAChange()`'s
 /// bookmark candidate was exercised by nothing — every test instead passed on the plain-path
@@ -1433,6 +1434,7 @@ func aCopyPlaceResolvesItsFolderFromTheBookmarkOnceThePlainPathNoLongerPointsThe
         FileManager.default.fileExists(
             atPath: folder.appendingPathComponent("DayByDay.daybyday").path))
 }
+#endif
 
 @MainActor
 @Test(
