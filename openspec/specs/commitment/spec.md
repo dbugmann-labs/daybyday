@@ -9761,7 +9761,7 @@ A free day SHALL be held by that era, due by neither its schedule nor any shift,
 day's Monday-to-Sunday week or between its schedule's due days either side, days away lying between
 the two refusing nothing. A day a shift put a due day on SHALL be shifted as the day it
 came from would be unshifted, keeping that day, which SHALL be free only where an era holding it
-has a schedule due on it; shifted to it, no shift SHALL remain.
+has a schedule due on it; shifted to it, no shift SHALL remain. This SHALL bind no keeping's shift.
 
 #### Scenario: a roster shifts a weekday-set due day onto a free day and leaves the rest of its rhythm as it was
 
@@ -9939,6 +9939,18 @@ has a schedule due on it; shifted to it, no shift SHALL remain.
 - **THEN** it refuses the first and shifts the second
 - **AND** the commitment it keeps is due on Saturday 5 and Monday 7 September 2026, and on neither
   Friday 4 nor Friday 11 September 2026
+
+#### Scenario: a keeping moves a day-of-month due day past the days a person may shift it to
+
+- **WHEN** a commitment named "Finances" on a schedule on the 25th of the month, kept from 1 January
+  2026, is taken on at a roster place; days away from Wednesday 20 through Sunday 31 January 2027 are
+  said over it through a commitments screen opened at that roster place as of Sunday 10 January 2027;
+  and a roster store opened afterwards at that place is asked to shift its due day on Friday 25
+  December 2026 to Monday 1 February 2027, and then, against a history that has taken no record, to
+  move the day waiting there by a keeping
+- **THEN** it refuses the first and moves the second
+- **AND** a roster store opened afterwards at that place holds "Finances" due on Monday 1 and Thursday
+  25 February 2027 and not on Friday 25 December 2026
 
 ### Requirement: A roster tells a shift a keeping made from one a person made, and lets it take a due day from the day another shift put it on
 

@@ -1108,6 +1108,17 @@ SHALL be counted only where it last landed.
   August 2026 and whose waiting row is ticked as of Thursday 3 September 2026, as of Thursday 10
   September 2026, the line for August 2026 says "0/6" and the line for September 2026 says "1/2"
 
+#### Scenario: a day-of-month due day kept from its waiting row in the next month is counted there, and where it was due once unticked
+
+- **WHEN** a day screen is opened as of Tuesday 5 January 2027, at places where nothing has been kept,
+  of a commitment named "Finances" on a schedule on the 25th of the month, kept from 1 January 2026,
+  whose days take a tick; its one row, which is waiting, is ticked; and a look-back is asked for at
+  "Finances" through a commitments screen opened at those places as of Sunday 31 January 2027
+- **THEN** the line for January 2027 says the fraction "1/2"
+- **AND** the line for December 2026 says the fraction "0/0"
+- **AND** once the row the day screen then holds is ticked again, a look-back asked for alike says
+  "0/1" for each of the two
+
 ### Requirement: A number or a total commitment's graph says an average over each span of its newest days
 
 A number or a total commitment's graph SHALL say an **average** over each of four **spans** of its
