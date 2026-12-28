@@ -62,8 +62,8 @@ A fresh install, light, on the real date, the rhythm switch off. Nothing is made
 the 25th of the month, is walked as it stands, on any date but a 25th, when it is due and does not wait. "The
 25th" below is the last one gone by. "Nails" and "Contact Lenses" may wait beside it with a clock of their own.
 
-- [ ] W.1 Today as installed — the "Finances" row in its usual place, below "Contact Lenses" where that has a row and above "Yuno", with "- since" and the 25th's weekday and date in small grey words, then the small clock in the name's colour.
-- [ ] W.2 The same day, that row ticked — its name grey and struck, "- from" and the 25th's weekday and date, the green check, no clock.
-- [ ] W.3 The 25th, paged back to — the "Finances" row says "- to" and today's weekday and date, the whole row faded.
-- [ ] W.4 Today, the row unticked, so that it waits again, and then declined with no reason from its long-press menu — "Finances" has no row, and the rows around it stand.
-- [ ] W.5 **The handover** — W.1–W.4, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and this box is ticked on that comment's URL.
+- [x] W.1 Today as installed — the "Finances" row in its usual place, below "Contact Lenses" where that has a row and above "Yuno", with "- since" and the 25th's weekday and date in small grey words, then the small clock in the name's colour.
+- [x] W.2 The same day, that row ticked — its name grey and struck, "- from" and the 25th's weekday and date, the green check, no clock.
+- [x] W.3 The 25th, paged back to — the "Finances" row says "- to" and today's weekday and date, the whole row faded.
+- [x] W.4 Today, the row unticked, so that it waits again, and then declined with no reason from its long-press menu — "Finances" has no row, and the rows around it stand.
+- [x] W.5 **The handover** — W.1–W.4, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and this box is ticked on that comment's URL. https://github.com/dbugmann-labs/daybyday/pull/470#issuecomment-8156495379
