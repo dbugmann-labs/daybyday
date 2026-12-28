@@ -590,3 +590,33 @@ func aStoppedCommitmentsMonthCalendarStillSaysWhichDayIsToday() throws {
     #expect(!today.isCounted)
     #expect(today.outcome == nil)
 }
+
+@MainActor
+@Test("a month calendar says a day in words as its date and its outcome")
+func aMonthCalendarSaysADayInWordsAsItsDateAndItsOutcome() throws {
+    let gym = commitment()
+    let held = try lookBack(at: gym, asOf: date(2026, 3, 15)) { record in
+        try tick(gym, date(2026, 3, 2), in: record)
+        try decline(gym, date(2026, 3, 4), in: record)
+    }
+
+    #expect(try day(held, "March 2026", 2).inWords == "2 March 2026, kept")
+    #expect(try day(held, "March 2026", 4).inWords == "4 March 2026, declined")
+    #expect(try day(held, "March 2026", 7).inWords == "7 March 2026, missed")
+    #expect(try day(held, "March 2026", 3).inWords == "3 March 2026, not due")
+    #expect(try day(held, "March 2026", 16).inWords == "16 March 2026")
+}
+
+@MainActor
+@Test("a month calendar says today in words after its date, and an outcome only where it has one")
+func aMonthCalendarSaysTodayInWordsAfterItsDate() throws {
+    let gym = commitment()
+    let today = date(2026, 3, 14)
+
+    let still = try lookBack(at: gym, asOf: today)
+    #expect(try day(still, "March 2026", 14).inWords == "14 March 2026, today")
+    let kept = try lookBack(at: gym, asOf: today) { try tick(gym, today, in: $0) }
+    #expect(try day(kept, "March 2026", 14).inWords == "14 March 2026, today, kept")
+    let stopped = try lookBack(at: gym, keptUntil: date(2026, 3, 10), asOf: today)
+    #expect(try day(stopped, "March 2026", 14).inWords == "14 March 2026, today")
+}

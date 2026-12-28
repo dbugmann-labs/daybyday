@@ -51,8 +51,8 @@ through `CommitmentsScreen.lookBack(at:)`.
 
 ## 6. The words
 
-- [ ] 6.1 a month calendar says a day in words as its date and its outcome — catches a word said for a day not counted
-- [ ] 6.2 a month calendar says today in words after its date, and an outcome only where it has one — catches the two words the other way round
+- [x] 6.1 a month calendar says a day in words as its date and its outcome — catches a word said for a day not counted
+- [x] 6.2 a month calendar says today in words after its date, and an outcome only where it has one — catches the two words the other way round
 
 ## 7. The shell (ADR-1019: no rule the Kit does not state)
 

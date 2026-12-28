@@ -64,6 +64,15 @@ extension LookBack {
         public var outcome: DayOutcome? {
             if case .outcome(let outcome) = reading { outcome } else { nil }
         }
-        public var inWords: String { LookBackWords.day(date) }
+        public var inWords: String {
+            var words = LookBackWords.day(date)
+            if isToday {
+                words += ", today"
+            }
+            if let outcome {
+                words += ", " + LookBackWords.outcome(outcome)
+            }
+            return words
+        }
     }
 }
