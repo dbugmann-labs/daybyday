@@ -105,25 +105,25 @@ to each other is due, how long a day waits, and the days away its decline is rea
 first written, an earlier box's correction answering it, is shown red with that correction taken out and
 named in the PR body.
 
-- [ ] 13.1 a commitment is due on the later of two days a shift leads from each to the other, and its count runs on from it — catches the rule hung on the keeping's mark, which two shifts of a person's do not carry
-- [ ] 13.2 a due day waiting on the day a shift took it from is kept there, and both shifts stand — catches the day made due and its row still saying "to"
-- [ ] 13.3 a keeping on the day a shift had taken its due day from, taken back, leaves that shift as it was — catches the person's shift taken back with the keeping's
-- [ ] 13.4 a keeping on the day a shift had taken its due day from, unticked while a later day is kept, leaves that day due — catches the due day lost with the mark
-- [ ] 13.5 a due day shifted from the today to a day gone by waits on the today until kept on its own page, and the today then says where it went — catches a waiting row that offers nothing
-- [ ] 13.6 a waiting row declined on the day a shift took its due day from leaves that day saying where the due day went — catches the decline refused there, or the today left with no row
-- [ ] 13.7 a waiting row declined after days away declines the day its commitment's count was begun again on — catches the decline asked of a commitment read without its days away, which keeps nothing and says nothing
-- [ ] 13.8 a due day waits for fewer days than its interval, though days away put the next due day further off — catches a keeping the record place can hold and never read again
-- [ ] 13.9 a due day shifted more than once is counted once, where it last landed — catches the look-back counting the day between
+- [x] 13.1 a commitment is due on the later of two days a shift leads from each to the other, and its count runs on from it — catches the rule hung on the keeping's mark, which two shifts of a person's do not carry
+- [x] 13.2 a due day waiting on the day a shift took it from is kept there, and both shifts stand — catches the day made due and its row still saying "to"
+- [x] 13.3 a keeping on the day a shift had taken its due day from, taken back, leaves that shift as it was — catches the person's shift taken back with the keeping's
+- [x] 13.4 a keeping on the day a shift had taken its due day from, unticked while a later day is kept, leaves that day due — catches the due day lost with the mark
+- [x] 13.5 a due day shifted from the today to a day gone by waits on the today until kept on its own page, and the today then says where it went — catches a waiting row that offers nothing
+- [x] 13.6 a waiting row declined on the day a shift took its due day from leaves that day saying where the due day went — catches the decline refused there, or the today left with no row
+- [x] 13.7 a waiting row declined after days away declines the day its commitment's count was begun again on — catches the decline asked of a commitment read without its days away, which keeps nothing and says nothing
+- [x] 13.8 a due day waits for fewer days than its interval, though days away put the next due day further off — catches a keeping the record place can hold and never read again
+- [x] 13.9 a due day shifted more than once is counted once, where it last landed — catches the look-back counting the day between
 
 ## 14. What the review asked for
 
 Unit tests of code already written, each shown red by breaking the line it guards and named in the PR body.
 
-- [ ] 14.1 a keeping's shift a person shifts again is a person's from then on
-- [ ] 14.2 a keeping's shift is still one once its commitment is stopped and taken up again
-- [ ] 14.3 a kept waiting day unticked once a later era is kept keeps its shift, as one a person made
-- [ ] 14.4 a keeping's shift is still one once its commitment's range, target or rhythm is changed
-- [ ] 14.5 The doc comment of `commitmentLine` is wrapped at its neighbours' width
+- [x] 14.1 a keeping's shift a person shifts again is a person's from then on
+- [x] 14.2 a keeping's shift is still one once its commitment is stopped and taken up again
+- [x] 14.3 a kept waiting day unticked once a later era is kept keeps its shift, as one a person made
+- [x] 14.4 a keeping's shift is still one once its commitment's range, target or rhythm is changed
+- [x] 14.5 The doc comment of `commitmentLine` is wrapped at its neighbours' width
 
 ## The walk
 

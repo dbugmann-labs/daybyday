@@ -146,7 +146,16 @@ public struct Commitment: Sendable {
 
     /// Whether a shift took a due day of this era's commitment from `date`, a day it is kept from.
     func tookDueDay(from date: CalendarDate) -> Bool {
-        keptFrom.days(until: date) >= 0 && shifts[date] != nil
+        keptFrom.days(until: date) >= 0 && shiftTook(date)
+    }
+
+    /// Whether a shift leaves `date` without its due day: one leads from it, unless it leads to a
+    /// day that leads back and `date` is the later of the two. ADR-1070.
+    private func shiftTook(_ date: CalendarDate) -> Bool {
+        guard let other = shifts[date] else {
+            return false
+        }
+        return !(shifts[other] == date && other.days(until: date) > 0)
     }
 
     /// The shift an every-N-days count running on to `asked` runs on from: the latest that put a
@@ -172,7 +181,7 @@ public struct Commitment: Sendable {
             return false
         }
 
-        if shifts[date] != nil {
+        if shiftTook(date) {
             return false
         }
         if shifts.values.contains(date) {

@@ -1506,10 +1506,16 @@ public final class DayScreen {
     }
 
     /// The due day `row`'s menu answers and acts for, and the commitment it is asked of: on a
-    /// waiting row the day it waits since, with the commitment as the roster holds it, the row's
-    /// own carrying the shift keeping it would make; the row's own of both otherwise.
+    /// waiting row the day it waits since, with the commitment as the roster reads it on that day,
+    /// days away laid over it, the row's own carrying the shift keeping it would make; the row's
+    /// own of both otherwise.
     private func dueDay(of row: DayView.Row) -> (commitment: Commitment, date: CalendarDate) {
-        guard let waitsSince = row.waitsSince, let held = roster.eras(of: row.commitment).first else {
+        guard let waitsSince = row.waitsSince,
+            let newest = roster.entries.first(where: {
+                $0.commitment.identity == row.commitment.identity
+            }),
+            let held = roster.read(newest, on: waitsSince, recordedIn: recordStore?.history)
+        else {
             return (row.commitment, row.date)
         }
         return (held, waitsSince)

@@ -1,12 +1,13 @@
 extension Roster {
     /// The day of `commitment` waiting on `today`: the latest due day before it of a commitment
-    /// counted every N days that is not due on `today`, or `nil` where none waits. ADR-1070.
+    /// counted every N days that is not due on `today`, waited for fewer days than its interval,
+    /// or `nil` where none waits. ADR-1070.
     func waitingDay(
         of commitment: Commitment, on today: CalendarDate, recordedIn history: History
     ) -> CalendarDate? {
         guard let newest = entries.first(where: { $0.commitment.identity == commitment.identity }),
             newest.holds(today),
-            case .everyNDays = newest.commitment.schedule,
+            case .everyNDays(let interval, from: _) = newest.commitment.schedule,
             !hides(commitment.identity, on: today),
             let held = read(newest, on: today, recordedIn: history), !held.isDue(on: today)
         else {
@@ -14,7 +15,11 @@ extension Roster {
         }
 
         var day = today.adding(days: -1)
-        while let asked = day, newest.commitment.keptFrom.days(until: asked) >= 0 {
+        // A day waits for fewer days than the interval: a shift any longer could not be formed
+        // again at the record's place.
+        while let asked = day, newest.commitment.keptFrom.days(until: asked) >= 0,
+            asked.days(until: today) < interval.days
+        {
             // Read as days away leave that day: a hidden one is no due day, and a count begun
             // again after them runs from there.
             if let then = read(newest, on: asked, recordedIn: history), then.isDue(on: asked) {
