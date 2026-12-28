@@ -2447,16 +2447,7 @@ public final class CommitmentsScreen {
             return .notKept
         }
 
-        let opened = Self.readPlaces(
-            place: place, recordPlace: recordPlace, oneOffPlace: oneOffPlace,
-            birthdayPlace: birthdayPlace, happeningPlace: happeningPlace,
-            presentIdeaPlace: presentIdeaPlace)
-        rosterStore = opened.rosterStore
-        rosterState = opened.rosterState
-        recordStore = opened.recordStore
-        recordsBelongToNoCommitment = opened.recordsBelongToNoCommitment
-        storesNotRead = opened.storesNotRead
-        refreshLists(from: opened.rosterStore)
+        take(readThePlaces())
         readHappenings()
 
         refusedChange = nil
@@ -2498,8 +2489,10 @@ public final class CommitmentsScreen {
             return nil
         }
 
+        // The roster's own commitment, not the one handed in: that may have been read before a
+        // shift made on the day screen.
         return LookBack.form(
-            for: commitment, keptUntil: entry.keptUntil, entries: rosterStore.roster.entries,
+            for: entry.commitment, keptUntil: entry.keptUntil, entries: rosterStore.roster.entries,
             daysAway: rosterStore.roster.mask(over: commitment.identity), today: dayToKeepFrom,
             history: recordStore.history)
     }
@@ -2561,6 +2554,63 @@ public final class CommitmentsScreen {
             months: Self.months(of: newestFirst, through: dayToKeepFrom), occurrences: said)
     }
 
+    /// The person has come back to this screen from the day screen: a torn restore and a torn
+    /// save are undone, the roster, the record and the happenings are read again, each where
+    /// this screen is keeping it, and the lists say what they then hold. Takes no new day, and
+    /// ends no refusal and no question. A place that can no longer be read is left as held, its
+    /// store refusing every change there; a place not being kept stays so.
+    public func returnedTo() {
+        guard
+            RestoreInProgress.undoTornRestore(
+                recordAt: recordPlace, rosterAt: place, oneOffsAt: oneOffPlace,
+                birthdayTicksAt: birthdayPlace, happeningsAt: happeningPlace,
+                presentIdeasAt: presentIdeaPlace),
+            SaveInProgress.undoTornSave(recordAt: recordPlace, rosterAt: place)
+        else {
+            // Nothing is to be written at either place while one of the two stands, so this
+            // screen answers as reading the places answers it.
+            take(readThePlaces())
+            return
+        }
+
+        catchUp()
+        // Only where both stores hold what stands at their places: a record judged against a
+        // roster read earlier could be carried to the wrong commitment.
+        if let rosterStore, let recordStore, (try? rosterStore.caughtUp()) != nil,
+            (try? recordStore.caughtUp()) != nil
+        {
+            recordsBelongToNoCommitment = SaveInProgress.carryBackOrphanedRecords(
+                in: recordStore, against: rosterStore.roster)
+            refreshLists(from: rosterStore)
+        }
+    }
+
+    /// The six places, read as `readPlaces` reads them.
+    private func readThePlaces() -> (
+        rosterStore: RosterStore?, rosterState: RosterState, recordStore: RecordStore?,
+        recordsBelongToNoCommitment: Bool, storesNotRead: [StoreNotRead]
+    ) {
+        Self.readPlaces(
+            place: place, recordPlace: recordPlace, oneOffPlace: oneOffPlace,
+            birthdayPlace: birthdayPlace, happeningPlace: happeningPlace,
+            presentIdeaPlace: presentIdeaPlace)
+    }
+
+    /// Takes on what reading the places produced, and lists it.
+    private func take(
+        _ opened: (
+            rosterStore: RosterStore?, rosterState: RosterState, recordStore: RecordStore?,
+            recordsBelongToNoCommitment: Bool, storesNotRead: [StoreNotRead]
+        )
+    ) {
+        rosterStore = opened.rosterStore
+        rosterState = opened.rosterState
+        recordStore = opened.recordStore
+        recordsBelongToNoCommitment = opened.recordsBelongToNoCommitment
+        storesNotRead = opened.storesNotRead
+        refreshLists(from: opened.rosterStore)
+    }
+
     /// The app has been shown on `today`: the day this screen holds is replaced and the roster is
     /// read again.
     public func shown(asOf today: CalendarDate) {
@@ -2577,16 +2627,7 @@ public final class CommitmentsScreen {
         refusedCopyPlace = nil
         happeningRefusal = nil
 
-        let opened = Self.readPlaces(
-            place: place, recordPlace: recordPlace, oneOffPlace: oneOffPlace,
-            birthdayPlace: birthdayPlace, happeningPlace: happeningPlace,
-            presentIdeaPlace: presentIdeaPlace)
-        rosterStore = opened.rosterStore
-        rosterState = opened.rosterState
-        recordStore = opened.recordStore
-        recordsBelongToNoCommitment = opened.recordsBelongToNoCommitment
-        storesNotRead = opened.storesNotRead
-        refreshLists(from: opened.rosterStore)
+        take(readThePlaces())
         readHappenings()
     }
 }

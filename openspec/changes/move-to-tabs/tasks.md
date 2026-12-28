@@ -49,12 +49,12 @@ has gone will be, is shown red with the wrong implementation its box names and i
 
 ## 5. A commitments screen returned to
 
-- [ ] 5.1 `commitment`: a commitments screen returned to lists and looks back on what has been kept since it was opened — catches lists read again and a look-back still on the old record
-- [ ] 5.2 `commitment`: a commitments screen returned to goes on telling what it refused and asking what it asked — catches being returned to built on being shown
-- [ ] 5.3 `commitment`: a commitments screen returned to where a place can no longer be read lists what it listed and writes nothing there — catches a page emptied under the person, or a file they could still recover written over
-- [ ] 5.4 `commitment`: a commitments screen returned to does not start keeping a roster it was not keeping — catches a place opened anew before the app is shown
-- [ ] 5.5 `commitment`: a torn save is undone when a commitments screen is returned to — catches the three places read without the save in progress beside them
-- [ ] 5.6 `look-back`: a look-back asked for with a commitment read before a shift counts the shift — catches a look-back of the value handed in
+- [x] 5.1 `commitment`: a commitments screen returned to lists and looks back on what has been kept since it was opened — catches lists read again and a look-back still on the old record
+- [x] 5.2 `commitment`: a commitments screen returned to goes on telling what it refused and asking what it asked — catches being returned to built on being shown
+- [x] 5.3 `commitment`: a commitments screen returned to where a place can no longer be read lists what it listed and writes nothing there — catches a page emptied under the person, or a file they could still recover written over
+- [x] 5.4 `commitment`: a commitments screen returned to does not start keeping a roster it was not keeping — catches a place opened anew before the app is shown
+- [x] 5.5 `commitment`: a torn save is undone when a commitments screen is returned to — catches the three places read without the save in progress beside them
+- [x] 5.6 `look-back`: a look-back asked for with a commitment read before a shift counts the shift — catches a look-back of the value handed in
 
 ## 6. A day screen's changes, and the app shown again
 
