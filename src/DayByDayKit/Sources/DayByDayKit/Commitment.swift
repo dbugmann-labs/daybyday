@@ -159,18 +159,23 @@ public struct Commitment: Sendable {
     }
 
     /// The shift an every-N-days count running on to `asked` runs on from: the latest that put a
-    /// due day on a day before `asked`, where both its days are on or after the earlier of the
-    /// schedule's start date and the day this era is kept from. `nil` where the schedule is not
-    /// every N days or no shift qualifies.
+    /// due day on a day before `asked`, where that day is on or after the earlier of the
+    /// schedule's start date and the day this era is kept from, and so is the day the shift took
+    /// the due day from or, another shift having put it there, the day that one took it from.
+    /// `nil` where the schedule is not every N days or no shift qualifies.
     func shiftItsCountRunsOn(askedAbout asked: CalendarDate) -> (key: CalendarDate, value: CalendarDate)? {
         guard case .everyNDays(_, from: let start) = schedule else {
             return nil
         }
         let earliest = start.days(until: keptFrom) > 0 ? start : keptFrom
+        func ofTheCount(_ date: CalendarDate) -> Bool {
+            earliest.days(until: date) >= 0
+        }
         return shifts
-            .filter {
-                earliest.days(until: $0.key) >= 0 && earliest.days(until: $0.value) >= 0
-                    && $0.value.days(until: asked) > 0
+            .filter { shift in
+                ofTheCount(shift.value) && shift.value.days(until: asked) > 0
+                    && (ofTheCount(shift.key)
+                        || shifts.contains { $0.value == shift.key && ofTheCount($0.key) })
             }
             .max { $0.value.days(until: $1.value) > 0 }
             .map { (key: $0.key, value: $0.value) }

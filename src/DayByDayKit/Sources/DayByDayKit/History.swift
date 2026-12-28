@@ -62,6 +62,9 @@ public struct History: Hashable, Sendable {
 
     public mutating func add(_ number: Number) {
         let day = RecordedDay(commitment: number.commitment, date: number.date)
+        // Replacing under an equal key keeps the older commitment, range included: the key goes
+        // with the number, so that what is written is what this number was formed against.
+        numbers[day] = nil
         numbers[day] = number.number
         declines[day] = nil
     }

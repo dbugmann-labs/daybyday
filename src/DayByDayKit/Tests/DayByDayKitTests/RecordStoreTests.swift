@@ -528,30 +528,6 @@ func aStoreOpenedAgainHoldsExactlyTheTicksAndNumbersAddedAndNotTakenBack() throw
 
 @Test("a store holding a number its commitment would refuse is refused")
 func aStoreHoldingANumberItsCommitmentWouldRefuseIsRefused() throws {
-    let outOfRangePlace = freshPlace()
-    try FileManager.default.createDirectory(
-        at: outOfRangePlace.deletingLastPathComponent(), withIntermediateDirectories: true)
-    let outOfRangeBytes = Data(
-        """
-        {
-          "version": 3,
-          "ticks": [],
-          "numbers": [
-            {
-              "commitment": {
-                "name": "Weight",
-                "keptFrom": { "year": 2026, "month": 1, "day": 1 },
-                "schedule": { "weekdays": ["monday", "wednesday", "saturday"] },
-                "kind": { "number": { "lowest": 40, "highest": 150 } }
-              },
-              "date": { "year": 2026, "month": 8, "day": 31 },
-              "number": 300
-            }
-          ]
-        }
-        """.utf8)
-    try outOfRangeBytes.write(to: outOfRangePlace)
-
     let wrongKindPlace = freshPlace()
     try FileManager.default.createDirectory(
         at: wrongKindPlace.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -600,16 +576,12 @@ func aStoreHoldingANumberItsCommitmentWouldRefuseIsRefused() throws {
         """.utf8)
     try notDueBytes.write(to: notDuePlace)
 
-    #expect(throws: RecordStoreError.notAStore(at: outOfRangePlace)) {
-        try RecordStore(at: outOfRangePlace)
-    }
     #expect(throws: RecordStoreError.notAStore(at: wrongKindPlace)) {
         try RecordStore(at: wrongKindPlace)
     }
     #expect(throws: RecordStoreError.notAStore(at: notDuePlace)) {
         try RecordStore(at: notDuePlace)
     }
-    #expect(try Data(contentsOf: outOfRangePlace) == outOfRangeBytes)
     #expect(try Data(contentsOf: wrongKindPlace) == wrongKindBytes)
     #expect(try Data(contentsOf: notDuePlace) == notDueBytes)
 }

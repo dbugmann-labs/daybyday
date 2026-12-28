@@ -293,7 +293,7 @@ struct NumberRecord: Codable, DatedCommitmentRecord {
         else {
             return nil
         }
-        return Number(number, for: commitment, on: date)
+        return Number(number, readBackFor: commitment, on: date)
     }
 }
 

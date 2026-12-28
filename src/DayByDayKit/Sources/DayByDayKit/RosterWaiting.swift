@@ -15,8 +15,8 @@ extension Roster {
         }
 
         var day = today.adding(days: -1)
-        // A day waits for fewer days than the interval: a shift any longer could not be formed
-        // again at the record's place.
+        // A day waits for fewer days than the interval: any longer and it would stand past the day
+        // its next due day would have been.
         while let asked = day, newest.commitment.keptFrom.days(until: asked) >= 0,
             asked.days(until: today) < interval.days
         {
