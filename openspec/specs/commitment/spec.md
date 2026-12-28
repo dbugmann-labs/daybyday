@@ -7525,11 +7525,14 @@ is formed and SHALL NOT change afterwards.
 
 On the day a commitment is kept from and on every date after it, the commitment SHALL be due exactly
 when the schedule it carries is due on that date, and SHALL NOT be due on any other such date, but
-that a date a shift of it took a due day from SHALL NOT be due and a date a shift of it put a due
-day on SHALL be due, whatever its schedule says of either. On an every-N-days schedule, the count
-SHALL run from the latest day on or before the date asked about that a shift put a due day on, where
-both of that shift's days are on or after the earlier of the schedule's start date and the day the
-commitment is kept from, in place of that start date.
+that a date a shift of it took a due day from SHALL NOT be due, though another shift put one on it,
+and any other date a shift of it put a due
+day on SHALL be due, whatever its schedule says of either. Where a shift leads from each of two dates
+to the other, the later SHALL NOT be a date a shift took a due day from. On an every-N-days schedule,
+the count SHALL run from the latest day on or before the date asked about that a shift put a due day on,
+in place of the schedule's start date, where that day is on or after the earlier of that start date and
+the day the commitment is kept from, and so is either the day the shift took the due day from or, another
+shift having put it there, the day that one took it from.
 Beyond its shifts it SHALL add nothing and
 take nothing away: the system MUST NOT consider the commitment's name, the
 current time, the device's time zone, the locale, or whether the commitment has been ticked. The
@@ -7630,6 +7633,31 @@ than the system treating it as an error.
   Friday 4 September 2026, and given a further era on a schedule of every 3 days starting on Saturday
   5 September 2026, kept from that day, answers due on Tuesday 8, Friday 11 and Monday 14 September
   2026 and not on Monday 7, Thursday 10 or Sunday 13 September 2026
+
+#### Scenario: a commitment is not due on a day one shift put a due day on and another took it from, and its count runs on from the last
+
+- **WHEN** a roster holds a commitment named "Nails" on a schedule of every 4 days starting on
+  Thursday 6 August 2026, kept from that day, whose due day on Sunday 30 August 2026 is shifted to
+  Monday 31 August 2026 and moved from there to Thursday 3 September 2026 by a keeping, and the
+  commitment it keeps is asked about each date from Wednesday 26 August through Friday 11 September
+  2026
+- **THEN** it is due on Wednesday 26 August, Thursday 3 September, Monday 7 September and Friday 11
+  September 2026
+- **AND** it is due on none of the other thirteen, Sunday 30 August, Monday 31 August and Friday 4
+  September 2026 among them
+
+#### Scenario: a commitment is due on the later of two days a shift leads from each to the other, and its count runs on from it
+
+- **WHEN** a roster holds a commitment named "Contact lenses" on a schedule of every 14 days
+  starting on Tuesday 25 August 2026, kept from that day, whose due day on Tuesday 8 September 2026
+  is shifted to Saturday 5 September 2026 and moved from there back to Tuesday 8 September 2026 by a
+  keeping, and the commitment it keeps is asked about each date from Tuesday 25 August through
+  Tuesday 22 September 2026
+- **THEN** it is due on Tuesday 25 August, Tuesday 8 and Tuesday 22 September 2026
+- **AND** it is due on none of the other twenty-six, Saturday 5 and Saturday 19 September 2026 among
+  them
+- **AND** a roster store opened at a place holding that roster, each of its two shifts a person's, is
+  not refused, and the commitment it holds answers alike on every one of those dates
 
 ### Requirement: A commitments screen refuses a change deciding due days, and a stop, while a shift has a day after the day it was handed
 
@@ -7773,7 +7801,7 @@ the era holding the due day; and no day another shift of the commitment took a d
 one on. It SHALL refuse the shift while another shift has a day after it, or an era of it is kept
 from a day after it. A day a shift put a due day on SHALL be shifted as
 the day it came from would be without that shift, keeping that day, and shifted to that day SHALL
-leave no shift.
+leave no such shift. This SHALL bind no keeping's shift.
 
 #### Scenario: a roster shifts an every-N-days due day onto any day between the due days either side of it, a week crossed or not
 
@@ -9911,3 +9939,95 @@ has a schedule due on it; shifted to it, no shift SHALL remain.
 - **THEN** it refuses the first and shifts the second
 - **AND** the commitment it keeps is due on Saturday 5 and Monday 7 September 2026, and on neither
   Friday 4 nor Friday 11 September 2026
+
+### Requirement: A roster tells a shift a keeping made from one a person made, and lets it take a due day from the day another shift put it on
+
+A roster SHALL hold, of every shift of a commitment, whether a keeping made it or a person did. It
+SHALL make a keeping's shift only of a commitment it holds, from the day waiting on the date it is
+handed onto that date, as `day-screen` says which day waits, and SHALL refuse every other, changing
+nothing. A keeping's shift from a day another shift put a due day on SHALL stand beside that shift,
+leaving it as it was.
+
+A keeping's shift SHALL answer which days are due as any other shift does. A new name, category, set
+of usual amounts, range, target or rhythm, a stop and a taking up again SHALL each leave it a
+keeping's. Shifted again by a person it SHALL be a shift a person made.
+
+#### Scenario: a keeping's shift is still one once its commitment is renamed and put under another category
+
+- **WHEN** a day screen is opened as of Thursday 10 September 2026, at places where nothing has been
+  kept, of a commitment named "Contact lenses" on a schedule of every 14 days starting on Tuesday 25
+  August 2026, kept from that day; its one row is ticked; a commitments screen opened at the same
+  places as of that day names it "Lenses" and puts it under the category "Care"; the day screen is
+  returned to; and its one row is ticked again
+- **THEN** the row it then holds is named "Lenses", is waiting and says "since Tue 8 Sep"
+
+#### Scenario: a roster makes a keeping's shift only from the day waiting on the date it is handed
+
+- **WHEN** a roster holds a commitment named "Contact lenses" on a schedule of every 14 days
+  starting on Tuesday 25 August 2026, kept from that day, and one named "Gym" on a schedule listing
+  Monday, Wednesday and Saturday, kept from 1 January 2026, and is asked, against a history that has
+  taken no record, to move the day waiting of "Contact lenses" to Tuesday 22 September 2026, a day
+  it is due on, that of "Gym" to Thursday 10 September 2026, and that of a commitment it does not
+  hold to that same day
+- **THEN** it refuses all three, and holds no shift
+- **AND** it refuses to move the day waiting of "Contact lenses" to Thursday 10 September 2026
+  against a history holding a tick for it on Tuesday 8 September 2026
+- **AND** against the history that has taken no record it moves it there, and "Contact lenses" is
+  then due on Thursday 10 and Thursday 24 September 2026 and on neither Tuesday 8 nor Tuesday 22
+  September 2026
+
+### Requirement: A roster store keeps which shifts a keeping made, and reads a roster written before it said so as holding none
+
+A roster store SHALL keep beside every shift whether a keeping made it, alike on every era of the
+commitment, across the app being closed and opened again, and SHALL say so of every shift, one a
+person made included, in every form written since. A roster in an earlier form SHALL be read with
+every shift standing and none a keeping's, and what is at its place SHALL stay byte-for-byte as it
+was until a change is kept.
+
+A roster store saying it where its form does not, leaving it unsaid where its form does, or whose
+eras of one commitment disagree about one shift SHALL be refused as holding something that could not
+be a roster, rather than as a later form, and SHALL leave the content at its place byte-for-byte as
+it was.
+
+#### Scenario: a roster store opened again tells a keeping's shift from one a person made
+
+- **WHEN** a roster store is opened at a roster place where nothing has been kept; a commitment
+  named "Nails" on a schedule of every 4 days starting on Thursday 6 August 2026, kept from that
+  day, is taken on through it; its due day on Sunday 30 August 2026 is shifted to Monday 31 August
+  2026; and the day waiting is then moved to Thursday 3 September 2026 by a keeping
+- **THEN** a roster store opened afterwards at that place holds "Nails" with both shifts, the one
+  from Sunday 30 August 2026 a person's and the one from Monday 31 August 2026 a keeping's
+- **AND** "Nails" is due there on Thursday 3 and Monday 7 September 2026 and on none of Sunday 30
+  August, Monday 31 August and Friday 4 September 2026
+
+#### Scenario: a roster written before a keeping's shift was told apart is read with every shift a person's, and left as it was
+
+- **WHEN** a roster store is opened at a place holding a roster in the form this app wrote last
+  before a keeping's shift was told apart, whose one commitment, named "Contact lenses" on a
+  schedule of every 14 days starting on Tuesday 25 August 2026, kept from that day, holds a shift
+  from Tuesday 8 to Thursday 10 September 2026
+- **THEN** opening is not refused, and "Contact lenses" holds that shift, a person's
+- **AND** the content at the place is byte-for-byte what it was before
+- **AND** once a second commitment is taken on through it, a roster store opened afterwards at that
+  place holds the same shift, a person's
+
+#### Scenario: a roster store whose shape and declared form disagree about which shifts a keeping made is refused
+
+- **WHEN** a roster store is opened at a place holding a roster in the form this app writes, whose
+  one commitment, named "Contact lenses" on a schedule of every 14 days starting on Tuesday 25
+  August 2026, kept from that day, holds a shift from Tuesday 8 to Thursday 10 September 2026 and
+  leaves unsaid whether a keeping made it
+- **THEN** opening is refused with an error that says the content is not a roster store rather than
+  that it is from a later form
+- **AND** a roster in the form this app wrote last before a keeping's shift was told apart, saying
+  of that shift that a keeping made it, is refused the same way
+- **AND** the content at each place is byte-for-byte what it was before
+
+#### Scenario: a roster store whose eras of one commitment disagree about which shift a keeping made is refused
+
+- **WHEN** a roster store is opened at a place holding a roster in the form this app writes, whose
+  two eras of one commitment named "Nails" each hold a shift from Sunday 30 August to Tuesday 1
+  September 2026, one saying a keeping made it and the other that a person did
+- **THEN** opening is refused with an error that says the content is not a roster store rather than
+  that it is from a later form
+- **AND** the content at the place is byte-for-byte what it was before

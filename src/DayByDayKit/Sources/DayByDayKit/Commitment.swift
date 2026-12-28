@@ -56,6 +56,11 @@ public struct Commitment: Sendable {
     /// the-commitment.md`.
     let shifts: [CalendarDate: CalendarDate]
 
+    /// The days the shifts a keeping made took a due day from: the keys of `shifts` whose shift
+    /// a keeping made rather than a person, written alike on every era. `docs/adr/1070-a-waiting-
+    /// day-is-worked-out-and-keeping-it-is-a-marked-shift.md`.
+    let keepings: Set<CalendarDate>
+
     public init?(name: String, schedule: Schedule, keptFrom: CalendarDate, kind: Kind = .tick) {
         guard !Blank.saysNothing(name) else {
             return nil
@@ -67,6 +72,7 @@ public struct Commitment: Sendable {
         self.keptFrom = keptFrom
         self.kind = kind
         self.shifts = [:]
+        self.keepings = []
     }
 
     /// Forms a further era of `of` — the same commitment, carrying its identity and its name,
@@ -80,6 +86,7 @@ public struct Commitment: Sendable {
         self.keptFrom = keptFrom
         self.kind = kind
         self.shifts = of.shifts
+        self.keepings = of.keepings
     }
 
     /// Re-forms a commitment carrying `identity` already given, rather than minting a new one —
@@ -87,7 +94,7 @@ public struct Commitment: Sendable {
     /// `CommitmentRecord.commitment()` is the one caller. `design.md` § *The form on disk*.
     init?(
         identity: Identity, name: String, schedule: Schedule, keptFrom: CalendarDate, kind: Kind,
-        shifts: [CalendarDate: CalendarDate] = [:]
+        shifts: [CalendarDate: CalendarDate] = [:], keepings: Set<CalendarDate> = []
     ) {
         guard !Blank.saysNothing(name) else {
             return nil
@@ -99,6 +106,7 @@ public struct Commitment: Sendable {
         self.keptFrom = keptFrom
         self.kind = kind
         self.shifts = shifts
+        self.keepings = keepings
     }
 
     /// Forms `of`, renamed to `name` — the same identity, schedule, day kept from and kind.
@@ -111,38 +119,63 @@ public struct Commitment: Sendable {
         self.keptFrom = of.keptFrom
         self.kind = of.kind
         self.shifts = of.shifts
+        self.keepings = of.keepings
     }
 
-    /// Forms `of` carrying `shifts` in place of the ones it carries — every other part as it was.
+    /// Forms `of` carrying `shifts`, those of `keepings` among them a keeping's, in place of the
+    /// ones it carries — every other part as it was.
     /// Package-internal: `Roster.shift(_:from:to:)` writes a shift on every era of an identity
     /// through it, and a reader gives a stored commitment the shifts its document keeps.
-    init(_ of: Commitment, shifts: [CalendarDate: CalendarDate]) {
+    init(_ of: Commitment, shifts: [CalendarDate: CalendarDate], keepings: Set<CalendarDate> = []) {
         self.identity = of.identity
         self.name = of.name
         self.schedule = of.schedule
         self.keptFrom = of.keptFrom
         self.kind = of.kind
         self.shifts = shifts
+        self.keepings = keepings
+    }
+
+    /// This era with the shift a keeping makes of `day`'s due day onto `today`, standing beside
+    /// every shift it carries. ADR-1070.
+    func keeping(_ day: CalendarDate, on today: CalendarDate) -> Commitment {
+        var shifts = self.shifts
+        shifts[day] = today
+        return Commitment(self, shifts: shifts, keepings: keepings.union([day]))
     }
 
     /// Whether a shift took a due day of this era's commitment from `date`, a day it is kept from.
     func tookDueDay(from date: CalendarDate) -> Bool {
-        keptFrom.days(until: date) >= 0 && shifts[date] != nil
+        keptFrom.days(until: date) >= 0 && shiftTook(date)
+    }
+
+    /// Whether a shift leaves `date` without its due day: one leads from it, unless it leads to a
+    /// day that leads back and `date` is the later of the two. ADR-1070.
+    private func shiftTook(_ date: CalendarDate) -> Bool {
+        guard let other = shifts[date] else {
+            return false
+        }
+        return !(shifts[other] == date && other.days(until: date) > 0)
     }
 
     /// The shift an every-N-days count running on to `asked` runs on from: the latest that put a
-    /// due day on a day before `asked`, where both its days are on or after the earlier of the
-    /// schedule's start date and the day this era is kept from. `nil` where the schedule is not
-    /// every N days or no shift qualifies.
+    /// due day on a day before `asked`, where that day is on or after the earlier of the
+    /// schedule's start date and the day this era is kept from, and so is the day the shift took
+    /// the due day from or, another shift having put it there, the day that one took it from.
+    /// `nil` where the schedule is not every N days or no shift qualifies.
     func shiftItsCountRunsOn(askedAbout asked: CalendarDate) -> (key: CalendarDate, value: CalendarDate)? {
         guard case .everyNDays(_, from: let start) = schedule else {
             return nil
         }
         let earliest = start.days(until: keptFrom) > 0 ? start : keptFrom
+        func ofTheCount(_ date: CalendarDate) -> Bool {
+            earliest.days(until: date) >= 0
+        }
         return shifts
-            .filter {
-                earliest.days(until: $0.key) >= 0 && earliest.days(until: $0.value) >= 0
-                    && $0.value.days(until: asked) > 0
+            .filter { shift in
+                ofTheCount(shift.value) && shift.value.days(until: asked) > 0
+                    && (ofTheCount(shift.key)
+                        || shifts.contains { $0.value == shift.key && ofTheCount($0.key) })
             }
             .max { $0.value.days(until: $1.value) > 0 }
             .map { (key: $0.key, value: $0.value) }
@@ -153,7 +186,7 @@ public struct Commitment: Sendable {
             return false
         }
 
-        if shifts[date] != nil {
+        if shiftTook(date) {
             return false
         }
         if shifts.values.contains(date) {

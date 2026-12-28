@@ -22,11 +22,15 @@ import SwiftUI
 /// `rhythmInWords` is `nil` where the day screen says nothing in the rhythm's place: the name then
 /// stands alone, with no hyphen, and a `mark` handed with no words is not drawn.
 ///
-/// `mark` is the words `DayScreen.mark(on:)` says for a row with no slack, or `nil` for a row with
-/// none. Where given, a caption-size glyph follows the rhythm inside the same `Text`, so it wraps
-/// with the words, in the label colour, and is read aloud as `mark` — the words are the Kit's and
-/// nothing here composes them. The symbol is a build-time value, `design.md` § *The shell*.
-func commitmentLine(_ name: Text, rhythmInWords: String?, mark: String? = nil) -> Text {
+/// `mark` is the words `DayScreen.mark(on:)` says for a waiting row or a row with no slack, or
+/// `nil` for a row with neither. `symbol` is the glyph drawn for it. Where given, a caption-size
+/// glyph follows the rhythm inside the same `Text`, so it wraps with the words, in the label
+/// colour, and is read aloud as `mark` — the words are the Kit's and nothing here composes them.
+/// The symbol is a build-time value, `design.md` § *The shell*.
+func commitmentLine(
+    _ name: Text, rhythmInWords: String?, mark: String? = nil,
+    symbol: String = "exclamationmark.circle"
+) -> Text {
     guard let rhythmInWords else {
         return name
     }
@@ -36,7 +40,7 @@ func commitmentLine(_ name: Text, rhythmInWords: String?, mark: String? = nil) -
     guard let mark else {
         return Text("\(name) \(rhythm)")
     }
-    let glyph = Text(Image(systemName: "exclamationmark.circle"))
+    let glyph = Text(Image(systemName: symbol))
         .font(.caption)
         .foregroundStyle(Color.primary)
         .accessibilityLabel(mark)

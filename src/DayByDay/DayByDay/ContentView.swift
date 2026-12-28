@@ -2053,7 +2053,8 @@ struct ContentView: View {
                     .foregroundStyle(nameColor)
                     .strikethrough(row.isKept),
                 rhythmInWords: screen.wordsInRhythmsPlace(of: row),
-                mark: screen.mark(on: row)
+                mark: screen.mark(on: row),
+                symbol: row.isWaiting ? "clock" : "exclamationmark.circle"
             )
             .foregroundStyle(Color.primary)
         let label = HStack {

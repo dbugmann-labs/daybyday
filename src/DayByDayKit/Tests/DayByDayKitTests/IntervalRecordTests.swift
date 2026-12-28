@@ -90,7 +90,6 @@ private func expectNotAStore(_ bytes: Data) throws {
 
 @Test("a store holding a record beside an every-N-days shift that could not be one is refused")
 func aStoreHoldingARecordBesideAnEveryNDaysShiftThatCouldNotBeOneIsRefused() throws {
-    try expectNotAStore(nailsTickJSON(recorded: (9, 4), from: (8, 26), to: (8, 31)))
     try expectNotAStore(nailsTickJSON(recorded: (9, 3), from: (9, 4), to: (9, 5)))
     try expectNotAStore(nailsTickJSON(gym: true, recorded: (9, 2), from: (8, 31), to: (9, 1)))
 

@@ -230,7 +230,7 @@ public final class DayScreen {
         self.dayView = Self.formDayView(
             of: read.roster.groups(on: today, recordedIn: read.recordStore?.history), roster: read.roster,
             oneOffs: read.oneOffStore, asOf: today, on: today,
-            in: read.recordStore?.history ?? History(),
+            in: read.recordStore?.history,
             birthdayGroup: Self.birthdayGroup(
                 on: today, from: reading, calendar: calendar, ticks: openedBirthdays.store?.ticks)
         ).withHappenings(openedHappenings.store?.happenings ?? Happenings())
@@ -347,18 +347,40 @@ public final class DayScreen {
         let openedRoster = Self.openRoster(at: rosterPlace, takingOnIfEmpty: dayOne)
 
         var recordStore = Self.open(at: recordPlace)
+        var roster = openedRoster.roster
         if let store = recordStore.store, openedRoster.state == .kept {
             recordStore = Self.settleAndErase(
                 store, fold: openedRoster.fold, erased: openedRoster.erased,
                 against: openedRoster.roster)
+            if let kept = recordStore.store {
+                roster = Self.undoingUnkeptKeepings(
+                    in: roster, at: rosterPlace, recordedIn: kept.history)
+            }
         }
 
         let openedOneOffs = Self.openOneOffs(at: oneOffPlace)
 
         return (
-            recordStore.store, recordStore.state, openedRoster.roster, openedRoster.state,
+            recordStore.store, recordStore.state, roster, openedRoster.state,
             openedOneOffs.store, openedOneOffs.state
         )
+    }
+
+    /// `roster`, with every shift a keeping made onto a day `history` holds no record of taken
+    /// back and kept at `place` in one write: what a stop between the two writes of a keeping or
+    /// of its take-back leaves, ADR-1070. Answers `roster` as it was where there is none, or
+    /// where `place` cannot be written, the next reading trying again. No change a person made,
+    /// so no copy is asked for.
+    private static func undoingUnkeptKeepings(
+        in roster: Roster, at place: URL, recordedIn history: History
+    ) -> Roster {
+        var undone = roster
+        guard undone.takeBackUnkeptKeepings(recordedIn: history),
+            (try? RosterStore(at: place).replace(with: undone)) == true
+        else {
+            return roster
+        }
+        return undone
     }
 
     /// Settles `store`'s history onto `fold`, erases the records of `erased` and carries any
@@ -428,17 +450,23 @@ public final class DayScreen {
     /// compile clean and silently drop the group instead of failing to build.
     private static func formDayView(
         of groups: [Roster.Group], roster: Roster, oneOffs oneOffStore: OneOffStore?,
-        asOf today: CalendarDate, on date: CalendarDate, in history: History,
+        asOf today: CalendarDate, on date: CalendarDate, in history: History?,
         birthdayGroup: DayView.BirthdayGroup?
     ) -> DayView {
+        // Only the today holds a waiting row, and only a record that was read says that
+        // nothing was recorded.
+        let waiting =
+            date == today ? history.map { roster.waitingDays(on: today, recordedIn: $0) } ?? [:] : [:]
+        let history = history ?? History()
         guard let oneOffStore else {
             return DayView(
-                of: groups, on: date, in: history, roster: roster, birthdayGroup: birthdayGroup
+                of: groups, on: date, in: history, roster: roster, birthdayGroup: birthdayGroup,
+                waiting: waiting
             ).withDaysAway(of: roster)
         }
         return DayView(
             of: groups, oneOffs: oneOffStore.oneOffs, asOf: today, on: date, in: history,
-            roster: roster, birthdayGroup: birthdayGroup
+            roster: roster, birthdayGroup: birthdayGroup, waiting: waiting
         ).withDaysAway(of: roster)
     }
 
@@ -1088,11 +1116,15 @@ public final class DayScreen {
         copyPlace?.keptAChange()
     }
 
-    /// The mark "Needed today" for `row`, or `nil`: answered for a row of the today this screen
-    /// was last handed that is on a weekly quota, not kept, and whose week owes exactly as many
-    /// days as are left in it. Changes nothing the screen holds.
+    /// The mark for `row`, or `nil`, answered for a row of the today this screen was last handed:
+    /// "Waiting" where it waits, and "Needed today" where it is on a weekly quota, not kept, and
+    /// its week owes exactly as many days as are left in it. No row has cause for both, a weekly
+    /// quota having no day waiting. Changes nothing the screen holds.
     public func mark(on row: DayView.Row) -> String? {
-        row.hasNoSlack(on: today) ? "Needed today" : nil
+        if row.date == today, row.isWaiting {
+            return "Waiting"
+        }
+        return row.hasNoSlack(on: today) ? "Needed today" : nil
     }
 
     /// What this screen says in `row`'s rhythm's place: the row's own words where its rhythm
@@ -1117,20 +1149,93 @@ public final class DayScreen {
             return
         }
 
-        do {
-            if row.isKept {
-                try recordStore.remove(tick)
-            } else {
-                try recordStore.add(tick)
+        if row.isKept {
+            try takeBack(on: row, in: recordStore) { try recordStore.remove(tick) }
+        } else {
+            guard try keep(on: row, in: recordStore, { try recordStore.add(tick) }) else {
+                return
             }
-        } catch {
-            notice = Notice(row: row)
-            throw error
         }
         notice = nil
 
         dayView = dayViewOfShownDay()
         copyPlace?.keptAChange()
+    }
+
+    /// Keeps at the record's place what `write` adds on `row`'s day, telling a refusal on the
+    /// row. On a waiting row the due day is moved to that day at the roster place first, a record
+    /// on a day that is not due being refused, and the roster is put back where the record is
+    /// refused: both or neither, ADR-1070. Answers `false`, having written nothing, where the
+    /// roster place no longer holds a day waiting.
+    private func keep(
+        on row: DayView.Row, in recordStore: RecordStore, _ write: () throws -> Void
+    ) throws -> Bool {
+        do {
+            guard row.isWaiting else {
+                try write()
+                return true
+            }
+            let store = try RosterStore(at: rosterPlace)
+            let before = store.roster
+            guard
+                try store.keepWaitingDay(
+                    of: row.commitment, on: row.date, recordedIn: recordStore.history)
+            else {
+                return false
+            }
+            do {
+                try write()
+            } catch {
+                // Should this fail too, the next reading of the places takes the shift back.
+                _ = try? store.replace(with: before)
+                throw error
+            }
+            roster = store.roster
+            return true
+        } catch {
+            notice = Notice(row: row)
+            throw error
+        }
+    }
+
+    /// Takes back at the record's place what `remove` removes from `row`'s day, telling a refusal
+    /// on the row. Where that was the day's last record and a keeping put a due day there, the
+    /// shift is taken back at the roster place after it, and the record is put back where the
+    /// roster place cannot take that: both or neither, ADR-1070.
+    private func takeBack(
+        on row: DayView.Row, in recordStore: RecordStore, _ remove: () throws -> Void
+    ) throws {
+        let before = recordStore.history
+        do {
+            try remove()
+
+            guard before.holdsRecord(of: row.commitment, on: row.date) else {
+                return
+            }
+            // Asked of the roster held first, so that the roster place is opened only where there
+            // is a keeping to take back.
+            var asked = roster
+            guard
+                asked.takeBackKeeping(
+                    of: row.commitment, on: row.date, recordedIn: recordStore.history)
+            else {
+                return
+            }
+            do {
+                let store = try RosterStore(at: rosterPlace)
+                _ = try store.takeBackKeeping(
+                    of: row.commitment, on: row.date, recordedIn: recordStore.history)
+                roster = store.roster
+            } catch {
+                // Should this fail too, what is left is what a stop between the two writes leaves,
+                // and the next reading of the places takes the shift back.
+                _ = try? recordStore.replace(with: before)
+                throw error
+            }
+        } catch {
+            notice = Notice(row: row)
+            throw error
+        }
     }
 
     /// Makes the tick `row` offers, or takes it back where `row` says its one-off is done, and
@@ -1224,23 +1329,15 @@ public final class DayScreen {
 
             switch TypedNumber.read(text) {
             case .takeBack:
-                do {
-                    try recordStore.removeNumber(on: row.recordedDay)
-                } catch {
-                    notice = Notice(row: row)
-                    throw error
-                }
+                try takeBack(on: row, in: recordStore) { try recordStore.removeNumber(on: row.recordedDay) }
             case .number(let decimal):
                 guard let number = row.numberRecord(decimal, asOf: today) else {
                     notice = Notice(row: row, cause: entry.refusalCause)
                     return
                 }
 
-                do {
-                    try recordStore.add(number)
-                } catch {
-                    notice = Notice(row: row)
-                    throw error
+                guard try keep(on: row, in: recordStore, { try recordStore.add(number) }) else {
+                    return
                 }
             case .notANumber:
                 notice = Notice(row: row, cause: "Not a number")
@@ -1248,22 +1345,14 @@ public final class DayScreen {
             }
         } else if row.noteEntry(asOf: today) != nil {
             if Blank.saysNothing(text) {
-                do {
-                    try recordStore.removeNote(on: row.recordedDay)
-                } catch {
-                    notice = Notice(row: row)
-                    throw error
-                }
+                try takeBack(on: row, in: recordStore) { try recordStore.removeNote(on: row.recordedDay) }
             } else {
                 guard let note = row.noteRecord(Blank.trimmed(text), asOf: today) else {
                     return
                 }
 
-                do {
-                    try recordStore.add(note)
-                } catch {
-                    notice = Notice(row: row)
-                    throw error
+                guard try keep(on: row, in: recordStore, { try recordStore.add(note) }) else {
+                    return
                 }
             }
         } else if row.totalEntry(asOf: today) != nil {
@@ -1284,11 +1373,8 @@ public final class DayScreen {
 
                 switch record {
                 case .addition(let addition):
-                    do {
-                        try recordStore.add(addition)
-                    } catch {
-                        notice = Notice(row: row)
-                        throw error
+                    guard try keep(on: row, in: recordStore, { try recordStore.add(addition) }) else {
+                        return
                     }
                 case .notAboveZero:
                     notice = Notice(row: row, cause: "Must be more than 0")
@@ -1335,23 +1421,15 @@ public final class DayScreen {
                 return
             }
 
-            do {
-                try recordStore.add(number)
-            } catch {
-                notice = Notice(row: row)
-                throw error
+            guard try keep(on: row, in: recordStore, { try recordStore.add(number) }) else {
+                return
             }
         } else {
             guard entry.number != nil else {
                 return
             }
 
-            do {
-                try recordStore.removeNumber(on: row.recordedDay)
-            } catch {
-                notice = Notice(row: row)
-                throw error
-            }
+            try takeBack(on: row, in: recordStore) { try recordStore.removeNumber(on: row.recordedDay) }
         }
         notice = nil
 
@@ -1384,11 +1462,8 @@ public final class DayScreen {
 
         switch record {
         case .addition(let addition):
-            do {
-                try recordStore.add(addition)
-            } catch {
-                notice = Notice(row: row)
-                throw error
+            guard try keep(on: row, in: recordStore, { try recordStore.add(addition) }) else {
+                return
             }
         case .notAboveZero:
             return
@@ -1417,12 +1492,7 @@ public final class DayScreen {
             return
         }
 
-        do {
-            try recordStore.removeLastAddition(on: row.recordedDay)
-        } catch {
-            notice = Notice(row: row)
-            throw error
-        }
+        try takeBack(on: row, in: recordStore) { try recordStore.removeLastAddition(on: row.recordedDay) }
         notice = nil
 
         dayView = dayViewOfShownDay()
@@ -1435,6 +1505,22 @@ public final class DayScreen {
         public let words: String
     }
 
+    /// The due day `row`'s menu answers and acts for, and the commitment it is asked of: on a
+    /// waiting row the day it waits since, with the commitment as the roster reads it on that day,
+    /// days away laid over it, the row's own carrying the shift keeping it would make; the row's
+    /// own of both otherwise.
+    private func dueDay(of row: DayView.Row) -> (commitment: Commitment, date: CalendarDate) {
+        guard let waitsSince = row.waitsSince,
+            let newest = roster.entries.first(where: {
+                $0.commitment.identity == row.commitment.identity
+            }),
+            let held = roster.read(newest, on: waitsSince, recordedIn: recordStore?.history)
+        else {
+            return (row.commitment, row.date)
+        }
+        return (held, waitsSince)
+    }
+
     /// The days `row`'s due day may be shifted to, in date order, each said with its date: the days
     /// its roster would shift it onto. `design.md` § *The seam*.
     public func shiftDays(for row: DayView.Row) -> [ShiftDay] {
@@ -1444,14 +1530,15 @@ public final class DayScreen {
             return []
         }
 
+        let (commitment, day) = dueDay(of: row)
         let candidates: [CalendarDate]
-        switch row.commitment.schedule {
+        switch commitment.schedule {
         case .everyNDays(let interval, from: _):
             // Every N days keeps the count running from a shift, so one made under a record of a
             // later day would move what that record stands on.
             guard
-                !(recordStore?.history.datesRecorded(for: row.commitment) ?? []).contains(where: {
-                    row.date.days(until: $0) > 0
+                !(recordStore?.history.datesRecorded(for: commitment) ?? []).contains(where: {
+                    day.days(until: $0) > 0
                 })
             else {
                 return []
@@ -1459,7 +1546,7 @@ public final class DayScreen {
             // A landing is shifted inside the bounds of the day it came from, so a candidate can
             // lie up to two intervals from the row's own day; the roster judges every one.
             candidates = (-2 * interval.days...2 * interval.days).compactMap {
-                row.date.adding(days: $0)
+                day.adding(days: $0)
             }
         case .dayOfMonth:
             candidates = Self.candidates(around: row, reach: 30)
@@ -1469,11 +1556,11 @@ public final class DayScreen {
             candidates = []
         }
         return candidates.compactMap { other -> ShiftDay? in
-            guard other != row.date else {
+            guard other != day else {
                 return nil
             }
             var asked = roster
-            guard asked.shift(row.commitment, from: row.date, to: other) else {
+            guard asked.shift(commitment, from: day, to: other) else {
                 return nil
             }
             return ShiftDay(date: other, words: DayTitle.shiftedDayInWords(other))
@@ -1508,9 +1595,10 @@ public final class DayScreen {
         guard offersDecline(for: row), let recordStore else {
             return
         }
+        let (commitment, day) = dueDay(of: row)
         guard
             let decline = Decline(
-                for: row.commitment, on: row.date,
+                for: commitment, on: day,
                 reason: Blank.saysNothing(text) ? nil : Blank.trimmed(text))
         else {
             return
@@ -1559,7 +1647,8 @@ public final class DayScreen {
         let store: RosterStore
         do {
             store = try RosterStore(at: rosterPlace)
-            shifted = try store.shift(row.commitment, from: row.date, to: date)
+            let (commitment, day) = dueDay(of: row)
+            shifted = try store.shift(commitment, from: day, to: date)
         } catch {
             notice = Notice(row: row)
             throw error
@@ -1584,7 +1673,7 @@ public final class DayScreen {
         Self.formDayView(
             of: roster.groups(on: day, recordedIn: recordStore?.history), roster: roster,
             oneOffs: oneOffStore, asOf: today, on: day,
-            in: recordStore?.history ?? History(),
+            in: recordStore?.history,
             birthdayGroup: birthdayGroup(on: day)
         ).withHappenings(heldHappenings)
     }
@@ -1838,7 +1927,7 @@ public final class DayScreen {
 
         self.dayView = Self.formDayView(
             of: read.roster.groups(on: shownDay, recordedIn: read.recordStore?.history), roster: read.roster,
-            oneOffs: read.oneOffStore, asOf: self.today, on: shownDay, in: read.recordStore?.history ?? History(),
+            oneOffs: read.oneOffStore, asOf: self.today, on: shownDay, in: read.recordStore?.history,
             birthdayGroup: birthdayGroup(on: shownDay)
         ).withHappenings(heldHappenings)
     }
@@ -1904,7 +1993,7 @@ public final class DayScreen {
             self.birthdayTicksState = openedBirthdays.state
             refreshBirthdays(for: shownDay)
             self.dayView = Self.formDayView(
-                of: [], roster: Roster(), oneOffs: nil, asOf: today, on: shownDay, in: History(),
+                of: [], roster: Roster(), oneOffs: nil, asOf: today, on: shownDay, in: nil,
                 birthdayGroup: birthdayGroup(on: shownDay))
             return
         }
@@ -1930,7 +2019,7 @@ public final class DayScreen {
             refreshBirthdays(for: shownDay)
             self.dayView = Self.formDayView(
                 of: readOnly.roster.groups(on: shownDay, recordedIn: nil), roster: readOnly.roster,
-                oneOffs: openedOneOffs.store, asOf: today, on: shownDay, in: History(),
+                oneOffs: openedOneOffs.store, asOf: today, on: shownDay, in: nil,
                 birthdayGroup: birthdayGroup(on: shownDay))
             return
         }
@@ -1944,6 +2033,10 @@ public final class DayScreen {
             openedRecord = Self.settleAndErase(
                 store, fold: openedRoster.fold, erased: openedRoster.erased,
                 against: openedRoster.roster)
+            if let kept = openedRecord.store {
+                self.roster = Self.undoingUnkeptKeepings(
+                    in: openedRoster.roster, at: rosterPlace, recordedIn: kept.history)
+            }
         }
         self.recordStore = openedRecord.store
         self.recordState = openedRecord.state
@@ -1954,9 +2047,9 @@ public final class DayScreen {
 
         refreshBirthdays(for: shownDay)
         self.dayView = Self.formDayView(
-            of: openedRoster.roster.groups(on: shownDay, recordedIn: recordStore?.history),
-            roster: openedRoster.roster, oneOffs: openedOneOffs.store, asOf: today, on: shownDay,
-            in: recordStore?.history ?? History(),
+            of: roster.groups(on: shownDay, recordedIn: recordStore?.history),
+            roster: roster, oneOffs: openedOneOffs.store, asOf: today, on: shownDay,
+            in: recordStore?.history,
             birthdayGroup: birthdayGroup(on: shownDay))
     }
 
@@ -2034,11 +2127,15 @@ public final class DayScreen {
 
         self.rosterState = openedRoster.state
         self.roster = openedRoster.roster
+        if let recordStore, openedRoster.state == .kept {
+            self.roster = Self.undoingUnkeptKeepings(
+                in: openedRoster.roster, at: rosterPlace, recordedIn: recordStore.history)
+        }
 
         refreshBirthdays(for: shownDay)
         self.dayView = Self.formDayView(
-            of: openedRoster.roster.groups(on: shownDay, recordedIn: recordStore?.history),
-            roster: openedRoster.roster, oneOffs: oneOffStore, asOf: today, on: shownDay, in: recordStore?.history ?? History(),
+            of: roster.groups(on: shownDay, recordedIn: recordStore?.history),
+            roster: roster, oneOffs: oneOffStore, asOf: today, on: shownDay, in: recordStore?.history,
             birthdayGroup: birthdayGroup(on: shownDay))
     }
 }

@@ -111,6 +111,12 @@ public final class RosterStore {
                     == (document.version >= RosterDocument.usualAmountsIntroducedInVersion)
                 && $0.shiftsKeyPresent
                     == (document.version >= RosterDocument.shiftsIntroducedInVersion)
+                // A shift says whether a keeping made it at the forms that carry that and at no
+                // other.
+                && ($0.shifts ?? []).allSatisfy {
+                    ($0.keeping != nil)
+                        == (document.version >= RosterDocument.keepingsIntroducedInVersion)
+                }
         }
         let emptiedKeyAgrees =
             (document.emptied != nil)
@@ -371,6 +377,37 @@ public final class RosterStore {
         return true
     }
 
+    /// Kept at `place` before this returns. Answers what `Roster.keepWaitingDay` answers —
+    /// `false`, without throwing and without writing, when no day of `commitment` waits on
+    /// `today`.
+    func keepWaitingDay(
+        of commitment: Commitment, on today: CalendarDate, recordedIn history: History
+    ) throws -> Bool {
+        var nextRoster = roster
+        guard nextRoster.keepWaitingDay(of: commitment, on: today, recordedIn: history) else {
+            return false
+        }
+        try write(nextRoster)
+
+        roster = nextRoster
+        return true
+    }
+
+    /// Takes back the shift a keeping made, as `Roster.takeBackKeeping` does, kept at this place
+    /// before this returns. `false` is the roster's own refusal, with nothing written.
+    func takeBackKeeping(
+        of commitment: Commitment, on day: CalendarDate, recordedIn history: History
+    ) throws -> Bool {
+        var nextRoster = roster
+        guard nextRoster.takeBackKeeping(of: commitment, on: day, recordedIn: history) else {
+            return false
+        }
+        try write(nextRoster)
+
+        roster = nextRoster
+        return true
+    }
+
     /// Kept at `place` in one write, replacing the whole roster with `nextRoster`. For a caller
     /// that must apply more than one `Roster` mutation as a single act — a rename, a day-move and
     /// a new era put on, say — building the combined value first and handing it here keeps them
@@ -404,6 +441,7 @@ public final class RosterStore {
                 && a.commitment.kind == b.commitment.kind && a.keptUntil == b.keptUntil
                 && a.category == b.category && a.usualAmounts == b.usualAmounts
                 && a.commitment.shifts == b.commitment.shifts
+                && a.commitment.keepings == b.commitment.keepings
         }
     }
 }
