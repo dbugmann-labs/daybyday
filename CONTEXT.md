@@ -1627,6 +1627,14 @@ says one thing more: that a **copy** can be **restored**, and where. It still ke
 touches nothing at the place, and still says nothing on a fresh install, where there is nothing to
 restore and a line would be a nag.
 
+**Amended 2026-12-28**, while writing the delta of `move-to-tabs` (#448). The day screen is the
+**Day** tab, beside **Lists**. Coming back to it is choosing that tab, and closing **Settings**:
+leaving a page under Lists is not, since the menu stands under it. A day moved to is kept while the
+app is shown again on the same day and no longer: on a later day the screen shows the new today,
+unless something is open over it, when it stays on its day so that what is typed there is kept on
+that day. ADR-1026. What it keeps is always kept on what its places then hold, a page under Lists
+being able to write there while this screen is open. ADR-1071.
+
 **Commitments screen** — where a person manages what they keep, rather than what a day asks of
 them: the list of the commitments the roster is keeping, the form that defines a new one from a
 name, a rhythm and the day it is kept from, and the way to stop keeping one. Beside that list it
@@ -1813,6 +1821,15 @@ renamed on a sheet of one field. Its two lists are still the roster alone: nothi
 reaches the roster's places, writes a **copy**, or ends or replaces a **refused change** or a **sheet
 refusal**, and what a happening's sheet tells is a third thing beside both, ended as a sheet refusal
 is — by its field edited, the next ask, the sheet closing or the app being shown.
+
+**Amended 2026-12-28**, while writing the delta of `move-to-tabs` (#448). One commitments screen
+stands behind three pages under **Lists**, drawn each on its own: Commitments with its two lists,
+**Happenings** and **Days away**, neither of the last two any longer below the lists. "On the
+commitments screen" said of a happening or of days away now means their page. It is no longer
+rebuilt at every visit: a page stays open while a person is on the **day screen**, and when they
+come back it is **returned to**, reading its places again and going on saying whatever it said. What
+it keeps is judged and kept on what its places hold at that moment, whichever screen wrote them.
+ADR-1071.
 
 **Refused change** — the change a screen was asked for last and would not make: which change it was,
 the commitment it was asked about where there is one, and why it was refused. A screen keeps at most
@@ -2081,6 +2098,13 @@ three stores do.
 **Amended 2026-09-29**, at the grooming pass for B-067. The take-out is offered on **Settings** once
 that lands, still only while a store cannot be read.
 
+**Lists** — the tab beside **Day**, and the menu it opens on: Commitments, Birthdays while they are
+on, Happenings, Days away, and **Settings** in a card of its own. Every screen but the **day
+screen** is reached from it. It keeps the page it was left on while a person is on Day, and tapped
+again it goes back to the menu. Not a list of anything: the word names the place where the lists
+are. Agreed 2026-12-27 at the Feature grill of B-095 and drawn on 2026-12-28 at the grill of
+`move-to-tabs` (#448), where Happenings and Days away became pages of their own.
+
 **Settings** — the screen where the app keeps its settings: the things it holds for itself and changes
 only when the person does. The **copy place** is the first and the **birthday** switch the second.
 Beside them are the acts that belong with the copy place, making a **copy**, the **take-out** and the
@@ -2092,6 +2116,10 @@ the screen is drawn is for that Story's grill.
 
 **Amended 2026-12-27**, while writing the delta of `quiet-the-rhythm` (#445). The **rhythm switch** is
 the third setting, after the copy place and the birthday switch.
+
+**Amended 2026-12-28**, while writing the delta of `move-to-tabs` (#448). Settings is reached from
+its row on **Lists**, in a card of its own, and from nowhere else. It is still a sheet and holds
+what it held.
 
 **Rhythm switch** — the **setting** that brings back the **rhythm in words** on every **row** of the day
 screen. Off, which it is until a person turns it on, a row says only what is news. It reaches the day
@@ -2115,6 +2143,13 @@ rather than the app's. What being shown still does unconditionally is hand over 
 read the record again. Whether it also moves the day being shown depends on where the screen is: on
 today it follows, and on any other day it stays, because the day a person navigated to is one they
 chose and time passing is not a reason to take it away.
+
+**Amended 2026-12-28**, while writing the delta of `move-to-tabs` (#448). Which day is shown turns
+on the day and no longer on where the screen was: on a later day than the last the screen moves onto
+the new **today**, whichever day it was on and whichever tab was open, and the app stands on Day. On
+the same day everything stands where it was. A sheet, a question or a popover still open holds both
+the page and, on Day, the day under it. The app staying in front past midnight is still not being
+shown.
 
 **Day title** — what a day view says its day is, and so what a day screen says the day it is showing
 is: the day said as a weekday, a day of the month, a month and a year — "Monday 31 August 2026" —
@@ -2276,6 +2311,9 @@ pass; it reads the birthday calendar, so it is the `birthday` capability's (#322
 2026-10-14 at the grooming grill of B-084 and B-085: the way in moved off the **commitments
 screen**, which is for keeping commitments and not for looking.
 
+**Amended 2026-12-28**, while writing the delta of `move-to-tabs` (#448). It is reached from its row
+on **Lists**, which is there exactly while birthdays are on, and no longer from the day screen.
+
 **Present idea** — something a person might be given, kept against someone the phone's birthday
 calendars hand: a short text, and a link if there is one. It is typed and read on the **Birthdays
 screen** and nowhere else, and it is neither a **record** nor a **note**: it belongs to no day. It
@@ -2392,6 +2430,10 @@ taken back, its look-back is still reached, it can still be renamed, and its nam
 second happening's. Stopping is confirmed, as a commitment's stop is; **resuming** is one tap and
 returns it to its place in the order made. **Deleting** is confirmed by typing its name back, as a
 commitment's deletion is, and the sheet says how many occurrences go with it.
+
+**Amended 2026-12-28**, while writing the delta of `move-to-tabs` (#448). Its section is a page of
+its own under **Lists**, *Happenings*, where a new one is made with the plus; its look-back is
+reached from there.
 
 **Occurrence** — one time a **happening** came: a **moment**, or a **calendar date** alone where its
 time is left blank, and an optional note. A day may hold several occurrences of one happening, each counted
@@ -2707,6 +2749,11 @@ run month by month rather than by whichever counted day is later. A page with no
 no note yet still says its words, and has its months beside them. And a due day a note was not written on
 is **missed** in the calendar, though still nothing among the notes. A number's, a total's and a note's
 months are a name alone, with no fraction. A happening's page is as it was.
+
+**Amended 2026-12-28**, while writing the delta of `move-to-tabs` (#448). A happening's is reached
+from the Happenings page under **Lists**. A look-back can now stay open while the person ticks or
+shifts something on the day screen, so it reads the commitment as the roster holds it when it is
+drawn, not as it was when the page was opened.
 
 **Graph** — what a number commitment's **look-back** draws: one unbroken trace through its
 **points**, a point for each day that holds a number, over a dates axis running from the day it is
