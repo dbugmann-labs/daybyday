@@ -17,9 +17,9 @@ through `CommitmentsScreen.lookBack(at:)`.
 
 ## 2. The months and the lines they hold
 
-- [ ] 2.1 a look-back at a commitment of any kind says a month calendar for each month since the day it is kept from, newest first — catches months said only where a line stands, or none on an empty number's page
-- [ ] 2.2 a stopped commitment's month calendars end with the month of the day it was kept until — catches a calendar for the present month
-- [ ] 2.3 a look-back at a commitment kept from a day after today says no month calendar — catches an empty calendar for the month to come
+- [x] 2.1 a look-back at a commitment of any kind says a month calendar for each month since the day it is kept from, newest first — catches months said only where a line stands, or none on an empty number's page
+- [x] 2.2 a stopped commitment's month calendars end with the month of the day it was kept until — catches a calendar for the present month
+- [x] 2.3 a look-back at a commitment kept from a day after today says no month calendar — catches an empty calendar for the month to come
 - [ ] 2.4 a month calendar says every day of its month in the place of its weekday, Monday first — catches a week starting on Sunday, a row too many, or days before the kept-from day left out
 - [ ] 2.5 a week two months share stands in the month its last counted day falls in, and is said once — catches a week placed by its Monday, its first counted day or its Sunday, or said in both months
 - [ ] 2.6 a week a gap cuts short stands in the month of its last counted day, and a week a gap fills in the month of its last day — catches a gap day read as a counted one, or a week without a counted day left out

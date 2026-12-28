@@ -19,6 +19,12 @@ extension LookBack {
         /// none. Formed on being read, not with the look-back — `design.md` § *What is computed
         /// when*.
         public var rows: [[Day?]] { [] }
+
+        /// This month as a number's, a total's or a note's look-back says it: no month line, no
+        /// declined count and no week line.
+        var namedAlone: Month {
+            Month(inWords: inWords, fraction: nil, declinedInWords: nil, weeks: [])
+        }
     }
 
     /// One week line: the week's span and its fraction.

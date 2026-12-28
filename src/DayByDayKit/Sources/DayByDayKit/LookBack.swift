@@ -241,27 +241,25 @@ public struct LookBack: Hashable, Sendable {
         switch commitment.kind {
         case .number, .total:
             let graph = Self.graph(from: earliestEra.start, through: frontEnd, eras: eras, history: history)
-            let declined = Self.walkDays(
-                from: earliestEra.start, through: frontEnd, eras: eras, history: history
-            ).totalDeclined
+            let walked = Self.walkDays(
+                from: earliestEra.start, through: frontEnd, eras: eras, history: history)
             return LookBack(
                 name: commitment.name, rhythmInWords: commitment.rhythmInWords,
                 keptFromInWords: LookBackWords.day(earliestEra.start),
-                keptUntilInWords: keptUntil.map(LookBackWords.day), whole: nil, months: [],
+                keptUntilInWords: keptUntil.map(LookBackWords.day), whole: nil, months: walked.months.map(\.namedAlone),
                 graph: graph, notes: [], noteCountInWords: nil,
-                declinedInWords: Self.inWords(declined: declined))
+                declinedInWords: Self.inWords(declined: walked.totalDeclined))
         case .note:
             let notes = Self.notes(from: earliestEra.start, through: frontEnd, eras: eras, history: history)
-            let declined = Self.walkDays(
-                from: earliestEra.start, through: frontEnd, eras: eras, history: history
-            ).totalDeclined
+            let walked = Self.walkDays(
+                from: earliestEra.start, through: frontEnd, eras: eras, history: history)
             return LookBack(
                 name: commitment.name, rhythmInWords: commitment.rhythmInWords,
                 keptFromInWords: LookBackWords.day(earliestEra.start),
-                keptUntilInWords: keptUntil.map(LookBackWords.day), whole: nil, months: [],
+                keptUntilInWords: keptUntil.map(LookBackWords.day), whole: nil, months: walked.months.map(\.namedAlone),
                 graph: nil, notes: notes,
                 noteCountInWords: notes.isEmpty ? nil : LookBackWords.notes(notes.count),
-                declinedInWords: Self.inWords(declined: declined))
+                declinedInWords: Self.inWords(declined: walked.totalDeclined))
         case .tick:
             break
         }
@@ -340,7 +338,7 @@ public struct LookBack: Hashable, Sendable {
     /// stop-and-resume-as-eras/specs/look-back/spec.md` § *A look-back counts nothing in a gap,
     /// and says its lines unbroken through it* — a month or a week that holds only such days
     /// still says a line, "nothing out of nothing", rather than being left out. Returns every
-    /// month holding a line, newest first, each week line in the month of the last of its days
+    /// month, newest first, each week line in the month of the last of its days
     /// said in weeks, together with
     /// the whole's numerator and denominator — the sum of every line's own, month due days and
     /// week owed days alike, `openspec/changes/look-back-at-a-quota/specs/look-back/spec.md` § *A
@@ -433,13 +431,10 @@ public struct LookBack: Hashable, Sendable {
             totalKept += tally.kept
         }
 
-        // Only the months that hold a line — `spec.md` § *A tick commitment's look-back counts
-        // each calendar month's kept days out of its due days* and § *A weekly quota era's
-        // look-back counts each week's kept days out of what the week owes*.
-        let said: [Month] = months.reversed().compactMap { tally in
-            let weeks = weeksOfMonth[tally.yearMonth] ?? []
-            guard tally.hasNonQuotaDay || !weeks.isEmpty else { return nil }
-            return tally.month(holding: weeks)
+        // Every month walked, whether or not it holds a line — `spec.md` § *A look-back says a
+        // month calendar for every month since the day the commitment is kept from*.
+        let said: [Month] = months.reversed().map { tally in
+            tally.month(holding: weeksOfMonth[tally.yearMonth] ?? [])
         }
 
         let totalDeclined = months.reduce(0) { $0 + $1.declined }
