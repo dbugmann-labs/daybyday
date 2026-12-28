@@ -10,7 +10,7 @@ which `pnpm run check:scenarios` checks — watch it fail, make it pass, then th
 ## 1. Before a line is written
 
 - [x] 1.1 From the repo root, `pnpm run check:scenarios` reports exactly the titles boxed in §§ 3–9 uncovered and no other
-- [ ] 1.2 The new tests go in new files under `src/DayByDayKit/Tests/DayByDayKitTests/`, one per section or so; every place a test opens is a fresh temporary one, never a default
+- [x] 1.2 The new tests go in new files under `src/DayByDayKit/Tests/DayByDayKitTests/`, one per section or so; every place a test opens is a fresh temporary one, never a default
 
 ## 2. The form
 
@@ -35,12 +35,12 @@ which `pnpm run check:scenarios` checks — watch it fail, make it pass, then th
 
 ## 4. `commitment` — the marked shift, and where it is kept
 
-- [ ] 4.1 a roster makes a keeping's shift only from the day waiting on the date it is handed — catches a keeping asked for on any two days
-- [ ] 4.2 a commitment is not due on a day one shift put a due day on and another took it from, and its count runs on from the last — catches the count run on from the day between
-- [ ] 4.3 a roster store opened again tells a keeping's shift from one a person made — catches one mark for the whole commitment
-- [ ] 4.4 a roster written before a keeping's shift was told apart is read with every shift a person's, and left as it was — catches an old shift read as a keeping, or the file rewritten at opening
-- [ ] 4.5 a roster store whose shape and declared form disagree about which shifts a keeping made is refused — catches a missing mark read as false
-- [ ] 4.6 a roster store whose eras of one commitment disagree about which shift a keeping made is refused — catches eras compared by their shifts alone
+- [x] 4.1 a roster makes a keeping's shift only from the day waiting on the date it is handed — catches a keeping asked for on any two days
+- [x] 4.2 a commitment is not due on a day one shift put a due day on and another took it from, and its count runs on from the last — catches the count run on from the day between
+- [x] 4.3 a roster store opened again tells a keeping's shift from one a person made — catches one mark for the whole commitment
+- [x] 4.4 a roster written before a keeping's shift was told apart is read with every shift a person's, and left as it was — catches an old shift read as a keeping, or the file rewritten at opening
+- [x] 4.5 a roster store whose shape and declared form disagree about which shifts a keeping made is refused — catches a missing mark read as false
+- [x] 4.6 a roster store whose eras of one commitment disagree about which shift a keeping made is refused — catches eras compared by their shifts alone
 
 ## 5. `day-screen` — keeping
 

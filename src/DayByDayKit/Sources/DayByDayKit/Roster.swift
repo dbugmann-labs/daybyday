@@ -964,6 +964,23 @@ public struct Roster: Hashable, Sendable {
         return true
     }
 
+    /// Makes the shift keeping `commitment`'s waiting day on `today` makes, from the day waiting
+    /// onto `today` and marked as a keeping's, and answers `true`. A shift that put the due day
+    /// there stands as it was. Refuses, answering `false` and changing nothing, where no day of
+    /// it waits on `today`. ADR-1070.
+    mutating func keepWaitingDay(
+        of commitment: Commitment, on today: CalendarDate, recordedIn history: History
+    ) -> Bool {
+        guard let day = waitingDay(of: commitment, on: today, recordedIn: history),
+            let newest = eras(of: commitment).first
+        else {
+            return false
+        }
+        let kept = newest.keeping(day, on: today)
+        writeShifts(kept.shifts, on: commitment, keeping: day)
+        return true
+    }
+
     /// Whether `other` lies in the Monday-to-Sunday week of `origin`, or strictly between the due
     /// days either side of it as `schedule` alone has them — never as a shift left them.
     /// `design.md` § *A shift is judged from the day it came from*.
@@ -1043,8 +1060,11 @@ public struct Roster: Hashable, Sendable {
 
     /// Writes `shifts` on every era of `commitment`, leaving everything else about each exactly as
     /// it was. A shift left as it was stays a keeping's where it was one; a shift made or moved
-    /// is a person's.
-    private mutating func writeShifts(_ shifts: [CalendarDate: CalendarDate], on commitment: Commitment) {
+    /// is a person's, but the one from `keeping`, which a keeping made.
+    private mutating func writeShifts(
+        _ shifts: [CalendarDate: CalendarDate], on commitment: Commitment,
+        keeping: CalendarDate? = nil
+    ) {
         for index in entries.indices
         where entries[index].commitment.identity == commitment.identity {
             entries[index] = Entry(
@@ -1052,7 +1072,7 @@ public struct Roster: Hashable, Sendable {
                     entries[index].commitment, shifts: shifts,
                     keepings: entries[index].commitment.keepings.filter {
                         shifts[$0] == entries[index].commitment.shifts[$0]
-                    }),
+                    }.union(keeping.map { [$0] } ?? [])),
                 keptUntil: entries[index].keptUntil, category: entries[index].category,
                 usualAmounts: entries[index].usualAmounts)
         }

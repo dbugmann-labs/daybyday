@@ -377,6 +377,22 @@ public final class RosterStore {
         return true
     }
 
+    /// Kept at `place` before this returns. Answers what `Roster.keepWaitingDay` answers —
+    /// `false`, without throwing and without writing, when no day of `commitment` waits on
+    /// `today`.
+    func keepWaitingDay(
+        of commitment: Commitment, on today: CalendarDate, recordedIn history: History
+    ) throws -> Bool {
+        var nextRoster = roster
+        guard nextRoster.keepWaitingDay(of: commitment, on: today, recordedIn: history) else {
+            return false
+        }
+        try write(nextRoster)
+
+        roster = nextRoster
+        return true
+    }
+
     /// Kept at `place` in one write, replacing the whole roster with `nextRoster`. For a caller
     /// that must apply more than one `Roster` mutation as a single act — a rename, a day-move and
     /// a new era put on, say — building the combined value first and handing it here keeps them

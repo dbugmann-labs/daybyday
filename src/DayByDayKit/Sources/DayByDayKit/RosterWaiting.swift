@@ -5,6 +5,7 @@ extension Roster {
         of commitment: Commitment, on today: CalendarDate, recordedIn history: History
     ) -> CalendarDate? {
         guard let newest = entries.first(where: { $0.commitment.identity == commitment.identity }),
+            newest.holds(today),
             case .everyNDays = newest.commitment.schedule,
             !hides(commitment.identity, on: today),
             let held = read(newest, on: today, recordedIn: history), !held.isDue(on: today)

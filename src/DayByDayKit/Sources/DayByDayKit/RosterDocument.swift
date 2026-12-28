@@ -293,12 +293,16 @@ struct RosterDocument: Codable {
         return (formed, keepings)
     }
 
-    /// Whether one commitment's eras carry the same shifts, as they carry the same name.
+    /// Whether one commitment's eras carry the same shifts, a keeping's alike, as they carry the
+    /// same name.
     private static func erasAgreeOnShifts(_ eras: [Roster.Entry]) -> Bool {
         guard let newest = eras.first else {
             return true
         }
-        return eras.allSatisfy { $0.commitment.shifts == newest.commitment.shifts }
+        return eras.allSatisfy {
+            $0.commitment.shifts == newest.commitment.shifts
+                && $0.commitment.keepings == newest.commitment.keepings
+        }
     }
 
     /// The usual amounts `entry` declares, smallest first: none in a form before
