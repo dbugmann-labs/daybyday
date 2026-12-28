@@ -319,9 +319,12 @@ struct LookBackView: View {
     }
 }
 
-/// The graph card of a number's or a total's page, a view of its own so that the scroll's state
-/// is here and not on the page: a scroll evaluates this `body` and never `LookBackView`'s, which
-/// walks every day to form the look-back. `fit-the-number-graph`, `design.md` § *The shell*.
+/// The graph card of a number's or a total's page, a view of its own so that what changes under a
+/// reader's hand is state here and not on the page: the days shown once the graph is still, a
+/// tapped point, the places of the labels. A change to any of them evaluates this `body` and never
+/// `LookBackView`'s, which walks every day to form the look-back. A scroll in motion evaluates
+/// neither: its position is held unobserved, in `ScrollEdge`. `fit-the-number-graph`, `design.md`
+/// § *The shell*.
 ///
 /// **The days shown** are the scroll's left edge to the nearest whole day and as many as the
 /// span's `lengthInDays`, or every day under All. They are taken on opening and when the scroll
