@@ -5,4 +5,23 @@ enum DayReading: Hashable, Sendable {
     case uncounted
     case stillDue
     case outcome(DayOutcome)
+
+    /// The reading of `day` in the era holding it, `era` — `nil` on a day of a gap and on a day
+    /// days away hide, which the look-back does not count.
+    init(of day: CalendarDate, in era: WeekQuota.Link?, asOf today: CalendarDate, history: History) {
+        guard let era else {
+            self = .uncounted
+            return
+        }
+        let held = era.commitment(on: day, in: history)
+        if !held.isDue(on: day) {
+            self = .outcome(.notDue)
+        } else if history.isKept(held, on: day) {
+            self = .outcome(.kept)
+        } else if history.decline(for: held, on: day) != nil {
+            self = .outcome(.declined)
+        } else {
+            self = .outcome(.missed)
+        }
+    }
 }

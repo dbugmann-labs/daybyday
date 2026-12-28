@@ -178,13 +178,39 @@ public struct LookBack: Hashable, Sendable {
         var kept: Int = 0
         var declined: Int = 0
         var hasNonQuotaDay: Bool = false
+        /// The reading of each day of the month, the 1st first.
+        var readings: [DayReading]
+
+        init(yearMonth: YearMonth) {
+            self.yearMonth = yearMonth
+            let first = CalendarDate(year: yearMonth.year, month: yearMonth.month, day: 1)!
+            readings = Array(repeating: .uncounted, count: first.daysInMonth)
+        }
+
+        /// Takes the reading of a day no weekly quota holds into the month and its line's counts.
+        mutating func take(_ reading: DayReading, of day: CalendarDate) {
+            readings[day.day - 1] = reading
+            switch reading {
+            case .uncounted, .outcome(.notDue):
+                break
+            case .stillDue, .outcome(.missed):
+                due += 1
+            case .outcome(.kept):
+                due += 1
+                kept += 1
+            case .outcome(.declined):
+                due += 1
+                declined += 1
+            }
+        }
 
         func month(holding weeks: [Week]) -> Month {
             Month(
                 inWords: LookBackWords.month(year: yearMonth.year, month: yearMonth.month),
                 fraction: hasNonQuotaDay ? LookBackWords.fraction(kept: kept, due: due) : nil,
                 declinedInWords: declined > 0 ? LookBackWords.declined(declined) : nil,
-                weeks: weeks, year: yearMonth.year, month: yearMonth.month)
+                weeks: weeks, year: yearMonth.year, month: yearMonth.month,
+                readings: readings)
         }
     }
 
@@ -248,7 +274,8 @@ public struct LookBack: Hashable, Sendable {
         case .number, .total:
             let graph = Self.graph(from: earliestEra.start, through: frontEnd, eras: eras, history: history)
             let walked = Self.walkDays(
-                from: earliestEra.start, through: frontEnd, eras: eras, history: history)
+                from: earliestEra.start, through: frontEnd, eras: eras, history: history,
+                asOf: today)
             return LookBack(
                 name: commitment.name, rhythmInWords: commitment.rhythmInWords,
                 keptFromInWords: LookBackWords.day(earliestEra.start),
@@ -258,7 +285,8 @@ public struct LookBack: Hashable, Sendable {
         case .note:
             let notes = Self.notes(from: earliestEra.start, through: frontEnd, eras: eras, history: history)
             let walked = Self.walkDays(
-                from: earliestEra.start, through: frontEnd, eras: eras, history: history)
+                from: earliestEra.start, through: frontEnd, eras: eras, history: history,
+                asOf: today)
             return LookBack(
                 name: commitment.name, rhythmInWords: commitment.rhythmInWords,
                 keptFromInWords: LookBackWords.day(earliestEra.start),
@@ -271,7 +299,7 @@ public struct LookBack: Hashable, Sendable {
         }
 
         let (months, totalDue, totalKept, totalDeclined) = Self.walkDays(
-            from: earliestEra.start, through: frontEnd, eras: eras, history: history)
+            from: earliestEra.start, through: frontEnd, eras: eras, history: history, asOf: today)
 
         return LookBack(
             name: commitment.name, rhythmInWords: commitment.rhythmInWords,
@@ -353,7 +381,8 @@ public struct LookBack: Hashable, Sendable {
     /// day the holding era is due on and does not run on a weekly quota; a number, total or note
     /// look-back calls this walk only for that count.
     private static func walkDays(
-        from start: CalendarDate, through end: CalendarDate, eras: [Era], history: History
+        from start: CalendarDate, through end: CalendarDate, eras: [Era], history: History,
+        asOf today: CalendarDate
     ) -> (months: [Month], totalDue: Int, totalKept: Int, totalDeclined: Int) {
         guard start.days(until: end) >= 0 else {
             return ([], 0, 0, 0)
@@ -393,16 +422,8 @@ public struct LookBack: Hashable, Sendable {
                     currentWeek.lastCountedDay = day
                 } else {
                     currentMonth.hasNonQuotaDay = true
-                    let counted = era.commitment(on: day, in: history)
-                    if counted.isDue(on: day) {
-                        currentMonth.due += 1
-                        if history.isKept(counted, on: day) {
-                            currentMonth.kept += 1
-                        }
-                        if history.decline(for: counted, on: day) != nil {
-                            currentMonth.declined += 1
-                        }
-                    }
+                    currentMonth.take(
+                        DayReading(of: day, in: era, asOf: today, history: history), of: day)
                 }
             } else if lastEraWasQuota {
                 currentWeek.hasQuotaDay = true

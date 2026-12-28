@@ -26,7 +26,7 @@ through `CommitmentsScreen.lookBack(at:)`.
 
 ## 3. What each day was
 
-- [ ] 3.1 a month calendar says each day of a weekday set as kept, missed, declined or not due — catches a decline said as missed, or a day not due as missed
+- [x] 3.1 a month calendar says each day of a weekday set as kept, missed, declined or not due — catches a decline said as missed, or a day not due as missed
 - [ ] 3.2 a month calendar says a due day of a number or a note that holds nothing as missed — catches the calendar formed for a tick alone
 - [ ] 3.3 a month calendar says a day short of its own era's target as missed, whatever the newest target is — catches the newest target read for every day
 - [ ] 3.4 a month calendar says an unkept day of a weekly quota as not due and never as missed — catches a quota's days read as due every day

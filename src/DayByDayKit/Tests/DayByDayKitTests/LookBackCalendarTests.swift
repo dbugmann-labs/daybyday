@@ -205,3 +205,40 @@ func aWeekAGapCutsShortStandsInTheMonthOfItsLastCountedDay() throws {
         ])
     #expect(try said("February 2026") == ["23 Feb – 1 Mar 2026 0/3", "16–22 Feb 2026 0/3"])
 }
+
+private func day(_ lookBack: LookBack, _ inWords: String, _ number: Int) throws -> LookBack.Day {
+    try #require(try month(lookBack, inWords).rows.joined().compactMap { $0 }.first {
+        $0.number == number
+    })
+}
+
+/// The numbers of the month's days saying `outcome`.
+private func days(_ lookBack: LookBack, _ inWords: String, _ outcome: DayOutcome) throws -> [Int] {
+    try month(lookBack, inWords).rows.joined().compactMap { $0 }
+        .filter { $0.outcome == outcome }.map(\.number)
+}
+
+private func tick(_ held: Commitment, _ dates: CalendarDate..., in record: RecordStore) throws {
+    for day in dates {
+        try record.add(try #require(Tick(held, on: day)))
+    }
+}
+
+private func decline(_ held: Commitment, _ day: CalendarDate, in record: RecordStore) throws {
+    try record.add(try #require(Decline(for: held, on: day, reason: nil)))
+}
+
+@MainActor
+@Test("a month calendar says each day of a weekday set as kept, missed, declined or not due")
+func aMonthCalendarSaysEachDayOfAWeekdaySetAsKeptMissedDeclinedOrNotDue() throws {
+    let gym = commitment()
+    let held = try lookBack(at: gym, asOf: date(2026, 3, 15)) { record in
+        try tick(gym, date(2026, 3, 2), date(2026, 3, 7), in: record)
+        try decline(gym, date(2026, 3, 4), in: record)
+    }
+
+    #expect(try days(held, "March 2026", .kept) == [2, 7])
+    #expect(try days(held, "March 2026", .declined) == [4])
+    #expect(try days(held, "March 2026", .missed) == [9, 11, 14])
+    #expect(try days(held, "March 2026", .notDue) == [1, 3, 5, 6, 8, 10, 12, 13, 15])
+}
