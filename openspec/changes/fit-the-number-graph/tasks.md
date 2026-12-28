@@ -51,8 +51,8 @@ watching it fail, and putting the code back.
 
 - [x] 6.1 `openspec validate fit-the-number-graph --strict` exits 0, and `pnpm run checks` is clean
 - [x] 6.2 `pnpm run verify` is green, and `swift test` in `src/DayByDayKit` passes with 8 more tests than a run on `origin/main` reports, both counts read off runs
-- [ ] 6.3 **G7** — the reviewer's findings are answered, and the PR is rebased onto current `main`
-- [ ] 6.4 **The archive handover — `implementer` ticks this in its last commit before the archive**, once every other box is ticked and the walk comment's URL is in W.8. The janitor runs `/opsx:archive` itself, never a hand-applied version of the sync it prints, then reads the spec diff: `look-back` alone moves, gaining one requirement and 8 scenarios and changing three requirements. **Any other drift is a stop and a report, never a hand-edit**: the archive path is denied to every edit, so a box left unticked here cannot be reached afterwards.
+- [x] 6.3 **G7** — the reviewer's findings are answered, and the PR is rebased onto current `main`
+- [x] 6.4 **The archive handover — `implementer` ticks this in its last commit before the archive**, once every other box is ticked and the walk comment's URL is in W.8. The janitor runs `/opsx:archive` itself, never a hand-applied version of the sync it prints, then reads the spec diff: `look-back` alone moves, gaining one requirement and 8 scenarios and changing three requirements. **Any other drift is a stop and a report, never a hand-edit**: the archive path is denied to every edit, so a box left unticked here cannot be reached afterwards.
 
 ## 7. The date held at larger text, and the lane
 
@@ -84,6 +84,6 @@ passed or failed. A picture that comes out at the default size is a stop.
 - [x] W.3 A fresh visit, on Month, swiped back until only the older values are on screen, and at rest: both labels between 76 and 80, being the least and the greatest of the values drawn, at least one date whole under the graph, on its own gridline and among the days drawn, and the average card saying the figure W.1's did.
 - [x] W.4 From W.3, after tapping "3 months", swiping a little back and tapping "Month": the newest days again, with W.1's two labels, trace and dates.
 - [x] W.5 Mood's look-back on Month: "10" over "1", its few values between them.
-- [ ] W.6 phone: on the owner's phone, Weight's graph is no longer flat; scrolling it back is smooth, moves the dates with it and leaves the top and bottom alone under the finger, then lets them settle without a jolt; and a change of span does not flash. A number kept for long, flung back on Month and on Year with the trend on, does not stutter.
+- [x] W.6 phone: on the owner's phone, Weight's graph is no longer flat; scrolling it back is smooth, moves the dates with it and leaves the top and bottom alone under the finger, then lets them settle without a jolt; and a change of span does not flash. A number kept for long, flung back on Month and on Year with the trend on, does not stutter. Walked by the owner on their phone on 28 December 2026.
 - [x] W.7 Weight's look-back on Month at the largest accessibility text size, its two values typed 34 and 55 days back and both with a decimal, such as 78.4 and 76.2, dragged back until both dots are on screen: the date under the graph is that of a day on it, between the two dots. It may be wider than the plot and run out to its left, below the values.
 - [x] W.8 **The handover**: W.1 to W.5 and W.7, all taken again on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>` before hand-back, never with `gh pr comment --attach`, and this box is ticked on that comment's URL. https://github.com/dbugmann-labs/daybyday/pull/461#issuecomment-8149921701
