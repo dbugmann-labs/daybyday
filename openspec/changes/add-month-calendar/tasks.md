@@ -46,8 +46,8 @@ through `CommitmentsScreen.lookBack(at:)`.
 ## 5. Today
 
 - [x] 5.1 a month calendar says no outcome on a due today until it is kept or declined — catches a ring on today, or a fraction changed to agree with it
-- [ ] 5.2 a month calendar says a today the commitment is not due on as not due — catches every today left without an outcome
-- [ ] 5.3 a stopped commitment's month calendar still says which day is today — catches today read off the last day counted
+- [x] 5.2 a month calendar says a today the commitment is not due on as not due — catches every today left without an outcome
+- [x] 5.3 a stopped commitment's month calendar still says which day is today — catches today read off the last day counted
 
 ## 6. The words
 

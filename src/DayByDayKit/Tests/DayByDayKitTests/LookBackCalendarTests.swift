@@ -568,3 +568,25 @@ func aMonthCalendarSaysNoOutcomeOnADueTodayUntilItIsKeptOrDeclined() throws {
     }
     #expect(try day(short, "March 2026", 14).outcome == nil)
 }
+
+@MainActor
+@Test("a month calendar says a today the commitment is not due on as not due")
+func aMonthCalendarSaysATodayTheCommitmentIsNotDueOnAsNotDue() throws {
+    for schedule in [gymDays, times(3)] {
+        let held = try lookBack(at: commitment("Gym", schedule), asOf: date(2026, 3, 15))
+        let today = try day(held, "March 2026", 15)
+        #expect(today.isToday)
+        #expect(today.outcome == .notDue)
+    }
+}
+
+@MainActor
+@Test("a stopped commitment's month calendar still says which day is today")
+func aStoppedCommitmentsMonthCalendarStillSaysWhichDayIsToday() throws {
+    let held = try lookBack(at: commitment(), keptUntil: date(2026, 2, 10), asOf: date(2026, 2, 16))
+
+    let today = try day(held, "February 2026", 16)
+    #expect(today.isToday)
+    #expect(!today.isCounted)
+    #expect(today.outcome == nil)
+}
