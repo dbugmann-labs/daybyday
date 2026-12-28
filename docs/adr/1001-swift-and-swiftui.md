@@ -111,17 +111,17 @@ own runner: a machine in 6 to 8 seconds and 4 minutes of work, against 9 on a Ma
 what a pull request still needs a Mac for, and it takes a minute and a half.
 
 **What this asks of the kit:** it compiles without Apple's frameworks. Where one is wanted anyway the
-line sits behind `#if canImport(Darwin)` with something true on the other side. There are two such
-places: the bookmark `CopyPlace` keeps beside a folder's path, and the log line `DayScreen` writes
-when it cannot undo a torn save. A third is a reason to ask whether the code belongs in the app.
+line sits behind `#if canImport(…)`, and the kit still keeps its promises without it. There are two
+such places: the bookmark `CopyPlace` keeps beside a folder's path, where Linux has the path alone,
+and the log line `DayScreen` writes when it cannot undo a torn save, where Linux writes none. A third is a reason to ask whether the code belongs in the app.
 
 **What it gives up.** The phone runs Apple's Foundation and the tests now meet another one first. A
 difference between the two is found by `swift-mac`, which runs the same tests on a Mac after the
 merge, and so are the lines Linux does not compile and the one test of them. It blocks nothing,
 like `ui-smoke` (ADR-1029). Whoever builds on a Mac has usually run them there before either.
 
-**A run that only wanted for a Mac restarts itself**, up to three times (`restart-ci.yml`). One with
-any other failure in it stays red.
+**A run that only wanted for a Mac restarts itself**, up to three times, while no newer run has
+replaced it (`restart-ci.yml`). One with any other failure in it stays red.
 
 ## Alternatives considered
 

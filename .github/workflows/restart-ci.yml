@@ -35,14 +35,17 @@ jobs:
           GH_REPO: ${{ github.repository }}
           RUN: ${{ github.event.workflow_run.id }}
           BRANCH: ${{ github.event.workflow_run.head_branch }}
-          SHA: ${{ github.event.workflow_run.head_sha }}
+          EVENT: ${{ github.event.workflow_run.event }}
         run: |
           set -euo pipefail
-          # Only for the newest commit. Runs of one pull request share a concurrency group, so
-          # restarting an older one would cancel the run that replaced it.
-          head=$(gh api "repos/$GH_REPO/branches/$(jq -rn --arg b "$BRANCH" '$b|@uri')" --jq .commit.sha || echo gone)
-          if [ "$head" != "$SHA" ]; then
-            echo "$BRANCH is at $head, not $SHA. Nothing to restart."
+          # Only the newest run. Runs of one pull request share a concurrency group, so
+          # restarting an older one would cancel the run that replaced it. The runs are compared
+          # and not the commits: `main` gains a graph commit, which starts no run, seconds after
+          # a Story merges, and a pull request leaving draft starts a second run on one commit.
+          newest=$(gh api "repos/$GH_REPO/actions/workflows/ci.yml/runs?branch=$(jq -rn --arg b "$BRANCH" '$b|@uri')&event=$EVENT&per_page=1" \
+            --jq '.workflow_runs[0].id')
+          if [ "$newest" != "$RUN" ]; then
+            echo "Run $newest has replaced this one. Nothing to restart."
             exit 0
           fi
 

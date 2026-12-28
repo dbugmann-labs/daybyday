@@ -240,8 +240,8 @@ jobs:
   #
   # The kit's own tests, **on Linux since 2026-12-28** (ADR-1001 § *Amended 2026-12-28*).
   # The kit is plain Swift, a Linux machine is there in seconds where a Mac may never come,
-  # and the run takes 4 minutes there against 9. What Linux lacks is written out in the kit
-  # as `#if canImport(Darwin)`, and `swift-mac` below is what tests those lines.
+  # and the run takes 4 minutes there against 9. What Linux lacks sits in the kit behind
+  # `#if canImport(…)`, and `swift-mac` below is what tests those lines.
   #
   # Only the tests run in the container, as the runner's own user: an administrator can write
   # to a file that has been locked, and some 60 tests lock one. The home folder is outside
