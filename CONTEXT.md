@@ -514,7 +514,8 @@ roster holds which of the two each shift is, because unticking takes back a keep
 person's. A keeping's may take a due day on from the day a person's put it on; both then stand, the day
 between them is not due, and its row says "to". Where today is the very day the person's had left, the due
 day comes back to it: today is due and says "from", and the day it had been shifted to says "to". Once
-something stands on a keeping's shift, unticking leaves it and it is a person's from then on.
+something stands on a keeping's shift — a later era, and on every N days a later shift or record — unticking
+leaves it and it is a person's from then on.
 
 **Free day** — a day a **shift** may put a due day on. For a weekday set or a day of the month, a
 day held by the same **era**, that the era's rhythm is not due on and that no other shift has put a
@@ -760,9 +761,17 @@ everything back and it waits again. Kept on its own page instead, it stays where
 count. Declined from today's row, the decline is its own day's, the row leaves today, and the count does
 not move; taken back there, it waits again. On a day a **shift** took a due day from, the waiting row
 stands in place of the one saying where the day went, which is back once it is declined or kept on its own
-page. It waits only while nothing of its commitment stands after it — a shift to or from a later day, a
-later era, a record on a later day — for fewer days than its interval, and never while **days away**
-cover today. A waiting day is worked out each time a day is drawn and never stored (ADR-1070).
+page. It waits only while no later era has begun, and never while **days away** cover today. An every-N-days
+one waits for fewer days than its interval, and only while no shift to or from a later day and no record on
+a later day stands after it. A waiting day is worked out each time a day is drawn and never stored
+(ADR-1070).
+
+**Amended 2026-12-28 again**, at the grill of `wait-for-a-monthly-day` (#447) and while writing its delta.
+One of a day-of-the-month commitment waits until its next due day comes, however far off, and nothing else of
+that rhythm ends the wait. A due day hidden by **days away** never came, so the one before it waits on past
+it. One a **shift** took to another day has come once the day it left or the day it landed on does,
+whichever is first. Keeping a month's waiting day moves that due day and no other, and unticking puts it back
+even once the next one is kept.
 
 **Declined** — a **due** day a person chose not to keep, and said so: a record of its own, with an
 optional short reason typed beside it. A declined day is still owed and still not **kept** — it is

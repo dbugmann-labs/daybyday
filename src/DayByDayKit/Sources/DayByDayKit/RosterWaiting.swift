@@ -1,29 +1,42 @@
 extension Roster {
     /// The day of `commitment` waiting on `today`: the latest due day before it of a commitment
-    /// counted every N days that is not due on `today`, waited for fewer days than its interval,
-    /// or `nil` where none waits. ADR-1070.
+    /// counted every N days or on a day of the month that is not due on `today`, or `nil` where
+    /// none waits. Every N days waits for fewer days than its interval; a day of the month waits
+    /// until its next due day comes. ADR-1070.
     func waitingDay(
         of commitment: Commitment, on today: CalendarDate, recordedIn history: History
     ) -> CalendarDate? {
         guard let newest = entries.first(where: { $0.commitment.identity == commitment.identity }),
-            newest.holds(today),
-            case .everyNDays(let interval, from: _) = newest.commitment.schedule,
-            !hides(commitment.identity, on: today),
+            newest.holds(today)
+        else {
+            return nil
+        }
+        // How many days a due day may wait: any longer on every N days and it would stand past
+        // the day its next due day would have been. A month has no count to bound it, so there
+        // the search ends at the latest due day, which a day that days away hid never is.
+        let limit: Int?
+        switch newest.commitment.schedule {
+        case .everyNDays(let interval, from: _):
+            limit = interval.days
+        case .dayOfMonth:
+            limit = nil
+        case .weekdays, .weeklyQuota:
+            return nil
+        }
+        guard !hides(commitment.identity, on: today),
             let held = read(newest, on: today, recordedIn: history), !held.isDue(on: today)
         else {
             return nil
         }
 
         var day = today.adding(days: -1)
-        // A day waits for fewer days than the interval: any longer and it would stand past the day
-        // its next due day would have been.
         while let asked = day, newest.commitment.keptFrom.days(until: asked) >= 0,
-            asked.days(until: today) < interval.days
+            limit.map({ asked.days(until: today) < $0 }) ?? true
         {
             // Read as days away leave that day: a hidden one is no due day, and a count begun
             // again after them runs from there.
             if let then = read(newest, on: asked, recordedIn: history), then.isDue(on: asked) {
-                return standsAfter(asked, of: commitment, recordedIn: history)
+                return standsAfter(asked, through: today, of: commitment, recordedIn: history)
                     || history.holdsRecord(of: commitment, on: asked) ? nil : asked
             }
             day = asked.adding(days: -1)
@@ -31,17 +44,29 @@ extension Roster {
         return nil
     }
 
-    /// Whether anything of `commitment` stands after its due day on `day` that moving that due day
-    /// would move what it stands on: a shift with a day after it, but the one that put the due day
-    /// there or took it away, an era kept from a later day, or a record on a later day.
+    /// Whether anything of `commitment` stands after its due day on `day` that keeps that day from
+    /// waiting, or from being put back. An era kept from a later day does on either rhythm. On
+    /// every N days so does anything moving that due day would move what it stands on: a shift
+    /// with a day after it, but the one that put the due day there or took it away, or a record on
+    /// a later day. A month counts from nothing, so there only a shift that took a due day from a
+    /// day after `day`, up to `last`, does, that due day having come: none where `last` is `day`.
     func standsAfter(
-        _ day: CalendarDate, of commitment: Commitment, recordedIn history: History
+        _ day: CalendarDate, through last: CalendarDate, of commitment: Commitment,
+        recordedIn history: History
     ) -> Bool {
         let eras = eras(of: commitment)
+        if eras.contains(where: { day.days(until: $0.keptFrom) > 0 }) {
+            return true
+        }
+        if case .dayOfMonth? = eras.first?.schedule {
+            return eras.first?.shifts.contains { from, to in
+                to != day && day.days(until: from) > 0 && from.days(until: last) >= 0
+            } ?? false
+        }
         let shiftAfter = eras.first?.shifts.contains { from, to in
             from != day && to != day && (day.days(until: from) > 0 || day.days(until: to) > 0)
         } ?? false
-        return shiftAfter || eras.contains { day.days(until: $0.keptFrom) > 0 }
+        return shiftAfter
             || history.datesRecorded(for: commitment).contains { day.days(until: $0) > 0 }
     }
 

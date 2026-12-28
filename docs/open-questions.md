@@ -1094,6 +1094,16 @@ Things that are built, or deliberately not built, in a state someone will trip o
   refused. Accepted by the owner rather than taking a third G4. The fix is rewording the dueness
   rule's bound.
 
+- **A month's due day shifted earlier and kept a day late can be missing from today after its rhythm is
+  changed and changed back.** With "Finances" on the 25th: 25 December is shifted to the 22nd and missed,
+  its waiting row is ticked on the 23rd, the rhythm is changed to the 10th, the 23rd is unticked, and the
+  rhythm is changed back to the 25th the same day. The due day then stands on the 23rd and is not kept, but
+  today has no row for it until the next 25th: the first of the two shifts left the 25th, and the rule that a
+  due day shifted away has come on the day it left excepts only the shift that put the waiting day there
+  (`RosterWaiting.swift`, `standsAfter`), not one before it. No record is lost, and the day still takes a
+  tick on its own page. The code follows the requirement word for word, so the fix is a delta: the exception
+  has to cover a chain of shifts. Reproduced at #447's G7 on 2026-12-28 and accepted by the owner there.
+
 - **A record document can be formed with its declines left out, and nothing complains.**
   `RecordDocument`'s initialiser defaults `declines` to none (`RecordDocument.swift`), so a caller
   that omits it writes a form-9 document with every decline lost. Both production callers pass

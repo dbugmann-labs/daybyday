@@ -6692,7 +6692,8 @@ A day view SHALL be formed from some commitments, a calendar date and a history,
 row for each commitment due on that date, one for each a shift took a due day from on that date, as
 *A day view holds a row for a day a shift took a due day from, and that row offers nothing* says,
 one where a day screen draws a waiting row, as *A day screen draws a waiting row on its today for an
-every-N-days due day that went by with nothing recorded* says, and none for any other. Each row
+every-N-days or day-of-month due day that went by with nothing recorded* says, and none for any
+other. Each row
 SHALL carry its
 commitment's name exactly as given, and SHALL say whether the history holds that commitment kept on
 that date.
@@ -8054,113 +8055,6 @@ when the copy was made.
 - **AND** with the switch turned on again before the same copy is restored and confirmed once more, a
   rhythm switch opened again at its place is on
 
-### Requirement: A day screen draws a waiting row on its today for an every-N-days due day that went by with nothing recorded
-
-A day screen keeping its record and its roster SHALL hold, in the day view of its today and of no
-other day, one waiting row for each commitment on an every-N-days schedule that has a day waiting,
-in that commitment's place among the rows. The day waiting SHALL be the commitment's latest due day
-before the today, read with days away laid over it.
-
-It SHALL wait only while it holds no record of any kind, the today is fewer than N days after it, the
-commitment is kept on the today and not due on it, no days away over the commitment cover the today,
-and nothing of the commitment stands after it: no shift with a later day but the one that put it
-there, no era kept from a later day and no record on one. Only an every-N-days schedule SHALL have a
-day waiting.
-
-#### Scenario: an every-N-days due day that went by with nothing recorded waits on the today, in its commitment's own place
-
-- **WHEN** a day screen is opened as of Thursday 10 September 2026, at places where nothing has been
-  kept, of a commitment named "Creatine" on a schedule listing all seven weekdays, one named
-  "Contact lenses" on a schedule of every 14 days starting on Tuesday 25 August 2026, kept from that
-  day, and one named "Magnesium" on a schedule listing all seven weekdays, the first and the last
-  kept from 1 January 2026
-- **THEN** its rows are named "Creatine", "Contact lenses" and "Magnesium", in that order, and only
-  the second says it is waiting
-- **AND** that row says it is not kept, and offers the tick of "Contact lenses" on Thursday 10
-  September 2026
-- **AND** neither day view it says of a day either side holds a row named "Contact lenses", and once
-  it is moved to the day after, the day view it says of the day before holds that waiting row
-
-#### Scenario: a due day waits until the day before its commitment's next due day, and is let go on it
-
-- **WHEN** day screens are opened as of Monday 21, Tuesday 22 and Wednesday 23 September 2026, each
-  at places where nothing has been kept, of a commitment named "Contact lenses" on a schedule of
-  every 14 days starting on Tuesday 25 August 2026, kept from that day
-- **THEN** the one row of the first is waiting, and says "since Tue 8 Sep"
-- **AND** the one row of the second is not waiting, and offers the tick of "Contact lenses" on
-  Tuesday 22 September 2026
-- **AND** the one row of the third is waiting, and says "since Tue 22 Sep"
-
-#### Scenario: a due day holding any record does not wait, a decline and a total short of its target included
-
-- **WHEN** a day screen is opened as of Thursday 10 September 2026, of four commitments each on a
-  schedule of every 14 days starting on Tuesday 25 August 2026 and kept from that day, "Contact
-  lenses", "Filter", "Razor" and "Water", the last of the total kind with a target of 140, at a
-  record place holding, on Tuesday 8 September 2026, a tick for "Contact lenses", a decline of
-  "Filter" and an addition of 37 for "Water"
-- **THEN** its day view holds one row, named "Razor", and it is waiting
-
-#### Scenario: a due day does not wait while something of its commitment stands after it
-
-- **WHEN** a roster place holds a commitment named "Nails" on a schedule of every 4 days starting on
-  Thursday 6 August 2026, kept from that day, whose due day on Thursday 3 September 2026 is shifted
-  to Saturday 5 September 2026, and a day screen is opened at it as of Tuesday 1 September 2026, at
-  a record place where nothing has been kept
-- **THEN** its day view holds no row
-- **AND** neither does one opened as of that day where, in place of that shift, "Nails" takes a
-  number and its range was changed at a commitments screen as of Monday 31 August 2026
-- **AND** neither does one opened as of Thursday 3 September 2026 with no such shift, whose "Nails"
-  row is ticked, once it is shown again as of Wednesday 2 September 2026
-
-#### Scenario: nothing waits while days away cover the today, and the count begun again after them is waited for from there
-
-- **WHEN** a roster place holds a commitment named "Nails" on a schedule of every 4 days starting on
-  Thursday 6 August 2026, kept from that day, with days away over it from Tuesday 1 through Saturday
-  5 September 2026, and day screens are opened at it, at a record place where nothing has been kept,
-  as of Monday 31 August, Tuesday 1, Saturday 5, Sunday 6 and Monday 7 September 2026
-- **THEN** the one row of the first is waiting, and says "since Sun 30 Aug"
-- **AND** the second and the third hold no row
-- **AND** the one row of the fourth is not waiting, and the one row of the fifth is waiting and says
-  "since Sun 6 Sep"
-
-#### Scenario: a commitment on any other schedule, one due every day and one stopped have no day waiting
-
-- **WHEN** a day screen is opened as of Tuesday 1 September 2026, at a record place where nothing
-  has been kept and a roster place holding a commitment named "Gym" on a schedule listing Monday,
-  Wednesday and Saturday, one named "Finances" on a schedule on the 31st of the month and one named
-  "Reading" on a weekly quota of 3 times a week, all three kept from 1 January 2026, one named
-  "Stretch" on a schedule of every 1 day starting on Thursday 20 August 2026, kept from that day,
-  and one named "Nails" on a schedule of every 4 days starting on Thursday 6 August 2026, kept from
-  that day, stopped as of Monday 31 August 2026
-- **THEN** its rows are named "Reading" and "Stretch", and neither is waiting
-
-#### Scenario: a day a shift put a due day on waits as any other due day does
-
-- **WHEN** a roster place holds a commitment named "Nails" on a schedule of every 4 days starting on
-  Thursday 6 August 2026, kept from that day, whose due day on Sunday 30 August 2026 is shifted to
-  Monday 31 August 2026, and a day screen is opened at it as of Thursday 3 September 2026, at a
-  record place where nothing has been kept
-- **THEN** its one row is waiting, and says "since Mon 31 Aug"
-
-#### Scenario: a due day waits for fewer days than its interval, though days away put the next due day further off
-
-- **WHEN** a roster place holds a commitment named "Contact lenses" on a schedule of every 14 days
-  starting on Tuesday 25 August 2026, kept from that day, whose due day on Tuesday 8 September 2026
-  is shifted to Tuesday 1 September 2026, with days away over it from Thursday 3 through Monday 7
-  September 2026, and day screens are opened at it, at a record place where nothing has been kept,
-  as of Monday 14 and Tuesday 15 September 2026
-- **THEN** the one row of the first is waiting, and says "since Tue 1 Sep"
-- **AND** the second holds no row, and once moved to Tuesday 22 September 2026 it holds one row,
-  saying "Every 14 days"
-
-#### Scenario: a day screen that cannot read its record draws no waiting row
-
-- **WHEN** a day screen is opened as of Thursday 10 September 2026, of a commitment named "Contact
-  lenses" on a schedule of every 14 days starting on Tuesday 25 August 2026, kept from that day, at
-  a roster place where nothing has been kept and a record place holding a run of bytes that is not
-  what a record is written as
-- **THEN** its day view holds no row
-
 ### Requirement: A day screen marks a waiting row Waiting
 
 Asked about a row of the today it was last handed, a day screen SHALL answer the mark "Waiting"
@@ -8187,7 +8081,7 @@ Where a change made on a waiting row keeps a record on the today — a tick, a n
 a note, or an addition typed or of a usual amount — a day screen SHALL in the same act shift the day
 the row waits since onto the today at its roster place, as a shift a keeping made, before its day
 view says so. A shift that put that due day there SHALL stand as it was, one made from the today
-included. The count SHALL run on from the today.
+included. An every-N-days count SHALL run on from the today; no other day-of-month due day SHALL move.
 
 Where either place cannot keep its part, neither SHALL be left holding any of it, and the change
 SHALL be refused to the caller and told on the row naming no cause. A commit that keeps no record
@@ -8297,6 +8191,31 @@ SHALL shift nothing.
 - **AND** once moved to each, it holds no row on Thursday 10 September and a row on Tuesday 22
   September 2026
 
+#### Scenario: a tick on a waiting day-of-month row moves its due day to the today, and no other due day
+
+- **WHEN** a day screen is opened as of Monday 28 December 2026, at places where nothing has been
+  kept, of a commitment named "Finances" on a schedule on the 25th of the month, kept from 1 January
+  2026, and its one row is ticked
+- **THEN** the row it then holds says it is kept, is not waiting and says "from Fri 25 Dec"
+- **AND** a day screen opened afterwards at the same places holds, once moved to each, a row saying
+  "to Mon 28 Dec" on Friday 25 December 2026, a row saying "The 25th" on Monday 25 January 2027 and
+  no row on Thursday 28 January 2027
+
+#### Scenario: a day-of-month due day is kept where it waits after a shift, in the next month or on the day it had left, and both shifts stand
+
+- **WHEN** a roster place holds a commitment named "Finances" on a schedule on the 25th of the month,
+  kept from 1 January 2026, whose due day on Friday 25 December 2026 is shifted to Saturday 2 January
+  2027; a day screen is opened at it as of Tuesday 5 January 2027, at a record place where nothing has
+  been kept; its one row, which says "since Sat 2 Jan", is ticked; and a day screen is opened again at
+  the same places
+- **THEN** its one row says it is kept and says "from Sat 2 Jan"
+- **AND** once moved to each, it holds a row saying "to Sat 2 Jan" on Friday 25 December 2026, one
+  saying "to Tue 5 Jan" on Saturday 2 January and one saying "The 25th" on Monday 25 January 2027
+- **AND** where that due day is shifted to Tuesday 22 December 2026 instead, and the row that says
+  "since Tue 22 Dec" as of Friday 25 December 2026 is ticked, a day screen opened again as of that
+  Friday holds one row, kept, saying "from Tue 22 Dec", and once moved to Tuesday 22 December 2026 one
+  saying "to Fri 25 Dec"
+
 ### Requirement: Taking back the last record of a day a keeping moved a due day onto puts the due day back
 
 Where a change takes back the last record a day holds — a tick, a number, a note or a total's last
@@ -8304,8 +8223,9 @@ addition — and a keeping put a due day on that day, a day screen SHALL in the 
 shift back at its roster place, whatever its today, so that every date answers as it did before the
 keeping. While an addition is left, the shift SHALL stand.
 
-Where something of the commitment that would keep that day from waiting stands after it, the shift
-SHALL stay, a shift a person made from then on. A shift a person made SHALL stay when its day's
+Where an era, or on every N days anything, of the commitment that would keep that day from waiting
+stands after it, the shift SHALL stay, a shift a person made from then on. A shift a person made
+SHALL stay when its day's
 record is taken back. Where either place cannot take its part, both SHALL be left as they were, and
 the change refused to the caller and told on the row naming no cause.
 
@@ -8410,6 +8330,21 @@ the change refused to the caller and told on the row naming no cause.
 - **AND** the same is so where what is at the record place, and not at the roster place, is made
   impossible to write
 
+#### Scenario: a kept waiting day-of-month row unticked puts its due day back though a later one is kept or shifted, and not once the rhythm is changed
+
+- **WHEN** a day screen is opened as of Monday 28 December 2026, at places where nothing has been
+  kept, of a commitment named "Finances" on a schedule on the 25th of the month, kept from 1 January
+  2026; its one row is ticked; it is shown again as of Monday 25 January 2027; the one row it then
+  holds is ticked; it is moved to Monday 28 December 2026; and its one row is ticked again
+- **THEN** its day view holds no row
+- **AND** once moved to each, it holds a row saying "The 25th" and not kept on Friday 25 December 2026
+  and one saying it is kept on Monday 25 January 2027
+- **AND** where, in place of that later tick and as of Monday 28 December 2026, the due day on Monday
+  25 January 2027 is shifted to Wednesday 27 January 2027, the row ticked again is waiting and says
+  "since Fri 25 Dec"
+- **AND** where, in place of it, a commitments screen puts "Finances" on the 10th of the month as of
+  Monday 4 January 2027, the row ticked again says it is not kept and says "from Fri 25 Dec" still
+
 ### Requirement: A day screen puts back a due day moved by a keeping whose record was never kept
 
 Each time a day screen keeping its record and its roster reads those places — opened, shown again or
@@ -8513,3 +8448,190 @@ SHALL wait again.
 - **THEN** its day view holds no row
 - **AND** once moved to Sunday 6 September 2026, its one row says it is declined and says "Every 4
   days"
+
+#### Scenario: a waiting day-of-month row a shift had moved offers every day its due day's own row offers
+
+- **WHEN** a roster place holds a commitment named "Finances" on a schedule on the 25th of the month,
+  kept from 1 January 2026, whose due day on Friday 25 December 2026 is shifted to Wednesday 20
+  January 2027, and a day screen is opened at it as of Friday 22 January 2027, at a record place where
+  nothing has been kept
+- **THEN** its one row says "since Wed 20 Jan", and it offers it 59 days, the first Thursday 26
+  November 2026, said "Thu 26 Nov", and the last Sunday 24 January 2027, said "Sun 24 Jan"
+- **AND** once moved to Wednesday 20 January 2027, it offers its one row the same 59 days
+
+### Requirement: A day screen draws a waiting row on its today for an every-N-days or day-of-month due day that went by with nothing recorded
+
+A day screen keeping record and roster SHALL hold, in the day view of its today and no other, one
+waiting row for each commitment with a day waiting, in its commitment's place. The day waiting
+SHALL be the latest due day before the today of an every-N-days or day-of-the-month commitment, and
+of no other, read as days away leave it.
+
+It SHALL wait only while it holds no record, its commitment is kept and not due on the today, no days
+away over it cover the today, and no era is kept from a later day. On every N days the today SHALL be
+fewer than N days after it and no record or shift, but the one that put it there, have a later day.
+On a day of the month no such shift SHALL have taken a due day from a later day up to the today.
+
+#### Scenario: an every-N-days due day that went by with nothing recorded waits on the today, in its commitment's own place
+
+- **WHEN** a day screen is opened as of Thursday 10 September 2026, at places where nothing has been
+  kept, of a commitment named "Creatine" on a schedule listing all seven weekdays, one named
+  "Contact lenses" on a schedule of every 14 days starting on Tuesday 25 August 2026, kept from that
+  day, and one named "Magnesium" on a schedule listing all seven weekdays, the first and the last
+  kept from 1 January 2026
+- **THEN** its rows are named "Creatine", "Contact lenses" and "Magnesium", in that order, and only
+  the second says it is waiting
+- **AND** that row says it is not kept, and offers the tick of "Contact lenses" on Thursday 10
+  September 2026
+- **AND** neither day view it says of a day either side holds a row named "Contact lenses", and once
+  it is moved to the day after, the day view it says of the day before holds that waiting row
+
+#### Scenario: a due day waits until the day before its commitment's next due day, and is let go on it
+
+- **WHEN** day screens are opened as of Monday 21, Tuesday 22 and Wednesday 23 September 2026, each
+  at places where nothing has been kept, of a commitment named "Contact lenses" on a schedule of
+  every 14 days starting on Tuesday 25 August 2026, kept from that day
+- **THEN** the one row of the first is waiting, and says "since Tue 8 Sep"
+- **AND** the one row of the second is not waiting, and offers the tick of "Contact lenses" on
+  Tuesday 22 September 2026
+- **AND** the one row of the third is waiting, and says "since Tue 22 Sep"
+
+#### Scenario: a due day holding any record does not wait, a decline and a total short of its target included
+
+- **WHEN** a day screen is opened as of Thursday 10 September 2026, of four commitments each on a
+  schedule of every 14 days starting on Tuesday 25 August 2026 and kept from that day, "Contact
+  lenses", "Filter", "Razor" and "Water", the last of the total kind with a target of 140, at a
+  record place holding, on Tuesday 8 September 2026, a tick for "Contact lenses", a decline of
+  "Filter" and an addition of 37 for "Water"
+- **THEN** its day view holds one row, named "Razor", and it is waiting
+
+#### Scenario: a due day does not wait while something of its commitment stands after it
+
+- **WHEN** a roster place holds a commitment named "Nails" on a schedule of every 4 days starting on
+  Thursday 6 August 2026, kept from that day, whose due day on Thursday 3 September 2026 is shifted
+  to Saturday 5 September 2026, and a day screen is opened at it as of Tuesday 1 September 2026, at
+  a record place where nothing has been kept
+- **THEN** its day view holds no row
+- **AND** neither does one opened as of that day where, in place of that shift, "Nails" takes a
+  number and its range was changed at a commitments screen as of Monday 31 August 2026
+- **AND** neither does one opened as of Thursday 3 September 2026 with no such shift, whose "Nails"
+  row is ticked, once it is shown again as of Wednesday 2 September 2026
+
+#### Scenario: nothing waits while days away cover the today, and the count begun again after them is waited for from there
+
+- **WHEN** a roster place holds a commitment named "Nails" on a schedule of every 4 days starting on
+  Thursday 6 August 2026, kept from that day, with days away over it from Tuesday 1 through Saturday
+  5 September 2026, and day screens are opened at it, at a record place where nothing has been kept,
+  as of Monday 31 August, Tuesday 1, Saturday 5, Sunday 6 and Monday 7 September 2026
+- **THEN** the one row of the first is waiting, and says "since Sun 30 Aug"
+- **AND** the second and the third hold no row
+- **AND** the one row of the fourth is not waiting, and the one row of the fifth is waiting and says
+  "since Sun 6 Sep"
+
+#### Scenario: a commitment on any other schedule, one due every day and one stopped have no day waiting
+
+- **WHEN** a day screen is opened as of Tuesday 1 September 2026, at a record place where nothing
+  has been kept and a roster place holding a commitment named "Gym" on a schedule listing Monday,
+  Wednesday and Saturday, one named "Finances" on a schedule on the 31st of the month and one named
+  "Reading" on a weekly quota of 3 times a week, all three kept from 1 January 2026, one named
+  "Stretch" on a schedule of every 1 day starting on Thursday 20 August 2026, kept from that day,
+  and one named "Nails" on a schedule of every 4 days starting on Thursday 6 August 2026, kept from
+  that day, "Finances" and "Nails" stopped as of Monday 31 August 2026
+- **THEN** its rows are named "Reading" and "Stretch", and neither is waiting
+
+#### Scenario: a day a shift put a due day on waits as any other due day does
+
+- **WHEN** a roster place holds a commitment named "Nails" on a schedule of every 4 days starting on
+  Thursday 6 August 2026, kept from that day, whose due day on Sunday 30 August 2026 is shifted to
+  Monday 31 August 2026, and a day screen is opened at it as of Thursday 3 September 2026, at a
+  record place where nothing has been kept
+- **THEN** its one row is waiting, and says "since Mon 31 Aug"
+
+#### Scenario: a due day waits for fewer days than its interval, though days away put the next due day further off
+
+- **WHEN** a roster place holds a commitment named "Contact lenses" on a schedule of every 14 days
+  starting on Tuesday 25 August 2026, kept from that day, whose due day on Tuesday 8 September 2026
+  is shifted to Tuesday 1 September 2026, with days away over it from Thursday 3 through Monday 7
+  September 2026, and day screens are opened at it, at a record place where nothing has been kept,
+  as of Monday 14 and Tuesday 15 September 2026
+- **THEN** the one row of the first is waiting, and says "since Tue 1 Sep"
+- **AND** the second holds no row, and once moved to Tuesday 22 September 2026 it holds one row,
+  saying "Every 14 days"
+
+#### Scenario: a day screen that cannot read its record draws no waiting row
+
+- **WHEN** a day screen is opened as of Thursday 10 September 2026, of a commitment named "Contact
+  lenses" on a schedule of every 14 days starting on Tuesday 25 August 2026, kept from that day, at
+  a roster place where nothing has been kept and a record place holding a run of bytes that is not
+  what a record is written as
+- **THEN** its day view holds no row
+
+#### Scenario: a day-of-month due day waits until the day before the next one, in the next month too, and is let go on it
+
+- **WHEN** day screens are opened as of Saturday 26 December 2026, Sunday 24, Monday 25 and Tuesday
+  26 January 2027, each at places where nothing has been kept, of a commitment named "Finances" on a
+  schedule on the 25th of the month, kept from 1 January 2026
+- **THEN** the one row of the first and the one row of the second are waiting, and say "since Fri 25
+  Dec"
+- **AND** the one row of the third is not waiting and says "The 25th", and the one row of the fourth
+  is waiting and says "since Mon 25 Jan"
+- **AND** where "Finances" is on the 31st of the month, the one row of one opened as of Tuesday 30
+  March 2027 is waiting and says "since Sun 28 Feb", and the one row of one opened as of the day
+  after is not waiting
+
+#### Scenario: a day-of-month due day waits past days away that hid the next one, until one no days away hide comes
+
+- **WHEN** a roster place holds a commitment named "Finances" on a schedule on the 25th of the month,
+  kept from 1 January 2026, with days away over it from Wednesday 20 through Sunday 31 January 2027,
+  and day screens are opened at it, at a record place where nothing has been kept, as of Monday 25
+  January, Monday 1, Wednesday 24 and Thursday 25 February 2027
+- **THEN** the first holds no row
+- **AND** the one row of the second and the one row of the third are waiting, and say "since Fri 25
+  Dec"
+- **AND** the one row of the fourth is not waiting
+- **AND** where the days away run from Sunday 20 through Sunday 27 December 2026 instead, the one row
+  of one opened as of Monday 28 December 2026 is waiting and says "since Wed 25 Nov"
+
+#### Scenario: a day-of-month due day waits again after days away that hid no due day
+
+- **WHEN** a roster place holds a commitment named "Finances" on a schedule on the 25th of the month,
+  kept from 1 January 2026, with days away over it from Tuesday 29 December 2026 through Tuesday 5
+  January 2027, and day screens are opened at it, at a record place where nothing has been kept, as
+  of Monday 28 and Tuesday 29 December 2026, Tuesday 5 and Wednesday 6 January 2027
+- **THEN** the one row of the first and the one row of the fourth are waiting, and say "since Fri 25
+  Dec"
+- **AND** the second and the third hold no row
+
+#### Scenario: a day-of-month due day does not wait once a later one was kept, declined, short of its target or shifted away
+
+- **WHEN** a day screen is opened as of Thursday 28 January 2027, of four commitments each on a
+  schedule on the 25th of the month and kept from 1 January 2026, "Finances", "Rent", "Savings", of
+  the total kind with a target of 140, and "Taxes", whose due day on Monday 25 January 2027 is shifted
+  to Friday 5 February 2027, at a record place holding, on that Monday, a tick for "Finances", a
+  decline of "Rent" and an addition of 37 for "Savings"
+- **THEN** its day view holds no row
+
+#### Scenario: a day-of-month due day waits on while the next one is shifted, until the day that one left or was put on comes
+
+- **WHEN** a roster place holds a commitment named "Finances" on a schedule on the 25th of the month,
+  kept from 1 January 2026, whose due day on Monday 25 January 2027 is shifted to Wednesday 27
+  January 2027, and day screens are opened at it, at a record place where nothing has been kept, as
+  of Sunday 24, Monday 25, Tuesday 26 and Wednesday 27 January 2027
+- **THEN** the one row of the first is waiting, and says "since Fri 25 Dec"
+- **AND** the one row of the second is not waiting and says "to Wed 27 Jan", the third holds no row,
+  and the one row of the fourth is not waiting and says "from Mon 25 Jan"
+- **AND** where that due day is shifted to Wednesday 20 January 2027 instead, the one row of one
+  opened as of Tuesday 19 January 2027 is waiting and says "since Fri 25 Dec", the one row of one
+  opened as of the day after is not waiting, and the one row of one opened as of Monday 25 and of one
+  opened as of Tuesday 26 January 2027 is waiting and says "since Wed 20 Jan"
+
+#### Scenario: a day-of-month due day waits no longer once its commitment's day, rhythm or range is changed, or it is taken up again on a later day
+
+- **WHEN** a roster place holds four commitments each on a schedule on the 25th of the month and kept
+  from 1 January 2026, "Finances", "Rent", "Weight", of the number kind from 40 to 150, and "Taxes"; a
+  commitments screen opened at it as of Monday 28 December 2026, at a record place where nothing has
+  been kept, puts "Finances" on the 10th of the month and "Rent" on every 14 days, gives "Weight" a
+  range of 40 to 200 and stops "Taxes"; one opened as of the day after takes "Taxes" up again; and a
+  day screen is opened at them as of that day
+- **THEN** its day view holds one row, named "Rent", and it is waiting and says "since Mon 28 Dec"
+- **AND** one opened as of that day, at places where nothing has been kept, of a commitment on a
+  schedule on the 25th of the month, kept from Monday 28 December 2026, holds no row
