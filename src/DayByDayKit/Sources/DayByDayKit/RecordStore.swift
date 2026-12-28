@@ -6,6 +6,9 @@ import Foundation
 public final class RecordStore {
     private let place: URL
 
+    /// The bytes this store last read at `place` or wrote there, `nil` where nothing stood there.
+    private var bytes: Data?
+
     /// Opens the store kept at `place`, reading what is there. A place where nothing has been
     /// kept opens empty; a place holding something that cannot be read as a store throws.
     public init(at place: URL) throws {
@@ -18,6 +21,12 @@ public final class RecordStore {
 
         let data = try Data(contentsOf: place)
 
+        self.history = try Self.read(data, at: place)
+        self.bytes = data
+    }
+
+    /// The history `data`, standing at `place`, is written as.
+    private static func read(_ data: Data, at place: URL) throws -> History {
         guard let envelope = try? JSONDecoder().decode(RecordDocumentEnvelope.self, from: data) else {
             throw RecordStoreError.notAStore(at: place)
         }
@@ -33,7 +42,34 @@ public final class RecordStore {
             throw RecordStoreError.notAStore(at: place)
         }
 
-        self.history = formed
+        return formed
+    }
+
+    /// Takes on what stands at `place` where something else has written there since this store
+    /// last read or wrote it, and answers the history it then holds. Nothing there is no news:
+    /// the store goes on holding what it holds. Throws `.cannotWrite`, holding what it held,
+    /// where what is there cannot be read as a record, since it is never to be written over.
+    /// ADR-1071.
+    @discardableResult
+    func caughtUp() throws -> History {
+        do {
+            guard let data = try standing(), data != bytes else {
+                return history
+            }
+            history = try Self.read(data, at: place)
+            bytes = data
+            return history
+        } catch {
+            throw RecordStoreError.cannotWrite(at: place)
+        }
+    }
+
+    /// What stands at `place` now, `nil` where nothing does.
+    private func standing() throws -> Data? {
+        guard FileManager.default.fileExists(atPath: place.path) else {
+            return nil
+        }
+        return try Data(contentsOf: place)
     }
 
     /// Whether `document`'s shape agrees with its own declared form, per `design.md` § *Each
@@ -167,7 +203,7 @@ public final class RecordStore {
     /// of the five kinds either was (`design.md` § *The store writes what its history holds*).
     /// Writes nothing where `change` leaves the history as it was.
     private func keep(_ change: (inout History) -> Void) throws {
-        var nextHistory = history
+        var nextHistory = try caughtUp()
         change(&nextHistory)
         guard nextHistory != history else {
             return
@@ -182,7 +218,7 @@ public final class RecordStore {
     /// § *The seam* and § *Migration*.
     @discardableResult
     public func settle(_ fold: [CommitmentRecord: Commitment.Identity?]) throws -> Bool {
-        var nextHistory = history
+        var nextHistory = try caughtUp()
         guard nextHistory.settle(fold) else {
             return false
         }
@@ -200,7 +236,7 @@ public final class RecordStore {
     /// migration erasure both use, one identity or many alike. `design.md` § *The seam*.
     @discardableResult
     public func erase(_ identities: Set<Commitment.Identity>) throws -> Bool {
-        var nextHistory = history
+        var nextHistory = try caughtUp()
         guard nextHistory.erase(identities) else {
             return false
         }
@@ -260,7 +296,7 @@ public final class RecordStore {
         _ commitment: Commitment, to changed: Commitment,
         historyCarryOver: (inout History) -> Bool
     ) throws -> Bool {
-        var nextHistory = history
+        var nextHistory = try caughtUp()
         guard historyCarryOver(&nextHistory) else {
             return false
         }
@@ -278,7 +314,8 @@ public final class RecordStore {
     /// Writes everything `nextHistory` holds as the whole document, in the byte-stable form
     /// `design.md` § *The form on disk* fixes: `.sortedKeys` so a keyed container's keys do not
     /// follow Foundation's per-process hash order, on top of `RecordDocument`'s own stable order,
-    /// so two equal histories always produce byte-identical files.
+    /// so two equal histories always produce byte-identical files. The one write, and it refuses
+    /// where the place holds anything this store has not read: ADR-1071.
     private func write(_ nextHistory: History) throws {
         let parts = nextHistory.recordDocumentParts()
         let document = RecordDocument(
@@ -291,7 +328,11 @@ public final class RecordStore {
             let data = try encoder.encode(document)
             try FileManager.default.createDirectory(
                 at: place.deletingLastPathComponent(), withIntermediateDirectories: true)
+            if let standing = try standing(), standing != bytes {
+                throw RecordStoreError.cannotWrite(at: place)
+            }
             try data.write(to: place, options: .atomic)
+            bytes = data
         } catch {
             throw RecordStoreError.cannotWrite(at: place)
         }

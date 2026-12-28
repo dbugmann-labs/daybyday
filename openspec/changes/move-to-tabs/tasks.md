@@ -13,7 +13,7 @@ has gone will be, is shown red with the wrong implementation its box names and i
 
 ## 1. Before a line is written
 
-- [ ] 1.1 From the repo root, `pnpm run check:scenarios` reports exactly the thirty titles boxed in §§ 2.3 and 3–6 uncovered and no other
+- [x] 1.1 From the repo root, `pnpm run check:scenarios` reports exactly the thirty titles boxed in §§ 2.3 and 3–6 uncovered and no other
 - [ ] 1.2 The new tests go in new files under `src/DayByDayKit/Tests/DayByDayKitTests/`; every place a test opens is a fresh temporary one, never a default. "By something else" is a second store or the other screen opened at the same place
 
 ## 2. The carried tests — the only four that may be edited
@@ -25,10 +25,10 @@ has gone will be, is shown red with the wrong implementation its box names and i
 
 ## 3. The stores
 
-- [ ] 3.1 `record`: records kept through two record stores open at one place are both kept — catches a change made on the history read at opening
-- [ ] 3.2 `record`: a record store refuses a change where something else has written what it cannot read — catches bytes that cannot be read taken for an empty record and written over
-- [ ] 3.3 `record`: a whole history handed to a record store is refused where its place holds what it has not read — catches the guard put in the changes and not in the one write
-- [ ] 3.4 `record`: a record store whose place has gone keeps the next change on the history it holds — catches a missing file read as an empty record
+- [x] 3.1 `record`: records kept through two record stores open at one place are both kept — catches a change made on the history read at opening
+- [x] 3.2 `record`: a record store refuses a change where something else has written what it cannot read — catches bytes that cannot be read taken for an empty record and written over
+- [x] 3.3 `record`: a whole history handed to a record store is refused where its place holds what it has not read — catches the guard put in the changes and not in the one write
+- [x] 3.4 `record`: a record store whose place has gone keeps the next change on the history it holds — catches a missing file read as an empty record
 - [ ] 3.5 `commitment`: commitments taken on through two roster stores open at one place are both kept — catches a change made on the roster read at opening
 - [ ] 3.6 `commitment`: a roster store refuses a change where something else has written what it cannot read — catches the same for a roster
 - [ ] 3.7 `commitment`: a whole roster handed to a roster store is refused where its place holds what it has not read — catches a stop or a definition, which hand the store a whole roster, writing over it
