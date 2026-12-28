@@ -125,9 +125,9 @@ enum WeekQuota {
         }
     }
 
-    /// The Monday of `date`'s calendar week, walked back one day at a time so every step stays
-    /// at the ±1 `adding(days:)` documents as safe. Shared by every caller of `standing(monday:
-    /// links:history:)`, so a week is found the same way wherever it is read.
+    /// The Monday of `date`'s calendar week, walked back one day at a time. Shared by every
+    /// caller of `standing(monday:links:history:)`, so a week is found the same way wherever it
+    /// is read.
     static func monday(of date: CalendarDate) -> CalendarDate {
         var current = date
         while current.weekday != .monday, let previous = current.adding(days: -1) {

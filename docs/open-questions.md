@@ -430,16 +430,6 @@ Things that are built, or deliberately not built, in a state someone will trip o
   test is deleted by ADR-1053 and no log was kept. Not this Story's — nothing in its delta or
   diff is implicated — but a real crash of a real build. If it recurs, keep the log before the
   test is thrown away; a walk that dies should do that as a rule.
-- **`CalendarDate.adding(days:)`'s comment names two callers and has eleven.** Found at #273's
-  fix-round verification, 2026-09-16. `CalendarDate.swift` documents the method's nil-on-out-of-range
-  behaviour as holding "at the ±1 steps this method is actually called with
-  (`DayView.previousDay`/`nextDay`), the only callers today". The claim that matters is true —
-  every caller in the kit steps by one — but the list is not: `History.standing`, `LookBack.chain`,
-  `LookBack.walkDays`, `LookBack.monday(of:)` and `sunday(of:)`, four sites in `DayScreen.swift` and
-  one in `CommitmentsScreen.swift` all call it. #273 amended the sentence and then withdrew the
-  edit, because it put a file outside the Story's `tasks.md` boundary into the diff for one comment;
-  the sentence predates the Story. Strike "the only callers today" or say "every caller in the
-  kit" the next time that file is open for a reason of its own.
 - **`LookBack.walkDays` does five jobs.** Found at #273's G7, 2026-09-16. It grew from about
   forty-five lines to about a hundred and thirty-five when the quota's weeks landed: the day walk,
   the nil-line filter, two key-to-last-day dictionaries written in the same shape twice, the
@@ -1120,6 +1110,12 @@ Things that are built, or deliberately not built, in a state someone will trip o
   `present-idea` Story's delta, or an editorial one.
 
 ## Settled
+
+- 2026-12-28 — **`CalendarDate.adding(days:)`'s comment names two callers and has eleven.** Closed
+  on a chore that opened the file for its own reason: `CalendarDate` counts with integers rather than
+  through Foundation's `Calendar`. The comment names no caller now and says what the method does for
+  any step — `nil` outside the supported range — where the
+  Foundation arithmetic could answer a step far outside it with a plausible date inside it.
 
 - 2026-09-22 — **ADR-1055 says "the same name and the same kind" where the shipped chain rule said
   "a kind of the same sort".** Closed at `give-a-commitment-an-identity` (#303), the next Story to

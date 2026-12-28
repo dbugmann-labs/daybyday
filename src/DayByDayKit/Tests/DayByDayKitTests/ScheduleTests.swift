@@ -264,8 +264,6 @@ func aMonthOutsideTheTwelveIsNotACalendarDate() {
 
 @Test("a month of the largest representable integer is not a calendar date")
 func aMonthOfIntMaxIsRefusedRatherThanReadBackAsUnset() {
-    // `DateComponents.month` reads back `nil` for exactly `Int.max`, which would otherwise
-    // let this under-specified date round-trip through `isValidDate(in:)`.
     let date = CalendarDate(year: 2026, month: Int.max, day: 1)
 
     #expect(date == nil)

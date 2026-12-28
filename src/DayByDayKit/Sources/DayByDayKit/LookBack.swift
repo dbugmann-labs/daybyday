@@ -274,9 +274,8 @@ public struct LookBack: Hashable, Sendable {
         }
     }
 
-    /// The Sunday six days after `monday`, walked forward one day at a time so every step stays
-    /// at the ±1 `adding(days:)` documents as safe — the same discipline `WeekQuota.monday(of:)`
-    /// walks backward with, rather than the single six-day step that discipline forbids.
+    /// The Sunday six days after `monday`, walked forward one day at a time, as
+    /// `WeekQuota.monday(of:)` walks backward.
     private static func sunday(of monday: CalendarDate) -> CalendarDate {
         var current = monday
         for _ in 0..<6 {

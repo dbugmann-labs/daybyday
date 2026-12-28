@@ -1,15 +1,4 @@
-import Foundation
-
 public struct CalendarDate: Hashable, Sendable {
-    /// `TimeZone(identifier: "UTC")!` is used rather than `.gmt`: this package declares no
-    /// platform in `Package.swift`, and `.gmt` does not compile against the resulting default
-    /// deployment target.
-    private static let calendar: Calendar = {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "UTC")!
-        return calendar
-    }()
-
     /// The three components a validating initializer already checked. Public so that the edge —
     /// where an instant becomes a calendar date and back, per ADR-1004 — can rebuild a `Date` in
     /// whatever calendar it is asking on, the reverse of `ContentView.today()`'s own conversion.
@@ -19,25 +8,12 @@ public struct CalendarDate: Hashable, Sendable {
     public let day: Int
 
     public init?(year: Int, month: Int, day: Int) {
-        // `DateComponents` reads back `nil` for any component assigned exactly `Int.max`
-        // (Foundation's internal "undefined" sentinel), which would otherwise leave that
-        // component unset and let an under-specified date round-trip through
-        // `isValidDate(in:)` before Foundation is asked to build anything. Bounding every
-        // component first closes that hole. The year lower bound additionally keeps every
-        // accepted date on the correct side of the Gregorian calendar's own adoption in
-        // 1582 — `Calendar(identifier: .gregorian)` is a hybrid that still applies the
-        // Julian calendar before its 1582-10-15 cutover, so an earlier date would form with
-        // the wrong weekday rather than the Gregorian one this type promises.
-        guard (1...12).contains(month), (1...31).contains(day), (1583...9999).contains(year) else {
-            return nil
-        }
-
-        var components = DateComponents()
-        components.year = year
-        components.month = month
-        components.day = day
-
-        guard components.isValidDate(in: Self.calendar) else {
+        // The year's lower bound is 1583 because the Gregorian calendar was adopted in October
+        // 1582, and a date before that would be given a weekday that the day it names never had.
+        // 1583 is the first year that is Gregorian throughout. ADR-1004.
+        guard (1583...9999).contains(year), (1...12).contains(month), day >= 1,
+            day <= Self.length(ofMonth: month, in: year)
+        else {
             return nil
         }
 
@@ -46,27 +22,38 @@ public struct CalendarDate: Hashable, Sendable {
         self.day = day
     }
 
-    /// This date's midnight instant in the UTC calendar above, shared by `weekday`,
-    /// `daysInMonth` and `days(until:)` rather than each building its own `DateComponents`.
-    private var date: Date {
-        var components = DateComponents()
-        components.year = year
-        components.month = month
-        components.day = day
-
-        return Self.calendar.date(from: components)!
+    private static func length(ofMonth month: Int, in year: Int) -> Int {
+        switch month {
+        case 2: year.isMultiple(of: 4) && (!year.isMultiple(of: 100) || year.isMultiple(of: 400)) ? 29 : 28
+        case 4, 6, 9, 11: 30
+        default: 31
+        }
     }
 
-    /// The Gregorian weekday of this date, independent of the host's time zone and locale.
+    /// The days from 1 January 1970 to this date, negative before it. The arithmetic, here and
+    /// in `adding(days:)`, is Howard Hinnant's `days_from_civil` and `civil_from_days`: years
+    /// are counted from 1 March, so that the leap day falls last, in 400-year eras of 146,097
+    /// days each.
+    private var dayNumber: Int {
+        let marchYear = month <= 2 ? year - 1 : year
+        let era = marchYear / 400
+        let yearOfEra = marchYear - era * 400
+        let dayOfYear = (153 * (month > 2 ? month - 3 : month + 9) + 2) / 5 + day - 1
+        let dayOfEra = yearOfEra * 365 + yearOfEra / 4 - yearOfEra / 100 + dayOfYear
+        return era * 146_097 + dayOfEra - 719_468
+    }
+
+    /// The Gregorian weekday of this date.
     var weekday: Weekday {
-        let foundationWeekday = Self.calendar.component(.weekday, from: date)
-        return Weekday(foundationWeekday: foundationWeekday)
+        // 1 January 1970 was a Thursday, and `Weekday` numbers Sunday as 1. The remainder is
+        // negative before 1970, which adding 11 rather than 4 makes up for.
+        Weekday(foundationWeekday: (dayNumber % 7 + 11) % 7 + 1)
     }
 
     /// The true length of the month this date falls in — 28 or 29 for February according to
     /// whether `year` is a leap year, 30 or 31 otherwise.
     var daysInMonth: Int {
-        Self.calendar.range(of: .day, in: .month, for: date)!.count
+        Self.length(ofMonth: month, in: year)
     }
 
     /// The signed number of calendar days from this date to `other`, counting a leap day like
@@ -76,21 +63,28 @@ public struct CalendarDate: Hashable, Sendable {
     /// year — so the result comfortably fits in `Int` and a remainder taken against it cannot
     /// overflow.
     func days(until other: CalendarDate) -> Int {
-        Self.calendar.dateComponents([.day], from: date, to: other.date).day!
+        other.dayNumber - dayNumber
     }
 
     /// The calendar date `days` calendar days from this one, or `nil` when that date falls
-    /// outside the supported range — built on the same private UTC `Calendar` as `weekday`,
-    /// `daysInMonth` and `days(until:)`, and returning through `init?(year:month:day:)` so the
-    /// 1583–9999 guard is not restated here. That holds at the ±1 steps this method is
-    /// actually called with (`DayView.previousDay`/`nextDay`), the only callers today. It does
-    /// not hold in general: `Calendar.date(byAdding:to:)` saturates rather than failing on an
-    /// extreme `days`, so `adding(days: Int.max)` and `adding(days: Int.min)` each read back a
-    /// plausible date inside 1583–9999 rather than `nil` — a large step gives a silently wrong
-    /// answer, not a crash and not a refusal.
+    /// outside the supported range, however large the step.
     func adding(days: Int) -> CalendarDate? {
-        let stepped = Self.calendar.date(byAdding: .day, value: days, to: date)!
-        let components = Self.calendar.dateComponents([.year, .month, .day], from: stepped)
-        return CalendarDate(year: components.year!, month: components.month!, day: components.day!)
+        // No step longer than the whole supported range lands inside it, and refusing one here
+        // keeps the arithmetic below from overflowing.
+        guard (-4_000_000...4_000_000).contains(days) else {
+            return nil
+        }
+
+        let fromEraStart = dayNumber + days + 719_468
+        let era = (fromEraStart >= 0 ? fromEraStart : fromEraStart - 146_096) / 146_097
+        let dayOfEra = fromEraStart - era * 146_097
+        let yearOfEra = (dayOfEra - dayOfEra / 1460 + dayOfEra / 36_524 - dayOfEra / 146_096) / 365
+        let dayOfYear = dayOfEra - (365 * yearOfEra + yearOfEra / 4 - yearOfEra / 100)
+        let marchMonth = (5 * dayOfYear + 2) / 153
+        let month = marchMonth < 10 ? marchMonth + 3 : marchMonth - 9
+        return CalendarDate(
+            year: yearOfEra + era * 400 + (month <= 2 ? 1 : 0),
+            month: month,
+            day: dayOfYear - (153 * marchMonth + 2) / 5 + 1)
     }
 }
