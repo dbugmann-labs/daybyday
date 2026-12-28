@@ -343,10 +343,12 @@ The screenshot is taken *inside* the test because the runner terminates the app 
 test ends: `xcrun simctl io <device> screenshot` afterwards shows the Home screen, measured
 2026-09-15. `waitForExistence` on the control you are about to tap is the whole of what the walk
 asserts — a step that cannot be driven fails, and nothing about what is drawn is checked, because
-the seam tests already do that. Query by what the shell exposes: a row is one `staticText` whose
+the seam tests already do that. Query by what the shell exposes: a row is one element whose
 label starts with the name and carries after it what the line says, on the day screen the rhythm only
-while its switch is on (`label BEGINSWITH 'Nails'`), the toolbar toggle is an `otherElements` match on its label, and the failure message from a wrong
-query prints the whole accessibility tree, which is the fastest way to find the right one.
+while its switch is on (`label BEGINSWITH 'Nails'`). On the day screen it is a `staticText` in one state
+and a `button` in another: in #447's walk a waiting "since" row was found as a button, and the same row
+once ticked and once shifted away as text. The toolbar toggle is an `otherElements` match on its label,
+and the failure message from a wrong query prints the whole accessibility tree, which is the fastest way to find the right one.
 
 **Then commit everything else and run it:**
 

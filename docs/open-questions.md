@@ -1119,6 +1119,26 @@ Things that are built, or deliberately not built, in a state someone will trip o
   reply, since cutting it there would have cost a second G4 for prose alone. It goes in the next
   `present-idea` Story's delta, or an editorial one.
 
+- **At the largest text size the look-back's "Trend" button stands one letter to a line.** The button
+  beside the average keeps its place and gives way to nothing, so its word is broken into letters. Seen on
+  an iOS 27.0 simulator at #449's G7 on 2026-12-28, in the pictures at the largest accessibility size; it
+  is older than that Story, which left the button as it was.
+
+- **During a fast fling the number graph's line can leave the plot for a moment.** The scale follows the
+  days in view while the graph moves, and a fast fling can outrun it; it is right again once the graph is
+  still. Seen at #449's G7 on 2026-12-28. The owner was told, walked it on the phone and is content with it.
+
+- **No test would notice if the roster store stopped telling a keeping's shift from a person's when it
+  asks whether a roster changed.** Leaving the mark out of that comparison passes the whole suite, so an
+  unticking that only takes the mark off could go unwritten. The code compares it and behaves. Found at
+  #446's G7 on 2026-12-28; a regression test without a scenario covers it.
+
+- **The walk and `pnpm run status` delete a simulator another session is using if its name has a suffix.**
+  `staleWalkDevices` (`scripts/lib/walk-devices.ts`) takes any device named "DayByDay walk …" that is not
+  exactly a worktree's directory for a leftover, so "DayByDay walk daybyday-x 2" goes while the worktree
+  `daybyday-x` stands. It happened to two devices in #445's walk on 2026-12-28. Until it is changed, a
+  second device for a worktree gets a name without that prefix.
+
 ## Settled
 
 - 2026-12-28 — **`CalendarDate.adding(days:)`'s comment names two callers and has eleven.** Closed
