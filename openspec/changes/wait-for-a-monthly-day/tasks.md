@@ -53,8 +53,8 @@ and is listed in the PR body with it.
 
 - [x] 9.1 `openspec validate wait-for-a-monthly-day --strict` exits 0, and `pnpm run checks` is clean but for `check:budgets`' warning on *A day view holds the commitments due on a date…*, carried over budget from `main`
 - [x] 9.2 `pnpm run verify` green, and `swift test` in `src/DayByDayKit` passing with one more test for each box of §§ 3–7 than a run on `origin/main` reports, both read off runs
-- [ ] 9.3 **G7** — the reviewer's findings answered, and the PR rebased onto current `main`
-- [ ] 9.4 **The archive handover — `implementer` ticks this in its last commit before the archive**, on the evidence that every other box is ticked and the walk comment's URL is in W.5. The janitor runs `/opsx:archive` itself, never a hand-applied version of the sync it prints, then reads the spec diff: `day-screen`, `commitment` and `look-back` move, one requirement of `day-screen` under its new name, and no other spec file does. **Any other drift is a stop and a report, never a hand-edit** — the archive path is denied to every edit, so a box left unticked here cannot be reached afterwards.
+- [x] 9.3 **G7** — the reviewer's findings answered, and the PR rebased onto current `main`
+- [x] 9.4 **The archive handover — `implementer` ticks this in its last commit before the archive**, on the evidence that every other box is ticked and the walk comment's URL is in W.5. The janitor runs `/opsx:archive` itself, never a hand-applied version of the sync it prints, then reads the spec diff: `day-screen`, `commitment` and `look-back` move, one requirement of `day-screen` under its new name, and no other spec file does. **Any other drift is a stop and a report, never a hand-edit** — the archive path is denied to every edit, so a box left unticked here cannot be reached afterwards.
 
 ## The walk
 
