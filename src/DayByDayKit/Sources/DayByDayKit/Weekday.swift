@@ -18,6 +18,19 @@ public enum Weekday: Hashable, Sendable {
         7: .saturday,
     ]
 
+    /// This day's place in a week running Monday through Sunday, Monday being 0.
+    var placeFromMonday: Int {
+        switch self {
+        case .monday: 0
+        case .tuesday: 1
+        case .wednesday: 2
+        case .thursday: 3
+        case .friday: 4
+        case .saturday: 5
+        case .sunday: 6
+        }
+    }
+
     init(foundationWeekday: Int) {
         self = Self.byFoundationWeekday[foundationWeekday]!
     }

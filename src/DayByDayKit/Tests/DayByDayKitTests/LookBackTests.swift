@@ -871,8 +871,8 @@ func aLookBackSaysNothingBetweenTheLinesEitherSideOfABoundary() throws {
     }
     #expect(
         mixedLineKinds == [
-            "week:9–15 Mar 2026", "week:2–8 Mar 2026",
-            "month:March 2026", "month:February 2026", "month:January 2026",
+            "month:March 2026", "week:9–15 Mar 2026", "week:2–8 Mar 2026",
+            "month:February 2026", "month:January 2026",
         ])
 }
 

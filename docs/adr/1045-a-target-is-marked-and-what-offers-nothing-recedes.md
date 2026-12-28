@@ -4,6 +4,14 @@
   2026-09-09, where that Story dissolved; this record is written by `chore/mark-the-offered-row`,
   which that grill named in its place
 - Date: 2026-09-09
+- Amended: 2026-12-28 — **a missed day is marked, and a day nothing counts fades.** The month calendar
+  (B-094) is the first thing to draw a day missed: a hollow ring in the secondary colour, beside the
+  green circle of a kept day and the secondary dash of a declined one. It is a shape and never a
+  good-or-bad colour, a today still due carries none until the day is over, and nothing counts the rings.
+  Decision 5's opacity reaches the number of a day the look-back does not count, a day after today or
+  under days away among them, where the slot is no target on any day; a day that is merely not due
+  carries no mark and does not fade. The accent on a number says today, as on the week strip. Written by
+  `add-month-calendar` (#450).
 - Amended: 2026-12-27 — **many days' marks may stand side by side, in green, on two screens a person
   opens to look.** The week screen (B-093) shows every commitment against one week, and a commitment's
   page (B-094) shows a month calendar; both draw a kept day as a green dot. This record defended green

@@ -105,6 +105,16 @@ enum LookBackWords {
         "\(number(Decimal(count))) \(count == 1 ? "time" : "times")"
     }
 
+    /// What a day was, as a month calendar says it after the day.
+    static func outcome(_ outcome: DayOutcome) -> String {
+        switch outcome {
+        case .kept: "kept"
+        case .missed: "missed"
+        case .declined: "declined"
+        case .notDue: "not due"
+        }
+    }
+
     /// A month's count of declined days as the number, a single space and "declined" — "3
     /// declined" — which takes no plural.
     static func declined(_ count: Int) -> String {

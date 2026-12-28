@@ -5,8 +5,8 @@ import DayByDayKit
 
 /// One commitment seen on its own, over everything since the day it is kept from. Reached by a
 /// `NavigationLink` on `CommitmentsView`'s kept or stopped row. Draws `lookBack`'s fields and
-/// lines in the order it says them, decides nothing and offers no control — `design.md` § *The
-/// shell rides this Story*: the kit already answered every rule a page shows.
+/// months in the order it says them and decides nothing — `design.md` § *The shell rides this
+/// Story*: the kit already answered every rule a page shows.
 ///
 /// **Layout is Option B of the G7 proposal** (PR #280), amended by the `look-back-layout` shell
 /// chore, by `look-back-name-twice`, again by `look-back-at-a-quota`'s Option A (the same table,
@@ -19,12 +19,14 @@ import DayByDayKit
 /// dates and the whole are one card of label-and-value rows — "Kept from", "Kept until" where
 /// stopped, "The whole" where the look-back says one — wide enough that no date wraps (walk W.3 on
 /// PR #280); a commitment still kept draws only the "Kept from" row rather than a "—" that would
-/// say nothing. A tick's page has that card and nothing else above its lines. The card's outer
+/// say nothing. A tick's page has that card and nothing else above its months. The card's outer
 /// vertical padding is 6pt, so the edge to a row's text is about the 12pt between two rows.
-/// The heading over the lines — "Weeks", "Months" or "Months and weeks" — and the `Grid` carry the
-/// same horizontal inset as the card's own inner padding, so the line labels and the card labels
-/// share a left edge and the fractions share the card's right edge. Still a hand-drawn
-/// `ScrollView` and `Grid` rather than the platform `List` the rest of the shell is built from.
+/// The months are `LookBackMonths`, under the heading "Months" on every page that has any
+/// (`add-month-calendar`): below the graph and the average on a number's or a total's, above the
+/// notes on a note's. The heading and the month lines carry the same horizontal inset as the
+/// card's own inner padding, and so do the sentences an empty page says, so their left edges are
+/// one and the fractions share the card's right edge. Still a hand-drawn `ScrollView` rather than
+/// the platform `List` the rest of the shell is built from.
 /// The whole draws at the dates' size, in monospaced digits. Every card and row draws exactly what `LookBack` hands it — nothing here composes
 /// a string of its own, `say-nothing-where-the-rhythm-changed` (#300) having taken the one line
 /// that did.
@@ -39,9 +41,8 @@ import DayByDayKit
 /// segmented picker of four spans above a graph card of the dates card's own fill and radius,
 /// drawn with Swift Charts — `design.md` § *The shell rides this Story*. `span` is the shell's own
 /// drawing state, crossing no seam: it decides which fixed length of days is in view and where the
-/// plot opens, never what the graph says. A page whose look-back says no graph, for a number
-/// commitment specifically, says "No number yet." in place of the shell's sentence for a page of
-/// fractions, which every other kind keeps.
+/// plot opens, never what the graph says. A page whose look-back says no graph says "No number
+/// yet." for a number commitment and "Nothing added yet." for a total, over its months.
 ///
 /// **The values axis is fitted to the days shown** (`fit-the-number-graph`, `design.md` § *The
 /// shell*). The graph card is a view of its own, `LookBackGraphCard`, holding everything the
@@ -54,14 +55,6 @@ struct LookBackView: View {
     /// Whether a number's trend is drawn — off on every visit and untouched by a change of span,
     /// `design.md` § *The shell*. The only thing the shell decides about it.
     @State private var showsTrend = false
-    // Which notes are open — a set of places in `lookBack.notes`, empty on every visit (grill
-    // decision 10). Shell drawing state, crossing no seam: `design.md` § *The fold is drawn, not
-    // said*.
-    @State private var openNoteIndices: Set<Int> = []
-    // Whether a note is cut, keyed by its place in `lookBack.notes` — measured by `FoldMeasurer`
-    // below at each card's own width and settled once its layout has run, so this starts empty
-    // and fills in rather than being computed synchronously. G7 fix round, finding 3.
-    @State private var isCutByIndex: [Int: Bool] = [:]
 
     private var lookBack: LookBack? { screen.lookBack(at: commitment) }
 
@@ -90,19 +83,23 @@ struct LookBackView: View {
                             .foregroundStyle(.secondary)
                         headCard(lookBack)
                     }
-                    if let graph = lookBack.graph {
-                        graphSection(graph)
-                    } else if case .number = commitment.kind {
-                        Text("No number yet.")
-                    } else if case .total = commitment.kind {
-                        // No graph card and no picker — `design.md` § *The shell rides this
-                        // Story*, grill decisions 7 and 8: the sentence names what a person does
-                        // on the day screen, which is add.
-                        Text("Nothing added yet.")
-                    } else if case .note = commitment.kind {
+                    if case .note = commitment.kind {
+                        monthsSection(lookBack)
                         noteSection(lookBack)
                     } else {
-                        linesSection(lookBack)
+                        if let graph = lookBack.graph {
+                            graphSection(graph)
+                        } else if case .number = commitment.kind {
+                            emptyWords("No number yet.")
+                        } else if case .total = commitment.kind {
+                            // No graph card and no picker — `design.md` § *The shell rides this
+                            // Story*, grill decisions 7 and 8: the sentence names what a person
+                            // does on the day screen, which is add.
+                            emptyWords("Nothing added yet.")
+                        } else if lookBack.months.isEmpty {
+                            emptyWords("Nothing is counted here yet.")
+                        }
+                        monthsSection(lookBack)
                     }
                 }
             }
@@ -117,7 +114,7 @@ struct LookBackView: View {
     /// The one card at the head of the page: "Kept from", "Kept until" where the commitment is
     /// no longer kept, and "The whole" where the look-back says one — label left, value right,
     /// wide enough that a date like "15 September 2026" does not wrap. A tick's page has this
-    /// card and nothing else above its lines.
+    /// card and nothing else above its months.
     @ViewBuilder
     private func headCard(_ lookBack: LookBack) -> some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -143,56 +140,23 @@ struct LookBackView: View {
         LookBackDateRow(label: label, value: value, valueFont: valueFont)
     }
 
+    /// The months, drawn by a view of their own so that opening one evaluates this `body` not at
+    /// all; nothing where the look-back says none.
     @ViewBuilder
-    private func linesSection(_ lookBack: LookBack) -> some View {
-        if lookBack.lines.isEmpty {
-            Text("Nothing is counted here yet.")
-        } else {
-            // The extra `.padding(.horizontal)` below matches the head card's own inner padding, so
-            // the line labels align with the cards' text rather than the page's own edge. The
-            // heading names the unit the lines below it are said in —
-            // "Weeks" where every line is a week, "Months" where every line is a month, "Months
-            // and weeks" where the chain mixes — read off the cases `lookBack.lines` holds,
-            // deciding nothing else. `design.md` § *What the shell draws*.
-            Text(heading(for: lookBack.lines))
-                .font(.headline)
-                .padding(.horizontal)
-            Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 6) {
-                ForEach(Array(lookBack.lines.enumerated()), id: \.offset) { _, line in
-                    lookBackLine(line)
-                }
-            }
+    private func monthsSection(_ lookBack: LookBack) -> some View {
+        if !lookBack.months.isEmpty {
+            LookBackMonths(months: lookBack.months)
+        }
+    }
+
+    /// A sentence an empty page says, at the left edge of the headings and the cards' text.
+    private func emptyWords(_ words: String) -> some View {
+        Text(words)
             .padding(.horizontal)
-        }
     }
 
-    private func heading(for lines: [LookBack.Line]) -> String {
-        let hasMonth = lines.contains { if case .month = $0 { return true }; return false }
-        let hasWeek = lines.contains { if case .week = $0 { return true }; return false }
-        switch (hasMonth, hasWeek) {
-        case (true, true): return "Months and weeks"
-        case (true, false): return "Months"
-        case (false, true): return "Weeks"
-        case (false, false):
-            // Unreached: `linesSection(_:)` only calls this where `lookBack.lines` is non-empty,
-            // and a non-empty `lines` is only ever a month line or a week line, never anything
-            // else — so it always holds at least one of the two this switch tests for.
-            return ""
-        }
-    }
-
-    @ViewBuilder
-    private func lookBackLine(_ line: LookBack.Line) -> some View {
-        switch line {
-        case .month(let inWords, let fraction, let declinedInWords):
-            LookBackGridLine(label: inWords, value: fraction, caption: declinedInWords)
-        case .week(let inWords, let fraction):
-            LookBackGridLine(label: inWords, value: fraction)
-        }
-    }
-
-    /// A note page: `noteCountInWords` as a `.headline` where the "Months" heading stands, then
-    /// one card per note, newest first — `design.md` § *The shell rides this Story*. Where
+    /// Under a note page's months: `noteCountInWords` as a `.headline`, then one card per note,
+    /// newest first — `design.md` § *The shell rides this Story*. Where
     /// `notes` is empty the page says "No note yet." and draws no heading (grill decision 7). The
     /// heading alone is indented; the cards share the dates card's own edges. G7 fix round,
     /// finding 2: an extra `.padding(.horizontal)` on the `LazyVStack` used to indent the cards a
@@ -200,17 +164,76 @@ struct LookBackView: View {
     @ViewBuilder
     private func noteSection(_ lookBack: LookBack) -> some View {
         if lookBack.notes.isEmpty {
-            Text("No note yet.")
+            emptyWords("No note yet.")
         } else {
             if let noteCountInWords = lookBack.noteCountInWords {
                 Text(noteCountInWords)
                     .font(.headline)
                     .padding(.horizontal)
             }
-            LazyVStack(alignment: .leading, spacing: 12) {
-                ForEach(Array(lookBack.notes.enumerated()), id: \.offset) { index, note in
-                    noteCard(note, index: index)
+            LookBackNoteCards(notes: lookBack.notes)
+        }
+    }
+
+    /// The section under the head card: the row above the graph card, then the graph card, then the
+    /// average card where the Kit has an average for the span. The picker of spans shares the row
+    /// with the "Trend" toggle (grill decisions 6 and 7 of `look-back-at-a-number`), in button style,
+    /// about 80pt wide beside the narrowed picker; the toggle shows only where `graph.trend` is not
+    /// empty, so a total's picker keeps the full row.
+    /// "Month" is selected on opening (`span`'s default), and every span keeps the plot
+    /// scrollable sideways. A change of span leaves the toggle as it was.
+    @ViewBuilder
+    private func graphSection(_ graph: LookBack.Graph) -> some View {
+        HStack {
+            Picker("Span", selection: $span) {
+                ForEach(LookBack.Span.allCases, id: \.self) { span in
+                    Text(title(of: span)).tag(span)
                 }
+            }
+            .pickerStyle(.segmented)
+
+            if !graph.trend.isEmpty {
+                Toggle("Trend", isOn: $showsTrend)
+                    .toggleStyle(.button)
+                    .frame(width: 80)
+            }
+        }
+
+        // A card of its own for each span, so a change of span shows that span's newest days,
+        // fitted to them and with no point picked, wherever the graph was. Writing the new left
+        // edge into the old chart does not do it: a chart still gliding drops the write.
+        LookBackGraphCard(graph: graph, span: span, showsTrend: showsTrend)
+            .id(span)
+
+        // The average over the picked span, a card of its own under the graph's, drawn only where
+        // the Kit says one — `design.md` § *What the shell draws*.
+        if let average = graph.averageInWords(over: span) {
+            LookBackDateRow(
+                label: "Average", value: average, valueFont: .body.monospacedDigit()
+            )
+            .lookBackCard()
+        }
+    }
+}
+
+/// A note page's cards, newest first. A view of its own because it holds which notes are open and
+/// which are cut: a card measured as it scrolls into view, or a tap that opens one, evaluates this
+/// `body` and never `LookBackView`'s, which walks every day to form the look-back.
+private struct LookBackNoteCards: View {
+    let notes: [LookBack.DatedNote]
+
+    // Which notes are open — a set of places in `notes`, empty on every visit (grill decision 10).
+    // Shell drawing state, crossing no seam: `design.md` § *The fold is drawn, not said*.
+    @State private var openNoteIndices: Set<Int> = []
+    // Whether a note is cut, keyed by its place in `notes` — measured by `FoldMeasurer` below at
+    // each card's own width and settled once its layout has run, so this starts empty and fills
+    // in rather than being computed synchronously. G7 fix round, finding 3.
+    @State private var isCutByIndex: [Int: Bool] = [:]
+
+    var body: some View {
+        LazyVStack(alignment: .leading, spacing: 12) {
+            ForEach(Array(notes.enumerated()), id: \.offset) { index, note in
+                noteCard(note, index: index)
             }
         }
     }
@@ -276,46 +299,6 @@ struct LookBackView: View {
                 .truncationMode(.tail)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// The section under the head card: the row above the graph card, then the graph card, then the
-    /// average card where the Kit has an average for the span. The picker of spans shares the row
-    /// with the "Trend" toggle (grill decisions 6 and 7 of `look-back-at-a-number`), in button style,
-    /// about 80pt wide beside the narrowed picker; the toggle shows only where `graph.trend` is not
-    /// empty, so a total's picker keeps the full row.
-    /// "Month" is selected on opening (`span`'s default), and every span keeps the plot
-    /// scrollable sideways. A change of span leaves the toggle as it was.
-    @ViewBuilder
-    private func graphSection(_ graph: LookBack.Graph) -> some View {
-        HStack {
-            Picker("Span", selection: $span) {
-                ForEach(LookBack.Span.allCases, id: \.self) { span in
-                    Text(title(of: span)).tag(span)
-                }
-            }
-            .pickerStyle(.segmented)
-
-            if !graph.trend.isEmpty {
-                Toggle("Trend", isOn: $showsTrend)
-                    .toggleStyle(.button)
-                    .frame(width: 80)
-            }
-        }
-
-        // A card of its own for each span, so a change of span shows that span's newest days,
-        // fitted to them and with no point picked, wherever the graph was. Writing the new left
-        // edge into the old chart does not do it: a chart still gliding drops the write.
-        LookBackGraphCard(graph: graph, span: span, showsTrend: showsTrend)
-            .id(span)
-
-        // The average over the picked span, a card of its own under the graph's, drawn only where
-        // the Kit says one — `design.md` § *What the shell draws*.
-        if let average = graph.averageInWords(over: span) {
-            LookBackDateRow(
-                label: "Average", value: average, valueFont: .body.monospacedDigit()
-            )
-            .lookBackCard()
-        }
     }
 }
 
@@ -1147,35 +1130,18 @@ private struct LookBackDateRow: View {
     }
 }
 
-/// One line of the table under "Months" or "Weeks": its label, its value right-aligned in
+/// One line of the table under a happening's "Months": its label, its value right-aligned in
 /// monospaced digits, and the divider under it. Two `GridRow`s, so it belongs in a `Grid`.
 private struct LookBackGridLine: View {
     let label: String
     let value: String
-    /// A small secondary line under the label — a month's declined count. The value stays on the
-    /// label's first baseline.
-    var caption: String?
 
     var body: some View {
-        if let caption {
-            GridRow(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(label)
-                    Text(caption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                Text(value)
-                    .monospacedDigit()
-                    .gridColumnAlignment(.trailing)
-            }
-        } else {
-            GridRow {
-                Text(label)
-                Text(value)
-                    .monospacedDigit()
-                    .gridColumnAlignment(.trailing)
-            }
+        GridRow {
+            Text(label)
+            Text(value)
+                .monospacedDigit()
+                .gridColumnAlignment(.trailing)
         }
         GridRow {
             Divider()
@@ -1365,9 +1331,9 @@ private struct FoldMeasurer: View {
     }
 }
 
-private extension View {
-    /// The card the head's dates and the average share: 16pt across, 6pt down, the grouped
-    /// secondary background in 12pt rounded corners.
+extension View {
+    /// The card the head's dates, the average and an open month share: 16pt across, 6pt down, the
+    /// grouped secondary background in 12pt rounded corners.
     func lookBackCard() -> some View {
         padding(.horizontal, 16)
             .padding(.vertical, 6)

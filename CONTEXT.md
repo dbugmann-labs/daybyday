@@ -265,6 +265,10 @@ still said, owing nothing, as a month with no due day is. A record already stand
 stays in the store and is shown nowhere. Pausing is a stop followed by a resume, and the gap is the
 pause. Agreed 2026-09-23 at the grill of `stop-and-resume-as-eras` (#306).
 
+**Amended 2026-12-28**, at the grill of `add-month-calendar` (#450). A **month calendar** does tell a gap
+day from one that is not due: neither carries a mark, but the gap day's number is faded, as every day
+the look-back does not count is.
+
 **Days away** — a span of dates a person says, for commitments they pick, on which those
 commitments owe nothing: a holiday said before it starts, or a sick week said after it, where
 nothing is recorded on its days. Each commitment picked takes a **gap** over the span, stopped on
@@ -2695,6 +2699,15 @@ in view; it still remembers nothing between visits.
 days, not wherever the graph has been scrolled: a month is the newest thirty-one days ending on the
 last day the look-back counts, and scrolling sideways changes nothing the page says.
 
+**Amended 2026-12-28**, at the grill of `add-month-calendar` (#450). A commitment's page of every kind now
+says its months, each a **month calendar**: under the lines' heading on a tick's and a quota's page, below
+the graph and its **average** on a number's and a total's, above the notes on a note's. Three sentences
+above change with it. A quota's weeks stand inside their month, and so do a mixed chain's, so its lines
+run month by month rather than by whichever counted day is later. A page with no number, nothing added or
+no note yet still says its words, and has its months beside them. And a due day a note was not written on
+is **missed** in the calendar, though still nothing among the notes. A number's, a total's and a note's
+months are a name alone, with no fraction. A happening's page is as it was.
+
 **Graph** — what a number commitment's **look-back** draws: one unbroken trace through its
 **points**, a point for each day that holds a number, over a dates axis running from the day it is
 **kept from** through today or through the day it was **kept until**. The days between two points
@@ -2778,6 +2791,28 @@ holding each day, so it steps where a target changed: the step is the target, no
 one target is a **stretch** of the rule, and a rule with no step is one stretch. Called a rule because a
 **line** on the look-back is a row of text. Agreed 2026-09-23 at the grill of
 `look-back-at-a-total` (#275).
+
+**Month calendar** — one calendar month of one commitment, drawn on its **look-back** under the letters
+M T W T F S S, each day with its **outcome**. A look-back has one for every month since the day the
+commitment is **kept from**, newest first, and each holds the lines of its month: the month line, where
+the page says one, and each week line whose **last counted day** falls in that month, so a week two
+months share is said once and the running week stands in the newest. On the page each is a line that opens where it is: the newest stands open on
+every visit, any number can, and nothing is remembered. Nothing in one takes a tap but its month's line,
+and it adds nothing up that the page does not already say. Not the **day picker**, which is a month grid
+too but only reaches a day and marks none, and not the **week strip**, which reaches a day and never says
+how one went. Agreed 2026-12-27 at the Feature grill of B-094, and settled 2026-12-28 at the grill of
+`add-month-calendar` (#450).
+
+**Outcome** — what a day was for a commitment, in one of four words. **Kept**: its record keeps it.
+**Declined**: it holds a **decline**. **Missed**: it was **due**, is over, and is neither, a total short of
+its target and a due day of a number or a note holding nothing included. **Not due**: anything else the
+look-back counts, an unkept day of a **weekly quota** among them, since a quota owes no single day; § *Due*
+calls such a day due, and here it is not. Two kinds of day have none: a today still due, until it is kept,
+declined or over, and a day nothing counts, which is one before the day kept from, after a stop, in a
+**gap**, under **days away** or after today. Drawn by shape before colour: a filled green circle, a hollow
+ring, a dash, and no mark. Outcomes agree with the look-back's fractions on every day but a today still
+due, which a fraction counts. Named 2026-12-28 while writing the delta of `add-month-calendar` (#450); the
+**week screen** says the same four.
 
 **Week screen** — every **commitment** against the seven days of one **week**, Monday to Sunday, each
 day kept, missed, declined or not due. It is paged a week at a time and shows no more than one, and a
