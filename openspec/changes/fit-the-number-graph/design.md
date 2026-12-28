@@ -72,7 +72,7 @@ screen. Off screen the range has its own ends back, which is what settled answer
 
 The Kit already states, under test, all the page needs for them: a span's length, its newest days, each
 day in words. What failed was the chart not going where it was told, and labels placed for days off
-screen. A scenario would pass with the page still wrong, so W.3 and W.4 hold both.
+screen. A scenario would pass with the page still wrong, so W.3, W.4 and W.7 hold both.
 
 ### A change of span draws the graph anew
 
@@ -86,9 +86,16 @@ The labelled days are the shipped three of the opening window, a third of it apa
 distance back to the first day; where none is on the graph, its newest day. Each has a gridline, and a
 label placed in the overlay with no state added:
 - it stands under its own day, moved in at the two ends of the record as shipped;
-- from the newest back, one drawn within 8pt of the last kept is left out, whatever is on screen;
-- it is drawn only while all of it is on the plot. Where none is, the one nearest the middle is held at
-  the edge, so one is always said, at larger text too.
+- from the newest back, one drawn within 8pt of the last kept is left out, and those kept are the same
+  wherever the graph has been scrolled to;
+- a kept one is drawn only while all of it is on the plot. Where none is, one is held inside it: of
+  those kept whose own day is on the plot, the one whose day is nearest the middle, and with no such
+  day the labelled day nearest the middle, left out or not. One wider than the plot ends at its right
+  edge.
+
+The day is measured and not the label, which at larger text reaches the plot while its day is off it.
+So one is always said, and of a day on the plot. There is always such a day: the labelled ones are a
+third of the window apart, up to both ends of the record, and a shorter record is all on the plot.
 
 Opening says the dates it does today, save a middle one drawn that close to the newest.
 - *Three dates picked afresh for the days shown:* rejected — they would jump, or be gone mid-scroll.
