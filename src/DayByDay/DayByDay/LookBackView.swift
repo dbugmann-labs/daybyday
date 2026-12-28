@@ -794,7 +794,7 @@ private struct LookBackGraphCard: View {
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
                                     .fixedSize()
-                                    .position(x: tick.x, y: frame.maxY + Self.datesLabelOffset)
+                                    .position(x: tick.x, y: frame.maxY + Self.datesLabelOffset())
                             }
                         } else {
                             let ticks = dayLabels(
@@ -805,7 +805,7 @@ private struct LookBackGraphCard: View {
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
                                     .fixedSize()
-                                    .position(x: tick.x, y: frame.maxY + Self.datesLabelOffset)
+                                    .position(x: tick.x, y: frame.maxY + Self.datesLabelOffset())
                             }
                         }
 
@@ -840,11 +840,11 @@ private struct LookBackGraphCard: View {
         // itself.
         //
         // Not the 48pt a second, lower label lane once needed: the dates-axis labels alone draw
-        // at `frame.maxY + Self.datesLabelOffset`, and this follows the dates lane at every text
+        // at `frame.maxY + Self.datesLabelOffset()`, and this follows the dates lane at every text
         // size rather than a constant read once off the walk's third picture at the default one —
         // G7 fix round, finding 1: that constant cleared the axis labels at the default size with
         // nothing to spare, so it overflowed as soon as `.caption2`'s line height, at a larger
-        // accessibility size, exceeded it. `Self.datesLabelOffset + Self.measuredHeight() / 2` is
+        // accessibility size, exceeded it. `Self.datesLabelOffset() + Self.measuredHeight() / 2` is
         // read inline here, every time this card redraws, rather than cached — G7 second fix
         // round, finding 1a: cached, it went stale through a Dynamic Type change made while this
         // view stayed on screen, since nothing about that change touches `plotBottomInset`'s own
@@ -852,7 +852,7 @@ private struct LookBackGraphCard: View {
         // the labels themselves, so the same read here needs no trigger of its own — it is simply
         // part of evaluating this card, which a Dynamic Type change already does.
         .padding(.top)
-        .padding(.bottom, plotBottomInset + Self.datesLabelOffset + Self.measuredHeight() / 2)
+        .padding(.bottom, plotBottomInset + Self.datesLabelOffset() + Self.measuredHeight() / 2)
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
     }
 
@@ -1004,12 +1004,14 @@ private struct LookBackGraphCard: View {
         ]
     }
 
-    /// The fixed offset, in points, from the plot's own bottom edge to a dates-axis label's
-    /// centre — shared by where the card's `body` draws each label and where
-    /// `updateValueLabelPositions(...)` derives the padding that keeps it inside the card, so the
-    /// two stay tied by the same value rather than by a comment repeating it in both places
-    /// (G7 fix round, finding 1).
-    private static let datesLabelOffset: CGFloat = 14
+    /// How far below the plot's own bottom edge a dates-axis label is centred: 14pt, or one
+    /// `.caption2` line where that is taller. The lowest value's label is centred just above the
+    /// same edge, and at larger text a date a fixed 14pt down is drawn across it; a line down, the
+    /// date stands below the values at every size. Shared by where the card's `body` draws each
+    /// label and the padding that keeps it inside the card, so the two cannot come apart.
+    private static func datesLabelOffset() -> CGFloat {
+        max(14, measuredHeight())
+    }
 
     /// A `.caption2` line's own rendered height at the system's current text size — `UIFont`
     /// already answers this scaled for whatever Dynamic Type or accessibility size is active, the
