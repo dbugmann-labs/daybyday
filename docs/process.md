@@ -361,7 +361,7 @@ reviewer sees the change folder at the path you approved at G4. **On a Story tha
 shell, G7 is also where you see the screen**: the stop links the walk comment on the PR, one
 picture per box of `tasks.md` § *The walk*, and lists any step marked `phone:` for you to walk
 on your own phone before you reply. Nothing else in the pipeline looks at the app before it
-merges — `ui-smoke` proves the shell drew, never what. ADR-1053.
+merges — `ui-smoke` runs after, and proves the shell drew, never what. ADR-1053.
 
 **G8 — CI green.** The only gate between a finished Story and `main`. It also carries what used
 to be a separate archive gate: `openspec validate --archived` proves every `tasks.md` box is

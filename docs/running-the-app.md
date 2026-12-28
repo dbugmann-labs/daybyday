@@ -490,7 +490,8 @@ nothing, so look at `main`'s last run before `pnpm run phone`:
 gh run list --workflow ci.yml --branch main --limit 3
 ```
 
-`gh workflow run ci.yml --ref <branch>` runs it on a branch that has not merged. Or run it here:
+`gh workflow run ci.yml --ref <branch>` runs it on a branch that has not merged. On a Story still in
+draft that run's `verify` is red, because it asks whether the Story is finished. Or run it here:
 
 ```bash
 device=$(xcrun simctl list devices available --json \

@@ -45,7 +45,10 @@ on:
     # A commit touching only that file has nothing below to verify.
     paths-ignore: ['docs/graph.mmd']
   # The way to smoke-test a branch before it merges, now that `ui-smoke` does not run on
-  # a pull request: `gh workflow run ci.yml --ref <branch>`.
+  # a pull request: `gh workflow run ci.yml --ref <branch>`. It skips nothing, so it is
+  # also the way to test again what has already passed. On a Story still in draft its
+  # `verify` is red: checks 4, 5, 8 and 9 know a draft from the pull request, and here
+  # there is none to ask.
   workflow_dispatch:
 
 permissions:
@@ -76,7 +79,8 @@ jobs:
   #
   # GitHub lets a pull request read its own entries and `main`'s, never another branch's,
   # and `main` never reads a pull request's. So every merge is tested once more on `main`.
-  # An entry nobody has read for 7 days is dropped, and the job then simply runs.
+  # An entry nobody has read for 7 days is dropped, and the job then simply runs. The
+  # toolchain is not in the key: a new Xcode on the image is met by the next change.
   #
   # **Only the word `skip` skips.** The jobs below test for it by name and run on anything
   # else, so this job failing costs a full run and never a missing one.
@@ -86,9 +90,9 @@ jobs:
     outputs:
       kit: ${{ steps.keys.outputs.kit }}
       app: ${{ steps.keys.outputs.app }}
-      swift: ${{ (steps.keys.outputs.kit-as-main == 'yes' || steps.swift.outputs.cache-hit == 'true') && 'skip' || 'run' }}
-      app-build: ${{ (steps.keys.outputs.app-as-main == 'yes' || steps.app-build.outputs.cache-hit == 'true') && 'skip' || 'run' }}
-      ui-smoke: ${{ steps.ui-smoke.outputs.cache-hit == 'true' && 'skip' || 'run' }}
+      swift: ${{ github.event_name != 'workflow_dispatch' && (steps.keys.outputs.kit-as-main == 'yes' || steps.swift.outputs.cache-hit == 'true') && 'skip' || 'run' }}
+      app-build: ${{ github.event_name != 'workflow_dispatch' && (steps.keys.outputs.app-as-main == 'yes' || steps.app-build.outputs.cache-hit == 'true') && 'skip' || 'run' }}
+      ui-smoke: ${{ github.event_name != 'workflow_dispatch' && steps.ui-smoke.outputs.cache-hit == 'true' && 'skip' || 'run' }}
     steps:
       - uses: actions/checkout@v7
         with:

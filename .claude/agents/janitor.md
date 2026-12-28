@@ -98,6 +98,16 @@ Read `AGENTS.md` first. It is binding.
    open children — settling cascades one level per pass. See
    `docs/agents/issue-tracker.md` § *Closing the hierarchy*.
 
+   **And report the last smoke test on `main`.** It runs after a merge and blocks nothing (ADR-1029),
+   so a red one is seen only if someone looks. Do not wait for this merge's own run; name the last
+   run that has finished, and say so plainly if its `ui-smoke` is anything but `success` or `skipped`:
+
+   ```bash
+   gh run list --workflow ci.yml --branch main --status completed --limit 1 --json databaseId \
+     --jq '.[0].databaseId' | xargs -I{} gh run view {} --json jobs,url \
+     --jq '"\(.jobs[] | select(.name == "ui-smoke") | .conclusion) \(.url)"'
+   ```
+
 7. **Remove the Story's worktree.** Step 5 deleted its branch, so the directory it was worked
    in is a live checkout of something nobody will push again, and `git worktree list` — the one
    place anyone can read who is working where — is where it will sit until someone notices. Do

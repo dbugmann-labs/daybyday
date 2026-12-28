@@ -293,7 +293,7 @@ the smoke test as the one thing every merge waits for.
 
 **So it runs on the push to `main` and on request, and not on a pull request.** GitHub reports the
 skipped job as a success, so the `main` ruleset's entry for it no longer means anything and is to
-be dropped. Its place there is taken by `app-build`, the compile step that used to be the last
+be dropped. Its place there goes to `app-build`, the compile step that used to be the last
 third of the `swift` job and is now a job of its own.
 
 **What this gives up, plainly:** a shell that compiles and draws nothing can reach `main`, and is
@@ -301,10 +301,12 @@ found some 10 minutes after rather than before. Three things bound it. A Story w
 the shell has been walked (ADR-1053), which launches the app and photographs it. Nothing reaches
 the phone except by `pnpm run phone`, which a person types. And a chore that touches the shell can
 be smoke-tested first with `gh workflow run ci.yml --ref <branch>`. What is left is a shell chore
-merged with neither, and a rebase onto `main` that breaks drawing without breaking the build.
+merged with neither; a rebase onto `main` that breaks drawing without breaking the build; and a change
+to the kit alone, which owes no walk because its diff does not reach the shell, and could still crash
+the app at launch with every seam test green.
 
-**A red smoke test on `main` blocks nothing, so somebody has to look.** GitHub tells whoever merged.
-Look before installing on the phone; a run that failed or never got a runner is made up by the next
+**A red smoke test on `main` blocks nothing, so somebody has to look.** GitHub tells whoever merged,
+and the janitor reports the last one at every Stage 9. Look before installing on the phone; a run that failed or never got a runner is made up by the next
 merge, because the job asks whether the app as it now stands has ever drawn rather than what the
 last push changed.
 
