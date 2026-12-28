@@ -42,6 +42,10 @@ import DayByDayKit
 /// plot opens, never what the graph says. A page whose look-back says no graph, for a number
 /// commitment specifically, says "No number yet." in place of the shell's sentence for a page of
 /// fractions, which every other kind keeps.
+///
+/// **The values axis is fitted to the days shown** (`fit-the-number-graph`, `design.md` § *The
+/// shell*). The graph card is a view of its own, `LookBackGraphCard`, holding everything the
+/// scroll moves, so that a scroll never evaluates this view's `body` and walks no day.
 struct LookBackView: View {
     let screen: CommitmentsScreen
     let commitment: Commitment
@@ -50,38 +54,6 @@ struct LookBackView: View {
     /// Whether a number's trend is drawn — off on every visit and untouched by a change of span,
     /// `design.md` § *The shell*. The only thing the shell decides about it.
     @State private var showsTrend = false
-    // Where the two values-axis labels, and each distinct target's own, sit in the lane beside
-    // the chart — read once from the chart's own `ChartProxy` inside `graphCard(_:)` and cached
-    // here, since the lane is a sibling view of the `Chart` with no access to the proxy itself.
-    // Third G7 round, finding 3; `targetLabels` joined them on the owner's later request that
-    // every target's number sit in this lane the same way, in place of a label per stretch drawn
-    // on the plot itself.
-    @State private var lowestLabelY: CGFloat?
-    @State private var highestLabelY: CGFloat?
-    @State private var targetLabels: [TargetLabel] = []
-    // The card's own rendered width, read once the same way — fourth G7 round, finding E: the
-    // values-axis lane is clamped to a fraction of this rather than left free to swallow the
-    // plot down to a sliver on an extreme value.
-    @State private var cardWidth: CGFloat?
-    // How far the plot's own bottom edge sits above the chart's fixed 220pt frame — 0 here,
-    // architecturally: neither axis draws a value label that would reserve room below the plot,
-    // so the chart's own frame and its plot area share one bottom edge. Read off the chart's own
-    // geometry in `updateValueLabelPositions(...)` rather than assumed, in case that ever stops
-    // holding, but — unlike the dates-axis label's own offset and rendered height, below — it
-    // does not depend on text size, so it alone is what the card's bottom padding caches. G7
-    // second fix round, finding 1a: caching the *whole* padding, offset and height included,
-    // left it stale through a Dynamic Type change made while this view stayed on screen, since
-    // neither of `updateValueLabelPositions`'s own triggers — the chart's geometry, and whether
-    // its plot frame has resolved — moves on that change; the label's own font does, immediately,
-    // because `.font(.caption2)` reads it inline on every redraw. The offset and the measured
-    // height join this at the padding's own call site instead, read inline the same way, so nothing
-    // needs a new trigger to keep them current.
-    @State private var plotBottomInset: CGFloat = 0
-    // The day of the point a tap picked, whose value draws in a callout above it — shell drawing
-    // state, crossing no seam: the point already says its value in words, the graph only never
-    // showed it. Cleared by a second tap on the same point, a tap away from every point, or a
-    // change of span.
-    @State private var selectedDay: Int?
     // Which notes are open — a set of places in `lookBack.notes`, empty on every visit (grill
     // decision 10). Shell drawing state, crossing no seam: `design.md` § *The fold is drawn, not
     // said*.
@@ -322,7 +294,6 @@ struct LookBackView: View {
                 }
             }
             .pickerStyle(.segmented)
-            .onChange(of: span) { _, _ in selectedDay = nil }
 
             if !graph.trend.isEmpty {
                 Toggle("Trend", isOn: $showsTrend)
@@ -331,7 +302,11 @@ struct LookBackView: View {
             }
         }
 
-        graphCard(graph)
+        // A card of its own for each span, so a change of span shows that span's newest days,
+        // fitted to them and with no point picked, wherever the graph was. Writing the new left
+        // edge into the old chart does not do it: a chart still gliding drops the write.
+        LookBackGraphCard(graph: graph, span: span, showsTrend: showsTrend)
+            .id(span)
 
         // The average over the picked span, a card of its own under the graph's, drawn only where
         // the Kit says one — `design.md` § *What the shell draws*.
@@ -342,88 +317,198 @@ struct LookBackView: View {
             .lookBackCard()
         }
     }
+}
+
+/// The graph card of a number's or a total's page, a view of its own so that what changes under a
+/// reader's hand is state here and not on the page: the days shown once the graph is still, a
+/// tapped point, the places of the labels. A change to any of them evaluates this `body` and never
+/// `LookBackView`'s, which walks every day to form the look-back. A scroll in motion evaluates
+/// neither: its position is held unobserved, in `ScrollEdge`. `fit-the-number-graph`, `design.md`
+/// § *The shell*.
+///
+/// **The days shown** are the scroll's left edge to the nearest whole day and as many as the
+/// span's `lengthInDays`, or every day under All. They are taken on opening and when the scroll
+/// phase returns to `idle`, and `LookBack.Graph.bounds(over:)` says the two ends of the values
+/// axis for them. The page makes a new card for each span, so `span` never changes under one.
+private struct LookBackGraphCard: View {
+    let graph: LookBack.Graph
+    let span: LookBack.Span
+    let showsTrend: Bool
+
+    /// Everything the lane could be asked to say at either end, on any days: the bounds of a run
+    /// before the first day, which holds no point, and on a number's graph every point's value.
+    private let valueWords: Set<String>
+
+    /// Where the graph is scrolled to, written by the chart at each step of a scroll and read
+    /// only when the graph is still.
+    @State private var scrollEdge: ScrollEdge
+    /// The first of the days shown, moved only when the graph is still.
+    @State private var shownFrom: Int
+    // Where the two values-axis labels, and each distinct target's own, sit in the lane beside
+    // the chart — read once from the chart's own `ChartProxy` inside `body` and cached
+    // here, since the lane is a sibling view of the `Chart` with no access to the proxy itself.
+    // Third G7 round, finding 3; `targetLabels` joined them on the owner's later request that
+    // every target's number sit in this lane the same way, in place of a label per stretch drawn
+    // on the plot itself.
+    @State private var lowestLabelY: CGFloat?
+    @State private var highestLabelY: CGFloat?
+    @State private var targetLabels: [TargetLabel] = []
+    // The card's own rendered width, read once the same way — fourth G7 round, finding E: the
+    // values-axis lane is clamped to a fraction of this rather than left free to swallow the
+    // plot down to a sliver on an extreme value.
+    @State private var cardWidth: CGFloat?
+    // How far the plot's own bottom edge sits above the chart's fixed 220pt frame — 0 here,
+    // architecturally: neither axis draws a value label that would reserve room below the plot,
+    // so the chart's own frame and its plot area share one bottom edge. Read off the chart's own
+    // geometry in `updateValueLabelPositions(...)` rather than assumed, in case that ever stops
+    // holding, but — unlike the dates-axis label's own offset and rendered height, below — it
+    // does not depend on text size, so it alone is what the card's bottom padding caches. G7
+    // second fix round, finding 1a: caching the *whole* padding, offset and height included,
+    // left it stale through a Dynamic Type change made while this view stayed on screen, since
+    // neither of `updateValueLabelPositions`'s own triggers — the chart's geometry, and whether
+    // its plot frame has resolved — moves on that change; the label's own font does, immediately,
+    // because `.font(.caption2)` reads it inline on every redraw. The offset and the measured
+    // height join this at the padding's own call site instead, read inline the same way, so nothing
+    // needs a new trigger to keep them current.
+    @State private var plotBottomInset: CGFloat = 0
+    // The day of the point a tap picked, whose value draws in a callout above it — shell drawing
+    // state, crossing no seam: the point already says its value in words, the graph only never
+    // showed it. Cleared by a second tap on the same point or a tap away from every point; a
+    // change of span makes a new card, with none picked.
+    @State private var selectedDay: Int?
+    @State private var labelWidths = LabelWidths()
+    // Read so that a change of text size with the page open runs `body` again: nothing else here
+    // moves on it, and the lane would keep its old width until the graph was next scrolled.
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    init(graph: LookBack.Graph, span: LookBack.Span, showsTrend: Bool) {
+        self.graph = graph
+        self.span = span
+        self.showsTrend = showsTrend
+
+        let noPoint = graph.bounds(over: -1 ... -1)
+        var words: Set<String> = [noPoint.lowestInWords, noPoint.highestInWords]
+        // A total's point says "150 of 120", which the lane never does.
+        if graph.targetRule.isEmpty {
+            words.formUnion(graph.points.map(\.inWords))
+        }
+        valueWords = words
+
+        let opening = Window(dayCount: graph.days.count, span: span).openingPosition
+        _scrollEdge = State(initialValue: ScrollEdge(opening))
+        _shownFrom = State(initialValue: Int(opening.rounded()))
+    }
+
+    private var shownDays: ClosedRange<Int> {
+        guard let length = span.lengthInDays else {
+            return 0 ... max(graph.days.count - 1, 0)
+        }
+        return shownFrom ... shownFrom + length - 1
+    }
+
+    /// The dates axis under a span: how much of it is in view, where it begins and ends, and the
+    /// left edge that puts the newest day at the plot's right.
+    private struct Window {
+        let visibleSpan: Double
+        let domainStart: Double
+        let domainEnd: Double
+        let openingPosition: Double
+
+        /// The days the dates axis labels under Month and 3 months: the three at the sixths of
+        /// the opening window, a third of it apart, carried on at that distance back to the
+        /// first day, oldest first. Only those on the graph — a history shorter than the window
+        /// leaves the rest as blank space — and its newest day where none is, as a one-day
+        /// history under Month has it. `design.md` § *The dates follow the graph*.
+        var labelledDays: [Int] {
+            let third = visibleSpan / 3
+            var days: [Int] = []
+            var step = 2.0
+            while true {
+                let day = Int((openingPosition + third * (step + 0.5)).rounded())
+                guard day >= 0 else { break }
+                if day <= Int(domainEnd) {
+                    days.append(day)
+                }
+                step -= 1
+            }
+            return days.isEmpty ? [Int(domainEnd)] : days.reversed()
+        }
+
+        init(dayCount: Int, span: LookBack.Span) {
+            let visibleDayCount = span.lengthInDays ?? dayCount
+            // A day is a point, not a bar: showing `visibleDayCount` of them is a continuous
+            // domain span one unit narrower than the count itself (day 0 through day 30 is 31
+            // points over a span of 30). `chartXVisibleDomain(length:)` takes that span, not the
+            // count — passing the count left the window one unit wider than its own content,
+            // which is what the trailing gap after the newest day actually was. Floored at 1, not
+            // 0: "All" derives `visibleDayCount` from the history itself, and a history of exactly
+            // one real day would otherwise hand both `chartXVisibleDomain` and `chartXScale` a
+            // zero-width span — the same defect the values axis has just been widened against, on
+            // the other axis.
+            visibleSpan = Double(max(visibleDayCount - 1, 1))
+            // The last real day sits at `domainEnd`; for it to draw flush at the plot's own right
+            // edge on opening, the visible window's own right edge must land exactly there too —
+            // `openingPosition + visibleSpan == domainEnd`. A history shorter than the span's own
+            // length has nowhere to scroll to, so the domain's start is widened to the span's own
+            // length the same way, rather than leaving the trace anchored at the oldest day.
+            domainEnd = Double(max(dayCount - 1, 0))
+            openingPosition = domainEnd - visibleSpan
+            domainStart = min(openingPosition, 0)
+        }
+    }
 
     /// The graph card: the trace through `graph.points` in the label colour (never the accent,
     /// ADR-1045), the two bounds on a values axis pinned in a lane at the left, and a dates axis
     /// off `graph.days` and `graph.months` — `design.md` § *What the shell draws*.
-    /// `chartXVisibleDomain(length:)` holds `span`'s fixed length of days in the width;
-    /// `chartScrollPosition(initialX:)` opens the plot at the newest end, so the trace runs off
-    /// the left edge and stops flush at the right (grill decision 8).
-    @ViewBuilder
-    private func graphCard(_ graph: LookBack.Graph) -> some View {
-        let rawLowest = (graph.lowest as NSDecimalNumber).doubleValue
-        let rawHighest = (graph.highest as NSDecimalNumber).doubleValue
-        // A graph of one point, or a range the kit declares with equal ends, answers the same
+    /// `chartXVisibleDomain(length:)` holds `span`'s fixed length of days in the width, and the
+    /// plot opens at the newest end, so the trace runs off the left edge and stops flush at the
+    /// right (grill decision 8). The two bounds are the Kit's for the days shown.
+    var body: some View {
+        let bounds = graph.bounds(over: shownDays)
+        let rawLowest = (bounds.lowest as NSDecimalNumber).doubleValue
+        let rawHighest = (bounds.highest as NSDecimalNumber).doubleValue
+        // Values all alike on the days shown, or a range with equal ends, answer the same
         // value for both bounds — a zero-width `chartYScale` domain, which draws nothing and
         // stacks the two axis labels on each other. Widened here only for the plotted scale and
-        // the axis ticks' own positions; `graph.lowestInWords`/`highestInWords`, what each label
-        // says, are untouched.
+        // the axis ticks' own positions; `bounds.lowestInWords`/`highestInWords`, what each
+        // label says, are untouched.
         let isDegenerate = rawHighest == rawLowest
         let yPadding = isDegenerate ? max(abs(rawLowest), 1) * 0.1 : 0
         let lowest = rawLowest - yPadding
         let highest = rawHighest + yPadding
-        let visibleDayCount = span.lengthInDays ?? graph.days.count
-        // A day is a point, not a bar: showing `visibleDayCount` of them is a continuous domain
-        // span one unit narrower than the count itself (day 0 through day 30 is 31 points over a
-        // span of 30). `chartXVisibleDomain(length:)` takes that span, not the count — passing
-        // the count left the window one unit wider than its own content, which is what the
-        // trailing gap after the newest day actually was. Floored at 1, not 0: "All" derives
-        // `visibleDayCount` from the history itself, and a history of exactly one real day would
-        // otherwise hand both `chartXVisibleDomain` and `chartXScale` a zero-width span — the
-        // same defect the values axis has just been widened against, on the other axis.
-        let visibleSpan = Double(max(visibleDayCount - 1, 1))
+        let window = Window(dayCount: graph.days.count, span: span)
+        let visibleSpan = window.visibleSpan
         let showsMonths = span == .year || span == .all
-        // The last real day sits at `domainEnd`; for it to draw flush at the plot's own right
-        // edge on opening, the visible window's own right edge must land exactly there too —
-        // `openingPosition + visibleSpan == domainEnd`. A history shorter than the span's own
-        // length has nowhere to scroll to, so the domain's start is widened to the span's own
-        // length the same way, rather than leaving the trace anchored at the oldest day.
-        let domainEnd = Double(max(graph.days.count - 1, 0))
-        let openingPosition = domainEnd - visibleSpan
-        let domainStart = min(openingPosition, 0)
-        // Three day labels at the sixths of the fixed-length window (so a label centred on the
-        // window's own first or last day is not half clipped by the chart's own edge), keeping
-        // only the ones landing on a real day — a history shorter than the window leaves the
-        // rest as blank space, so early on this says one day or two rather than crowding three
-        // dates that would otherwise overlap. `design.md` § *What the shell draws*'s designer
-        // note: "about three across the width", true once the window is full.
-        let dayTickValues: [Int] = {
-            let sampled = (0..<3).compactMap { step -> Int? in
-                let day = Int((openingPosition + visibleSpan * (Double(step) + 0.5) / 3).rounded())
-                return graph.days.indices.contains(day) ? day : nil
-            }
-            // A history short enough against the window's own length can miss all three sixths
-            // — a one-day history under "Month" always does — leaving the page saying no day at
-            // all. The newest real day is the fallback: it is what the trace's own rightmost
-            // point already sits on.
-            guard sampled.isEmpty, let newestRealDay = graph.days.indices.last else {
-                return sampled
-            }
-            return [newestRealDay]
-        }()
-
-        // The values-axis lane's own fixed width: wide enough for whichever of the two bound
-        // labels measures wider, plus the same 16pt inset the dates card's own labels sit at — a
-        // column beside the chart rather than an inset *inside* it, so the chart's own plot
-        // begins only after this lane and nothing drawn on it — gridline, trace or a lone point's
-        // own symbol — can pass beneath a value label (`design.md` § *What the shell draws*:
-        // "pinned in a lane at the left; it does not scroll"). A `chartPlotStyle` leading pad was
-        // tried first for this and reverted (finding 3, third G7 round): narrowing the plot area
-        // from *inside* the chart, rather than giving the chart itself less width, clipped a lone
-        // point's own symbol out entirely on a one-day history.
+        let domainEnd = window.domainEnd
+        let openingPosition = window.openingPosition
+        let domainStart = window.domainStart
+        // The labelled days of Month and 3 months, each with a gridline; Year and All label
+        // their months instead.
+        let dayTickValues = showsMonths ? [] : window.labelledDays
+        // The values-axis lane's own width: wide enough for the widest value any day of the graph
+        // could put at either end, so a scroll that changes what the two labels say moves neither
+        // the plot nor the days under it — plus the same 16pt inset the dates card's own labels
+        // sit at. A column beside the chart rather than an inset *inside* it, so the chart's own
+        // plot begins only after this lane and nothing drawn on it — gridline, trace or a lone
+        // point's own symbol — can pass beneath a value label (`design.md` § *What the shell
+        // draws*: "pinned in a lane at the left; it does not scroll"). A `chartPlotStyle` leading
+        // pad was tried first for this and reverted (finding 3, third G7 round): narrowing the
+        // plot area from *inside* the chart, rather than giving the chart itself less width,
+        // clipped a lone point's own symbol out entirely on a one-day history.
         //
-        // Clamped to 30% of the card's own width, finding E, fourth round: `graph.lowestInWords`/
-        // `highestInWords` come from `TypedNumber.read`, which hands back a thirty-eight-digit
+        // Clamped to 30% of the card's own width, finding E, fourth round: the bounds' words
+        // come from `TypedNumber.read`, which hands back a thirty-eight-digit
         // whole plainly (`design.md` § *Context*) — unclamped, that reads as roughly two thirds of
         // a phone-width card, leaving the plot a sliver. `cardWidth` is read the same way the
         // label positions are, below, and stands unclamped for the one frame before it is known.
         // `targetLabels`' own widths join the two bounds' here now that a target's number draws
         // in this lane too, rather than on the plot.
-        let unclampedLaneWidth = max(
-            Self.measuredWidth(graph.lowestInWords),
-            Self.measuredWidth(graph.highestInWords),
-            targetLabels.map { Self.measuredWidth($0.inWords) }.max() ?? 0
-        ) + 16
+        let _ = dynamicTypeSize
+        let unclampedLaneWidth =
+            max(
+                valueWords.map { labelWidths.width(of: $0) }.max() ?? 0,
+                targetLabels.map { labelWidths.width(of: $0.inWords) }.max() ?? 0
+            ) + 16
         let valueLabelLaneWidth =
             cardWidth.map { min(unclampedLaneWidth, max($0 * 0.3, 60)) } ?? unclampedLaneWidth
         // The space left for a label's own ink once the lane's fixed 16pt inset is spent — finding
@@ -439,7 +524,7 @@ struct LookBackView: View {
         HStack(alignment: .top, spacing: 8) {
             ZStack(alignment: .topLeading) {
                 if let lowestLabelY {
-                    Text(graph.lowestInWords)
+                    Text(bounds.lowestInWords)
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -447,7 +532,7 @@ struct LookBackView: View {
                         .position(x: 16 + valueLabelContentWidth / 2, y: lowestLabelY)
                 }
                 if let highestLabelY {
-                    Text(graph.highestInWords)
+                    Text(bounds.highestInWords)
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -455,7 +540,7 @@ struct LookBackView: View {
                         .position(x: 16 + valueLabelContentWidth / 2, y: highestLabelY)
                 }
                 // A total's target rule used to say each stretch's own number on the plot itself,
-                // at its `through`; the owner asked for it to read like `lowest`/`highest` instead
+                // at its `through`; the owner asked for it to read like the two bounds instead
                 // — one label per distinct target, in this lane, at the target's own y rather
                 // than the stretch's x. `resolvedTargetLabels(...)` has already dropped a target
                 // equal to a bound or too close to another kept label, so every one of these draws.
@@ -567,9 +652,19 @@ struct LookBackView: View {
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
                 }
             }
-            .modifier(
-                ValuesAxisPadding(
-                    domain: lowest...highest, drawsTargetRule: !graph.targetRule.isEmpty))
+            // 6pt of padding holds a dot, or a total's ring, drawn at either end of the axis
+            // whole.
+            .chartYScale(domain: lowest...highest, range: .plotDimension(padding: 6))
+            // A Chart does not clip to its values axis, and a number's trace and trend run to
+            // values off screen, outside the bounds of the days shown. A total's graph holds
+            // every value it draws and is left as it was.
+            .chartPlotStyle { plot in
+                if graph.targetRule.isEmpty {
+                    plot.clipped()
+                } else {
+                    plot
+                }
+            }
             .chartYAxis {
                 // Gridlines only — the values themselves draw in the lane beside the chart.
                 AxisMarks(position: .leading, values: [lowest, highest]) { _ in
@@ -591,7 +686,18 @@ struct LookBackView: View {
             .chartXScale(domain: domainStart...domainEnd, range: .plotDimension(padding: 4))
             .chartScrollableAxes(.horizontal)
             .chartXVisibleDomain(length: visibleSpan)
-            .chartScrollPosition(initialX: openingPosition)
+            .chartScrollPosition(
+                x: Binding(get: { scrollEdge.x }, set: { scrollEdge.x = $0 })
+            )
+            // The days shown are taken once the graph is still, and never from the position as it
+            // moves: the bounds stay put under the finger and through a fling, then animate to
+            // the new ones.
+            .onScrollPhaseChange { _, phase in
+                guard phase == .idle else { return }
+                withAnimation {
+                    shownFrom = Int(scrollEdge.x.rounded())
+                }
+            }
             // A tap picks the point nearest it across the dates axis, within a fingertip's
             // reach; a tap on the picked point again, or away from every point, clears it. A tap
             // rather than `chartXSelection`'s own gesture, which on a horizontally scrollable
@@ -622,7 +728,7 @@ struct LookBackView: View {
             // The dates-axis labels and the era label are drawn here rather than as each
             // `AxisMark`'s own `AxisValueLabel` or a `RuleMark`'s `.annotation`: both were
             // measured to either clip a label the card's own edge sits under or distort the
-            // chart's own x-scale when a label ran wide. `Self.measuredWidth(...)` reads each
+            // chart's own x-scale when a label ran wide. `labelWidths` reads each
             // label's own rendered size rather than estimating it from its character count, since
             // nothing here otherwise stops one sliding past the card. Their `trailingInset`
             // matches the dates card's own inset, so a label sitting near the newest day — which
@@ -631,6 +737,11 @@ struct LookBackView: View {
             // draw in the lane beside the chart instead, since none of them have an x-position to
             // read off this proxy that would mean anything — only their own fixed y-position,
             // cached in state below and read by the lane.
+            //
+            // The overlay is drawn again at each step of a scroll, though this card's `body` is
+            // not run: `plotFrame` is then the whole record, sliding, and the overlay's own width
+            // is what is on screen. So the dates are placed from those two, with no state of
+            // their own.
             //
             // Charts' own axes were tried again on 2026-09-28 (`look-back-one-title`) and not
             // taken. `AxisValueLabel(collisionResolution: .greedy)` on the days that hold a point
@@ -646,12 +757,12 @@ struct LookBackView: View {
                         .onAppear {
                             updateValueLabelPositions(
                                 proxy: proxy, geometry: geometry, lowest: lowest, highest: highest,
-                                graph: graph)
+                                bounds: bounds)
                         }
                         .onChange(of: geometry.size) { _, _ in
                             updateValueLabelPositions(
                                 proxy: proxy, geometry: geometry, lowest: lowest, highest: highest,
-                                graph: graph)
+                                bounds: bounds)
                         }
                         // Finding D, fourth round: `proxy.plotFrame` read `nil` at `onAppear` on
                         // occasion, and `geometry.size` never changing again afterwards left the
@@ -663,23 +774,20 @@ struct LookBackView: View {
                             guard resolved else { return }
                             updateValueLabelPositions(
                                 proxy: proxy, geometry: geometry, lowest: lowest, highest: highest,
-                                graph: graph)
+                                bounds: bounds)
                         }
                     if let plotFrame = proxy.plotFrame {
                         let frame = geometry[plotFrame]
                         // Finding B, fourth round: `Self.clampedCenterX` alone only keeps a label
-                        // inside the card's own edges, not clear of its neighbour — the values-axis
-                        // lane (finding 3) narrowed the plot enough that the three-sixths day
-                        // sampling's own labels could abut. `Self.degapped` drops whichever
-                        // candidate would touch the last one already kept, reading left to right,
-                        // so the month-span page still says two dates where two do fit — off each
-                        // candidate's own `naturalX`, fifth round, so the trailing clamp below
-                        // cannot manufacture a collision between two labels that do not touch at
-                        // their own positions.
+                        // inside the card's own edges, not clear of its neighbour. Months go
+                        // through `Self.degapped`, which compares each candidate's own
+                        // `naturalX`, fifth round, so the trailing clamp cannot manufacture a
+                        // collision between two that do not touch at their own positions. The
+                        // days of Month and 3 months are placed by `dayLabels(...)`.
                         if showsMonths {
                             let candidates = graph.months.compactMap { month -> XAxisTick? in
                                 guard let x = proxy.position(forX: month.day) else { return nil }
-                                let width = Self.measuredWidth(month.inWords)
+                                let width = labelWidths.width(of: month.inWords)
                                 let naturalX = frame.minX + x
                                 return XAxisTick(
                                     day: month.day, text: month.inWords,
@@ -693,27 +801,18 @@ struct LookBackView: View {
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
                                     .fixedSize()
-                                    .position(x: tick.x, y: frame.maxY + Self.datesLabelOffset)
+                                    .position(x: tick.x, y: frame.maxY + Self.datesLabelOffset())
                             }
                         } else {
-                            let candidates = dayTickValues.compactMap { day -> XAxisTick? in
-                                guard let x = proxy.position(forX: day) else { return nil }
-                                let text = graph.days[day]
-                                let width = Self.measuredWidth(text)
-                                let naturalX = frame.minX + x
-                                return XAxisTick(
-                                    day: day, text: text,
-                                    naturalX: naturalX,
-                                    x: Self.clampedCenterX(
-                                        naturalX, in: frame, width: width, trailingInset: 16),
-                                    width: width)
-                            }
-                            ForEach(Self.degapped(candidates), id: \.day) { tick in
+                            let ticks = dayLabels(
+                                dayTickValues, proxy: proxy, record: frame,
+                                plotWidth: geometry.size.width)
+                            ForEach(ticks, id: \.day) { tick in
                                 Text(tick.text)
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
                                     .fixedSize()
-                                    .position(x: tick.x, y: frame.maxY + Self.datesLabelOffset)
+                                    .position(x: tick.x, y: frame.maxY + Self.datesLabelOffset())
                             }
                         }
 
@@ -748,40 +847,41 @@ struct LookBackView: View {
         // itself.
         //
         // Not the 48pt a second, lower label lane once needed: the dates-axis labels alone draw
-        // at `frame.maxY + Self.datesLabelOffset`, and this follows the dates lane at every text
+        // at `frame.maxY + Self.datesLabelOffset()`, and this follows the dates lane at every text
         // size rather than a constant read once off the walk's third picture at the default one —
         // G7 fix round, finding 1: that constant cleared the axis labels at the default size with
         // nothing to spare, so it overflowed as soon as `.caption2`'s line height, at a larger
-        // accessibility size, exceeded it. `Self.datesLabelOffset + Self.measuredHeight() / 2` is
+        // accessibility size, exceeded it. `Self.datesLabelOffset() + Self.measuredHeight() / 2` is
         // read inline here, every time this card redraws, rather than cached — G7 second fix
         // round, finding 1a: cached, it went stale through a Dynamic Type change made while this
         // view stayed on screen, since nothing about that change touches `plotBottomInset`'s own
-        // triggers. Reading it inline is what already keeps `Self.measuredWidth(...)` current for
+        // triggers. Reading it inline is what already keeps `labelWidths` current for
         // the labels themselves, so the same read here needs no trigger of its own — it is simply
         // part of evaluating this card, which a Dynamic Type change already does.
         .padding(.top)
-        .padding(.bottom, plotBottomInset + Self.datesLabelOffset + Self.measuredHeight() / 2)
+        .padding(.bottom, plotBottomInset + Self.datesLabelOffset() + Self.measuredHeight() / 2)
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
     }
 
     /// Where the two values-axis labels, and each distinct target's own, sit in the lane beside
     /// the chart — read once from the chart's own `ChartProxy`, since the lane is a sibling view
-    /// of the `Chart` with no access to the proxy itself. `lowest`/`highest` never move once the
-    /// graph loads (`span` changes only the x-domain), and neither does a target — so `onAppear`,
-    /// an `onChange` of the chart's own geometry size (covering the one Dynamic Type or rotation
-    /// case that would move them), and an `onChange` of whether `proxy.plotFrame` has resolved
-    /// yet (finding D, fourth G7 round) between them call this however this state gets to the
-    /// point where the lane's labels can draw at all.
+    /// of the `Chart` with no access to the proxy itself. What the two bounds say moves with the
+    /// days shown, but where their labels sit does not: each is an end of the values axis, so it
+    /// stays 6pt inside the plot whatever its value, and a total's targets never move. So
+    /// `onAppear`, an `onChange` of the chart's own geometry size (covering the one Dynamic Type
+    /// or rotation case that would move them), and an `onChange` of whether `proxy.plotFrame` has
+    /// resolved yet (finding D, fourth G7 round) between them call this however this state gets
+    /// to the point where the lane's labels can draw at all.
     private func updateValueLabelPositions(
         proxy: ChartProxy, geometry: GeometryProxy, lowest: Double, highest: Double,
-        graph: LookBack.Graph
+        bounds: LookBack.Graph.Bounds
     ) {
         guard let plotFrame = proxy.plotFrame else { return }
         let frame = geometry[plotFrame]
         lowestLabelY = proxy.position(forY: lowest).map { frame.minY + $0 }
         highestLabelY = proxy.position(forY: highest).map { frame.minY + $0 }
         targetLabels = Self.resolvedTargetLabels(
-            graph: graph, proxy: proxy, frameMinY: frame.minY,
+            graph: graph, bounds: bounds, proxy: proxy, frameMinY: frame.minY,
             lowestLabelY: lowestLabelY, highestLabelY: highestLabelY)
         // Text-size-independent, so this alone is safe to cache against these triggers — see
         // `plotBottomInset`'s own doc comment. Never negative: a plot frame that already reaches
@@ -793,7 +893,7 @@ struct LookBackView: View {
     /// — on the owner's request that every target read like the two bounds already do, rather
     /// than a label per stretch drawn on the plot at its own `through` (grill decision 14 of
     /// #311, which chose the plot for that label; this moves it). A target equal to
-    /// `graph.lowest` or `graph.highest` is dropped since that bound's own label already says the
+    /// the lowest or the highest bound is dropped since that bound's own label already says the
     /// number — a target equal to `highest` is the common case, since no sum ever beats it, and
     /// then the highest label alone says the number. Among the rest, a target whose y lands
     /// within one label height (`Self.measuredHeight()`) of an already-kept label — `lowest`'s,
@@ -802,7 +902,7 @@ struct LookBackView: View {
     /// overlapping or the older one winning. The same pass also keeps only the first — newest —
     /// stretch for a target value repeated later in the chain.
     private static func resolvedTargetLabels(
-        graph: LookBack.Graph, proxy: ChartProxy, frameMinY: CGFloat,
+        graph: LookBack.Graph, bounds: LookBack.Graph.Bounds, proxy: ChartProxy, frameMinY: CGFloat,
         lowestLabelY: CGFloat?, highestLabelY: CGFloat?
     ) -> [TargetLabel] {
         var keptYs: [CGFloat] = [lowestLabelY, highestLabelY].compactMap { $0 }
@@ -812,7 +912,7 @@ struct LookBackView: View {
 
         for stretch in graph.targetRule.reversed() {
             guard seenValues.insert(stretch.target).inserted else { continue }
-            guard stretch.target != graph.lowest, stretch.target != graph.highest else { continue }
+            guard stretch.target != bounds.lowest, stretch.target != bounds.highest else { continue }
             guard let y = proxy.position(forY: (stretch.target as NSDecimalNumber).doubleValue)
             else { continue }
             let labelY = frameMinY + y
@@ -835,7 +935,7 @@ struct LookBackView: View {
         let valueFont = UIFont.preferredFont(forTextStyle: .footnote)
         let width = max(
             (point.inWords as NSString).size(withAttributes: [.font: valueFont]).width,
-            Self.measuredWidth(day)
+            labelWidths.width(of: day)
         ) + 16
         let height = valueFont.lineHeight + Self.measuredHeight() + 10
         let gap: CGFloat = 12
@@ -861,24 +961,68 @@ struct LookBackView: View {
         .accessibilityIdentifier("LookBackGraphCallout")
     }
 
-    /// The fixed offset, in points, from the plot's own bottom edge to a dates-axis label's
-    /// centre — shared by where `graphCard(_:)` draws each label and where
-    /// `updateValueLabelPositions(...)` derives the padding that keeps it inside the card, so the
-    /// two stay tied by the same value rather than by a comment repeating it in both places
-    /// (G7 fix round, finding 1).
-    private static let datesLabelOffset: CGFloat = 14
+    /// The dates of Month and 3 months, placed for where the graph now stands. Each stands under
+    /// its own day, moved in at the two ends of `record` as the months are. From the newest back,
+    /// one drawn within 8pt of the last kept is left out, whatever is on screen, so the set does
+    /// not change under a scroll; one is then drawn only while all of it is on the plot. Where
+    /// none is, one is held inside it, chosen by its day and not by where its label is drawn,
+    /// which at larger text reaches the plot while the day is off it: of those kept whose day is
+    /// on the plot, the one nearest the middle, and with no such day the labelled day nearest the
+    /// middle, left out or not. `design.md` § *The dates follow the graph*.
+    private func dayLabels(
+        _ days: [Int], proxy: ChartProxy, record: CGRect, plotWidth: CGFloat
+    ) -> [XAxisTick] {
+        var labelled: [XAxisTick] = []
+        var kept: [XAxisTick] = []
+        for day in days.reversed() {
+            guard let x = proxy.position(forX: day) else { continue }
+            let text = graph.days[day]
+            let width = labelWidths.width(of: text)
+            let naturalX = record.minX + x
+            let drawnX = Self.clampedCenterX(
+                naturalX, in: record, width: width, trailingInset: 16)
+            let tick = XAxisTick(day: day, text: text, naturalX: naturalX, x: drawnX, width: width)
+            labelled.append(tick)
+            if let last = kept.last, drawnX + width / 2 + 8 > last.x - last.width / 2 {
+                continue
+            }
+            kept.append(tick)
+        }
+        // Half a point of slack: at either end of the record a label stands exactly on the edge.
+        let whole = kept.filter {
+            $0.x - $0.width / 2 >= -0.5 && $0.x + $0.width / 2 <= plotWidth + 0.5
+        }
+        guard whole.isEmpty else { return whole }
+        let middle = plotWidth / 2
+        let nearerTheMiddle: (XAxisTick, XAxisTick) -> Bool = {
+            abs($0.naturalX - middle) < abs($1.naturalX - middle)
+        }
+        let keptOnThePlot = kept.filter { $0.naturalX >= -0.5 && $0.naturalX <= plotWidth + 0.5 }
+        guard
+            let held = keptOnThePlot.min(by: nearerTheMiddle)
+                ?? labelled.min(by: nearerTheMiddle)
+        else { return [] }
+        let plot = CGRect(x: 0, y: 0, width: plotWidth, height: 0)
+        return [
+            XAxisTick(
+                day: held.day, text: held.text, naturalX: held.naturalX,
+                x: Self.clampedCenterX(held.x, in: plot, width: held.width),
+                width: held.width)
+        ]
+    }
 
-    /// `text`'s own rendered width at the `.caption2` size every overlay label in `graphCard(_:)`
-    /// draws at — measured rather than estimated from its character count, which a proportional
-    /// font makes an unreliable guide to how wide a label actually is.
-    private static func measuredWidth(_ text: String) -> CGFloat {
-        (text as NSString).size(withAttributes: [.font: UIFont.preferredFont(forTextStyle: .caption2)])
-            .width
+    /// How far below the plot's own bottom edge a dates-axis label is centred: 14pt, or one
+    /// `.caption2` line where that is taller. The lowest value's label is centred just above the
+    /// same edge, and at larger text a date a fixed 14pt down is drawn across it; a line down, the
+    /// date stands below the values at every size. Shared by where the card's `body` draws each
+    /// label and the padding that keeps it inside the card, so the two cannot come apart.
+    private static func datesLabelOffset() -> CGFloat {
+        max(14, measuredHeight())
     }
 
     /// A `.caption2` line's own rendered height at the system's current text size — `UIFont`
     /// already answers this scaled for whatever Dynamic Type or accessibility size is active, the
-    /// same source `measuredWidth(_:)` reads for a label's width.
+    /// same source `LabelWidths` reads for a label's width.
     private static func measuredHeight() -> CGFloat {
         UIFont.preferredFont(forTextStyle: .caption2).lineHeight
     }
@@ -896,14 +1040,11 @@ struct LookBackView: View {
         return min(max(x, frame.minX + halfWidth), frame.maxX - trailingInset - halfWidth)
     }
 
-    /// A candidate dates-axis label at both its own natural centre (`naturalX`, before the
-    /// trailing clamp) and where it actually draws (`x`, after it) — fifth G7 round: the newest
-    /// candidate's natural centre can sit close enough to the plot's trailing edge that
-    /// `Self.clampedCenterX` pulls it back toward its neighbour, and comparing *clamped* centres
-    /// in `Self.degapped` then reads that clamp-induced closeness as a real collision between two
-    /// labels that do not in fact touch at their own positions. `Self.degapped` reads `naturalX`;
-    /// only the rendered `Text` reads `x`. `day` is either a real day index or a month's own, and
-    /// is unique either way, so it doubles as `ForEach`'s `id`.
+    /// A dates-axis label at both its own natural centre (`naturalX`, before the clamp) and where
+    /// it draws (`x`, after it). `Self.degapped` compares months by `naturalX`, since comparing
+    /// clamped centres reads a clamp-induced closeness as a collision (fifth G7 round);
+    /// `dayLabels(...)` compares days by `x`, where they are drawn. `day` is a real day index or
+    /// a month's own, unique either way, so it doubles as `ForEach`'s `id`.
     private struct XAxisTick: Identifiable {
         var id: Int { day }
         let day: Int
@@ -916,7 +1057,7 @@ struct LookBackView: View {
     /// One target's own label, drawn in the values-axis lane — `resolvedTargetLabels(...)`'s own
     /// output, cached in `targetLabels` the same way `lowestLabelY`/`highestLabelY` are. `value`
     /// is the stretch's own `target`, kept so it can be compared for equality against
-    /// `graph.lowest`/`graph.highest` and against another target exactly — a `Decimal` compares
+    /// the two bounds and against another target exactly — a `Decimal` compares
     /// exactly, where the `Double` `proxy.position(forY:)` takes would not. `id` is `value` since
     /// `resolvedTargetLabels` only ever keeps one label per distinct target.
     private struct TargetLabel: Identifiable {
@@ -926,18 +1067,14 @@ struct LookBackView: View {
         let y: CGFloat
     }
 
-    /// Keeps a candidate only where it would not touch the last one already kept, reading left to
-    /// right — finding B, fourth G7 round: `Self.clampedCenterX` alone only keeps a label inside
-    /// the card's own edges, not clear of its neighbour, and the values-axis lane (finding 3)
-    /// narrowed the plot enough that the three-sixths day sampling's own labels could abut.
-    /// Compares `naturalX`, each candidate's own unclamped position, rather than `x` — fifth G7
-    /// round: comparing the clamped `x` instead let the trailing clamp manufacture a collision
-    /// between the newest candidate and its neighbour that was not there at their own positions,
-    /// dropping the newest day's label under exactly the month spans this exists to serve. On a
-    /// genuine collision the *older* of the pair is dropped, replacing it in `kept` rather than
-    /// skipping the newer one, so a chain of near candidates still settles on the newest — the
-    /// newest real day is always the last candidate `candidates` hands this, and never loses a
-    /// collision to an older one.
+    /// Keeps a month's label only where it would not touch the last one already kept, reading
+    /// left to right — finding B, fourth G7 round: `Self.clampedCenterX` alone only keeps a label
+    /// inside the card's own edges, not clear of its neighbour. Compares `naturalX`, each
+    /// candidate's own unclamped position, rather than `x` — fifth G7 round: comparing the
+    /// clamped `x` let the trailing clamp manufacture a collision between the newest candidate
+    /// and its neighbour that was not there at their own positions. On a genuine collision the
+    /// *older* of the pair is dropped, replacing it in `kept` rather than skipping the newer one,
+    /// so a chain of near candidates still settles on the newest.
     private static func degapped(_ candidates: [XAxisTick], minimumGap: CGFloat = 8) -> [XAxisTick]
     {
         var kept: [XAxisTick] = []
@@ -952,6 +1089,38 @@ struct LookBackView: View {
             kept.append(candidate)
         }
         return kept
+    }
+}
+
+/// The value at the left edge of a scrolling graph's plot. A plain object and not observed, on
+/// purpose: the chart writes it at each step of a scroll, and as `@State` each write ran the card's
+/// whole `body` again, every mark with it, which a long record could not do at the screen's rate.
+private final class ScrollEdge {
+    var x: Double
+
+    init(_ x: Double) {
+        self.x = x
+    }
+}
+
+/// The widths of the graph card's labels at the `.caption2` size they draw at, measured rather
+/// than estimated from a count of characters, which a proportional font makes an unreliable guide.
+/// Each is measured once for a text size and kept, since the card's overlay runs again at each
+/// step of a scroll and its `body` each time the graph comes to rest.
+private final class LabelWidths {
+    private var font: UIFont?
+    private var widths: [String: CGFloat] = [:]
+
+    func width(of text: String) -> CGFloat {
+        let current = UIFont.preferredFont(forTextStyle: .caption2)
+        if current != font {
+            font = current
+            widths = [:]
+        }
+        if let known = widths[text] { return known }
+        let width = (text as NSString).size(withAttributes: [.font: current]).width
+        widths[text] = width
+        return width
     }
 }
 
@@ -1140,26 +1309,6 @@ struct HappeningLookBackView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-/// The values-axis padding `graphCard(_:)` applies to its `Chart`: a kept point's ring, drawn at
-/// `highest`, would sit on the plot's own top edge and draw half clipped, so a total's graph — the
-/// only graph that rings a kept point — gets 6pt of `range:` padding around the numeric domain,
-/// which the values axis itself still reads and labels. A number's graph keeps the shipped
-/// `.chartYScale(domain:)` call, with no `range:` at all — `chartYScale(domain:range:)` and
-/// `chartYScale(domain:)` are two separate overloads with no shared spelling for "no range", so
-/// this branches on which one is called rather than choosing a value for a shared parameter.
-private struct ValuesAxisPadding: ViewModifier {
-    let domain: ClosedRange<Double>
-    let drawsTargetRule: Bool
-
-    func body(content: Content) -> some View {
-        if drawsTargetRule {
-            content.chartYScale(domain: domain, range: .plotDimension(padding: 6))
-        } else {
-            content.chartYScale(domain: domain)
-        }
     }
 }
 

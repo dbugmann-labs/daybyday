@@ -14,6 +14,11 @@ private func freshRosterAndRecordPlaces() -> (roster: URL, record: URL) {
     )
 }
 
+/// What a graph says it runs between with every one of its days shown.
+private func boundsOverEveryDay(_ graph: LookBack.Graph?) -> LookBack.Graph.Bounds? {
+    graph.map { $0.bounds(over: 0...($0.days.count - 1)) }
+}
+
 @MainActor
 @Test("a commitments screen answers a look-back at a commitment it keeps")
 func aCommitmentsScreenAnswersALookBackAtACommitmentItKeeps() throws {
@@ -1671,10 +1676,16 @@ func aNumberCommitmentsGraphRunsBetweenTheRangeItsNewestEraDeclares() throws {
         asOf: today, keepingRosterAt: places.roster, keepingRecordAt: places.record)
     let lookBack = screen.lookBack(at: mood)
 
-    #expect(lookBack?.graph?.lowest == 1)
-    #expect(lookBack?.graph?.lowestInWords == "1")
-    #expect(lookBack?.graph?.highest == 10)
-    #expect(lookBack?.graph?.highestInWords == "10")
+    #expect(boundsOverEveryDay(lookBack?.graph)?.lowest == 1)
+    #expect(boundsOverEveryDay(lookBack?.graph)?.lowestInWords == "1")
+    #expect(boundsOverEveryDay(lookBack?.graph)?.highest == 10)
+    #expect(boundsOverEveryDay(lookBack?.graph)?.highestInWords == "10")
+
+    let fromZero = try numberGraph(
+        of: "Mood", keptFrom: keptFrom, range: Commitment.Range(lowest: 0, highest: 10),
+        holding: [(keptFrom, 6), (secondDay, 7)], asOf: today)
+
+    #expect(saidOverEveryDay(fromZero) == ["0", "10"])
 }
 
 @MainActor
@@ -1702,8 +1713,8 @@ func aNumberCommitmentsGraphWithNoRangeRunsBetweenTheValuesItsPointsSay() throws
         asOf: today, keepingRosterAt: places.roster, keepingRecordAt: places.record)
     let lookBack = screen.lookBack(at: weight)
 
-    #expect(lookBack?.graph?.lowestInWords == "70.8")
-    #expect(lookBack?.graph?.highestInWords == "72.5")
+    #expect(boundsOverEveryDay(lookBack?.graph)?.lowestInWords == "70.8")
+    #expect(boundsOverEveryDay(lookBack?.graph)?.highestInWords == "72.5")
 }
 
 @MainActor
@@ -1728,8 +1739,8 @@ func aNumberCommitmentsGraphWithOnePointSaysThatValueAsItsLowestAndItsHighest() 
         asOf: today, keepingRosterAt: places.roster, keepingRecordAt: places.record)
     let lookBack = screen.lookBack(at: weight)
 
-    #expect(lookBack?.graph?.lowestInWords == "72.5")
-    #expect(lookBack?.graph?.highestInWords == "72.5")
+    #expect(boundsOverEveryDay(lookBack?.graph)?.lowestInWords == "72.5")
+    #expect(boundsOverEveryDay(lookBack?.graph)?.highestInWords == "72.5")
 }
 
 @MainActor
@@ -1762,8 +1773,8 @@ func aNumberCommitmentsGraphWidensToHoldAValueOutsideItsNewestErasRange() throws
         asOf: today, keepingRosterAt: places.roster, keepingRecordAt: places.record)
     let lookBack = screen.lookBack(at: newerMood)
 
-    #expect(lookBack?.graph?.lowestInWords == "1")
-    #expect(lookBack?.graph?.highestInWords == "8")
+    #expect(boundsOverEveryDay(lookBack?.graph)?.lowestInWords == "1")
+    #expect(boundsOverEveryDay(lookBack?.graph)?.highestInWords == "8")
 }
 
 @MainActor
@@ -1872,8 +1883,8 @@ func aLookBackSaysANumberWithAFractionAsItsDigitsEitherSideOfAFullStop() throws 
     let lookBack = screen.lookBack(at: weight)
 
     #expect(lookBack?.graph?.points.map(\.inWords) == ["72.5", "0.08"])
-    #expect(lookBack?.graph?.lowestInWords == "0.08")
-    #expect(lookBack?.graph?.highestInWords == "72.5")
+    #expect(boundsOverEveryDay(lookBack?.graph)?.lowestInWords == "0.08")
+    #expect(boundsOverEveryDay(lookBack?.graph)?.highestInWords == "72.5")
 }
 
 @MainActor
@@ -2270,8 +2281,8 @@ func aTotalCommitmentsGraphRunsFromZeroToItsGreatestSumWhereASumPassesEveryTarge
         asOf: today, keepingRosterAt: places.roster, keepingRecordAt: places.record)
     let lookBack = screen.lookBack(at: protein)
 
-    #expect(lookBack?.graph?.lowestInWords == "0")
-    #expect(lookBack?.graph?.highestInWords == "150")
+    #expect(boundsOverEveryDay(lookBack?.graph)?.lowestInWords == "0")
+    #expect(boundsOverEveryDay(lookBack?.graph)?.highestInWords == "150")
 }
 
 @MainActor
@@ -2305,8 +2316,8 @@ func aTotalCommitmentsGraphRunsFromZeroToItsGreatestTargetWhereEverySumFallsShor
         asOf: today, keepingRosterAt: places.roster, keepingRecordAt: places.record)
     let lookBack = screen.lookBack(at: newerProtein)
 
-    #expect(lookBack?.graph?.lowestInWords == "0")
-    #expect(lookBack?.graph?.highestInWords == "120")
+    #expect(boundsOverEveryDay(lookBack?.graph)?.lowestInWords == "0")
+    #expect(boundsOverEveryDay(lookBack?.graph)?.highestInWords == "120")
 }
 
 @MainActor
@@ -2378,8 +2389,8 @@ func aLookBackSaysANumberBelowZeroWithALeadingMinus() throws {
     let lookBack = screen.lookBack(at: balance)
 
     #expect(lookBack?.graph?.points.map(\.inWords) == ["-3"])
-    #expect(lookBack?.graph?.lowestInWords == "-10")
-    #expect(lookBack?.graph?.highestInWords == "10")
+    #expect(boundsOverEveryDay(lookBack?.graph)?.lowestInWords == "-3")
+    #expect(boundsOverEveryDay(lookBack?.graph)?.highestInWords == "-3")
 }
 
 @MainActor
@@ -2876,4 +2887,238 @@ func aTrendPointsAverageIsCarriedUnrounded() throws {
 
     #expect(graph?.trend.last?.value == Decimal(244) / Decimal(3))
     #expect(graph?.trend.last?.value != 81.33)
+}
+
+/// A day of 2026.
+private func day2026(_ month: Int, _ day: Int) -> CalendarDate {
+    CalendarDate(year: 2026, month: month, day: day)!
+}
+
+/// The graph of a look-back, as of `today`, at a commitment on a schedule listing every day, kept
+/// from `keptFrom`, taking a number of `range` and holding each `(day, number)` given.
+@MainActor
+private func numberGraph(
+    of name: String = "Weight", keptFrom: CalendarDate, range: Commitment.Range?,
+    holding numbers: [(CalendarDate, Decimal)], asOf today: CalendarDate
+) throws -> LookBack.Graph {
+    let places = freshRosterAndRecordPlaces()
+    let everyDay: Schedule = .weekdays([
+        .monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday,
+    ])
+    let commitment = Commitment(
+        name: name, schedule: everyDay, keptFrom: keptFrom, kind: .number(range: range))!
+    let rosterStore = try RosterStore(at: places.roster)
+    try rosterStore.add(commitment)
+    let recordStore = try RecordStore(at: places.record)
+    for (day, value) in numbers {
+        try recordStore.add(Number(value, for: commitment, on: day)!)
+    }
+    let screen = CommitmentsScreen(
+        asOf: today, keepingRosterAt: places.roster, keepingRecordAt: places.record)
+    return try #require(screen.lookBack(at: commitment)?.graph)
+}
+
+/// A graph's lowest and highest in words while the days from `first` through `last` are shown,
+/// `keptFrom` being the graph's first day.
+private func said(
+    _ graph: LookBack.Graph, keptFrom: CalendarDate, from first: CalendarDate,
+    through last: CalendarDate
+) -> [String] {
+    let bounds = graph.bounds(over: keptFrom.days(until: first)...keptFrom.days(until: last))
+    return [bounds.lowestInWords, bounds.highestInWords]
+}
+
+/// A graph's lowest and highest in words with every one of its days shown.
+private func saidOverEveryDay(_ graph: LookBack.Graph) -> [String] {
+    let bounds = boundsOverEveryDay(graph)!
+    return [bounds.lowestInWords, bounds.highestInWords]
+}
+
+@MainActor
+@Test("a number commitment's graph with a range too wide to pick from runs between the values its points say")
+func aNumberCommitmentsGraphWithARangeTooWideToPickFromRunsBetweenTheValuesItsPointsSay() throws {
+    let keptFrom = day2026(3, 1)
+    let cases: [(Decimal, Decimal, Decimal, Decimal, [String])] = [
+        (60, 90, 74.9, 73.6, ["73.6", "74.9"]),
+        (1, 12, 6, 7, ["6", "7"]),
+        (0.5, 5, 2, 3, ["2", "3"]),
+    ]
+    for (lowest, highest, first, second, expected) in cases {
+        let graph = try numberGraph(
+            keptFrom: keptFrom, range: Commitment.Range(lowest: lowest, highest: highest),
+            holding: [(day2026(3, 1), first), (day2026(3, 2), second)], asOf: day2026(3, 2))
+
+        #expect(saidOverEveryDay(graph) == expected)
+    }
+
+    let places = freshRosterAndRecordPlaces()
+    let everyDay: Schedule = .weekdays([
+        .monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday,
+    ])
+    let olderMood = Commitment(
+        name: "Mood", schedule: everyDay, keptFrom: keptFrom,
+        kind: .number(range: Commitment.Range(lowest: 1, highest: 10)))!
+    let newerMood = Commitment(
+        era: olderMood, schedule: everyDay, keptFrom: day2026(3, 4),
+        kind: .number(range: Commitment.Range(lowest: 1, highest: 20)))!
+    let rosterStore = try RosterStore(at: places.roster)
+    try rosterStore.add(olderMood)
+    try rosterStore.put(era: newerMood, on: olderMood, keptUntil: day2026(3, 3), under: nil)
+    let recordStore = try RecordStore(at: places.record)
+    try recordStore.add(Number(6, for: olderMood, on: day2026(3, 2))!)
+    try recordStore.add(Number(7, for: newerMood, on: day2026(3, 4))!)
+    let screen = CommitmentsScreen(
+        asOf: day2026(3, 4), keepingRosterAt: places.roster, keepingRecordAt: places.record)
+    let graph = try #require(screen.lookBack(at: newerMood)?.graph)
+
+    #expect(saidOverEveryDay(graph) == ["6", "7"])
+}
+
+@MainActor
+@Test("a number commitment's graph says the lowest and the highest of the points on the days shown")
+func aNumberCommitmentsGraphSaysTheLowestAndTheHighestOfThePointsOnTheDaysShown() throws {
+    let keptFrom = day2026(1, 1)
+    let graph = try numberGraph(
+        keptFrom: keptFrom, range: Commitment.Range(lowest: 60, highest: 90),
+        holding: [
+            (day2026(1, 28), 85), (day2026(1, 29), 76.2), (day2026(2, 28), 80),
+            (day2026(3, 1), 74.9), (day2026(3, 31), 73.6),
+        ],
+        asOf: day2026(3, 31))
+
+    #expect(
+        said(graph, keptFrom: keptFrom, from: day2026(3, 1), through: day2026(3, 31))
+            == ["73.6", "74.9"])
+    #expect(
+        said(graph, keptFrom: keptFrom, from: day2026(1, 29), through: day2026(2, 28))
+            == ["76.2", "80"])
+    #expect(saidOverEveryDay(graph) == ["73.6", "85"])
+}
+
+@MainActor
+@Test("a number commitment's graph with no point on the days shown says the lowest and the highest of every point it says")
+func aNumberCommitmentsGraphWithNoPointOnTheDaysShownSaysTheLowestAndTheHighestOfEveryPointItSays()
+    throws
+{
+    let keptFrom = day2026(1, 1)
+    let graph = try numberGraph(
+        keptFrom: keptFrom, range: Commitment.Range(lowest: 60, highest: 90),
+        holding: [(day2026(1, 5), 78), (day2026(3, 20), 74)], asOf: day2026(5, 31))
+
+    #expect(
+        said(graph, keptFrom: keptFrom, from: day2026(2, 1), through: day2026(3, 3))
+            == ["74", "78"])
+    #expect(
+        said(graph, keptFrom: keptFrom, from: day2026(5, 1), through: day2026(5, 31))
+            == ["74", "78"])
+}
+
+@MainActor
+@Test("a number commitment's graph keeps a short range whole on days shown that hold no point")
+func aNumberCommitmentsGraphKeepsAShortRangeWholeOnDaysShownThatHoldNoPoint() throws {
+    let keptFrom = day2026(1, 1)
+    let graph = try numberGraph(
+        of: "Mood", keptFrom: keptFrom, range: Commitment.Range(lowest: 1, highest: 10),
+        holding: [(day2026(1, 2), 6)], asOf: day2026(3, 31))
+
+    #expect(
+        said(graph, keptFrom: keptFrom, from: day2026(3, 1), through: day2026(3, 31))
+            == ["1", "10"])
+    #expect(
+        said(graph, keptFrom: keptFrom, from: day2026(1, 1), through: day2026(1, 31))
+            == ["1", "10"])
+}
+
+@MainActor
+@Test("a number commitment's graph with fewer days than are shown says the lowest and the highest of the points it has")
+func aNumberCommitmentsGraphWithFewerDaysThanAreShownSaysTheLowestAndTheHighestOfThePointsItHas()
+    throws
+{
+    let keptFrom = day2026(3, 22)
+    let graph = try numberGraph(
+        keptFrom: keptFrom, range: nil,
+        holding: [(day2026(3, 22), 74.9), (day2026(3, 31), 73.6)], asOf: day2026(3, 31))
+
+    #expect(
+        said(graph, keptFrom: keptFrom, from: day2026(3, 1), through: day2026(3, 31))
+            == ["73.6", "74.9"])
+    #expect(
+        said(graph, keptFrom: keptFrom, from: day2026(3, 22), through: day2026(4, 21))
+            == ["73.6", "74.9"])
+}
+
+@MainActor
+@Test("a number commitment's graph widens a short range only while a point outside it is on a day shown")
+func aNumberCommitmentsGraphWidensAShortRangeOnlyWhileAPointOutsideItIsOnADayShown() throws {
+    let places = freshRosterAndRecordPlaces()
+    let everyDay: Schedule = .weekdays([
+        .monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday,
+    ])
+    let keptFrom = day2026(3, 1)
+    let olderMood = Commitment(
+        name: "Mood", schedule: everyDay, keptFrom: keptFrom,
+        kind: .number(range: Commitment.Range(lowest: 1, highest: 10)))!
+    let newerMood = Commitment(
+        era: olderMood, schedule: everyDay, keptFrom: day2026(4, 1),
+        kind: .number(range: Commitment.Range(lowest: 1, highest: 5)))!
+    let rosterStore = try RosterStore(at: places.roster)
+    try rosterStore.add(olderMood)
+    try rosterStore.put(era: newerMood, on: olderMood, keptUntil: day2026(3, 31), under: nil)
+    let recordStore = try RecordStore(at: places.record)
+    try recordStore.add(Number(8, for: olderMood, on: day2026(3, 20))!)
+    try recordStore.add(Number(4, for: newerMood, on: day2026(4, 5))!)
+    let screen = CommitmentsScreen(
+        asOf: day2026(4, 30), keepingRosterAt: places.roster, keepingRecordAt: places.record)
+    let graph = try #require(screen.lookBack(at: newerMood)?.graph)
+
+    #expect(
+        said(graph, keptFrom: keptFrom, from: day2026(4, 1), through: day2026(4, 30))
+            == ["1", "5"])
+    #expect(
+        said(graph, keptFrom: keptFrom, from: day2026(3, 15), through: day2026(4, 14))
+            == ["1", "8"])
+}
+
+@MainActor
+@Test("a number commitment's graph takes neither its lowest nor its highest from its trend")
+func aNumberCommitmentsGraphTakesNeitherItsLowestNorItsHighestFromItsTrend() throws {
+    let keptFrom = day2026(3, 1)
+    let graph = try numberGraph(
+        keptFrom: keptFrom, range: nil,
+        holding: [(day2026(3, 5), 80), (day2026(3, 8), 70), (day2026(3, 9), 71)],
+        asOf: day2026(4, 6))
+
+    #expect(
+        said(graph, keptFrom: keptFrom, from: day2026(3, 7), through: day2026(4, 6))
+            == ["70", "71"])
+    #expect(graph.trend.first { $0.day == keptFrom.days(until: day2026(3, 8)) }?.value == 75)
+}
+
+@MainActor
+@Test("a total commitment's graph says the same lowest and highest whichever of its days are shown")
+func aTotalCommitmentsGraphSaysTheSameLowestAndHighestWhicheverOfItsDaysAreShown() throws {
+    let places = freshRosterAndRecordPlaces()
+    let everyDay: Schedule = .weekdays([
+        .monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday,
+    ])
+    let keptFrom = day2026(1, 1)
+    let protein = Commitment(
+        name: "Protein", schedule: everyDay, keptFrom: keptFrom,
+        kind: .total(target: Commitment.Target(120)!))!
+    let rosterStore = try RosterStore(at: places.roster)
+    try rosterStore.add(protein)
+    let recordStore = try RecordStore(at: places.record)
+    try recordStore.add(Addition(150, for: protein, on: day2026(1, 5))!)
+    try recordStore.add(Addition(40, for: protein, on: day2026(3, 20))!)
+    let screen = CommitmentsScreen(
+        asOf: day2026(3, 31), keepingRosterAt: places.roster, keepingRecordAt: places.record)
+    let graph = try #require(screen.lookBack(at: protein)?.graph)
+
+    #expect(
+        said(graph, keptFrom: keptFrom, from: day2026(3, 1), through: day2026(3, 31))
+            == ["0", "150"])
+    #expect(
+        said(graph, keptFrom: keptFrom, from: day2026(2, 1), through: day2026(2, 28))
+            == ["0", "150"])
+    #expect(saidOverEveryDay(graph) == ["0", "150"])
 }

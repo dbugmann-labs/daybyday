@@ -73,20 +73,56 @@ public struct LookBack: Hashable, Sendable {
             return LookBackWords.number(rounded)
         }
 
+        /// The lowest and the highest value the values axis runs between while `shown` — places in
+        /// `days`, as a point's `day` is, running past either end or not — are on screen. A
+        /// number's graph takes them from the points on those days, or from every point where
+        /// those days hold none, and keeps both ends of a short range whatever is shown. A
+        /// total's graph says zero and its greatest sum or target for any days. Neither is ever
+        /// taken from the trend.
+        public func bounds(over shown: ClosedRange<Int>) -> Bounds {
+            // Only a total's graph has a target rule.
+            let ends: [Decimal]
+            if targetRule.isEmpty {
+                let onShown = points.filter { shown.contains($0.day) }.map(\.value)
+                if let shortRange {
+                    ends = [shortRange.lowest, shortRange.highest] + onShown
+                } else {
+                    ends = onShown.isEmpty ? points.map(\.value) : onShown
+                }
+            } else {
+                // The values axis stays in view of the target rule too, not only the sums —
+                // `spec.md` § *A total commitment's graph runs its values from zero to its
+                // greatest sum or target*.
+                ends = [0] + points.map(\.value) + targetRule.map(\.target)
+            }
+            // A graph says at least one point, so there is always a least and a greatest.
+            let least = ends.min()!
+            let greatest = ends.max()!
+            return Bounds(
+                lowest: least, lowestInWords: LookBackWords.number(least),
+                highest: greatest, highestInWords: LookBackWords.number(greatest))
+        }
+
+        public struct Bounds: Hashable, Sendable {
+            public let lowest: Decimal
+            public let lowestInWords: String
+            public let highest: Decimal
+            public let highestInWords: String
+        }
+
         public let days: [String]
         public let months: [Month]
         public let points: [Point]
         /// A number's seven-day average, one `TrendPoint` on each day the graph says a point,
         /// oldest first — empty on a total's graph. `design.md` § *The seam*.
         public let trend: [TrendPoint]
-        public let lowest: Decimal
-        public let lowestInWords: String
-        public let highest: Decimal
-        public let highestInWords: String
         /// A total commitment's target across its whole dates axis, one `Stretch` per run of
         /// consecutive days owed one target — empty on a number's graph. `design.md` § *The
         /// rule is stretches, not a target per day*.
         public let targetRule: [Stretch]
+        /// The short range the newest era of a number's chain declares — `nil` where it declares
+        /// any other range or none, and on a total's graph.
+        fileprivate let shortRange: Commitment.Range?
 
         public struct Month: Hashable, Sendable {
             public let inWords: String
@@ -555,32 +591,12 @@ public struct LookBack: Hashable, Sendable {
             return nil
         }
 
-        // The newest era's own range where it declares one, the points themselves where it
-        // declares none, each widened to hold a value the range does not — `design.md` § *The
-        // values axis says its two bounds and nothing between*.
-        var lowest: Decimal
-        var highest: Decimal
-        if isTotal {
-            lowest = 0
-            highest = 0
-        } else if case .number(let range) = eras.first!.commitment.kind, let range {
-            lowest = range.lowest
-            highest = range.highest
+        let shortRange: Commitment.Range?
+        if !isTotal, case .number(let range) = eras.first!.commitment.kind, let range, range.isShort
+        {
+            shortRange = range
         } else {
-            lowest = points[0].value
-            highest = points[0].value
-        }
-        for point in points {
-            if point.value < lowest { lowest = point.value }
-            if point.value > highest { highest = point.value }
-        }
-        if isTotal {
-            // The values axis stays in view of the target rule too, not only the sums —
-            // `spec.md` § *A total commitment's graph runs its values from zero to its greatest
-            // sum or target*.
-            for stretch in stretches {
-                if stretch.target > highest { highest = stretch.target }
-            }
+            shortRange = nil
         }
 
         return LookBack.Graph(
@@ -590,8 +606,6 @@ public struct LookBack: Hashable, Sendable {
                 return Graph.TrendPoint(
                     day: points[i].day, value: held.reduce(0) { $0 + $1.value } / Decimal(held.count))
             },
-            lowest: lowest, lowestInWords: LookBackWords.number(lowest),
-            highest: highest, highestInWords: LookBackWords.number(highest),
-            targetRule: stretches)
+            targetRule: stretches, shortRange: shortRange)
     }
 }
