@@ -42,6 +42,12 @@ The example all through: "Contact Lenses", every 14 days, due on Thu 24 Dec, and
    against the recommendation of a Story of its own, and #446 merges with it. Nothing they entered is lost or refused
    for it: the change of rhythm, the tick and the shift all stand.*
 
+10. **Nor may a corrected number.** Found while 9 was written, 2026-12-28, and shipped too: 72 typed under a range of
+    40 to 150, the range widened to 40 to 200 the same day, and the 72 corrected to 180 keeps the old range beside the
+    new number, and the record store refuses the whole record at the next opening. The corrected number carries the
+    range it was typed under, and a file already so is read again. *Not asked: the owner's answer to 9 was that this
+    kind of fix comes with #446. Put to them at the third G4, where they can take it out.*
+
 ## Taken as read, and told to nobody as a question
 
 - **It stands on today's page only.** Swiped to any other day, a page says what it says now.
