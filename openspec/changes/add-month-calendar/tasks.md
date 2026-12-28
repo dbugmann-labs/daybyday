@@ -72,8 +72,8 @@ through `CommitmentsScreen.lookBack(at:)`.
 
 - [x] 9.1 `openspec validate add-month-calendar --strict` exits 0, and `pnpm run checks` is clean
 - [x] 9.2 `pnpm run verify` is green, and `swift test` in `src/DayByDayKit` passes with 24 more tests than a run on `origin/main` reports, both counts read off runs
-- [ ] 9.3 **G7** — the reviewer's findings are answered, and the PR is rebased onto current `main`
-- [ ] 9.4 **The archive handover — `implementer` ticks this in its last commit before the archive**, once every other box is ticked and the walk comment's URL is in W.6. The janitor runs `/opsx:archive` itself, never a hand-applied version of the sync it prints, then reads the spec diff: `look-back` alone moves, gaining six requirements and 24 scenarios and changing three requirements. **Any other drift is a stop and a report, never a hand-edit**: the archive path is denied to every edit, so a box left unticked here cannot be reached afterwards.
+- [x] 9.3 **G7** — the reviewer's findings are answered, and the PR is rebased onto current `main`
+- [x] 9.4 **The archive handover — `implementer` ticks this in its last commit before the archive**, once every other box is ticked and the walk comment's URL is in W.6. The janitor runs `/opsx:archive` itself, never a hand-applied version of the sync it prints, then reads the spec diff: `look-back` alone moves, gaining six requirements and 24 scenarios and changing three requirements. **Any other drift is a stop and a report, never a hand-edit**: the archive path is denied to every edit, so a box left unticked here cannot be reached afterwards.
 
 ## The walk
 
