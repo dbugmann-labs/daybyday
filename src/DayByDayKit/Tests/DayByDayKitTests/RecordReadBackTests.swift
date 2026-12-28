@@ -399,3 +399,136 @@ func aDueDayShiftedToBeforeDaysAwayAndKeptAfterThemRunsItsCountOnFromTheTodayWha
     #expect(again.dayView.rows.map(\.isKept) == [true])
     #expect(keepingWords(again, on: tuesday).isEmpty)
 }
+
+/// The two days of the shift kept beside the tick the record at `places` holds on `date`.
+private func shiftKept(beside date: CalendarDate, at places: KeepingPlaces) throws
+    -> [CalendarDate?]
+{
+    let document = try JSONDecoder().decode(
+        RecordDocument.self, from: Data(contentsOf: places.record))
+    let tick = try #require(document.ticks.first { $0.date.calendarDate() == date })
+    return [
+        tick.commitment.shiftedFrom?.calendarDate(), tick.commitment.shiftedTo?.calendarDate(),
+    ]
+}
+
+/// Opens the places again as of `day` and ticks "Gym" there, which writes the record again.
+@MainActor
+private func tickGymAgain(asOf day: CalendarDate, at places: KeepingPlaces) throws {
+    let again = keepingScreen(asOf: day, at: places)
+    let before = try Data(contentsOf: places.record)
+    try again.tick(row("Gym", of: again))
+    #expect(try Data(contentsOf: places.record) != before)
+}
+
+private func everyDay(_ name: String) -> Commitment {
+    weekdays(name, [.monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday])
+}
+
+@MainActor
+@Test("a record counted from a due day kept after days away keeps both shift days when the record is written again")
+func aRecordCountedFromADueDayKeptAfterDaysAwayKeepsBothShiftDaysWhenTheRecordIsWrittenAgain() throws {
+    let places = KeepingPlaces()
+    let lenses = keepingLenses()
+    let store = try RosterStore(at: places.roster)
+    try store.add(lenses)
+    try store.add(everyDay("Gym"))
+    try store.shift(lenses, from: keepingDate(2026, 9, 8), to: keepingDate(2026, 9, 1))
+    var away = store.roster
+    away.sayDaysAway(
+        named: nil, from: keepingDate(2026, 9, 3), through: keepingDate(2026, 9, 7),
+        over: [lenses])
+    try store.replace(with: away)
+    let first = keepingScreen(asOf: keepingDate(2026, 9, 14), at: places)
+    try first.tick(row("Contact lenses", of: first))
+    let monday = keepingDate(2026, 9, 28)
+    let later = keepingScreen(asOf: monday, at: places)
+    try later.tick(row("Contact lenses", of: later))
+    let written = [keepingDate(2026, 9, 1), keepingDate(2026, 9, 14)]
+    #expect(try shiftKept(beside: monday, at: places) == written)
+
+    try tickGymAgain(asOf: monday, at: places)
+
+    #expect(try shiftKept(beside: monday, at: places) == written)
+    let again = keepingScreen(asOf: monday, at: places)
+    #expect(try row("Contact lenses", of: again).isKept)
+}
+
+@MainActor
+@Test("a record counted from a due day kept on the day a shift had left keeps both shift days once the day kept from is moved up to it")
+func aRecordCountedFromADueDayKeptOnTheDayAShiftHadLeftKeepsBothShiftDaysOnceTheDayKeptFromIsMovedUpToIt() throws {
+    let places = KeepingPlaces()
+    let start = keepingDate(2026, 8, 20)
+    let shiftedTo = keepingDate(2026, 8, 22)
+    let thursday = keepingDate(2026, 9, 3)
+    let later = keepingDate(2026, 9, 17)
+    let day = keepingScreen(
+        of: [keepingEveryNDays("Contact lenses", 14, from: start), everyDay("Gym")],
+        asOf: thursday, at: places)
+    try day.shift(row("Contact lenses", of: day), to: shiftedTo)
+    try day.tick(row("Contact lenses", of: day))
+    let refusal = try change(
+        "Contact lenses", on: .everyNDays(14), keptFrom: thursday, asOf: thursday, at: places)
+    #expect(refusal == nil)
+    let fortnight = keepingScreen(asOf: later, at: places)
+    try fortnight.tick(row("Contact lenses", of: fortnight))
+    #expect(try shiftKept(beside: later, at: places) == [shiftedTo, thursday])
+
+    try tickGymAgain(asOf: later, at: places)
+
+    #expect(try shiftKept(beside: later, at: places) == [shiftedTo, thursday])
+}
+
+private func expectRefused(_ bytes: Data) throws {
+    let place = try written(bytes)
+    #expect(throws: RecordStoreError.notAStore(at: place)) { try RecordStore(at: place) }
+    #expect(try Data(contentsOf: place) == bytes)
+}
+
+@Test("a store holding a record on a count's day its shift took the due day from is refused")
+func aStoreHoldingARecordOnACountsDayItsShiftTookTheDueDayFromIsRefused() throws {
+    let start = keepingDate(2026, 8, 25)
+    let date = keepingDate(2026, 9, 22)
+    let lenses = commitmentJSON(
+        1, "Contact lenses", schedule: every(14, from: start), keptFrom: start, shiftedFrom: date,
+        shiftedTo: keepingDate(2026, 9, 8))
+
+    try expectRefused(recordJSON(ticks: [(lenses, date)]))
+}
+
+@Test("a store holding a record counted from a shift that landed before its commitment began is refused")
+func aStoreHoldingARecordCountedFromAShiftThatLandedBeforeItsCommitmentBeganIsRefused() throws {
+    let start = keepingDate(2026, 8, 6)
+    let landing = keepingDate(2026, 8, 1)
+    func nails(from: CalendarDate) -> String {
+        commitmentJSON(
+            1, "Nails", schedule: every(4, from: start), keptFrom: start, shiftedFrom: from,
+            shiftedTo: landing)
+    }
+
+    // On the count from the landing, and on no due day of the schedule.
+    try expectRefused(
+        recordJSON(ticks: [(nails(from: keepingDate(2026, 8, 3)), keepingDate(2026, 8, 9))]))
+    // On the count from the day the shift left, which no shift from the landing back has made.
+    try expectRefused(
+        recordJSON(ticks: [(nails(from: keepingDate(2026, 8, 11)), keepingDate(2026, 8, 15))]))
+}
+
+@Test("a shift of exactly as many days as the interval is kept beside no record")
+func aShiftOfExactlyAsManyDaysAsTheIntervalIsKeptBesideNoRecord() throws {
+    let start = keepingDate(2026, 8, 6)
+    let landing = keepingDate(2026, 9, 10)
+    let later = keepingDate(2026, 9, 17)
+    let weekly = keepingEveryNDays("Contact lenses", 7, from: start)
+    let shifted = Commitment(weekly, shifts: [keepingDate(2026, 9, 3): landing], keepings: [])
+    let places = KeepingPlaces()
+    let store = try RecordStore(at: places.record)
+    try store.add(try #require(Tick(shifted, on: landing)))
+    try store.add(try #require(Tick(shifted, on: later)))
+
+    for date in [landing, later] {
+        #expect(try shiftKept(beside: date, at: places) == [nil, nil])
+    }
+    let history = try RecordStore(at: places.record).history
+    #expect(history.datesRecorded(for: weekly).sorted { $0.days(until: $1) > 0 } == [landing, later])
+}

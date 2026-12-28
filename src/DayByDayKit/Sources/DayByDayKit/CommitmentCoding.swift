@@ -141,11 +141,13 @@ public struct CommitmentRecord: Codable, Hashable {
     }
 
     /// The commitment of a record made on `date`, carrying the shift kept beside it — `nil` where
-    /// the commitment will not form, or where that shift took its due day from `date` itself,
-    /// which no shift could have, however far apart in weeks the two days lie. How far apart an
-    /// every-N-days shift's two days lie is judged where a record is made and never here: a later
-    /// change of rhythm moves that bound. Every other rule is the commitment's own, asked again of
-    /// whatever forms from it.
+    /// the commitment will not form, or where that shift landed after `date`. Where the one shift
+    /// kept cannot carry an every-N-days count on to `date`, the commitment carries the shift back
+    /// beside it, if the count then runs on from the day the kept shift landed and makes `date`
+    /// due. Whether `date` is due is the record's to ask, and it is not where the kept shift alone
+    /// took its due day from it. How far apart an every-N-days shift's two days lie is judged
+    /// where a record is made and never here: a later change of rhythm moves that bound. Every
+    /// other rule is the commitment's own, asked again of whatever forms from it.
     func commitment(recordedOn date: CalendarDate) -> Commitment? {
         guard let shiftedFrom else {
             return shiftedTo == nil ? commitment() : nil
@@ -166,14 +168,18 @@ public struct CommitmentRecord: Codable, Hashable {
             guard from != landing, landing.days(until: date) >= 0 else {
                 return nil
             }
-            if let kept = commitment(shifts: [from: landing]), kept.isDue(on: date) {
-                return kept
+            let kept = commitment(shifts: [from: landing])
+            // The one shift kept cannot say its count runs where it left a day before this count:
+            // another shift, not kept here, had brought it there. The shift back stands for that
+            // one, so that the count runs on from the landing and both days are written again.
+            if kept?.shiftItsCountRunsOn(askedAbout: date) == nil,
+                let paired = commitment(shifts: [from: landing, landing: from]),
+                paired.shiftItsCountRunsOn(askedAbout: date)?.value == landing,
+                paired.isDue(on: date)
+            {
+                return paired
             }
-            // The one shift kept cannot say its count runs: it left a day before days away that
-            // another shift, not kept here, had brought it to. The count runs from the landing.
-            var counting = self
-            counting.schedule = ScheduleRecord(.everyNDays(interval, from: landing))
-            return counting.commitment()
+            return kept
         }
         guard shiftedTo == nil, from != date else {
             return nil
