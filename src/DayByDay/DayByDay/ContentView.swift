@@ -456,9 +456,23 @@ private struct NoteHappeningSheet: View {
     }
 }
 
+/// The two tabs at the foot.
+private enum AppTab: Hashable {
+    case day
+    case lists
+}
+
+/// The pages the Lists menu pushes.
+private enum ListsPage: Hashable {
+    case commitments
+    case birthdays
+    case happenings
+    case daysAway
+}
+
 struct ContentView: View {
     // One copy place, built with `momentNow` and handed to every screen built here — the day
-    // screen, the commitments screen the toolbar button below pushes and the Settings sheet —
+    // screen, each Lists page's commitments screen and the Settings sheet —
     // `openspec/changes/copy-on-every-change/design.md` § *One copy place, handed to both
     // screens*. `@State` rather than a `let`: `CopyPlace` is a reference type this view never
     // reassigns, but `@State` is what SwiftUI's own convention already uses for `screen` below,
@@ -488,16 +502,22 @@ struct ContentView: View {
     // tracking the finger either way. The chevrons that once played the same settle on a tap are
     // gone (`add-week-strip`, #346); the week strip replaces the day where it stands instead.
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var showingCommitments = false
+    // The tab chosen, and Lists' own path: empty on the menu. Both outlive a switch of tabs, so
+    // each tab keeps its place.
+    @State private var tab = AppTab.day
+    @State private var listsPath: [ListsPage] = []
+    // Bumped where Day is tapped again on today; the list of the day shown scrolls up on it.
+    @State private var scrollsToTop = 0
+    // The screen behind the Commitments, Happenings or Days away page, formed as the page is
+    // pushed and dropped as the path empties.
     @State private var commitmentsScreen: CommitmentsScreen?
-    // The Birthdays screen the gift on the day screen opened: made by `screen.birthdaysScreen()` at
-    // the tap, pushed on the same stack, shown again when the app is shown and dropped on the way back.
-    @State private var showingBirthdays = false
+    // The Birthdays screen the menu's row opened: made by `screen.birthdaysScreen()` at the tap,
+    // shown again when the app is shown and dropped as the path empties.
     @State private var birthdaysScreen: BirthdaysScreen?
     // Settings builds a Kit screen of its own each time it opens, `add-settings-screen/design.md`
     // § *Settings builds a Kit screen of its own each time it opens*, and drops it on dismissal.
     // `settingsScreen` is what the sheet is open to and is `nil` once it is dismissed;
-    // `lastSettingsScreen` holds the same Kit screen, set beside it in the Settings button's action,
+    // `lastSettingsScreen` holds the same Kit screen, set beside it in the Settings row's action,
     // so `onDismiss`'s `returnedTo(from:)` can name the screen the sheet was open to and never
     // depends on the sheet's content having appeared. It is dropped after that call.
     @State private var settingsScreen: OpenSettings?
@@ -690,16 +710,6 @@ struct ContentView: View {
             dayControls
             pagedDayContent
         }
-        .navigationDestination(isPresented: $showingBirthdays) {
-            if let birthdaysScreen {
-                BirthdaysView(screen: birthdaysScreen)
-            }
-        }
-        .navigationDestination(isPresented: $showingCommitments) {
-            if let commitmentsScreen {
-                CommitmentsView(screen: commitmentsScreen)
-            }
-        }
         // The day is the title: the weekday in full, large, over the date row `dayControls`
         // draws beneath it. `screen.title` ("Fri") stays the kit's and is no longer drawn.
         .navigationTitle(weekdayInWords)
@@ -724,38 +734,6 @@ struct ContentView: View {
                         screen.showToday()
                     }
                 }
-            }
-            // The gift, Commitments and Settings, one trailing group — one capsule.
-            ToolbarItemGroup(placement: .primaryAction) {
-                // The way to the Birthdays screen, first in the capsule, drawn exactly while the
-                // Kit offers it. The push sits on the stack above, never on this item: a
-                // destination on an item that vanishes pops the screen it opened.
-                if screen.offersGoingToBirthdays {
-                    Button {
-                        birthdaysScreen = screen.birthdaysScreen()
-                        showingBirthdays = birthdaysScreen != nil
-                    } label: {
-                        Image(systemName: "gift")
-                    }
-                    .accessibilityLabel("Birthdays")
-                }
-                Button {
-                    commitmentsScreen = CommitmentsScreen(
-                        asOf: today(), whileOn: birthdaySwitch, copyingTo: copyPlace)
-                    showingCommitments = true
-                } label: {
-                    Image(systemName: "list.bullet")
-                }
-                .accessibilityLabel("Commitments")
-                Button {
-                    let opened = CommitmentsScreen(asOf: today(), copyingTo: copyPlace)
-                    lastSettingsScreen = opened
-                    settingsScreen = OpenSettings(screen: opened)
-                    birthdaySwitch.shown()
-                } label: {
-                    Image(systemName: "gearshape")
-                }
-                .accessibilityLabel("Settings")
             }
         }
     }
@@ -971,9 +949,178 @@ struct ContentView: View {
         }
     }
 
+    /// The two tabs: the day screen, and the menu every other screen is reached from.
+    private var tabs: some View {
+        // Read off the setter, which the system also calls for the tab already chosen.
+        TabView(selection: Binding(get: { tab }, set: { choose($0) })) {
+            Tab("Day", systemImage: "checkmark", value: AppTab.day) {
+                NavigationStack {
+                    dayStackPresentations
+                }
+            }
+            Tab("Lists", systemImage: "list.bullet", value: AppTab.lists) {
+                listsStack
+            }
+        }
+        .tabBarMinimizeBehavior(.never)
+    }
+
+    private var listsStack: some View {
+        NavigationStack(path: Binding(get: { listsPath }, set: { move(listsTo: $0) })) {
+            listsMenu
+                .navigationDestination(for: ListsPage.self) { page in
+                    listsPage(page)
+                }
+        }
+    }
+
+    /// The menu: each page by name, Birthdays while the day screen offers it, and Settings in a
+    /// card of its own with no chevron, because it opens a sheet.
+    private var listsMenu: some View {
+        List {
+            Section {
+                menuRow("Commitments", systemImage: "list.bullet", page: .commitments)
+                if screen.offersGoingToBirthdays {
+                    menuRow("Birthdays", systemImage: "gift", page: .birthdays)
+                }
+                menuRow("Happenings", systemImage: "bolt", page: .happenings)
+                menuRow("Days away", systemImage: "suitcase", page: .daysAway)
+            }
+            Section {
+                Button {
+                    let opened = CommitmentsScreen(asOf: today(), copyingTo: copyPlace)
+                    lastSettingsScreen = opened
+                    settingsScreen = OpenSettings(screen: opened)
+                    birthdaySwitch.shown()
+                } label: {
+                    menuLabel("Settings", systemImage: "gearshape")
+                }
+            }
+        }
+        .navigationTitle("Lists")
+    }
+
+    private func menuRow(_ title: String, systemImage: String, page: ListsPage) -> some View {
+        NavigationLink(value: page) {
+            menuLabel(title, systemImage: systemImage)
+        }
+    }
+
+    /// The symbol in the accent colour and the words in the text's own.
+    private func menuLabel(_ title: String, systemImage: String) -> some View {
+        Label {
+            Text(title)
+                .foregroundStyle(Color.primary)
+        } icon: {
+            Image(systemName: systemImage)
+        }
+    }
+
+    @ViewBuilder
+    private func listsPage(_ page: ListsPage) -> some View {
+        switch page {
+        case .birthdays:
+            if let birthdaysScreen {
+                BirthdaysView(screen: birthdaysScreen)
+            }
+        case .commitments:
+            commitmentsPage(.commitments)
+        case .happenings:
+            commitmentsPage(.happenings)
+        case .daysAway:
+            commitmentsPage(.daysAway)
+        }
+    }
+
+    @ViewBuilder
+    private func commitmentsPage(_ page: CommitmentsView.Page) -> some View {
+        if let commitmentsScreen {
+            CommitmentsView(screen: commitmentsScreen, page: page)
+        }
+    }
+
+    /// Lists' path as a push or a swipe back moves it: the pushed page's screen is formed first,
+    /// so the page is never drawn without one.
+    private func move(listsTo path: [ListsPage]) {
+        if listsPath.isEmpty, let page = path.first {
+            switch page {
+            case .birthdays:
+                guard let opened = screen.birthdaysScreen() else { return }
+                birthdaysScreen = opened
+            case .commitments, .happenings, .daysAway:
+                commitmentsScreen = CommitmentsScreen(
+                    asOf: today(), whileOn: birthdaySwitch, copyingTo: copyPlace)
+            }
+        }
+        listsPath = path
+    }
+
+    /// A tap on the bar. Another tab commits a one-off being typed, is switched to and tells the
+    /// screen standing on it that it is returned to; the tab already chosen goes back to its start.
+    private func choose(_ chosen: AppTab) {
+        guard chosen != tab else {
+            chooseAgain()
+            return
+        }
+        commitFocusedOneOffField(forDeparture: true)
+        finishDaySettleNow()
+        snapBackIfNotSettling()
+        tab = chosen
+        switch chosen {
+        case .day:
+            // In every case: it forms the rows again, so none of a commitment deleted under
+            // Lists is left to tick.
+            screen.returnedTo()
+        case .lists:
+            // `nil` on the menu and on the Birthdays page, which is told nothing.
+            commitmentsScreen?.returnedTo()
+        }
+    }
+
+    private func chooseAgain() {
+        switch tab {
+        case .lists:
+            listsPath = []
+        case .day:
+            if screen.offersGoingBackToToday {
+                commitFocusedOneOffField(forDeparture: true)
+                cancelPendingDaySettle()
+                screen.showToday()
+            } else {
+                scrollsToTop += 1
+            }
+        }
+    }
+
+    /// What stands open in front of the app, read off the windows: a sheet, an alert or a popover,
+    /// over the day or over another page.
+    private func whatIsOpen() -> DayScreen.Open {
+        let roots = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+            .compactMap(\.rootViewController)
+        guard roots.contains(where: presentsSomething) else { return .nothing }
+        return tab == .day ? .overTheDay : .overAnotherPage
+    }
+
+    /// Whether `controller` or a child of it presents anything. A search being typed in is
+    /// presented too and is none of the three, so only what stands on it counts.
+    private func presentsSomething(_ controller: UIViewController) -> Bool {
+        if let presented = controller.presentedViewController {
+            if !(presented is UISearchController) || presentsSomething(presented) {
+                return true
+            }
+        }
+        return controller.children.contains(where: presentsSomething)
+    }
+
     var body: some View {
-        NavigationStack {
-            dayStackPresentations
+        tabs
+        .onChange(of: listsPath) { _, path in
+            if path.isEmpty {
+                commitmentsScreen = nil
+                birthdaysScreen = nil
+            }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active {
@@ -982,24 +1129,17 @@ struct ContentView: View {
                 snapBackIfNotSettling()
             }
             if phase == .active {
-                // `screen.shown(asOf:)` reads `birthdaySwitch` itself first — `design.md`
+                // Read before any screen is told, because being shown closes a question.
+                let open = whatIsOpen()
+                // `screen.shown(asOf:with:)` reads `birthdaySwitch` itself first — `design.md`
                 // § *The switch at every forming, the birthday place at opening and showing*
                 // — so this no longer asks it directly.
-                screen.shown(asOf: today())
+                if screen.shown(asOf: today(), with: open) {
+                    tab = .day
+                }
                 commitmentsScreen?.shown(asOf: today())
                 birthdaysScreen?.shown(asOf: today())
                 settingsScreen?.screen.shown(asOf: today())
-            }
-        }
-        .onChange(of: showingBirthdays) { _, isShowing in
-            if !isShowing {
-                birthdaysScreen = nil
-            }
-        }
-        .onChange(of: showingCommitments) { _, isShowing in
-            if !isShowing {
-                screen.returnedTo(from: commitmentsScreen)
-                commitmentsScreen = nil
             }
         }
         .sheet(
@@ -1080,7 +1220,8 @@ struct ContentView: View {
     /// — the checkmark and either field's own Return — holds the field focused with its typed
     /// text and the cause under it (grill answer 18, "exactly as a refused add"). `true` — every
     /// caller about to move the day away from this field or send the app to the background: the
-    /// week strip, swipe, `Today`, the day picker and `scenePhase` leaving `.active` — drops focus
+    /// week strip, swipe, `Today`, the day picker, a tap on the bar and `scenePhase` leaving
+    /// `.active` — drops focus
     /// and, since `commitOneOffEntry()`/`commitRename(of:to:)` have already emptied their own
     /// state, the typed text with it, instead of holding it open on a page about to become a
     /// neighbour or go unseen (grill answer 12, "dropped with its text by the time the day
@@ -1089,7 +1230,8 @@ struct ContentView: View {
     /// the background, `.inactive` and then `.background` — finds nothing left to commit and does
     /// nothing. Called before every one of the moves `design.md` § *The shell* names: the
     /// week strip, swipe, `Today`, the day picker and `scenePhase` leaving `.active`, in each case
-    /// before the day actually moves.
+    /// before the day actually moves, and before another tab is switched to or a second tap on Day
+    /// goes back to today.
     ///
     /// **The `.entry` case reads `commitOneOffEntry()`'s own return the same way the `.row` case
     /// already reads `commitRename(of:to:)`'s (a fourth fix round, on the owner's own reading of
@@ -1218,7 +1360,7 @@ struct ContentView: View {
     /// day picker already called before this Story (`add-week-strip`, #346) replaced the chevrons
     /// with the strip. `Today` itself is no longer drawn here — it moved into the toolbar's
     /// leading item, gated on the same `offersGoingBackToToday` and calling the same two moves
-    /// (`body`'s `.toolbar`).
+    /// (`dayStackBase`'s `.toolbar`).
     private var dayControls: some View {
         VStack(spacing: 8) {
             HStack {
@@ -1734,10 +1876,15 @@ struct ContentView: View {
                 dayList(for: screen.previousDayView)
                     .frame(width: width)
                     .id("previous-\(shownDay)")
-                dayList(for: screen.dayView)
-                    .frame(width: width)
-                    .accessibilityIdentifier("CurrentDayList")
-                    .id("shown-\(shownDay)")
+                ScrollViewReader { reader in
+                    dayList(for: screen.dayView)
+                        .accessibilityIdentifier("CurrentDayList")
+                        .onChange(of: scrollsToTop) { _, _ in
+                            scrollToTop(of: screen.dayView, with: reader)
+                        }
+                }
+                .frame(width: width)
+                .id("shown-\(shownDay)")
                 dayList(for: screen.nextDayView)
                     .frame(width: width)
                     .id("next-\(shownDay)")
@@ -1803,6 +1950,22 @@ struct ContentView: View {
         // this change and nowhere near touching the capsule.
         .safeAreaInset(edge: .bottom, spacing: 2) {
             oneOffBar
+        }
+    }
+
+    /// Scrolls the list of `dayView` to its first row. The rows carry no ids of their own: each
+    /// group counts them from 0 and the one-offs go by key. Anchored at the foot, which the list
+    /// cannot reach for its first row, so it stops at its own top, headings and margin included.
+    private func scrollToTop(of dayView: DayView, with reader: ScrollViewProxy) {
+        let firstOneOff =
+            dayView.daysAwayInWords.isEmpty && dayView.birthdayGroup == nil && dayView.groups.isEmpty
+            ? dayView.oneOffGroup?.rows.first : nil
+        withAnimation {
+            if let firstOneOff {
+                reader.scrollTo(firstOneOff.key, anchor: .bottom)
+            } else {
+                reader.scrollTo(0, anchor: .bottom)
+            }
         }
     }
 

@@ -243,11 +243,21 @@ private enum HappeningSheetTarget: Identifiable {
     }
 }
 
-/// The roster's own management surface: what it keeps, what it has stopped, and the sheet — B-037
-/// — that defines a new commitment on one of the four rhythms `CommitmentsScreen` offers, or
-/// changes one already on either list.
+/// The pages reached from the Lists menu, one view drawing whichever of the three it is told:
+/// Commitments — what the roster keeps, what it has stopped, and the sheet (B-037) that defines a
+/// new commitment on one of the four rhythms `CommitmentsScreen` offers or changes one already on
+/// either list — Happenings, and Days away. Each page has a plus at the top and its own alerts,
+/// sheets and refusals.
 struct CommitmentsView: View {
+    /// Which of the three lists this page draws.
+    enum Page {
+        case commitments
+        case happenings
+        case daysAway
+    }
+
     let screen: CommitmentsScreen
+    let page: Page
 
     @State private var sheetTarget: SheetTarget?
     @State private var happeningSheetTarget: HappeningSheetTarget?
@@ -294,11 +304,19 @@ struct CommitmentsView: View {
     /// `body` holding every section, modifier, alert and sheet took 500ms to type-check, and a
     /// slower machine gave up on it.
     @ViewBuilder private var rows: some View {
-        keptRows
-        stoppedSection
-        daysAwaySection
-        pastDaysAwaySection
-        recordRows
+        switch page {
+        case .commitments:
+            keptRows
+            stoppedSection
+            rosterLine
+            recordsLine
+        case .happenings:
+            happeningsSection
+        case .daysAway:
+            daysAwaySection
+            pastDaysAwaySection
+            rosterLine
+        }
     }
 
     @ViewBuilder private var keptRows: some View {
@@ -611,30 +629,33 @@ struct CommitmentsView: View {
         }
     }
 
+    /// The days away still running or to come, with no header: the page's title says what they
+    /// are. "No days away yet." only where the roster is kept and nothing at all is listed.
     @ViewBuilder private var daysAwaySection: some View {
-        Section {
-            ForEach(screen.daysAway, id: \.self) { daysAway in
-                daysAwayRow(daysAway)
-            }
-            Button("New days away") {
-                // Whatever the screen said about days away ends as the sheet opens.
-                screen.daysAwaySheetEdited()
-                daysAwaySheetStillShown = true
-                sayingDaysAway = true
-            }
-        } header: {
-            Text("Days away")
-        } footer: {
-            // The screen's own refusal, a removal that could not be saved, drawn here while
-            // the sheet is not up; the sheet draws its own at its foot. One source, so
-            // showing the app again, which clears it on the screen, clears it here.
-            if !daysAwaySheetStillShown, let refusal = screen.daysAwayRefusal {
-                refusalText(refusal)
+        // The screen's own refusal, a removal that could not be saved, drawn here while
+        // the sheet is not up; the sheet draws its own at its foot. One source, so
+        // showing the app again, which clears it on the screen, clears it here.
+        let refusal = daysAwaySheetStillShown ? nil : screen.daysAwayRefusal
+        let noneListed = screen.daysAway.isEmpty && screen.pastDaysAway.isEmpty
+        let saysNone = screen.rosterState == .kept && noneListed
+        if saysNone || !screen.daysAway.isEmpty || refusal != nil {
+            Section {
+                if saysNone {
+                    Text("No days away yet.")
+                }
+                ForEach(screen.daysAway, id: \.self) { daysAway in
+                    daysAwayRow(daysAway)
+                }
+            } footer: {
+                if let refusal {
+                    refusalText(refusal)
+                }
             }
         }
     }
 
-    @ViewBuilder private var recordRows: some View {
+    /// What the page says of a roster it is not keeping.
+    @ViewBuilder private var rosterLine: some View {
         switch screen.rosterState {
         case .kept:
             EmptyView()
@@ -643,14 +664,20 @@ struct CommitmentsView: View {
         case .writtenByALaterVersion:
             Text("The roster was written by a newer version of DayByDay and must not be deleted.")
         }
+    }
 
+    @ViewBuilder private var recordsLine: some View {
         // Decides nothing — `screen.recordsBelongToNoCommitment` already carried back every
         // record it could and is the one place this is judged, per ADR-1019. `design.md` §
         // *The shell rides this Story*.
         if screen.recordsBelongToNoCommitment {
             Text("Some records belong to no commitment.")
         }
+    }
 
+    /// The happenings in the order made, with no header: the page's title says what they are. What
+    /// the page says of a happening place it is not keeping stands in their place.
+    @ViewBuilder private var happeningsSection: some View {
         Section {
             switch screen.happeningState {
             case .kept:
@@ -703,9 +730,6 @@ struct CommitmentsView: View {
                         .accessibilityLabel("Delete")
                     }
                 }
-                Button("New happening") {
-                    happeningSheetTarget = .making
-                }
             case .notKept:
                 Text("The happenings could not be read or could not be written.")
             case .writtenByALaterVersion:
@@ -713,8 +737,6 @@ struct CommitmentsView: View {
                     "The happenings were written by a newer version of DayByDay and must not be deleted."
                 )
             }
-        } header: {
-            Text("Happenings")
         } footer: {
             if happeningSheetTarget == nil, let refusal = screen.happeningRefusal {
                 happeningRefusalText(refusal)
@@ -736,8 +758,23 @@ struct CommitmentsView: View {
         // exactly 0 and exactly 20, so the measurement has no hidden offset to account for. 12 is
         // about two thirds of that, per the owner's ask.
         .listSectionSpacing(12)
-        .navigationTitle("Commitments")
-        .toolbar {
+        .navigationTitle(title)
+        .toolbar { toolbarButtons }
+        // Reorder mode ends as the page is left, by the bar as by the way back.
+        .onDisappear { editMode?.wrappedValue = .inactive }
+    }
+
+    private var title: String {
+        switch page {
+        case .commitments: "Commitments"
+        case .happenings: "Happenings"
+        case .daysAway: "Days away"
+        }
+    }
+
+    @ToolbarContentBuilder private var toolbarButtons: some ToolbarContent {
+        switch page {
+        case .commitments:
             ToolbarItem(placement: .primaryAction) {
                 Toggle(
                     isOn: Binding(
@@ -754,17 +791,41 @@ struct CommitmentsView: View {
                     editMode?.wrappedValue.isEditing == true ? "Reorder, on" : "Reorder, off")
             }
             ToolbarItem(placement: .primaryAction) {
-                Button {
+                plusButton("Define a commitment") {
                     sheetTarget = .defining
-                } label: {
-                    Image(systemName: "plus")
                 }
-                .accessibilityLabel("Define a commitment")
+            }
+        case .happenings:
+            // Absent while the happenings are not being kept: nothing could be made.
+            if screen.happeningState == .kept {
+                ToolbarItem(placement: .primaryAction) {
+                    plusButton("New happening") {
+                        happeningSheetTarget = .making
+                    }
+                }
+            }
+        case .daysAway:
+            ToolbarItem(placement: .primaryAction) {
+                plusButton("New days away") {
+                    // Whatever the screen said about days away ends as the sheet opens.
+                    screen.daysAwaySheetEdited()
+                    daysAwaySheetStillShown = true
+                    sayingDaysAway = true
+                }
             }
         }
     }
 
-    private var alerting: some View {
+    private func plusButton(_ label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: "plus")
+        }
+        .accessibilityLabel(label)
+    }
+
+    /// Each page's own alerts and sheets, on the page whose act they answer. Apart from one
+    /// another so the compiler checks each on its own.
+    private var commitmentsPresentations: some View {
         list
         .alert(
             "Stop keeping this commitment?",
@@ -783,95 +844,6 @@ struct CommitmentsView: View {
             }
             Button("Cancel", role: .cancel) {
                 screen.cancelStopKeeping()
-            }
-        }
-        .alert(
-            "Remove days away?",
-            isPresented: Binding(
-                get: { screen.daysAwayAwaitingRemoval != nil },
-                set: { isPresented in
-                    if !isPresented && screen.daysAwayAwaitingRemoval != nil {
-                        screen.cancelRemovingDaysAway()
-                    }
-                }
-            ),
-            presenting: screen.daysAwayAwaitingRemoval
-        ) { _ in
-            Button("Remove", role: .destructive) {
-                screen.confirmRemovingDaysAway()
-            }
-            Button("Cancel", role: .cancel) {
-                screen.cancelRemovingDaysAway()
-            }
-        } message: { daysAway in
-            Text("\(daysAway.title), \(daysAway.daysInWords)")
-        }
-        .alert(
-            "Stop noting this happening?",
-            isPresented: Binding(
-                get: { screen.happeningAwaitingStop != nil },
-                set: { isPresented in
-                    if !isPresented && screen.happeningAwaitingStop != nil {
-                        screen.cancelStoppingHappening()
-                    }
-                }
-            ),
-            presenting: screen.happeningAwaitingStop
-        ) { happening in
-            Button("Stop noting \(happening.name)", role: .destructive) {
-                screen.confirmStoppingHappening()
-            }
-            Button("Cancel", role: .cancel) {
-                screen.cancelStoppingHappening()
-            }
-        }
-    }
-
-    private var sheeting: some View {
-        alerting
-        .sheet(
-            isPresented: Binding(
-                get: { screen.happeningAwaitingDeletion != nil },
-                set: { isPresented in
-                    if !isPresented {
-                        screen.cancelDeletingHappening()
-                    }
-                }
-            )
-        ) {
-            if let happening = screen.happeningAwaitingDeletion {
-                NavigationStack {
-                    Form {
-                        Section {
-                            TextField(
-                                "Name",
-                                text: Binding(
-                                    get: { screen.happeningNameTypedBack },
-                                    set: { screen.happeningNameTypedBack = $0 }
-                                ))
-                        } header: {
-                            Text("Type \"\(happening.name)\" to delete it for good.")
-                        } footer: {
-                            if let inWords = screen.happeningDeletionInWords {
-                                Text(inWords)
-                            }
-                        }
-                    }
-                    .navigationTitle("Delete \(happening.name)")
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button("Cancel") {
-                                screen.cancelDeletingHappening()
-                            }
-                        }
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button("Delete", role: .destructive) {
-                                screen.confirmDeletingHappening()
-                            }
-                            .disabled(!screen.happeningNameTypedBackMatches)
-                        }
-                    }
-                }
             }
         }
         .sheet(
@@ -921,27 +893,104 @@ struct CommitmentsView: View {
                 }
             }
         }
-    }
-
-    var body: some View {
-        // Closing `CommitmentSheet` is what needed this read. A change it keeps does not reach
-        // this `body` by itself: measured on an iOS 26.5 simulator, `body` never ran again between
-        // a save and the next unrelated state change, though `screen.kept` already held the new
-        // name and the rows stayed as they were. `.sheet(item: $sheetTarget)` takes a binding and
-        // reads nothing here, so nothing else re-ran `body` on that close. The other three sheets
-        // are already read elsewhere in `body`'s tree: `happeningSheetTarget == nil` at the
-        // Happenings footer, and `daysAwaySheetStillShown` at the days away footer, which both
-        // days away `onDismiss` handlers set. They stay in the tuple as the complete list; only
-        // `sheetTarget` is new, and the other three were not measured without it. Why the
-        // screen's own change does not invalidate this view across a presentation is not
-        // understood. Rebuilding the `List` with `.id` also cured it but lost the scroll position.
-        let _ = (sheetTarget, happeningSheetTarget, sayingDaysAway, changingDaysAway)
-        sheeting
         .sheet(item: $sheetTarget) { target in
             CommitmentSheet(screen: screen, changing: target.commitment)
         }
+    }
+
+    private var happeningsPresentations: some View {
+        list
+        .alert(
+            "Stop noting this happening?",
+            isPresented: Binding(
+                get: { screen.happeningAwaitingStop != nil },
+                set: { isPresented in
+                    if !isPresented && screen.happeningAwaitingStop != nil {
+                        screen.cancelStoppingHappening()
+                    }
+                }
+            ),
+            presenting: screen.happeningAwaitingStop
+        ) { happening in
+            Button("Stop noting \(happening.name)", role: .destructive) {
+                screen.confirmStoppingHappening()
+            }
+            Button("Cancel", role: .cancel) {
+                screen.cancelStoppingHappening()
+            }
+        }
+        .sheet(
+            isPresented: Binding(
+                get: { screen.happeningAwaitingDeletion != nil },
+                set: { isPresented in
+                    if !isPresented {
+                        screen.cancelDeletingHappening()
+                    }
+                }
+            )
+        ) {
+            if let happening = screen.happeningAwaitingDeletion {
+                NavigationStack {
+                    Form {
+                        Section {
+                            TextField(
+                                "Name",
+                                text: Binding(
+                                    get: { screen.happeningNameTypedBack },
+                                    set: { screen.happeningNameTypedBack = $0 }
+                                ))
+                        } header: {
+                            Text("Type \"\(happening.name)\" to delete it for good.")
+                        } footer: {
+                            if let inWords = screen.happeningDeletionInWords {
+                                Text(inWords)
+                            }
+                        }
+                    }
+                    .navigationTitle("Delete \(happening.name)")
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Cancel") {
+                                screen.cancelDeletingHappening()
+                            }
+                        }
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("Delete", role: .destructive) {
+                                screen.confirmDeletingHappening()
+                            }
+                            .disabled(!screen.happeningNameTypedBackMatches)
+                        }
+                    }
+                }
+            }
+        }
         .sheet(item: $happeningSheetTarget) { target in
             HappeningSheet(screen: screen, renaming: target.happening)
+        }
+    }
+
+    private var daysAwayPresentations: some View {
+        list
+        .alert(
+            "Remove days away?",
+            isPresented: Binding(
+                get: { screen.daysAwayAwaitingRemoval != nil },
+                set: { isPresented in
+                    if !isPresented && screen.daysAwayAwaitingRemoval != nil {
+                        screen.cancelRemovingDaysAway()
+                    }
+                }
+            ),
+            presenting: screen.daysAwayAwaitingRemoval
+        ) { _ in
+            Button("Remove", role: .destructive) {
+                screen.confirmRemovingDaysAway()
+            }
+            Button("Cancel", role: .cancel) {
+                screen.cancelRemovingDaysAway()
+            }
+        } message: { daysAway in
+            Text("\(daysAway.title), \(daysAway.daysInWords)")
         }
         .sheet(
             isPresented: $sayingDaysAway,
@@ -962,6 +1011,30 @@ struct CommitmentsView: View {
         ) { target in
             DaysAwaySheet(screen: screen, changing: target.daysAway)
         }
+    }
+
+    @ViewBuilder private var presented: some View {
+        switch page {
+        case .commitments: commitmentsPresentations
+        case .happenings: happeningsPresentations
+        case .daysAway: daysAwayPresentations
+        }
+    }
+
+    var body: some View {
+        // Closing `CommitmentSheet` is what needed this read. A change it keeps does not reach
+        // this `body` by itself: measured on an iOS 26.5 simulator, `body` never ran again between
+        // a save and the next unrelated state change, though `screen.kept` already held the new
+        // name and the rows stayed as they were. `.sheet(item: $sheetTarget)` takes a binding and
+        // reads nothing here, so nothing else re-ran `body` on that close. The other three sheets
+        // are already read elsewhere in `body`'s tree: `happeningSheetTarget == nil` at the
+        // Happenings footer, and `daysAwaySheetStillShown` at the days away footer, which both
+        // days away `onDismiss` handlers set. They stay in the tuple as the complete list; only
+        // `sheetTarget` is new, and the other three were not measured without it. Why the
+        // screen's own change does not invalidate this view across a presentation is not
+        // understood. Rebuilding the `List` with `.id` also cured it but lost the scroll position.
+        let _ = (sheetTarget, happeningSheetTarget, sayingDaysAway, changingDaysAway)
+        presented
     }
 }
 
