@@ -11,7 +11,9 @@
 - **Nothing on disk tells one shift from another.** The roster form is 12, the record's 10; a copy nests both.
 - **Commitments compare by identity alone**, so a row must hold whatever makes it a different row, and an equal
   key replaced in a dictionary keeps the older commitment.
-- **Of the shipped tests, only those naming the roster's form 12 or 13 fail**, and the two under *Questions*.
+- **Of the shipped tests, only those naming the roster's form 12 or 13 fail**, and two of `record`:
+  *a store holding a number its commitment would refuse is refused* and *a store holding a record beside an
+  every-N-days shift that could not be one is refused*.
 - **The shell draws one glyph for a mark**, fixed in `commitmentLine`, and composes no words.
 
 ## Goals / Non-Goals
@@ -87,6 +89,9 @@ read by holds of the commitment it was made against, whatever that becomes.
   or decline may keep the older one, which is old words and no rule broken.
 - *Read:* both bounds go, and a shift's record counts from the landing, as one kept after days away needs. No
   leniency tells a file the app broke from one it could not have written: 180 beside 40 to 150 is either.
+- *Two shipped scenarios change*, the two § *Context* names: the delta takes 300 beside 40 to 150 out of the
+  first and a shift of five days on every 4 out of the second, and their other cases stay. The owner is asked
+  at G4 and can overturn it, which would bring both back word for word.
 - *Rejected:* asking the roster for the range; dropping the one record — ADR-1066.
 
 ### Two places, whole or not at all
@@ -154,16 +159,7 @@ first opening. An older app refuses form 13 as a later form.
   it, and a range narrowed later leaves such numbers standing already.
 - [Carried requirements were over the prose budget on `main`] → `check:budgets` warnings are expected.
 
-## Questions for you
-
-1. **Two shipped scenarios refuse files the app could have broken itself. Read them instead?** *A store holding
-   a number its commitment would refuse is refused* has 300 in a range of 40 to 150; *a store holding a record
-   beside an every-N-days shift that could not be one is refused* has a shift of five days on every 4.
-   - *Recommended:* yes, both. The delta takes that one case out of each and leaves their others.
-   - *If you say no:* both return word for word, and of the two new "is read rather than refused" scenarios one
-     goes and one loses "Nails". A phone with such a file keeps no record. What is written, and the count, stay.
-
 ## Open Questions
 
-None but the question above. What `grill.md` § *Left open* leaves to this delta is decided here, and each edge
+None. What `grill.md` § *Left open* leaves to this delta is decided here, and each edge
 it did not reach follows from a settled answer or from what the stores can hold.
