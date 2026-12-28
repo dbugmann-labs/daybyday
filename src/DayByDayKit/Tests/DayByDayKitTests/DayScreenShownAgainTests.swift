@@ -144,3 +144,35 @@ func theAppShownAgainOnALaterDayWithSomethingOpenOverAnotherPageShowsThatDayBehi
     #expect(day.dayPickerReach.opensOn == wednesday)
     #expect(!day.offersGoingBackToToday)
 }
+
+/// No scenario of its own: a record put back after a refusal must be the one the place holds, or
+/// it brings back what has been deleted since the day screen read it. Taking back the tick of a
+/// waiting row writes the record and then the roster, and puts the record back when the second
+/// write is refused.
+@MainActor
+@Test("a take-back refused at the roster place brings back no record of a commitment deleted since")
+func aTakeBackRefusedAtTheRosterPlaceBringsBackNoRecordOfACommitmentDeletedSince() throws {
+    let places = KeepingPlaces()
+    let thursday = keepingDate(2026, 9, 10)
+    let lenses = keepingLenses()
+    let gym = daily("Gym")
+    let day = keepingScreen(of: [lenses, gym], asOf: thursday, at: places)
+    try day.tick(try row("Gym", of: day))
+    try day.tick(try row("Contact lenses", of: day))
+    let commitments = CommitmentsScreen(
+        asOf: thursday, keepingRosterAt: places.roster, keepingRecordAt: places.record,
+        keepingOneOffsAt: places.oneOffs)
+    commitments.askToDelete(gym)
+    commitments.nameTypedBack = "Gym"
+    #expect(commitments.confirmDeleting() == nil)
+    let restore = try makeKeepingPlaceUnwritable(places.roster)
+    defer { restore() }
+    let ticked = try row("Contact lenses", of: day)
+    #expect(ticked.isKept)
+
+    #expect(throws: (any Error).self) { try day.tick(ticked) }
+
+    let history = try RecordStore(at: places.record).history
+    #expect(!history.holdsRecord(of: gym, on: thursday))
+    #expect(history.holdsRecord(of: lenses, on: thursday))
+}
