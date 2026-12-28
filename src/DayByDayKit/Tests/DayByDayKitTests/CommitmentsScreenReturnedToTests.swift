@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import Testing
 
 @testable import DayByDayKit
@@ -185,4 +186,40 @@ func aLookBackAskedForWithACommitmentReadBeforeAShiftCountsTheShift() throws {
     #expect(asked == screen.lookBack(at: try #require(screen.kept.first)))
     let dueAfter = try #require(asked.whole).split(separator: "/")[1]
     #expect(Int(dueAfter)! == Int(dueBefore)! - 1)
+}
+
+/// Whether what was read under `withObservationTracking` has been told to read again. The telling
+/// comes on the thread that makes the change, here the test's own.
+private final class Told: @unchecked Sendable {
+    var toReadAgain = false
+}
+
+@MainActor
+private func telling(_ read: () -> Void) -> Told {
+    let told = Told()
+    withObservationTracking(read) { told.toReadAgain = true }
+    return told
+}
+
+@MainActor
+@Test("what reads a look-back on a commitments screen is told to read again when the screen is returned to")
+func whatReadsALookBackIsToldToReadAgainWhenTheScreenIsReturnedTo() throws {
+    let places = KeepingPlaces()
+    let gym = daily("Gym")
+    #expect(try RosterStore(at: places.roster).add(gym))
+    #expect(try HappeningStore(at: happeningPlace(at: places)).add(Happening(name: "Kopfweh")!))
+    let screen = commitmentsScreen(at: places)
+    let day = keepingScreen(asOf: monday, at: places)
+    let headache = try #require(screen.happenings.first)
+    try day.tick(try row("Gym", of: day))
+    #expect(
+        day.note(headache, at: nil, saying: "", asOf: Moment(on: monday, hour: 12, minute: 0)!)
+            == nil)
+
+    let commitmentRead = telling { _ = screen.lookBack(at: gym) }
+    let happeningRead = telling { _ = screen.lookBack(at: headache) }
+    screen.returnedTo()
+
+    #expect(commitmentRead.toReadAgain)
+    #expect(happeningRead.toReadAgain)
 }
