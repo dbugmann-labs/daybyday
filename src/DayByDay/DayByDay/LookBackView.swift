@@ -145,49 +145,43 @@ struct LookBackView: View {
 
     @ViewBuilder
     private func linesSection(_ lookBack: LookBack) -> some View {
-        if lookBack.lines.isEmpty {
+        if lookBack.months.allSatisfy({ $0.fraction == nil && $0.weeks.isEmpty }) {
             Text("Nothing is counted here yet.")
         } else {
             // The extra `.padding(.horizontal)` below matches the head card's own inner padding, so
             // the line labels align with the cards' text rather than the page's own edge. The
             // heading names the unit the lines below it are said in —
             // "Weeks" where every line is a week, "Months" where every line is a month, "Months
-            // and weeks" where the chain mixes — read off the cases `lookBack.lines` holds,
+            // and weeks" where the chain mixes — read off what `lookBack.months` holds,
             // deciding nothing else. `design.md` § *What the shell draws*.
-            Text(heading(for: lookBack.lines))
+            Text(heading(for: lookBack.months))
                 .font(.headline)
                 .padding(.horizontal)
             Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 6) {
-                ForEach(Array(lookBack.lines.enumerated()), id: \.offset) { _, line in
-                    lookBackLine(line)
+                ForEach(Array(lookBack.months.enumerated()), id: \.offset) { _, month in
+                    if let fraction = month.fraction {
+                        LookBackGridLine(
+                            label: month.inWords, value: fraction, caption: month.declinedInWords)
+                    }
+                    ForEach(Array(month.weeks.enumerated()), id: \.offset) { _, week in
+                        LookBackGridLine(label: week.inWords, value: week.fraction)
+                    }
                 }
             }
             .padding(.horizontal)
         }
     }
 
-    private func heading(for lines: [LookBack.Line]) -> String {
-        let hasMonth = lines.contains { if case .month = $0 { return true }; return false }
-        let hasWeek = lines.contains { if case .week = $0 { return true }; return false }
+    private func heading(for months: [LookBack.Month]) -> String {
+        let hasMonth = months.contains { $0.fraction != nil }
+        let hasWeek = months.contains { !$0.weeks.isEmpty }
         switch (hasMonth, hasWeek) {
         case (true, true): return "Months and weeks"
         case (true, false): return "Months"
         case (false, true): return "Weeks"
         case (false, false):
-            // Unreached: `linesSection(_:)` only calls this where `lookBack.lines` is non-empty,
-            // and a non-empty `lines` is only ever a month line or a week line, never anything
-            // else — so it always holds at least one of the two this switch tests for.
+            // Unreached: `linesSection(_:)` only calls this where a month holds a line.
             return ""
-        }
-    }
-
-    @ViewBuilder
-    private func lookBackLine(_ line: LookBack.Line) -> some View {
-        switch line {
-        case .month(let inWords, let fraction, let declinedInWords):
-            LookBackGridLine(label: inWords, value: fraction, caption: declinedInWords)
-        case .week(let inWords, let fraction):
-            LookBackGridLine(label: inWords, value: fraction)
         }
     }
 

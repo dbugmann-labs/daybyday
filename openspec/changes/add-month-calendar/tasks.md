@@ -11,9 +11,9 @@ through `CommitmentsScreen.lookBack(at:)`.
 
 ## 1. Before a rule is written
 
-- [ ] 1.1 From the repo root, `pnpm run check:scenarios` reports exactly this change's 24 new scenarios uncovered and no other, and `openspec validate add-month-calendar --strict` exits 0 on a branch rebased onto current `main`
-- [ ] 1.2 `Month`, `Week`, `Day` and `DayOutcome` exist with the signatures in `design.md` § *The seam*, and `months` takes the place of `lines`, holding for now only the months that hold a line, each week line in the month of the last of its days said in weeks, which `WeekTally` has already; a helper in the test target reads the lines off the months in order, and every carried test but 1.3's passes with its assertions unedited
-- [ ] 1.3 a look-back says nothing between the lines either side of a boundary — carried, its expected order changed as the delta has it: March's month line, its two weeks, then February and January
+- [x] 1.1 From the repo root, `pnpm run check:scenarios` reports exactly this change's 24 new scenarios uncovered and no other, and `openspec validate add-month-calendar --strict` exits 0 on a branch rebased onto current `main`
+- [x] 1.2 `Month`, `Week`, `Day` and `DayOutcome` exist with the signatures in `design.md` § *The seam*, and `months` takes the place of `lines`, holding for now only the months that hold a line, each week line in the month of the last of its days said in weeks, which `WeekTally` has already; a helper in the test target reads the lines off the months in order, and every carried test but 1.3's passes with its assertions unedited
+- [x] 1.3 a look-back says nothing between the lines either side of a boundary — carried, its expected order changed as the delta has it: March's month line, its two weeks, then February and January
 
 ## 2. The months and the lines they hold
 

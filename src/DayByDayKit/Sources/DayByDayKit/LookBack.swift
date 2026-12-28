@@ -9,7 +9,9 @@ public struct LookBack: Hashable, Sendable {
     public let keptFromInWords: String
     public let keptUntilInWords: String?
     public let whole: String?
-    public let lines: [Line]
+    /// Its months, newest first, each holding its own lines — `openspec/changes/
+    /// add-month-calendar/design.md` § *The seam*.
+    public let months: [Month]
     public let graph: Graph?
     /// A note commitment's notes, newest first — empty on every other kind, and on a note that
     /// says no note. `openspec/changes/look-back-at-a-note/design.md` § *The seam*.
@@ -21,11 +23,6 @@ public struct LookBack: Hashable, Sendable {
     /// counts, hold a decline on a day it counts due — said as a number, `nil` where none does.
     /// `openspec/changes/count-declined-days/design.md` § *The seam*.
     public let declinedInWords: String?
-
-    public enum Line: Hashable, Sendable {
-        case month(inWords: String, fraction: String, declinedInWords: String? = nil)
-        case week(inWords: String, fraction: String)
-    }
 
     /// One day's note, said as a look-back says a day, and the text the record holds for it
     /// exactly, line breaks included. `design.md` § *The seam*.
@@ -172,24 +169,22 @@ public struct LookBack: Hashable, Sendable {
 
     /// A month this look-back has walked: the calendar month, and the days it counted kept out
     /// of the days it counted due across every day of it held by an era not running on a weekly
-    /// quota. `hasNonQuotaDay` is false, and no line is said, where every day of the month the
-    /// chain covers is held by an era running on a weekly quota — those days are said by a
-    /// `WeekTally`'s line instead. `lastDay` is the last day of the month actually counted this
-    /// way, used to order this line among the others.
+    /// quota. `hasNonQuotaDay` is false, and no month line is said, where every day of the month
+    /// the chain covers is held by an era running on a weekly quota — those days are said by a
+    /// `WeekTally`'s line instead.
     private struct MonthTally {
         let yearMonth: YearMonth
         var due: Int = 0
         var kept: Int = 0
         var declined: Int = 0
         var hasNonQuotaDay: Bool = false
-        var lastDay: CalendarDate
 
-        var line: Line? {
-            guard hasNonQuotaDay else { return nil }
-            return .month(
+        func month(holding weeks: [Week]) -> Month {
+            Month(
                 inWords: LookBackWords.month(year: yearMonth.year, month: yearMonth.month),
-                fraction: LookBackWords.fraction(kept: kept, due: due),
-                declinedInWords: declined > 0 ? LookBackWords.declined(declined) : nil)
+                fraction: hasNonQuotaDay ? LookBackWords.fraction(kept: kept, due: due) : nil,
+                declinedInWords: declined > 0 ? LookBackWords.declined(declined) : nil,
+                weeks: weeks)
         }
     }
 
@@ -222,8 +217,8 @@ public struct LookBack: Hashable, Sendable {
                 monday: monday, links: eras, history: history, keptThrough: keptThrough) ?? (0, 0)
         }
 
-        func line(_ standing: (kept: Int, owed: Int)) -> Line {
-            .week(
+        func week(_ standing: (kept: Int, owed: Int)) -> Week {
+            Week(
                 inWords: LookBackWords.week(from: monday, through: LookBack.sunday(of: monday)),
                 fraction: LookBackWords.fraction(kept: standing.kept, due: standing.owed))
         }
@@ -252,7 +247,7 @@ public struct LookBack: Hashable, Sendable {
             return LookBack(
                 name: commitment.name, rhythmInWords: commitment.rhythmInWords,
                 keptFromInWords: LookBackWords.day(earliestEra.start),
-                keptUntilInWords: keptUntil.map(LookBackWords.day), whole: nil, lines: [],
+                keptUntilInWords: keptUntil.map(LookBackWords.day), whole: nil, months: [],
                 graph: graph, notes: [], noteCountInWords: nil,
                 declinedInWords: Self.inWords(declined: declined))
         case .note:
@@ -263,7 +258,7 @@ public struct LookBack: Hashable, Sendable {
             return LookBack(
                 name: commitment.name, rhythmInWords: commitment.rhythmInWords,
                 keptFromInWords: LookBackWords.day(earliestEra.start),
-                keptUntilInWords: keptUntil.map(LookBackWords.day), whole: nil, lines: [],
+                keptUntilInWords: keptUntil.map(LookBackWords.day), whole: nil, months: [],
                 graph: nil, notes: notes,
                 noteCountInWords: notes.isEmpty ? nil : LookBackWords.notes(notes.count),
                 declinedInWords: Self.inWords(declined: declined))
@@ -271,7 +266,7 @@ public struct LookBack: Hashable, Sendable {
             break
         }
 
-        let (lines, totalDue, totalKept, totalDeclined) = Self.walkDays(
+        let (months, totalDue, totalKept, totalDeclined) = Self.walkDays(
             from: earliestEra.start, through: frontEnd, eras: eras, history: history)
 
         return LookBack(
@@ -279,7 +274,7 @@ public struct LookBack: Hashable, Sendable {
             keptFromInWords: LookBackWords.day(earliestEra.start),
             keptUntilInWords: keptUntil.map(LookBackWords.day),
             whole: LookBackWords.fraction(kept: totalKept, due: totalDue),
-            lines: lines, graph: nil, notes: [], noteCountInWords: nil,
+            months: months, graph: nil, notes: [], noteCountInWords: nil,
             declinedInWords: Self.inWords(declined: totalDeclined))
     }
 
@@ -320,12 +315,6 @@ public struct LookBack: Hashable, Sendable {
         return current
     }
 
-    /// Whether `a` falls on or before `b` — the ordering `days(until:)` answers signed, spelled
-    /// out here for sorting this look-back's lines by their own last counted day, newest first.
-    private static func isOnOrBefore(_ a: CalendarDate, _ b: CalendarDate) -> Bool {
-        a.days(until: b) >= 0
-    }
-
     /// The era of `eras` that holds `day` — the one whose day kept from is on or before `day` and
     /// whose end, where it has one, is on or after it, and which days away do not hide on it — or
     /// `nil` where none does: a day before the earliest era's own day kept from, a day of a gap
@@ -351,7 +340,8 @@ public struct LookBack: Hashable, Sendable {
     /// stop-and-resume-as-eras/specs/look-back/spec.md` § *A look-back counts nothing in a gap,
     /// and says its lines unbroken through it* — a month or a week that holds only such days
     /// still says a line, "nothing out of nothing", rather than being left out. Returns every
-    /// line this look-back says, newest first, together with
+    /// month holding a line, newest first, each week line in the month of the last of its days
+    /// said in weeks, together with
     /// the whole's numerator and denominator — the sum of every line's own, month due days and
     /// week owed days alike, `openspec/changes/look-back-at-a-quota/specs/look-back/spec.md` § *A
     /// look-back says one whole across everything since the day the commitment is kept from*.
@@ -360,15 +350,14 @@ public struct LookBack: Hashable, Sendable {
     /// look-back calls this walk only for that count.
     private static func walkDays(
         from start: CalendarDate, through end: CalendarDate, eras: [Era], history: History
-    ) -> (lines: [Line], totalDue: Int, totalKept: Int, totalDeclined: Int) {
+    ) -> (months: [Month], totalDue: Int, totalKept: Int, totalDeclined: Int) {
         guard start.days(until: end) >= 0 else {
             return ([], 0, 0, 0)
         }
 
         var months: [MonthTally] = []
         var weeks: [WeekTally] = []
-        var currentMonth = MonthTally(
-            yearMonth: YearMonth(year: start.year, month: start.month), lastDay: start)
+        var currentMonth = MonthTally(yearMonth: YearMonth(year: start.year, month: start.month))
         var currentWeekMonday = WeekQuota.monday(of: start)
         var currentWeek = WeekTally(monday: currentWeekMonday, lastDay: start)
         var day = start
@@ -381,8 +370,7 @@ public struct LookBack: Hashable, Sendable {
         while true {
             if day.year != currentMonth.yearMonth.year || day.month != currentMonth.yearMonth.month {
                 months.append(currentMonth)
-                currentMonth = MonthTally(
-                    yearMonth: YearMonth(year: day.year, month: day.month), lastDay: day)
+                currentMonth = MonthTally(yearMonth: YearMonth(year: day.year, month: day.month))
             }
 
             let dayMonday = WeekQuota.monday(of: day)
@@ -400,7 +388,6 @@ public struct LookBack: Hashable, Sendable {
                     currentWeek.lastDay = day
                 } else {
                     currentMonth.hasNonQuotaDay = true
-                    currentMonth.lastDay = day
                     let counted = era.commitment(on: day, in: history)
                     if counted.isDue(on: day) {
                         currentMonth.due += 1
@@ -417,7 +404,6 @@ public struct LookBack: Hashable, Sendable {
                 currentWeek.lastDay = day
             } else {
                 currentMonth.hasNonQuotaDay = true
-                currentMonth.lastDay = day
             }
 
             guard day != end, let next = day.adding(days: 1) else {
@@ -429,40 +415,36 @@ public struct LookBack: Hashable, Sendable {
         months.append(currentMonth)
         weeks.append(currentWeek)
 
-        // Only the months and weeks that actually say something — held by an era or a gap after
-        // one — say a line — `spec.md` § *A tick commitment's look-back counts each calendar
-        // month's kept days out of its due days* and § *A weekly quota era's look-back counts
-        // each week's kept days out of what the week owes*.
-        struct SortableLine {
-            let line: Line
-            let lastDay: CalendarDate
-            let due: Int
-            let kept: Int
-        }
-        let monthEntries: [SortableLine] = months.compactMap { tally in
-            guard let line = tally.line else { return nil }
-            return SortableLine(line: line, lastDay: tally.lastDay, due: tally.due, kept: tally.kept)
-        }
-        let weekEntries: [SortableLine] = weeks.compactMap { tally in
+        var totalDue = 0
+        var totalKept = 0
+        // Walked oldest first, so putting each week in front of those before it leaves every
+        // month's newest first.
+        var weeksOfMonth: [YearMonth: [Week]] = [:]
+        for tally in weeks {
             guard let standing = tally.standing(eras: eras, history: history, keptThrough: end)
-            else { return nil }
-            return SortableLine(
-                line: tally.line(standing), lastDay: tally.lastDay, due: standing.owed,
-                kept: standing.kept)
+            else { continue }
+            totalDue += standing.owed
+            totalKept += standing.kept
+            let yearMonth = YearMonth(year: tally.lastDay.year, month: tally.lastDay.month)
+            weeksOfMonth[yearMonth, default: []].insert(tally.week(standing), at: 0)
+        }
+        for tally in months where tally.hasNonQuotaDay {
+            totalDue += tally.due
+            totalKept += tally.kept
         }
 
-        var sortableLines = monthEntries
-        sortableLines.append(contentsOf: weekEntries)
-        sortableLines.sort { !Self.isOnOrBefore($0.lastDay, $1.lastDay) }
-
-        let lines = sortableLines.map(\.line)
-
-        let totalDue = sortableLines.reduce(0) { $0 + $1.due }
-        let totalKept = sortableLines.reduce(0) { $0 + $1.kept }
+        // Only the months that hold a line — `spec.md` § *A tick commitment's look-back counts
+        // each calendar month's kept days out of its due days* and § *A weekly quota era's
+        // look-back counts each week's kept days out of what the week owes*.
+        let said: [Month] = months.reversed().compactMap { tally in
+            let weeks = weeksOfMonth[tally.yearMonth] ?? []
+            guard tally.hasNonQuotaDay || !weeks.isEmpty else { return nil }
+            return tally.month(holding: weeks)
+        }
 
         let totalDeclined = months.reduce(0) { $0 + $1.declined }
 
-        return (lines, totalDue, totalKept, totalDeclined)
+        return (said, totalDue, totalKept, totalDeclined)
     }
 
     /// A declined count said as a number, `nil` where it is zero — `design.md` § *The seam*.
