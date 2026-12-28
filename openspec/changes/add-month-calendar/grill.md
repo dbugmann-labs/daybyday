@@ -24,8 +24,10 @@ B-094's Feature grill (one fact agent, one layout round).*
 8. **Where a page has a graph, the calendar stands below the graph and its Average**; on a note's page it stands
    above the notes; on a tick's and a quota's page it is where the lines are today. *The first was asked: the
    graph stays the first thing a number's page shows.*
-9. **A quota's week lines move inside their month.** A week two months share stands in the month its first
-   counted day falls in, and is said once.
+9. **A quota's week lines move inside their month.** A week two months share stands in the month its **last**
+   counted day falls in, and is said once. *So the running week always stands in the newest month, which is the one
+   open: on Friday 1 January the week 28 Dec – 3 Jan is January's, where the first draft had it under December, shut.
+   Not asked: the accepted drawing, as of 28 December, is the same under both. Told to the owner at G4.*
 10. **The calendar and the fractions agree on every day**, but for today in 5. Whatever a month line counts as
     kept, declined or due shows as that, whatever moves the count: an earlier era's rhythm, a stop, days away, a
     shift, an old target.
