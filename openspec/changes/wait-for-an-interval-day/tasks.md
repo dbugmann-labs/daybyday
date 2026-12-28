@@ -66,9 +66,9 @@ which `pnpm run check:scenarios` checks — watch it fail, make it pass, then th
 
 ## 7. `day-screen` — a keeping stopped part-way
 
-- [ ] 7.1 a keeping whose record was never kept is undone when a day screen is opened, shown again or returned to — catches the undo run at opening alone
-- [ ] 7.2 a keeping that could not be undone is undone once the roster place can be written — catches one failed undo remembered for good
-- [ ] 7.3 a day screen that cannot read its record undoes no keeping — catches an unread record taken for an empty one
+- [x] 7.1 a keeping whose record was never kept is undone when a day screen is opened, shown again or returned to — catches the undo run at opening alone
+- [x] 7.2 a keeping that could not be undone is undone once the roster place can be written — catches one failed undo remembered for good
+- [x] 7.3 a day screen that cannot read its record undoes no keeping — catches an unread record taken for an empty one
 
 ## 8. `day-screen` — the waiting row's menu
 

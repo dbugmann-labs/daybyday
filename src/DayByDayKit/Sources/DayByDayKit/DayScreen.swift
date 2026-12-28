@@ -347,18 +347,40 @@ public final class DayScreen {
         let openedRoster = Self.openRoster(at: rosterPlace, takingOnIfEmpty: dayOne)
 
         var recordStore = Self.open(at: recordPlace)
+        var roster = openedRoster.roster
         if let store = recordStore.store, openedRoster.state == .kept {
             recordStore = Self.settleAndErase(
                 store, fold: openedRoster.fold, erased: openedRoster.erased,
                 against: openedRoster.roster)
+            if let kept = recordStore.store {
+                roster = Self.undoingUnkeptKeepings(
+                    in: roster, at: rosterPlace, recordedIn: kept.history)
+            }
         }
 
         let openedOneOffs = Self.openOneOffs(at: oneOffPlace)
 
         return (
-            recordStore.store, recordStore.state, openedRoster.roster, openedRoster.state,
+            recordStore.store, recordStore.state, roster, openedRoster.state,
             openedOneOffs.store, openedOneOffs.state
         )
+    }
+
+    /// `roster`, with every shift a keeping made onto a day `history` holds no record of taken
+    /// back and kept at `place` in one write: what a stop between the two writes of a keeping or
+    /// of its take-back leaves, ADR-1070. Answers `roster` as it was where there is none, or
+    /// where `place` cannot be written, the next reading trying again. No change a person made,
+    /// so no copy is asked for.
+    private static func undoingUnkeptKeepings(
+        in roster: Roster, at place: URL, recordedIn history: History
+    ) -> Roster {
+        var undone = roster
+        guard undone.takeBackUnkeptKeepings(recordedIn: history),
+            (try? RosterStore(at: place).replace(with: undone)) == true
+        else {
+            return roster
+        }
+        return undone
     }
 
     /// Settles `store`'s history onto `fold`, erases the records of `erased` and carries any
@@ -1992,6 +2014,10 @@ public final class DayScreen {
             openedRecord = Self.settleAndErase(
                 store, fold: openedRoster.fold, erased: openedRoster.erased,
                 against: openedRoster.roster)
+            if let kept = openedRecord.store {
+                self.roster = Self.undoingUnkeptKeepings(
+                    in: openedRoster.roster, at: rosterPlace, recordedIn: kept.history)
+            }
         }
         self.recordStore = openedRecord.store
         self.recordState = openedRecord.state
@@ -2002,8 +2028,8 @@ public final class DayScreen {
 
         refreshBirthdays(for: shownDay)
         self.dayView = Self.formDayView(
-            of: openedRoster.roster.groups(on: shownDay, recordedIn: recordStore?.history),
-            roster: openedRoster.roster, oneOffs: openedOneOffs.store, asOf: today, on: shownDay,
+            of: roster.groups(on: shownDay, recordedIn: recordStore?.history),
+            roster: roster, oneOffs: openedOneOffs.store, asOf: today, on: shownDay,
             in: recordStore?.history,
             birthdayGroup: birthdayGroup(on: shownDay))
     }
@@ -2082,11 +2108,15 @@ public final class DayScreen {
 
         self.rosterState = openedRoster.state
         self.roster = openedRoster.roster
+        if let recordStore, openedRoster.state == .kept {
+            self.roster = Self.undoingUnkeptKeepings(
+                in: openedRoster.roster, at: rosterPlace, recordedIn: recordStore.history)
+        }
 
         refreshBirthdays(for: shownDay)
         self.dayView = Self.formDayView(
-            of: openedRoster.roster.groups(on: shownDay, recordedIn: recordStore?.history),
-            roster: openedRoster.roster, oneOffs: oneOffStore, asOf: today, on: shownDay, in: recordStore?.history,
+            of: roster.groups(on: shownDay, recordedIn: recordStore?.history),
+            roster: roster, oneOffs: oneOffStore, asOf: today, on: shownDay, in: recordStore?.history,
             birthdayGroup: birthdayGroup(on: shownDay))
     }
 }

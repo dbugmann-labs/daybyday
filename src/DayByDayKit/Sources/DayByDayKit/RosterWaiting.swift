@@ -40,6 +40,24 @@ extension Roster {
             || history.datesRecorded(for: commitment).contains { day.days(until: $0) > 0 }
     }
 
+    /// Takes back every shift a keeping made onto a day `history` holds no record of, as
+    /// `takeBackKeeping` takes back one, and answers whether any was. Latest first, so that a
+    /// keeping standing on an earlier one is out of the way before that one is asked about.
+    mutating func takeBackUnkeptKeepings(recordedIn history: History) -> Bool {
+        var tookBack = false
+        for commitment in entries.map(\.commitment) {
+            guard let newest = eras(of: commitment).first else {
+                continue
+            }
+            let days = newest.keepings.compactMap { newest.shifts[$0] }
+                .sorted { $1.days(until: $0) > 0 }
+            for day in days where takeBackKeeping(of: commitment, on: day, recordedIn: history) {
+                tookBack = true
+            }
+        }
+        return tookBack
+    }
+
     /// The day waiting on `today` of every commitment this roster holds that has one.
     func waitingDays(
         on today: CalendarDate, recordedIn history: History
