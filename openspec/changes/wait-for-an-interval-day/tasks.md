@@ -95,8 +95,8 @@ which `pnpm run check:scenarios` checks — watch it fail, make it pass, then th
 
 - [x] 12.1 `openspec validate wait-for-an-interval-day --strict` exits 0, and `pnpm run checks` is clean but for `check:budgets` warnings on the carried requirements
 - [x] 12.2 `pnpm run verify` green, and `swift test` in `src/DayByDayKit` passing with one more test for each scenario box of §§ 3–9, 13 and 15 than a run on `origin/main` reports, and one more for each unit test the PR body names, both read off runs
-- [ ] 12.3 **G7** — the reviewer's findings answered, and the PR rebased onto current `main`
-- [ ] 12.4 **The archive handover — `implementer` ticks this in its last commit before the archive**, on the evidence that every other box is ticked and the walk comment's URL is in W.6. The janitor runs `/opsx:archive` itself, never a hand-applied version of the sync it prints, then reads the spec diff: `day-screen`, `commitment`, `restore`, `look-back` and `record` move, and no other spec file does. **Any other drift is a stop and a report, never a hand-edit** — the archive path is denied to every edit, so a box left unticked here cannot be reached afterwards.
+- [x] 12.3 **G7** — the reviewer's findings answered, and the PR rebased onto current `main`
+- [x] 12.4 **The archive handover — `implementer` ticks this in its last commit before the archive**, on the evidence that every other box is ticked and the walk comment's URL is in W.6. The janitor runs `/opsx:archive` itself, never a hand-applied version of the sync it prints, then reads the spec diff: `day-screen`, `commitment`, `restore`, `look-back` and `record` move, and no other spec file does. **Any other drift is a stop and a report, never a hand-edit** — the archive path is denied to every edit, so a box left unticked here cannot be reached afterwards.
 
 ## 13. The day a shift had left
 
