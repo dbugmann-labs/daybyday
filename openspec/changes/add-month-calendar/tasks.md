@@ -37,11 +37,11 @@ through `CommitmentsScreen.lookBack(at:)`.
 
 ## 4. The days the look-back does not count
 
-- [ ] 4.1 a month calendar counts no day before the day the commitment is kept from, and none after today — catches a day to come said missed or not due
-- [ ] 4.2 a stopped commitment's month calendar counts no day after the day it was kept until, a tick there included — catches a kept day after the stop
-- [ ] 4.3 a month calendar counts no day of a gap, a record there included — catches a month all in a gap left out, or its record said
-- [ ] 4.4 a month calendar counts no day days away hide, and says one holding a record — catches a missed day under days away, or the kept one hidden
-- [ ] 4.5 a month calendar says an every-N-days commitment's due days on the count begun again after days away — catches the count carried on from before
+- [x] 4.1 a month calendar counts no day before the day the commitment is kept from, and none after today — catches a day to come said missed or not due
+- [x] 4.2 a stopped commitment's month calendar counts no day after the day it was kept until, a tick there included — catches a kept day after the stop
+- [x] 4.3 a month calendar counts no day of a gap, a record there included — catches a month all in a gap left out, or its record said
+- [x] 4.4 a month calendar counts no day days away hide, and says one holding a record — catches a missed day under days away, or the kept one hidden
+- [x] 4.5 a month calendar says an every-N-days commitment's due days on the count begun again after days away — catches the count carried on from before
 
 ## 5. Today
 

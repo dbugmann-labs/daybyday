@@ -436,3 +436,105 @@ func aMonthAWeekdaySetAndAWeeklyQuotaShareHoldsItsMonthLineAndItsWeekLines() thr
     #expect(february.fraction == nil)
     #expect(february.weeks.isEmpty)
 }
+
+/// The numbers of the month's days the look-back does not count, each of them saying no outcome.
+private func notCounted(_ lookBack: LookBack, _ inWords: String) throws -> [Int] {
+    let uncounted = try month(lookBack, inWords).rows.joined().compactMap { $0 }
+        .filter { !$0.isCounted }
+    #expect(uncounted.allSatisfy { $0.outcome == nil })
+    return uncounted.map(\.number)
+}
+
+@MainActor
+@Test("a month calendar counts no day before the day the commitment is kept from, and none after today")
+func aMonthCalendarCountsNoDayBeforeTheDayKeptFromAndNoneAfterToday() throws {
+    let held = try lookBack(
+        at: commitment(keptFrom: date(2026, 3, 4)), asOf: date(2026, 3, 12))
+
+    #expect(try notCounted(held, "March 2026") == [1, 2, 3] + Array(13...31))
+    #expect(try day(held, "March 2026", 4).outcome == .missed)
+    #expect(try day(held, "March 2026", 12).isCounted)
+}
+
+@MainActor
+@Test(
+    "a stopped commitment's month calendar counts no day after the day it was kept until, a tick there included"
+)
+func aStoppedCommitmentsMonthCalendarCountsNoDayAfterTheDayItWasKeptUntil() throws {
+    let gym = commitment()
+    let held = try lookBack(at: gym, keptUntil: date(2026, 2, 10), asOf: date(2026, 2, 15)) {
+        record in
+        try tick(gym, date(2026, 2, 14), in: record)
+    }
+
+    #expect(try notCounted(held, "February 2026") == Array(11...28))
+    #expect(try day(held, "February 2026", 9).outcome == .missed)
+    #expect(try day(held, "February 2026", 10).outcome == .notDue)
+}
+
+@MainActor
+@Test("a month calendar counts no day of a gap, a record there included")
+func aMonthCalendarCountsNoDayOfAGap() throws {
+    let older = commitment()
+    let newer = Commitment(
+        era: older, schedule: gymDays, keptFrom: date(2026, 3, 16), kind: .tick)!
+    let held = try lookBack(
+        older: older, until: date(2026, 1, 31), newer: newer, asOf: date(2026, 3, 20)
+    ) { record in
+        try tick(older, date(2026, 2, 4), in: record)
+    }
+
+    #expect(names(held) == ["March 2026", "February 2026", "January 2026"])
+    #expect(try notCounted(held, "February 2026") == Array(1...28))
+    #expect(try notCounted(held, "March 2026").filter { $0 <= 20 } == Array(1...15))
+    #expect(try day(held, "March 2026", 16).outcome == .missed)
+}
+
+@MainActor
+@Test("a month calendar counts no day days away hide, and says one holding a record")
+func aMonthCalendarCountsNoDayDaysAwayHide() throws {
+    let places = Places()
+    let gym = commitment("Gym", everyDay, keptFrom: date(2026, 10, 1))
+    try RosterStore(at: places.roster).add(gym)
+    try tick(gym, date(2026, 10, 12), in: try RecordStore(at: places.record))
+    #expect(
+        places.screen(asOf: date(2026, 10, 12)).sayDaysAway(
+            named: "", from: date(2026, 10, 12), through: date(2026, 10, 14), over: [gym]) == nil)
+
+    let held = try #require(places.screen(asOf: date(2026, 10, 15)).lookBack(at: gym))
+
+    #expect(try day(held, "October 2026", 12).outcome == .kept)
+    #expect(try notCounted(held, "October 2026").filter { $0 <= 15 } == [13, 14])
+    #expect(try day(held, "October 2026", 11).outcome == .missed)
+}
+
+@MainActor
+@Test("a month calendar says an every-N-days commitment's due days on the count begun again after days away")
+func aMonthCalendarSaysAnEveryNDaysCommitmentsDueDaysOnTheCountBegunAgain() throws {
+    let places = Places()
+    let nails = commitment(
+        "Nails", .everyNDays(DayInterval(days: 4)!, from: date(2026, 10, 1)),
+        keptFrom: date(2026, 10, 1))
+    try RosterStore(at: places.roster).add(nails)
+    _ = try RecordStore(at: places.record)
+    #expect(
+        places.screen(asOf: date(2026, 10, 12)).sayDaysAway(
+            named: "", from: date(2026, 10, 13), through: date(2026, 10, 14), over: [nails]) == nil)
+    // Both are due on the count begun again alone, so each is ticked on its day screen's row.
+    for day in [date(2026, 10, 15), date(2026, 10, 19)] {
+        let screen = DayScreen(
+            startingFrom: [], asOf: day, keepingRecordAt: places.record,
+            keepingRosterAt: places.roster, keepingOneOffsAt: places.oneOffs)
+        try screen.tick(try #require(screen.dayView.rows.first))
+    }
+
+    let held = try #require(places.screen(asOf: date(2026, 10, 31)).lookBack(at: nails))
+
+    #expect(try days(held, "October 2026", .kept) == [15, 19])
+    for number in [9, 23, 27] {
+        #expect(try day(held, "October 2026", number).outcome == .missed)
+    }
+    #expect(try notCounted(held, "October 2026") == [13, 14])
+    #expect(try day(held, "October 2026", 17).outcome == .notDue)
+    #expect(try day(held, "October 2026", 21).outcome == .notDue)
+}
