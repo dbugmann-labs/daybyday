@@ -3,6 +3,9 @@
 - Status: accepted
 - Date: 2026-09-07
 - Deciders: Diego Bugmann
+- Amended: 2026-12-28 — the shell has no `.onMove` any more: iOS 27's reorder container says which row the
+  drop landed before, and the shell counts the same offset from it (`chore/drag-between-groups`, PR #464).
+  The arithmetic below is the Kit's still.
 
 ## Context
 

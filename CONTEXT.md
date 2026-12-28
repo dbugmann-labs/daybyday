@@ -696,6 +696,14 @@ without a drag has moved, from one gesture to a sheet. **B-041 is untouched by t
 action already refiles in one tap, and refiling is now a swipe, a sheet, a field and a save. That is
 the next grooming pass's to reweigh, not this Story's — `docs/backlog.md` lives on `chore/backlog`.
 
+**Corrected 2026-12-28**, at `chore/drag-between-groups` (B-041, PR #464). **The gesture exists now**, which
+takes back what the two corrections above say of a drag: in reorder mode a drag carries a commitment into any
+group, or among the commitments under no category, and puts it under that group's category in the same act.
+iOS 27's reorder container made it possible, where `.onMove` names one collection. What a move is has not
+changed, and neither has a requirement: the screen has taken a commitment, a group and an offset since #147.
+A drag starts with a press and hold, and outside reorder mode nothing can be dragged, within a group
+included. The change sheet's category field stays the way to refile without a drag.
+
 **Schedule** — the rule attached to a commitment that decides which days it is due on. Four
 shapes are known to be needed: a set of weekdays, every N days, a day of the month, and N
 times within a week on any days.
@@ -1711,6 +1719,10 @@ the row's *Category* action offered beside *Stop* and *Remove*: it is the change
 field, reached the same way any change is. One consequence is accepted knowingly: a **stopped**
 commitment's category becomes changeable, which `put` always refused, because a change may alter a
 stopped commitment's name and category and now nothing else on this screen refuses it.
+
+**Corrected 2026-12-28** (B-041, PR #464): a drag on the kept list crosses groups, so the second 2026-09-08
+correction above no longer holds where it says a row is reordered within its own group and no further. See
+§ *Move*.
 
 **Amended 2026-09-10**, at the grill of `add-kind-to-commitments-screen` (#142). A commitments screen
 defines a commitment from **five** things: a name, a rhythm, the day it is kept from, a category and

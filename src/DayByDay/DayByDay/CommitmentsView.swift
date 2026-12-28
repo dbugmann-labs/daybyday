@@ -174,6 +174,26 @@ private func stoppedRowRefusalText(_ refusal: CommitmentsScreen.Refusal) -> some
     }
 }
 
+/// In reorder mode, a row is one accessibility element of its own carrying the actions given.
+/// The row's link is disabled there, and SwiftUI refuses every action on a disabled element
+/// (measured on an iOS 27.0 simulator), so they cannot hang on the link.
+private struct ReorderingRowElement<Actions: View>: ViewModifier {
+    let isReordering: Bool
+    let label: Text
+    @ViewBuilder let actions: () -> Actions
+
+    func body(content: Content) -> some View {
+        if isReordering {
+            content
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(label)
+                .accessibilityActions { actions() }
+        } else {
+            content
+        }
+    }
+}
+
 /// The days away the change sheet is opened on.
 private struct DaysAwayTarget: Identifiable {
     let daysAway: DaysAway
@@ -288,11 +308,10 @@ struct CommitmentsView: View {
             }
         }
         // A `Section` per group, not one flat list: the category is the section's own
-        // header, and the group with none draws no header. Each section's `ForEach` carries
-        // one `.onMove`, over an offset already counted inside that section's own entries —
-        // `design.md` § *The shell rides this Story*. It passes that offset straight through
-        // to `screen.move` beside the section's own `group.category`: nothing here adds,
-        // subtracts, counts rows or asks where a finger is.
+        // header, and the group with none draws no header. Each section's `ForEach` is one
+        // collection of the list's reorder container, named by its category, so a drag can
+        // carry a row from one group into another; `move(_:)` below hands the drop to the
+        // screen.
         //
         // `.sectionActions` draws two icon buttons below a categorised section's content, the
         // one documented per-section action surface — `design.md` § *The shell rides this
@@ -315,13 +334,11 @@ struct CommitmentsView: View {
         // tap can reach a refusal; nothing here counts rows or asks where a finger is.
         ForEach(Array(screen.keptGroups.enumerated()), id: \.element.category) { groupIndex, group in
             Section {
-                // Keyed on the commitment's own value, not its position — as the flat list
-                // was before this Story's group move started carrying whole blocks through
-                // this `ForEach`. `.onMove` still takes its offsets from the underlying
-                // `group.commitments`, whatever the `id:` is keyed on. Redrawing a row whose
+                // Keyed on the commitment's identity, not its position — the same id the
+                // reorder container names in a drop. Redrawing a row whose
                 // commitment changed in value but not in identity — `tasks.md` § 14.4 — does
                 // not turn on this key: see the sheet states read at the top of `CommitmentsView.body`.
-                ForEach(group.commitments, id: \.self) { commitment in
+                let groupRows = ForEach(group.commitments, id: \.identity) { commitment in
                     // `LookBackView(screen:commitment:)` is cheap to construct — two
                     // references — so building it here, in the trailing closure this
                     // initializer resolves to, costs nothing on every redraw of every row on
@@ -330,13 +347,26 @@ struct CommitmentsView: View {
                     // `design.md:117-119` accepted that walk only because nothing on the
                     // daily path calls it — this screen redrawing every row's destination was
                     // the path it missed. G7 finding 2 on #272.
-                    NavigationLink {
-                        LookBackView(screen: screen, commitment: commitment)
-                    } label: {
-                        commitmentLine(
-                            Text(commitment.name), rhythmInWords: commitment.rhythmInWords
-                        )
+                    HStack(spacing: 6.5) {
+                        NavigationLink {
+                            LookBackView(screen: screen, commitment: commitment)
+                        } label: {
+                            commitmentLine(
+                                Text(commitment.name), rhythmInWords: commitment.rhythmInWords
+                            )
+                        }
+                        if editMode?.wrappedValue.isEditing == true {
+                            reorderHandle
+                        }
                     }
+                    .modifier(
+                        ReorderingRowElement(
+                            isReordering: editMode?.wrappedValue.isEditing == true,
+                            label: commitmentLine(
+                                Text(commitment.name), rhythmInWords: commitment.rhythmInWords)
+                        ) {
+                            moveActions(for: commitment, in: group)
+                        })
                     .swipeActions(edge: .leading) {
                         Button {
                             sheetTarget = .changing(commitment)
@@ -363,9 +393,14 @@ struct CommitmentsView: View {
                         .accessibilityLabel("Delete")
                     }
                 }
-                .onMove { source, offset in
-                    guard let rowIndex = source.first else { return }
-                    screen.move(group.commitments[rowIndex], toOffset: offset, under: group.category)
+                // The rows are reorderable in reorder mode only. The container's `isEnabled:`
+                // and a row's `moveDisabled` both still let a press and hold move a row in a
+                // `List` (measured on an iOS 27.0 simulator), so outside it the modifier is
+                // left off.
+                if editMode?.wrappedValue.isEditing == true {
+                    groupRows.reorderable(collectionID: group.category)
+                } else {
+                    groupRows
                 }
             } header: {
                 if let category = group.category {
@@ -426,6 +461,56 @@ struct CommitmentsView: View {
                 }
             }
         }
+    }
+
+    /// The three lines the platform drew on a row while it could be moved. A sign and nothing
+    /// more: the drag starts on a press and hold anywhere on the row. Its size and colour are
+    /// the platform handle's own.
+    private var reorderHandle: some View {
+        Image(systemName: "line.3.horizontal")
+            .resizable()
+            .frame(width: 22, height: 11)
+            .frame(width: 27)
+            .padding(.trailing, -1.5)
+            .foregroundStyle(Color(uiColor: .tertiaryLabel))
+            .accessibilityHidden(true)
+    }
+
+    /// What an assistive technology moves a row with in reorder mode, in place of a drag: one
+    /// place up or down within its group, the offset counted as `move(_:)` counts it.
+    @ViewBuilder private func moveActions(for commitment: Commitment, in group: Roster.Group)
+        -> some View
+    {
+        if let index = group.commitments.firstIndex(of: commitment) {
+            if index > 0 {
+                Button("Move up") {
+                    screen.move(commitment, toOffset: index - 1, under: group.category)
+                }
+            }
+            if index + 1 < group.commitments.count {
+                Button("Move down") {
+                    screen.move(commitment, toOffset: index + 2, under: group.category)
+                }
+            }
+        }
+    }
+
+    /// Hands a drop to the screen in its own terms: the commitment, the group it landed in, and
+    /// the offset counted over that group's entries as they stand before the move.
+    private func move(_ difference: ReorderDifference<Commitment.Identity, String?>) {
+        let category = difference.destination.collectionID
+        guard let identity = difference.sources.first,
+            let commitment = screen.kept.first(where: { $0.identity == identity }),
+            let group = screen.keptGroups.first(where: { $0.category == category })
+        else { return }
+
+        let offset: Int? =
+            switch difference.destination.position {
+            case .before(let next): group.commitments.firstIndex { $0.identity == next }
+            case .end: group.commitments.count
+            }
+        guard let offset else { return }
+        screen.move(commitment, toOffset: offset, under: category)
     }
 
     @ViewBuilder private var stoppedSection: some View {
@@ -640,6 +725,9 @@ struct CommitmentsView: View {
     private var list: some View {
         List {
             rows
+        }
+        .reorderContainer(for: Commitment.self, itemID: \.identity, in: String?.self) { difference in
+            move(difference)
         }
         // Apple documents `.default` and `.compact` but publishes no point value for either.
         // Measured directly on device (iPhone 17 simulator, iOS 26.5, this SDK): the platform

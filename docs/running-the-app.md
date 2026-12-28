@@ -344,8 +344,8 @@ test ends: `xcrun simctl io <device> screenshot` afterwards shows the Home scree
 2026-09-15. `waitForExistence` on the control you are about to tap is the whole of what the walk
 asserts — a step that cannot be driven fails, and nothing about what is drawn is checked, because
 the seam tests already do that. Query by what the shell exposes: a row is one `staticText` whose
-label starts with the name and carries the rhythm after it (`label BEGINSWITH 'Nails'`), the
-toolbar toggle is an `otherElements` match on its label, and the failure message from a wrong
+label starts with the name and carries after it what the line says, on the day screen the rhythm only
+while its switch is on (`label BEGINSWITH 'Nails'`), the toolbar toggle is an `otherElements` match on its label, and the failure message from a wrong
 query prints the whole accessibility tree, which is the fastest way to find the right one.
 
 **Then commit everything else and run it:**
@@ -446,10 +446,11 @@ cp 'walk/01 the day screen on today.png' walk/post/01.png      # no spaces in a 
 (`AGENTS.md` § *This machine*); it also needs push access and refuses the Actions token, which is
 why the walk is run on this machine and not by CI.
 
-**A step no simulator can prove goes to the owner's phone.** A drag between groups, paging under
-the finger, a long press: synthetic touch does not drive the first at all (B-042) and a picture
-shows nothing of the other two. Those lines are marked `phone:` in the walk list, the walk test
-skips them, and the G7 stop lists them for the owner to walk with `pnpm run phone` before
+**A step no simulator can prove goes to the owner's phone.** How paging feels under the finger, how a
+long press or a drag feels: a picture shows nothing of any of them. *What* a drag or a long press does
+is a picture like any other: since iOS 27's reorder container, `press(forDuration:thenDragTo:)` carries a
+row across groups (PR #464), which nothing could do when B-042 was walked on the phone. The lines that
+need the phone are marked `phone:` in the walk list, the walk test skips them, and the G7 stop lists them for the owner to walk with `pnpm run phone` before
 replying — printed there as a runnable line, `cd <the Story's worktree> && pnpm run phone`,
 because the command builds the tree it is run in and the same words typed in the clone install
 `main`: a build with none of the Story in it, walked against a `phone:` line it cannot satisfy.

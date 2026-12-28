@@ -124,8 +124,8 @@ settings as well as by rule 2, so an attempt will simply fail. Specs are written
    line each, naming the state the implementer drives the simulator to and what the picture
    must show — *the day screen a day back, the first row ticked*. Take the steps from
    `grill.md` and the delta's scenarios; a walk shows the requirements, it does not restate
-   them. A step a simulator cannot prove — a drag between groups, paging under the finger, a
-   long press — is one line marked `phone:` instead, and the conductor puts it to the human at
+   them. A step a simulator cannot prove — how paging, a drag or a long press feels under the
+   finger, not what it does — is one line marked `phone:` instead, and the conductor puts it to the human at
    G7. Close the section with the handover box: the implementer posts the pictures to the PR
    with `pnpm run walk -- --post-only <pr>` before hand-back, and ticks it on the comment's
    URL — that command and never `gh pr comment --attach`, which posts at full width. These
