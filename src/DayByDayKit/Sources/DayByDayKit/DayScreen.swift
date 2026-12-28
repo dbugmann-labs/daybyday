@@ -1094,11 +1094,15 @@ public final class DayScreen {
         copyPlace?.keptAChange()
     }
 
-    /// The mark "Needed today" for `row`, or `nil`: answered for a row of the today this screen
-    /// was last handed that is on a weekly quota, not kept, and whose week owes exactly as many
-    /// days as are left in it. Changes nothing the screen holds.
+    /// The mark for `row`, or `nil`, answered for a row of the today this screen was last handed:
+    /// "Waiting" where it waits, and "Needed today" where it is on a weekly quota, not kept, and
+    /// its week owes exactly as many days as are left in it. No row has cause for both, a weekly
+    /// quota having no day waiting. Changes nothing the screen holds.
     public func mark(on row: DayView.Row) -> String? {
-        row.hasNoSlack(on: today) ? "Needed today" : nil
+        if row.date == today, row.isWaiting {
+            return "Waiting"
+        }
+        return row.hasNoSlack(on: today) ? "Needed today" : nil
     }
 
     /// What this screen says in `row`'s rhythm's place: the row's own words where its rhythm
@@ -1123,20 +1127,58 @@ public final class DayScreen {
             return
         }
 
-        do {
-            if row.isKept {
+        if row.isKept {
+            do {
                 try recordStore.remove(tick)
-            } else {
-                try recordStore.add(tick)
+            } catch {
+                notice = Notice(row: row)
+                throw error
             }
-        } catch {
-            notice = Notice(row: row)
-            throw error
+        } else {
+            guard try keep(on: row, in: recordStore, { try recordStore.add(tick) }) else {
+                return
+            }
         }
         notice = nil
 
         dayView = dayViewOfShownDay()
         copyPlace?.keptAChange()
+    }
+
+    /// Keeps at the record's place what `write` adds on `row`'s day, telling a refusal on the
+    /// row. On a waiting row the due day is moved to that day at the roster place first, a record
+    /// on a day that is not due being refused, and the roster is put back where the record is
+    /// refused: both or neither, ADR-1070. Answers `false`, having written nothing, where the
+    /// roster place no longer holds a day waiting.
+    private func keep(
+        on row: DayView.Row, in recordStore: RecordStore, _ write: () throws -> Void
+    ) throws -> Bool {
+        do {
+            guard row.isWaiting else {
+                try write()
+                return true
+            }
+            let store = try RosterStore(at: rosterPlace)
+            let before = store.roster
+            guard
+                try store.keepWaitingDay(
+                    of: row.commitment, on: row.date, recordedIn: recordStore.history)
+            else {
+                return false
+            }
+            do {
+                try write()
+            } catch {
+                // Should this fail too, the next reading of the places takes the shift back.
+                _ = try? store.replace(with: before)
+                throw error
+            }
+            roster = store.roster
+            return true
+        } catch {
+            notice = Notice(row: row)
+            throw error
+        }
     }
 
     /// Makes the tick `row` offers, or takes it back where `row` says its one-off is done, and
@@ -1242,11 +1284,8 @@ public final class DayScreen {
                     return
                 }
 
-                do {
-                    try recordStore.add(number)
-                } catch {
-                    notice = Notice(row: row)
-                    throw error
+                guard try keep(on: row, in: recordStore, { try recordStore.add(number) }) else {
+                    return
                 }
             case .notANumber:
                 notice = Notice(row: row, cause: "Not a number")
@@ -1265,11 +1304,8 @@ public final class DayScreen {
                     return
                 }
 
-                do {
-                    try recordStore.add(note)
-                } catch {
-                    notice = Notice(row: row)
-                    throw error
+                guard try keep(on: row, in: recordStore, { try recordStore.add(note) }) else {
+                    return
                 }
             }
         } else if row.totalEntry(asOf: today) != nil {
@@ -1290,11 +1326,8 @@ public final class DayScreen {
 
                 switch record {
                 case .addition(let addition):
-                    do {
-                        try recordStore.add(addition)
-                    } catch {
-                        notice = Notice(row: row)
-                        throw error
+                    guard try keep(on: row, in: recordStore, { try recordStore.add(addition) }) else {
+                        return
                     }
                 case .notAboveZero:
                     notice = Notice(row: row, cause: "Must be more than 0")
@@ -1341,11 +1374,8 @@ public final class DayScreen {
                 return
             }
 
-            do {
-                try recordStore.add(number)
-            } catch {
-                notice = Notice(row: row)
-                throw error
+            guard try keep(on: row, in: recordStore, { try recordStore.add(number) }) else {
+                return
             }
         } else {
             guard entry.number != nil else {
@@ -1390,11 +1420,8 @@ public final class DayScreen {
 
         switch record {
         case .addition(let addition):
-            do {
-                try recordStore.add(addition)
-            } catch {
-                notice = Notice(row: row)
-                throw error
+            guard try keep(on: row, in: recordStore, { try recordStore.add(addition) }) else {
+                return
             }
         case .notAboveZero:
             return

@@ -30,7 +30,7 @@ which `pnpm run check:scenarios` checks — watch it fail, make it pass, then th
 - [x] 3.8 a day screen that cannot read its record draws no waiting row — catches an unread record taken for an empty one
 - [x] 3.9 a waiting row says the day it waits since in place of its rhythm, by weekday and date — catches the weekday said without its date
 - [x] 3.10 a waiting row says the day it waits since in the rhythm's place while the rhythm switch is off, and while it is on — catches words the quiet screen leaves out
-- [ ] 3.11 a waiting row carries the mark Waiting until it is kept — catches one mark answered for every row that waits or owes
+- [x] 3.11 a waiting row carries the mark Waiting until it is kept — catches one mark answered for every row that waits or owes
 - [ ] 3.12 a waiting row is a different row from the one its due day makes once shifted to the today — catches `waitsSince` left out of what makes two rows equal
 
 ## 4. `commitment` — the marked shift, and where it is kept
@@ -44,14 +44,14 @@ which `pnpm run check:scenarios` checks — watch it fail, make it pass, then th
 
 ## 5. `day-screen` — keeping
 
-- [ ] 5.1 a tick on a waiting row keeps the today and moves its due day there, its count running on from it — catches the tick kept and the due day left
-- [ ] 5.2 a number, a note and a total's first addition kept on a waiting row each move its due day as a tick does — catches one of the entries writing the record alone
-- [ ] 5.3 a value refused or blank on a waiting row shifts nothing and leaves it waiting — catches the shift made before the value is read
-- [ ] 5.4 a keeping its record place cannot take is refused, and leaves the due day where it was — catches the shift left behind
-- [ ] 5.5 a keeping its roster place cannot take is refused, and keeps no record — catches the record written first
-- [ ] 5.6 a waiting day a shift put there is moved on, and both shifts stand — catches the person's shift replaced
-- [ ] 5.7 a row of a day one shift put a due day on and another took it from says where the due day went — catches "from" said of the day between
-- [ ] 5.8 a waiting day kept on its own page ends the wait and leaves the count where it was — catches every keeping of a past day made to shift
+- [x] 5.1 a tick on a waiting row keeps the today and moves its due day there, its count running on from it — catches the tick kept and the due day left
+- [x] 5.2 a number, a note and a total's first addition kept on a waiting row each move its due day as a tick does — catches one of the entries writing the record alone
+- [x] 5.3 a value refused or blank on a waiting row shifts nothing and leaves it waiting — catches the shift made before the value is read
+- [x] 5.4 a keeping its record place cannot take is refused, and leaves the due day where it was — catches the shift left behind
+- [x] 5.5 a keeping its roster place cannot take is refused, and keeps no record — catches the record written first
+- [x] 5.6 a waiting day a shift put there is moved on, and both shifts stand — catches the person's shift replaced
+- [x] 5.7 a row of a day one shift put a due day on and another took it from says where the due day went — catches "from" said of the day between
+- [x] 5.8 a waiting day kept on its own page ends the wait and leaves the count where it was — catches every keeping of a past day made to shift
 
 ## 6. `day-screen` — taking back
 

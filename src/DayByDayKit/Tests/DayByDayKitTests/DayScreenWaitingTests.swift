@@ -263,3 +263,30 @@ func aWaitingRowSaysTheDayItWaitsSinceInTheRhythmsPlaceWhileTheRhythmSwitchIsOff
     rhythmSwitch.turnOn()
     #expect(day.wordsInRhythmsPlace(of: day.dayView.rows[0]) == "since Tue 8 Sep")
 }
+
+@MainActor
+@Test("a waiting row carries the mark Waiting until it is kept")
+func aWaitingRowCarriesTheMarkWaitingUntilItIsKept() throws {
+    let places = Places()
+    let contactLenses = lenses()
+    let reading = Commitment(
+        name: "Reading", schedule: .weeklyQuota(WeeklyQuota(timesPerWeek: 3)!),
+        keptFrom: januaryFirst)!
+    let records = try RecordStore(at: places.record)
+    try records.add(Tick(reading, on: date(2026, 9, 7))!)
+    try records.add(Tick(reading, on: date(2026, 9, 8))!)
+
+    let day = screen(
+        of: [contactLenses, reading, daily("Creatine")], asOf: date(2026, 9, 13), at: places)
+
+    func marks() -> [String: String?] {
+        Dictionary(uniqueKeysWithValues: day.dayView.rows.map { ($0.name, day.mark(on: $0)) })
+    }
+
+    #expect(
+        marks() == ["Contact lenses": "Waiting", "Reading": "Needed today", "Creatine": nil])
+
+    try day.tick(day.dayView.rows.first { $0.name == "Contact lenses" }!)
+
+    #expect(marks()["Contact lenses"] == .some(nil))
+}
