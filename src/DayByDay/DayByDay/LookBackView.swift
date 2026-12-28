@@ -55,14 +55,6 @@ struct LookBackView: View {
     /// Whether a number's trend is drawn — off on every visit and untouched by a change of span,
     /// `design.md` § *The shell*. The only thing the shell decides about it.
     @State private var showsTrend = false
-    // Which notes are open — a set of places in `lookBack.notes`, empty on every visit (grill
-    // decision 10). Shell drawing state, crossing no seam: `design.md` § *The fold is drawn, not
-    // said*.
-    @State private var openNoteIndices: Set<Int> = []
-    // Whether a note is cut, keyed by its place in `lookBack.notes` — measured by `FoldMeasurer`
-    // below at each card's own width and settled once its layout has run, so this starts empty
-    // and fills in rather than being computed synchronously. G7 fix round, finding 3.
-    @State private var isCutByIndex: [Int: Bool] = [:]
 
     private var lookBack: LookBack? { screen.lookBack(at: commitment) }
 
@@ -179,10 +171,69 @@ struct LookBackView: View {
                     .font(.headline)
                     .padding(.horizontal)
             }
-            LazyVStack(alignment: .leading, spacing: 12) {
-                ForEach(Array(lookBack.notes.enumerated()), id: \.offset) { index, note in
-                    noteCard(note, index: index)
+            LookBackNoteCards(notes: lookBack.notes)
+        }
+    }
+
+    /// The section under the head card: the row above the graph card, then the graph card, then the
+    /// average card where the Kit has an average for the span. The picker of spans shares the row
+    /// with the "Trend" toggle (grill decisions 6 and 7 of `look-back-at-a-number`), in button style,
+    /// about 80pt wide beside the narrowed picker; the toggle shows only where `graph.trend` is not
+    /// empty, so a total's picker keeps the full row.
+    /// "Month" is selected on opening (`span`'s default), and every span keeps the plot
+    /// scrollable sideways. A change of span leaves the toggle as it was.
+    @ViewBuilder
+    private func graphSection(_ graph: LookBack.Graph) -> some View {
+        HStack {
+            Picker("Span", selection: $span) {
+                ForEach(LookBack.Span.allCases, id: \.self) { span in
+                    Text(title(of: span)).tag(span)
                 }
+            }
+            .pickerStyle(.segmented)
+
+            if !graph.trend.isEmpty {
+                Toggle("Trend", isOn: $showsTrend)
+                    .toggleStyle(.button)
+                    .frame(width: 80)
+            }
+        }
+
+        // A card of its own for each span, so a change of span shows that span's newest days,
+        // fitted to them and with no point picked, wherever the graph was. Writing the new left
+        // edge into the old chart does not do it: a chart still gliding drops the write.
+        LookBackGraphCard(graph: graph, span: span, showsTrend: showsTrend)
+            .id(span)
+
+        // The average over the picked span, a card of its own under the graph's, drawn only where
+        // the Kit says one — `design.md` § *What the shell draws*.
+        if let average = graph.averageInWords(over: span) {
+            LookBackDateRow(
+                label: "Average", value: average, valueFont: .body.monospacedDigit()
+            )
+            .lookBackCard()
+        }
+    }
+}
+
+/// A note page's cards, newest first. A view of its own because it holds which notes are open and
+/// which are cut: a card measured as it scrolls into view, or a tap that opens one, evaluates this
+/// `body` and never `LookBackView`'s, which walks every day to form the look-back.
+private struct LookBackNoteCards: View {
+    let notes: [LookBack.DatedNote]
+
+    // Which notes are open — a set of places in `notes`, empty on every visit (grill decision 10).
+    // Shell drawing state, crossing no seam: `design.md` § *The fold is drawn, not said*.
+    @State private var openNoteIndices: Set<Int> = []
+    // Whether a note is cut, keyed by its place in `notes` — measured by `FoldMeasurer` below at
+    // each card's own width and settled once its layout has run, so this starts empty and fills
+    // in rather than being computed synchronously. G7 fix round, finding 3.
+    @State private var isCutByIndex: [Int: Bool] = [:]
+
+    var body: some View {
+        LazyVStack(alignment: .leading, spacing: 12) {
+            ForEach(Array(notes.enumerated()), id: \.offset) { index, note in
+                noteCard(note, index: index)
             }
         }
     }
@@ -248,46 +299,6 @@ struct LookBackView: View {
                 .truncationMode(.tail)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// The section under the head card: the row above the graph card, then the graph card, then the
-    /// average card where the Kit has an average for the span. The picker of spans shares the row
-    /// with the "Trend" toggle (grill decisions 6 and 7 of `look-back-at-a-number`), in button style,
-    /// about 80pt wide beside the narrowed picker; the toggle shows only where `graph.trend` is not
-    /// empty, so a total's picker keeps the full row.
-    /// "Month" is selected on opening (`span`'s default), and every span keeps the plot
-    /// scrollable sideways. A change of span leaves the toggle as it was.
-    @ViewBuilder
-    private func graphSection(_ graph: LookBack.Graph) -> some View {
-        HStack {
-            Picker("Span", selection: $span) {
-                ForEach(LookBack.Span.allCases, id: \.self) { span in
-                    Text(title(of: span)).tag(span)
-                }
-            }
-            .pickerStyle(.segmented)
-
-            if !graph.trend.isEmpty {
-                Toggle("Trend", isOn: $showsTrend)
-                    .toggleStyle(.button)
-                    .frame(width: 80)
-            }
-        }
-
-        // A card of its own for each span, so a change of span shows that span's newest days,
-        // fitted to them and with no point picked, wherever the graph was. Writing the new left
-        // edge into the old chart does not do it: a chart still gliding drops the write.
-        LookBackGraphCard(graph: graph, span: span, showsTrend: showsTrend)
-            .id(span)
-
-        // The average over the picked span, a card of its own under the graph's, drawn only where
-        // the Kit says one — `design.md` § *What the shell draws*.
-        if let average = graph.averageInWords(over: span) {
-            LookBackDateRow(
-                label: "Average", value: average, valueFont: .body.monospacedDigit()
-            )
-            .lookBackCard()
-        }
     }
 }
 
