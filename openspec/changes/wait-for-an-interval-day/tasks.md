@@ -78,10 +78,10 @@ which `pnpm run check:scenarios` checks — watch it fail, make it pass, then th
 
 ## 9. `restore`
 
-- [ ] 9.1 a waiting row ticked, and ticked again, writes one copy each time, holding both places as they then stand — catches one copy for each place written
-- [ ] 9.2 a keeping refused at either place writes no copy at the copy place — catches a copy made between the two writes
-- [ ] 9.3 a kept waiting row, restored from a copy, is unticked back to waiting — catches the mark dropped on the way through a copy
-- [ ] 9.4 a keeping undone when a day screen is opened writes no copy at the copy place — catches the undo counted as a change a person made
+- [x] 9.1 a waiting row ticked, and ticked again, writes one copy each time, holding both places as they then stand — catches one copy for each place written
+- [x] 9.2 a keeping refused at either place writes no copy at the copy place — catches a copy made between the two writes
+- [x] 9.3 a kept waiting row, restored from a copy, is unticked back to waiting — catches the mark dropped on the way through a copy
+- [x] 9.4 a keeping undone when a day screen is opened writes no copy at the copy place — catches the undo counted as a change a person made
 
 ## 10. The shell
 
