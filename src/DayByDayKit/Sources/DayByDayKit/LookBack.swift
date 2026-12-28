@@ -194,11 +194,17 @@ public struct LookBack: Hashable, Sendable {
     /// false says no line at all; true, the fraction itself is read off `WeekQuota.standing(_:)`
     /// against the chain, once the whole week has been walked, rather than accumulated here one
     /// day at a time — a week two quota eras share is judged against both, not the last one
-    /// walked. `lastDay` is the last day of the week actually counted this way.
+    /// walked. `lastDay` is the last day of the week said in weeks, a gap day among them, and
+    /// `lastCountedDay` the last one of them a weekly-quota era holds, `nil` where none does.
     private struct WeekTally {
         let monday: CalendarDate
         var hasQuotaDay: Bool = false
         var lastDay: CalendarDate
+        var lastCountedDay: CalendarDate?
+
+        /// The day whose month the week's line stands in — `spec.md` § *A month calendar holds
+        /// the month line of its month and the week lines that stand in it*.
+        var placingDay: CalendarDate { lastCountedDay ?? lastDay }
 
         /// The days this week counts kept, and what it owes — reading `eras` and `history` fresh
         /// rather than a running total, once the whole week has been walked, so a week two quota
@@ -338,8 +344,8 @@ public struct LookBack: Hashable, Sendable {
     /// stop-and-resume-as-eras/specs/look-back/spec.md` § *A look-back counts nothing in a gap,
     /// and says its lines unbroken through it* — a month or a week that holds only such days
     /// still says a line, "nothing out of nothing", rather than being left out. Returns every
-    /// month, newest first, each week line in the month of the last of its days
-    /// said in weeks, together with
+    /// month, newest first, each week line in the month of its last counted
+    /// day, together with
     /// the whole's numerator and denominator — the sum of every line's own, month due days and
     /// week owed days alike, `openspec/changes/look-back-at-a-quota/specs/look-back/spec.md` § *A
     /// look-back says one whole across everything since the day the commitment is kept from*.
@@ -384,6 +390,7 @@ public struct LookBack: Hashable, Sendable {
                 if isQuota {
                     currentWeek.hasQuotaDay = true
                     currentWeek.lastDay = day
+                    currentWeek.lastCountedDay = day
                 } else {
                     currentMonth.hasNonQuotaDay = true
                     let counted = era.commitment(on: day, in: history)
@@ -423,7 +430,7 @@ public struct LookBack: Hashable, Sendable {
             else { continue }
             totalDue += standing.owed
             totalKept += standing.kept
-            let yearMonth = YearMonth(year: tally.lastDay.year, month: tally.lastDay.month)
+            let yearMonth = YearMonth(year: tally.placingDay.year, month: tally.placingDay.month)
             weeksOfMonth[yearMonth, default: []].insert(tally.week(standing), at: 0)
         }
         for tally in months where tally.hasNonQuotaDay {

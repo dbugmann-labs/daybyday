@@ -158,3 +158,50 @@ func aMonthCalendarSaysEveryDayOfItsMonthInThePlaceOfItsWeekday() throws {
     #expect(june.flatMap { $0 }.compactMap { $0 } == Array(1...30))
     #expect(june.first?.first == .some(1))
 }
+
+private func weeks(_ lookBack: LookBack, _ inWords: String) throws -> [String] {
+    try month(lookBack, inWords).weeks.map(\.inWords)
+}
+
+@MainActor
+@Test("a week two months share stands in the month its last counted day falls in, and is said once")
+func aWeekTwoMonthsShareStandsInTheMonthItsLastCountedDayFallsIn() throws {
+    let gym = commitment("Gym", times(3))
+
+    let march = try lookBack(at: gym, asOf: date(2026, 3, 5))
+    #expect(try weeks(march, "March 2026") == ["2–8 Mar 2026", "23 Feb – 1 Mar 2026"])
+    #expect(
+        try weeks(march, "February 2026") == [
+            "16–22 Feb 2026", "9–15 Feb 2026", "2–8 Feb 2026", "26 Jan – 1 Feb 2026",
+        ])
+
+    let saturday = try lookBack(at: gym, asOf: date(2026, 2, 28))
+    #expect(try weeks(saturday, "February 2026").first == "23 Feb – 1 Mar 2026")
+    #expect(!names(saturday).contains("March 2026"))
+
+    let sunday = try lookBack(at: gym, asOf: date(2026, 3, 1))
+    #expect(try weeks(sunday, "March 2026") == ["23 Feb – 1 Mar 2026"])
+    #expect(try weeks(sunday, "February 2026").first == "16–22 Feb 2026")
+}
+
+@MainActor
+@Test(
+    "a week a gap cuts short stands in the month of its last counted day, and a week a gap fills in the month of its last day"
+)
+func aWeekAGapCutsShortStandsInTheMonthOfItsLastCountedDay() throws {
+    let older = commitment("Gym", times(3), keptFrom: date(2026, 2, 16))
+    let newer = Commitment(
+        era: older, schedule: times(3), keptFrom: date(2026, 4, 8), kind: .tick)!
+    let held = try lookBack(
+        older: older, until: date(2026, 2, 28), newer: newer, asOf: date(2026, 4, 12))
+
+    func said(_ inWords: String) throws -> [String] {
+        try month(held, inWords).weeks.map { "\($0.inWords) \($0.fraction)" }
+    }
+    #expect(try said("April 2026") == ["6–12 Apr 2026 0/2", "30 Mar – 5 Apr 2026 0/0"])
+    #expect(
+        try said("March 2026") == [
+            "23–29 Mar 2026 0/0", "16–22 Mar 2026 0/0", "9–15 Mar 2026 0/0", "2–8 Mar 2026 0/0",
+        ])
+    #expect(try said("February 2026") == ["23 Feb – 1 Mar 2026 0/3", "16–22 Feb 2026 0/3"])
+}

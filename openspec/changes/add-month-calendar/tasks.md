@@ -21,8 +21,8 @@ through `CommitmentsScreen.lookBack(at:)`.
 - [x] 2.2 a stopped commitment's month calendars end with the month of the day it was kept until — catches a calendar for the present month
 - [x] 2.3 a look-back at a commitment kept from a day after today says no month calendar — catches an empty calendar for the month to come
 - [x] 2.4 a month calendar says every day of its month in the place of its weekday, Monday first — catches a week starting on Sunday, a row too many, or days before the kept-from day left out
-- [ ] 2.5 a week two months share stands in the month its last counted day falls in, and is said once — catches a week placed by its Monday, its first counted day or its Sunday, or said in both months
-- [ ] 2.6 a week a gap cuts short stands in the month of its last counted day, and a week a gap fills in the month of its last day — catches a gap day read as a counted one, or a week without a counted day left out
+- [x] 2.5 a week two months share stands in the month its last counted day falls in, and is said once — catches a week placed by its Monday, its first counted day or its Sunday, or said in both months
+- [x] 2.6 a week a gap cuts short stands in the month of its last counted day, and a week a gap fills in the month of its last day — catches a gap day read as a counted one, or a week without a counted day left out
 
 ## 3. What each day was
 
