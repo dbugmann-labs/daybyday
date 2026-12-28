@@ -31,7 +31,7 @@ which `pnpm run check:scenarios` checks — watch it fail, make it pass, then th
 - [x] 3.9 a waiting row says the day it waits since in place of its rhythm, by weekday and date — catches the weekday said without its date
 - [x] 3.10 a waiting row says the day it waits since in the rhythm's place while the rhythm switch is off, and while it is on — catches words the quiet screen leaves out
 - [x] 3.11 a waiting row carries the mark Waiting until it is kept — catches one mark answered for every row that waits or owes
-- [ ] 3.12 a waiting row is a different row from the one its due day makes once shifted to the today — catches `waitsSince` left out of what makes two rows equal
+- [x] 3.12 a waiting row is a different row from the one its due day makes once shifted to the today — catches `waitsSince` left out of what makes two rows equal
 
 ## 4. `commitment` — the marked shift, and where it is kept
 
@@ -58,7 +58,7 @@ which `pnpm run check:scenarios` checks — watch it fail, make it pass, then th
 - [x] 6.1 a kept waiting row unticked waits again, its due day and its count where they were — catches the mark held only in memory
 - [x] 6.2 a number, a note and a total's last addition taken back make the day wait again, and an addition left keeps the shift — catches the shift taken back at the first addition removed
 - [x] 6.3 a kept waiting row unticked on a later day puts its due day back — catches only a today's keeping taken back
-- [ ] 6.4 a shift a person made to the today stays when its day is ticked and unticked — catches every shift onto an emptied day taken back
+- [x] 6.4 a shift a person made to the today stays when its day is ticked and unticked — catches every shift onto an emptied day taken back
 - [x] 6.5 a keeping taken back leaves the shift a person made before it — catches the whole chain taken back
 - [x] 6.6 a kept waiting day unticked while a later day is kept keeps its shift, as one a person made — catches a later record stranded, or the mark left on
 - [x] 6.7 a take-back either place cannot take leaves the day kept and its due day moved — catches the record lost when the roster refuses
@@ -72,9 +72,9 @@ which `pnpm run check:scenarios` checks — watch it fail, make it pass, then th
 
 ## 8. `day-screen` — the waiting row's menu
 
-- [ ] 8.1 a waiting row offers the days its due day's own row offers, the today among them, and shifted past the today it leaves it — catches the days counted from the today
-- [ ] 8.2 a waiting row declined leaves the today, and its due day says it is declined, with the reason — catches the decline put on the today
-- [ ] 8.3 a waiting row's decline taken back on its due day's own page makes it wait again — catches a declined day never asked about again
+- [x] 8.1 a waiting row offers the days its due day's own row offers, the today among them, and shifted past the today it leaves it — catches the days counted from the today
+- [x] 8.2 a waiting row declined leaves the today, and its due day says it is declined, with the reason — catches the decline put on the today
+- [x] 8.3 a waiting row's decline taken back on its due day's own page makes it wait again — catches a declined day never asked about again
 
 ## 9. `restore`
 

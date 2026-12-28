@@ -1505,6 +1505,16 @@ public final class DayScreen {
         public let words: String
     }
 
+    /// The due day `row`'s menu answers and acts for, and the commitment it is asked of: on a
+    /// waiting row the day it waits since, with the commitment as the roster holds it, the row's
+    /// own carrying the shift keeping it would make; the row's own of both otherwise.
+    private func dueDay(of row: DayView.Row) -> (commitment: Commitment, date: CalendarDate) {
+        guard let waitsSince = row.waitsSince, let held = roster.eras(of: row.commitment).first else {
+            return (row.commitment, row.date)
+        }
+        return (held, waitsSince)
+    }
+
     /// The days `row`'s due day may be shifted to, in date order, each said with its date: the days
     /// its roster would shift it onto. `design.md` § *The seam*.
     public func shiftDays(for row: DayView.Row) -> [ShiftDay] {
@@ -1514,14 +1524,15 @@ public final class DayScreen {
             return []
         }
 
+        let (commitment, day) = dueDay(of: row)
         let candidates: [CalendarDate]
-        switch row.commitment.schedule {
+        switch commitment.schedule {
         case .everyNDays(let interval, from: _):
             // Every N days keeps the count running from a shift, so one made under a record of a
             // later day would move what that record stands on.
             guard
-                !(recordStore?.history.datesRecorded(for: row.commitment) ?? []).contains(where: {
-                    row.date.days(until: $0) > 0
+                !(recordStore?.history.datesRecorded(for: commitment) ?? []).contains(where: {
+                    day.days(until: $0) > 0
                 })
             else {
                 return []
@@ -1529,7 +1540,7 @@ public final class DayScreen {
             // A landing is shifted inside the bounds of the day it came from, so a candidate can
             // lie up to two intervals from the row's own day; the roster judges every one.
             candidates = (-2 * interval.days...2 * interval.days).compactMap {
-                row.date.adding(days: $0)
+                day.adding(days: $0)
             }
         case .dayOfMonth:
             candidates = Self.candidates(around: row, reach: 30)
@@ -1539,11 +1550,11 @@ public final class DayScreen {
             candidates = []
         }
         return candidates.compactMap { other -> ShiftDay? in
-            guard other != row.date else {
+            guard other != day else {
                 return nil
             }
             var asked = roster
-            guard asked.shift(row.commitment, from: row.date, to: other) else {
+            guard asked.shift(commitment, from: day, to: other) else {
                 return nil
             }
             return ShiftDay(date: other, words: DayTitle.shiftedDayInWords(other))
@@ -1578,9 +1589,10 @@ public final class DayScreen {
         guard offersDecline(for: row), let recordStore else {
             return
         }
+        let (commitment, day) = dueDay(of: row)
         guard
             let decline = Decline(
-                for: row.commitment, on: row.date,
+                for: commitment, on: day,
                 reason: Blank.saysNothing(text) ? nil : Blank.trimmed(text))
         else {
             return
@@ -1629,7 +1641,8 @@ public final class DayScreen {
         let store: RosterStore
         do {
             store = try RosterStore(at: rosterPlace)
-            shifted = try store.shift(row.commitment, from: row.date, to: date)
+            let (commitment, day) = dueDay(of: row)
+            shifted = try store.shift(commitment, from: day, to: date)
         } catch {
             notice = Notice(row: row)
             throw error

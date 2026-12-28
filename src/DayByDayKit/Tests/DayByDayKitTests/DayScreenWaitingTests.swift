@@ -290,3 +290,25 @@ func aWaitingRowCarriesTheMarkWaitingUntilItIsKept() throws {
 
     #expect(marks()["Contact lenses"] == .some(nil))
 }
+
+@MainActor
+@Test("a waiting row is a different row from the one its due day makes once shifted to the today")
+func aWaitingRowIsADifferentRowFromTheOneItsDueDayMakesOnceShiftedToTheToday() throws {
+    let today = date(2026, 9, 10)
+    let day = screen(of: [lenses()], asOf: today, at: Places())
+    let before = day.dayView.rows[0]
+
+    try day.shift(before, to: today)
+
+    let after = day.dayView.rows[0]
+    #expect(before != after)
+    #expect([before.name, after.name] == ["Contact lenses", "Contact lenses"])
+    #expect([before.date, after.date] == [today, today])
+    #expect([before.isKept, after.isKept] == [false, false])
+
+    let again = screen(of: [lenses()], asOf: today, at: Places())
+    let held = again.dayView.rows[0]
+    try again.tick(again.dayView.rows[0])
+    try again.tick(again.dayView.rows[0])
+    #expect(again.dayView.rows == [held])
+}

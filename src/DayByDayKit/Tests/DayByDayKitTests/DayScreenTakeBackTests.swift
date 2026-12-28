@@ -93,12 +93,8 @@ func aKeptWaitingRowUntickedOnALaterDayPutsItsDueDayBack() throws {
 @Test("a shift a person made to the today stays when its day is ticked and unticked")
 func aShiftAPersonMadeToTheTodayStaysWhenItsDayIsTickedAndUnticked() throws {
     let places = KeepingPlaces()
-    // The one row is shifted through the roster: what a waiting row's menu offers is § 8's.
-    let lenses = keepingLenses()
-    let store = try RosterStore(at: places.roster)
-    try store.add(lenses)
-    try store.shift(lenses, from: dueDay, to: today)
-    let day = keepingScreen(asOf: today, at: places)
+    let day = keepingScreen(of: [keepingLenses()], asOf: today, at: places)
+    try day.shift(day.dayView.rows[0], to: today)
 
     try day.tick(day.dayView.rows[0])
     try day.tick(day.dayView.rows[0])
