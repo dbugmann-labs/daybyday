@@ -372,6 +372,10 @@ private struct LookBackGraphCard: View {
     // showed it. Cleared by a second tap on the same point or a tap away from every point; a
     // change of span makes a new card, with none picked.
     @State private var selectedDay: Int?
+    @State private var labelWidths = LabelWidths()
+    // Read so that a change of text size with the page open runs `body` again: nothing else here
+    // moves on it, and the lane would keep its old width until the next scroll.
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     init(graph: LookBack.Graph, span: LookBack.Span, showsTrend: Bool) {
         self.graph = graph
@@ -495,10 +499,11 @@ private struct LookBackGraphCard: View {
         // label positions are, below, and stands unclamped for the one frame before it is known.
         // `targetLabels`' own widths join the two bounds' here now that a target's number draws
         // in this lane too, rather than on the plot.
+        let _ = dynamicTypeSize
         let unclampedLaneWidth =
             max(
-                valueWords.map { Self.measuredWidth($0) }.max() ?? 0,
-                targetLabels.map { Self.measuredWidth($0.inWords) }.max() ?? 0
+                valueWords.map { labelWidths.width(of: $0) }.max() ?? 0,
+                targetLabels.map { labelWidths.width(of: $0.inWords) }.max() ?? 0
             ) + 16
         let valueLabelLaneWidth =
             cardWidth.map { min(unclampedLaneWidth, max($0 * 0.3, 60)) } ?? unclampedLaneWidth
@@ -717,7 +722,7 @@ private struct LookBackGraphCard: View {
             // The dates-axis labels and the era label are drawn here rather than as each
             // `AxisMark`'s own `AxisValueLabel` or a `RuleMark`'s `.annotation`: both were
             // measured to either clip a label the card's own edge sits under or distort the
-            // chart's own x-scale when a label ran wide. `Self.measuredWidth(...)` reads each
+            // chart's own x-scale when a label ran wide. `labelWidths` reads each
             // label's own rendered size rather than estimating it from its character count, since
             // nothing here otherwise stops one sliding past the card. Their `trailingInset`
             // matches the dates card's own inset, so a label sitting near the newest day — which
@@ -775,7 +780,7 @@ private struct LookBackGraphCard: View {
                         if showsMonths {
                             let candidates = graph.months.compactMap { month -> XAxisTick? in
                                 guard let x = proxy.position(forX: month.day) else { return nil }
-                                let width = Self.measuredWidth(month.inWords)
+                                let width = labelWidths.width(of: month.inWords)
                                 let naturalX = frame.minX + x
                                 return XAxisTick(
                                     day: month.day, text: month.inWords,
@@ -843,7 +848,7 @@ private struct LookBackGraphCard: View {
         // read inline here, every time this card redraws, rather than cached — G7 second fix
         // round, finding 1a: cached, it went stale through a Dynamic Type change made while this
         // view stayed on screen, since nothing about that change touches `plotBottomInset`'s own
-        // triggers. Reading it inline is what already keeps `Self.measuredWidth(...)` current for
+        // triggers. Reading it inline is what already keeps `labelWidths` current for
         // the labels themselves, so the same read here needs no trigger of its own — it is simply
         // part of evaluating this card, which a Dynamic Type change already does.
         .padding(.top)
@@ -923,7 +928,7 @@ private struct LookBackGraphCard: View {
         let valueFont = UIFont.preferredFont(forTextStyle: .footnote)
         let width = max(
             (point.inWords as NSString).size(withAttributes: [.font: valueFont]).width,
-            Self.measuredWidth(day)
+            labelWidths.width(of: day)
         ) + 16
         let height = valueFont.lineHeight + Self.measuredHeight() + 10
         let gap: CGFloat = 12
@@ -952,25 +957,29 @@ private struct LookBackGraphCard: View {
     /// The dates of Month and 3 months, placed for where the graph now stands. Each stands under
     /// its own day, moved in at the two ends of `record` as the months are. From the newest back,
     /// one drawn within 8pt of the last kept is left out, whatever is on screen, so the set does
-    /// not change under a scroll; one is then drawn only while all of it is on the plot, and
-    /// where none is, the one nearest the middle is held at the edge. `design.md` § *The dates
-    /// follow the graph*.
+    /// not change under a scroll; one is then drawn only while all of it is on the plot. Where
+    /// none is, one is held inside it, chosen by its day and not by where its label is drawn,
+    /// which at larger text reaches the plot while the day is off it: of those kept whose day is
+    /// on the plot, the one nearest the middle, and with no such day the labelled day nearest the
+    /// middle, left out or not. `design.md` § *The dates follow the graph*.
     private func dayLabels(
         _ days: [Int], proxy: ChartProxy, record: CGRect, plotWidth: CGFloat
     ) -> [XAxisTick] {
+        var labelled: [XAxisTick] = []
         var kept: [XAxisTick] = []
         for day in days.reversed() {
             guard let x = proxy.position(forX: day) else { continue }
             let text = graph.days[day]
-            let width = Self.measuredWidth(text)
+            let width = labelWidths.width(of: text)
             let naturalX = record.minX + x
             let drawnX = Self.clampedCenterX(
                 naturalX, in: record, width: width, trailingInset: 16)
+            let tick = XAxisTick(day: day, text: text, naturalX: naturalX, x: drawnX, width: width)
+            labelled.append(tick)
             if let last = kept.last, drawnX + width / 2 + 8 > last.x - last.width / 2 {
                 continue
             }
-            kept.append(
-                XAxisTick(day: day, text: text, naturalX: naturalX, x: drawnX, width: width))
+            kept.append(tick)
         }
         // Half a point of slack: at either end of the record a label stands exactly on the edge.
         let whole = kept.filter {
@@ -978,15 +987,20 @@ private struct LookBackGraphCard: View {
         }
         guard whole.isEmpty else { return whole }
         let middle = plotWidth / 2
-        guard let nearest = kept.min(by: { abs($0.x - middle) < abs($1.x - middle) }) else {
-            return []
+        let nearerTheMiddle: (XAxisTick, XAxisTick) -> Bool = {
+            abs($0.naturalX - middle) < abs($1.naturalX - middle)
         }
+        let keptOnThePlot = kept.filter { $0.naturalX >= -0.5 && $0.naturalX <= plotWidth + 0.5 }
+        guard
+            let held = keptOnThePlot.min(by: nearerTheMiddle)
+                ?? labelled.min(by: nearerTheMiddle)
+        else { return [] }
         let plot = CGRect(x: 0, y: 0, width: plotWidth, height: 0)
         return [
             XAxisTick(
-                day: nearest.day, text: nearest.text, naturalX: nearest.naturalX,
-                x: Self.clampedCenterX(nearest.x, in: plot, width: nearest.width),
-                width: nearest.width)
+                day: held.day, text: held.text, naturalX: held.naturalX,
+                x: Self.clampedCenterX(held.x, in: plot, width: held.width),
+                width: held.width)
         ]
     }
 
@@ -997,17 +1011,9 @@ private struct LookBackGraphCard: View {
     /// (G7 fix round, finding 1).
     private static let datesLabelOffset: CGFloat = 14
 
-    /// `text`'s own rendered width at the `.caption2` size every overlay label on the graph card
-    /// draws at — measured rather than estimated from its character count, which a proportional
-    /// font makes an unreliable guide to how wide a label actually is.
-    private static func measuredWidth(_ text: String) -> CGFloat {
-        (text as NSString).size(withAttributes: [.font: UIFont.preferredFont(forTextStyle: .caption2)])
-            .width
-    }
-
     /// A `.caption2` line's own rendered height at the system's current text size — `UIFont`
     /// already answers this scaled for whatever Dynamic Type or accessibility size is active, the
-    /// same source `measuredWidth(_:)` reads for a label's width.
+    /// same source `LabelWidths` reads for a label's width.
     private static func measuredHeight() -> CGFloat {
         UIFont.preferredFont(forTextStyle: .caption2).lineHeight
     }
@@ -1074,6 +1080,27 @@ private struct LookBackGraphCard: View {
             kept.append(candidate)
         }
         return kept
+    }
+}
+
+/// The widths of the graph card's labels at the `.caption2` size they draw at, measured rather
+/// than estimated from a count of characters, which a proportional font makes an unreliable guide.
+/// Each is measured once for a text size and kept, since the card's body and its overlay run again
+/// at each step of a scroll.
+private final class LabelWidths {
+    private var font: UIFont?
+    private var widths: [String: CGFloat] = [:]
+
+    func width(of text: String) -> CGFloat {
+        let current = UIFont.preferredFont(forTextStyle: .caption2)
+        if current != font {
+            font = current
+            widths = [:]
+        }
+        if let known = widths[text] { return known }
+        let width = (text as NSString).size(withAttributes: [.font: current]).width
+        widths[text] = width
+        return width
     }
 }
 
