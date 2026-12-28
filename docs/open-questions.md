@@ -306,11 +306,12 @@ Things that are built, or deliberately not built, in a state someone will trip o
   With the home directory pointed elsewhere `main` passes 1948 of 1948. It predates #392 and will hit
   any older checkout tested on this Mac until the file is removed or the tests are given a place of
   their own; the file was left as found, for the owner to decide.
-- **A commitment's look-back is built from the value handed in, not from the roster's own entry.**
-  `CommitmentsScreen.lookBack(at:)` forms the newest era from the commitment it is given, so a stale
-  value would ignore shifts made since. The app cannot reach it — the commitments screen is rebuilt on
-  every open and shifts are made only on the day screen — and reading `entry.commitment` instead would
-  close it. Found at #392's G7 on 2026-10-08 and left by the owner's reply.
+- **A number left unsaved overnight on a waiting row is dropped.** A row that waits from an earlier day
+  ("since Tue 8 Sep") stands on today only. With its entry left open over the night, the day screen
+  stays on the evening's day, which is no longer today, so the row is gone and what was typed is
+  refused rather than kept. Every other row keeps such an entry on the day it was typed on from
+  `move-to-tabs` (#448) on; before it, every one was dropped. Closing it would let a day gone by hold
+  waiting rows. Found while the delta of #448 was written, 2026-12-28.
 - **The walk cannot draw the app in dark on this machine's simulator.** At #391's walk the
   throwaway XCUITest asked for dark four ways — `XCUIDevice.shared.appearance = .dark`,
   `xcrun simctl ui <udid> appearance dark` before the run, `-AppleInterfaceStyle Dark` at launch, and
@@ -949,21 +950,6 @@ Things that are built, or deliberately not built, in a state someone will trip o
   Story and not the hole. The fix is the script's: scope the match by capability, or by the file the
   test lives in. Unowned. Surfaced at #242's review, 2026-09-14.
 
-- **A commitments screen writes the record place from the copy it read, not from the file as it
-  stands.** A change or restart that carries records goes through `RecordStore.carryOver`, which
-  builds the whole document from that store's own ticks, numbers, notes and additions and replaces
-  the file atomically (`RecordStore.swift:243-312`). A commitments screen reads that copy only when
-  it is made, when the app is shown, and after undoing a torn save (`CommitmentsScreen.swift:34-37`,
-  `:1140-1143`, `:492`). So a record a day screen keeps at the same place after that read, through its
-  own `RecordStore`, would be dropped by the next carrying change, and one taken back in between
-  would come back. Nothing reaches it today: the shell builds a fresh `CommitmentsScreen` on every
-  push and drops it on the way back (`ContentView.swift:132`, `:241`), the screen is pushed rather
-  than presented as a sheet (`:124`), so the day screen cannot be used while it shows, and the app
-  has one window. It becomes live the moment a shell keeps a commitments screen alive across a visit
-  to the day screen, or draws both at once. The guard is to read the record place afresh immediately
-  before a two-place write. `save-change-whole` (#249) declined it because the app it shipped in
-  cannot produce the case; it is owed by whichever change first keeps that screen alive. Surfaced
-  2026-09-14 at #249's grill, answer 15.
 - **`docs/agents/issue-tracker.md` documents sub-issues and not native issue dependencies.** Four
   G2 comments on #26 and #27 use GitHub's `dependencies/blocked_by` and `dependencies/blocking`
   endpoints for the blocking edge between Stories, and the orchestrator confirms their shape
