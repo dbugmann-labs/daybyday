@@ -181,6 +181,10 @@ why the number has to be yours to keep.
 Scenario titles are contracts: an acceptance test will carry each one verbatim, and CI checks
 it. Write them as behaviour a test can assert, and do not restate them once written.
 
+**A probe of the kit is made in a copy** that keeps its build, `pnpm run kit -- --copy probe`, and
+run with `--in probe <test function>`. Do not run the shipped suite for a baseline: GitHub has
+passed `main`. `docs/running-the-app.md` § *Testing the kit*.
+
 ## Where you stop
 
 You stop when the change folder validates and its draft PR is open. You do not implement, and

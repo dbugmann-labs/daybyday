@@ -3,6 +3,8 @@
 - Status: accepted
 - Date: 2026-08-22
 - Deciders: Diego Bugmann
+- Amended: 2026-12-28 — the project settings carry a `PreToolUse` hook, the owner's decision. It
+  guards nothing in the matrix. § *Amended 2026-12-28* below.
 
 ## Context
 
@@ -74,3 +76,15 @@ delta — are convention, written into each agent file and caught at review.
   the **project settings file** — not in agent frontmatter — dispatching on the agent name.
   That is a real option, deliberately not taken now: it is a fourth bespoke mechanism guarding
   failures that review already catches.
+
+## Amended 2026-12-28: a hook that saves work
+
+The last consequence above left a project-level `PreToolUse` hook untaken. There is one now, for
+another purpose: `scripts/hooks/kit-once.mjs` turns back a session's bare `swift test`, its run of
+GitHub's test script and its fresh copy of the kit, and names the `pnpm run kit` line that does the
+same for less. Written instructions had not been enough; the owner's Mac was losing a full battery
+in under two hours, and much of the work was tests of code that had already passed.
+
+It is not a fourth layer of this ADR. It protects no file, a comment `# kit: <why>` passes it, and
+a script that calls `swift test` for itself is not seen. When it fails the command runs. The three
+layers and what they leave to convention stand as written.

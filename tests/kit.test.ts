@@ -1,0 +1,117 @@
+import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { claim, contentKey, parseTree, SLOW_TESTS, testsRun, verdict, type CheckRun } from '../scripts/lib/kit.ts'
+
+// `pnpm run kit` reports code as passed without running it. What must hold is that it never does
+// so for other code, or on an answer GitHub has not given.
+const check = (name: string, status: string, conclusion: string | null, id = 1): CheckRun => ({ id, name, status, conclusion, started_at: null })
+const scope = check('scope', 'completed', 'success')
+
+describe('contentKey', () => {
+  const files = [
+    { path: 'Package.swift', blob: 'aa' },
+    { path: 'Sources/DayByDayKit/Rules.swift', blob: 'bb' },
+  ]
+
+  it('is the same for a folder and a commit, in whatever order they list their files', () => {
+    const listing = '100644 blob bb\tSources/DayByDayKit/Rules.swift\n100644 blob aa\tPackage.swift\n'
+    expect(contentKey(parseTree(listing))).toBe(contentKey(files))
+  })
+
+  it('changes with a file\'s content, its name, and its being there', () => {
+    const others = [[files[0]!, { path: files[1]!.path, blob: 'cc' }], [files[0]!, { path: 'Sources/Other.swift', blob: 'bb' }], [files[0]!]]
+    expect(new Set([files, ...others].map(contentKey)).size).toBe(4)
+  })
+})
+
+describe('verdict', () => {
+  it('takes a success, and a skip that `scope` decided', () => {
+    expect(verdict([scope, check('swift', 'completed', 'success')]).state).toBe('passed')
+    expect(verdict([scope, check('swift', 'completed', 'skipped')]).state).toBe('passed')
+  })
+
+  it('takes no other end for a pass', () => {
+    expect(verdict([check('scope', 'completed', 'cancelled'), check('swift', 'completed', 'skipped')]).state).toBe('unknown')
+    expect(verdict([scope, check('swift', 'completed', 'cancelled')]).state).toBe('unknown')
+    expect(verdict([scope, check('swift', 'completed', 'failure')]).state).toBe('failed')
+    expect(verdict([check('swift-mac', 'completed', 'success'), check('verify', 'completed', 'success')]).state).toBe('unknown')
+    expect(verdict([]).state).toBe('unknown')
+  })
+
+  it('waits for a run that has not finished, and reads the newest of two', () => {
+    expect(verdict([check('scope', 'in_progress', null)]).state).toBe('running')
+    expect(verdict([scope, check('swift', 'queued', null)]).state).toBe('running')
+    expect(verdict([scope, check('swift', 'completed', 'success', 1), check('swift', 'completed', 'failure', 2)]).state).toBe('failed')
+  })
+})
+
+describe('testsRun', () => {
+  it('adds up every run in a log, and finds none where a filter matched nothing', () => {
+    expect(testsRun('✔ Test run with 2298 tests in 1 suite passed\n✔ Test run with 1 test in 0 suites passed')).toBe(2299)
+    expect(testsRun('✔ Test run with 0 tests in 0 suites passed')).toBe(0)
+  })
+})
+
+describe('claim', () => {
+  const slots = [
+    { slot: 1, worktree: 'daybyday-a', name: 'probe' },
+    { slot: 2, worktree: 'daybyday-b', name: 'probe' },
+  ]
+
+  it('gives a worktree its own copy back, and never one whose worktree still stands', () => {
+    const standing = new Set(['daybyday-a', 'daybyday-b'])
+    expect(claim(slots, 'daybyday-b', 'probe', standing).slot).toBe(2)
+    expect(claim(slots, 'daybyday-b', 'base', standing).slot).toBe(3)
+  })
+
+  it('hands on the place of a worktree that is gone', () => {
+    expect(claim(slots, 'daybyday-b', 'base', new Set(['daybyday-b']))).toEqual({ slot: 1, worktree: 'daybyday-b', name: 'base' })
+  })
+})
+
+it('names the same slow tests as the script GitHub runs', () => {
+  const script = readFileSync('scripts/test-kit.sh', 'utf8')
+  for (const pattern of SLOW_TESTS) expect(script).toContain(`'${pattern}'`)
+})
+
+describe('the hook', () => {
+  function turnedBack(command: string): boolean {
+    const result = spawnSync(process.execPath, ['scripts/hooks/kit-once.mjs'], { input: JSON.stringify({ tool_input: { command } }), encoding: 'utf8' })
+    expect(result.status).toBe(0)
+    if (result.stdout === '') return false
+    expect(JSON.parse(result.stdout).hookSpecificOutput.permissionDecision).toBe('deny')
+    return true
+  }
+
+  it.each([
+    'swift test',
+    'cd src/DayByDayKit && caffeinate -is swift test > $S/all.log 2>&1; echo $?',
+    'for k in kit3 kit4; do (cd $k && CFFIXED_USER_HOME=$PWD/home swift test > ../$k.log 2>&1) & done; wait',
+    'nice -n 5 swift test --skip-build --skip slow',
+    '/usr/bin/time -p swift test -c release',
+    'bash scripts/test-kit.sh',
+    'mkdir x && git archive HEAD src/DayByDayKit | tar -x -C x',
+    'cp -Rc src/DayByDayKit "$S/copy"',
+  ])('turns back %s', (command) => expect(turnedBack(command)).toBe(true))
+
+  it.each([
+    'swift test --filter dueOnAnchor',
+    'CFFIXED_USER_HOME=$S swift test --package-path src/DayByDayKit --filter "a|b"',
+    'swift test list',
+    'swift build --build-tests',
+    'pnpm run kit -- --all',
+    'grep -rn "swift test" docs',
+    'git commit -m "docs: say when to run swift test"',
+    'cat > notes.md <<\'EOF\'\nRun:\nswift test\nEOF\nwc -l notes.md',
+    'git log --oneline # swift test',
+    'cp src/DayByDayKit/Package.swift /tmp/x',
+    'git archive -o release.zip HEAD',
+    'swift test # kit: timing the whole suite before and after',
+  ])('lets through %s', (command) => expect(turnedBack(command)).toBe(false))
+
+  it('lets a command run when it cannot read its input', () => {
+    const result = spawnSync(process.execPath, ['scripts/hooks/kit-once.mjs'], { input: 'not json', encoding: 'utf8' })
+    expect([result.status, result.stdout]).toEqual([0, ''])
+  })
+})
