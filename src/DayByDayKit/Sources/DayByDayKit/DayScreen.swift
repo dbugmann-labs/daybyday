@@ -1128,12 +1128,7 @@ public final class DayScreen {
         }
 
         if row.isKept {
-            do {
-                try recordStore.remove(tick)
-            } catch {
-                notice = Notice(row: row)
-                throw error
-            }
+            try takeBack(on: row, in: recordStore) { try recordStore.remove(tick) }
         } else {
             guard try keep(on: row, in: recordStore, { try recordStore.add(tick) }) else {
                 return
@@ -1175,6 +1170,46 @@ public final class DayScreen {
             }
             roster = store.roster
             return true
+        } catch {
+            notice = Notice(row: row)
+            throw error
+        }
+    }
+
+    /// Takes back at the record's place what `remove` removes from `row`'s day, telling a refusal
+    /// on the row. Where that was the day's last record and a keeping put a due day there, the
+    /// shift is taken back at the roster place after it, and the record is put back where the
+    /// roster place cannot take that: both or neither, ADR-1070.
+    private func takeBack(
+        on row: DayView.Row, in recordStore: RecordStore, _ remove: () throws -> Void
+    ) throws {
+        let before = recordStore.history
+        do {
+            try remove()
+
+            guard before.holdsRecord(of: row.commitment, on: row.date) else {
+                return
+            }
+            // Asked of the roster held first, so that the roster place is opened only where there
+            // is a keeping to take back.
+            var asked = roster
+            guard
+                asked.takeBackKeeping(
+                    of: row.commitment, on: row.date, recordedIn: recordStore.history)
+            else {
+                return
+            }
+            do {
+                let store = try RosterStore(at: rosterPlace)
+                _ = try store.takeBackKeeping(
+                    of: row.commitment, on: row.date, recordedIn: recordStore.history)
+                roster = store.roster
+            } catch {
+                // Should this fail too, what is left is what a stop between the two writes leaves,
+                // and the next reading of the places takes the shift back.
+                _ = try? recordStore.replace(with: before)
+                throw error
+            }
         } catch {
             notice = Notice(row: row)
             throw error
@@ -1272,12 +1307,7 @@ public final class DayScreen {
 
             switch TypedNumber.read(text) {
             case .takeBack:
-                do {
-                    try recordStore.removeNumber(on: row.recordedDay)
-                } catch {
-                    notice = Notice(row: row)
-                    throw error
-                }
+                try takeBack(on: row, in: recordStore) { try recordStore.removeNumber(on: row.recordedDay) }
             case .number(let decimal):
                 guard let number = row.numberRecord(decimal, asOf: today) else {
                     notice = Notice(row: row, cause: entry.refusalCause)
@@ -1293,12 +1323,7 @@ public final class DayScreen {
             }
         } else if row.noteEntry(asOf: today) != nil {
             if Blank.saysNothing(text) {
-                do {
-                    try recordStore.removeNote(on: row.recordedDay)
-                } catch {
-                    notice = Notice(row: row)
-                    throw error
-                }
+                try takeBack(on: row, in: recordStore) { try recordStore.removeNote(on: row.recordedDay) }
             } else {
                 guard let note = row.noteRecord(Blank.trimmed(text), asOf: today) else {
                     return
@@ -1382,12 +1407,7 @@ public final class DayScreen {
                 return
             }
 
-            do {
-                try recordStore.removeNumber(on: row.recordedDay)
-            } catch {
-                notice = Notice(row: row)
-                throw error
-            }
+            try takeBack(on: row, in: recordStore) { try recordStore.removeNumber(on: row.recordedDay) }
         }
         notice = nil
 
@@ -1450,12 +1470,7 @@ public final class DayScreen {
             return
         }
 
-        do {
-            try recordStore.removeLastAddition(on: row.recordedDay)
-        } catch {
-            notice = Notice(row: row)
-            throw error
-        }
+        try takeBack(on: row, in: recordStore) { try recordStore.removeLastAddition(on: row.recordedDay) }
         notice = nil
 
         dayView = dayViewOfShownDay()

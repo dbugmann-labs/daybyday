@@ -393,6 +393,21 @@ public final class RosterStore {
         return true
     }
 
+    /// Takes back the shift a keeping made, as `Roster.takeBackKeeping` does, kept at this place
+    /// before this returns. `false` is the roster's own refusal, with nothing written.
+    func takeBackKeeping(
+        of commitment: Commitment, on day: CalendarDate, recordedIn history: History
+    ) throws -> Bool {
+        var nextRoster = roster
+        guard nextRoster.takeBackKeeping(of: commitment, on: day, recordedIn: history) else {
+            return false
+        }
+        try write(nextRoster)
+
+        roster = nextRoster
+        return true
+    }
+
     /// Kept at `place` in one write, replacing the whole roster with `nextRoster`. For a caller
     /// that must apply more than one `Roster` mutation as a single act — a rename, a day-move and
     /// a new era put on, say — building the combined value first and handing it here keeps them

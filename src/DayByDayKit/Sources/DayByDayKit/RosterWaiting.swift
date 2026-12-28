@@ -18,20 +18,26 @@ extension Roster {
             // Read as days away leave that day: a hidden one is no due day, and a count begun
             // again after them runs from there.
             if let then = read(newest, on: asked, recordedIn: history), then.isDue(on: asked) {
-                // Moving the due day under anything standing after it would move what that
-                // stands on. An era kept from a later day ends the search above.
-                let shiftAfter = newest.commitment.shifts.contains { from, to in
-                    to != asked && (asked.days(until: from) > 0 || asked.days(until: to) > 0)
-                }
-                let recordAfter = history.datesRecorded(for: commitment).contains {
-                    asked.days(until: $0) > 0
-                }
-                return shiftAfter || recordAfter || history.holdsRecord(of: commitment, on: asked)
-                    ? nil : asked
+                return standsAfter(asked, of: commitment, recordedIn: history)
+                    || history.holdsRecord(of: commitment, on: asked) ? nil : asked
             }
             day = asked.adding(days: -1)
         }
         return nil
+    }
+
+    /// Whether anything of `commitment` stands after its due day on `day` that moving that due day
+    /// would move what it stands on: a shift with a day after it, but the one that put the due day
+    /// there or took it away, an era kept from a later day, or a record on a later day.
+    func standsAfter(
+        _ day: CalendarDate, of commitment: Commitment, recordedIn history: History
+    ) -> Bool {
+        let eras = eras(of: commitment)
+        let shiftAfter = eras.first?.shifts.contains { from, to in
+            from != day && to != day && (day.days(until: from) > 0 || day.days(until: to) > 0)
+        } ?? false
+        return shiftAfter || eras.contains { day.days(until: $0.keptFrom) > 0 }
+            || history.datesRecorded(for: commitment).contains { day.days(until: $0) > 0 }
     }
 
     /// The day waiting on `today` of every commitment this roster holds that has one.

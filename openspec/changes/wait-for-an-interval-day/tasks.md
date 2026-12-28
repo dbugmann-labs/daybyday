@@ -55,14 +55,14 @@ which `pnpm run check:scenarios` checks — watch it fail, make it pass, then th
 
 ## 6. `day-screen` — taking back
 
-- [ ] 6.1 a kept waiting row unticked waits again, its due day and its count where they were — catches the mark held only in memory
-- [ ] 6.2 a number, a note and a total's last addition taken back make the day wait again, and an addition left keeps the shift — catches the shift taken back at the first addition removed
-- [ ] 6.3 a kept waiting row unticked on a later day puts its due day back — catches only a today's keeping taken back
+- [x] 6.1 a kept waiting row unticked waits again, its due day and its count where they were — catches the mark held only in memory
+- [x] 6.2 a number, a note and a total's last addition taken back make the day wait again, and an addition left keeps the shift — catches the shift taken back at the first addition removed
+- [x] 6.3 a kept waiting row unticked on a later day puts its due day back — catches only a today's keeping taken back
 - [ ] 6.4 a shift a person made to the today stays when its day is ticked and unticked — catches every shift onto an emptied day taken back
-- [ ] 6.5 a keeping taken back leaves the shift a person made before it — catches the whole chain taken back
-- [ ] 6.6 a kept waiting day unticked while a later day is kept keeps its shift, as one a person made — catches a later record stranded, or the mark left on
-- [ ] 6.7 a take-back either place cannot take leaves the day kept and its due day moved — catches the record lost when the roster refuses
-- [ ] 6.8 a keeping's shift is still one once its commitment is renamed and put under another category — catches the mark lost when an entry is formed again
+- [x] 6.5 a keeping taken back leaves the shift a person made before it — catches the whole chain taken back
+- [x] 6.6 a kept waiting day unticked while a later day is kept keeps its shift, as one a person made — catches a later record stranded, or the mark left on
+- [x] 6.7 a take-back either place cannot take leaves the day kept and its due day moved — catches the record lost when the roster refuses
+- [x] 6.8 a keeping's shift is still one once its commitment is renamed and put under another category — catches the mark lost when an entry is formed again
 
 ## 7. `day-screen` — a keeping stopped part-way
 

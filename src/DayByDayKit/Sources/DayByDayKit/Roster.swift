@@ -981,6 +981,28 @@ public struct Roster: Hashable, Sendable {
         return true
     }
 
+    /// Takes back the shift a keeping made of `commitment` onto `day`, a day `history` holds no
+    /// record of it on, and answers `true`. Where something stands after the day it came from, the
+    /// shift stays and is a person's from then on. Refuses, answering `false` and changing
+    /// nothing, where `day` holds a record or no keeping put a due day there. ADR-1070.
+    mutating func takeBackKeeping(
+        of commitment: Commitment, on day: CalendarDate, recordedIn history: History
+    ) -> Bool {
+        guard !history.holdsRecord(of: commitment, on: day), let newest = eras(of: commitment).first,
+            let from = newest.keepings.first(where: { newest.shifts[$0] == day })
+        else {
+            return false
+        }
+        var shifts = newest.shifts
+        if standsAfter(from, of: commitment, recordedIn: history) {
+            writeShifts(shifts, on: commitment, dropping: from)
+        } else {
+            shifts[from] = nil
+            writeShifts(shifts, on: commitment)
+        }
+        return true
+    }
+
     /// Whether `other` lies in the Monday-to-Sunday week of `origin`, or strictly between the due
     /// days either side of it as `schedule` alone has them — never as a shift left them.
     /// `design.md` § *A shift is judged from the day it came from*.
@@ -1060,10 +1082,11 @@ public struct Roster: Hashable, Sendable {
 
     /// Writes `shifts` on every era of `commitment`, leaving everything else about each exactly as
     /// it was. A shift left as it was stays a keeping's where it was one; a shift made or moved
-    /// is a person's, but the one from `keeping`, which a keeping made.
+    /// is a person's, but the one from `keeping`, which a keeping made, and so is the one from
+    /// `dropping`.
     private mutating func writeShifts(
         _ shifts: [CalendarDate: CalendarDate], on commitment: Commitment,
-        keeping: CalendarDate? = nil
+        keeping: CalendarDate? = nil, dropping: CalendarDate? = nil
     ) {
         for index in entries.indices
         where entries[index].commitment.identity == commitment.identity {
@@ -1071,7 +1094,7 @@ public struct Roster: Hashable, Sendable {
                 commitment: Commitment(
                     entries[index].commitment, shifts: shifts,
                     keepings: entries[index].commitment.keepings.filter {
-                        shifts[$0] == entries[index].commitment.shifts[$0]
+                        $0 != dropping && shifts[$0] == entries[index].commitment.shifts[$0]
                     }.union(keeping.map { [$0] } ?? [])),
                 keptUntil: entries[index].keptUntil, category: entries[index].category,
                 usualAmounts: entries[index].usualAmounts)
