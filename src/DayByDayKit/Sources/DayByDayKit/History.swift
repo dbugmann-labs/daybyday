@@ -151,8 +151,8 @@ public struct History: Hashable, Sendable {
     }
 
     /// The days from `date` back to the Monday of its week, inclusive — walked one day at a
-    /// time so that every step stays at the ±1 `adding(days:)` documents as safe, stopping
-    /// where a week is truncated by the supported calendar rather than stepping past it.
+    /// time, stopping where a week is truncated by the supported calendar rather than stepping
+    /// past it.
     private static func daysOfWeek(through date: CalendarDate) -> [CalendarDate] {
         var days = [date]
         var current = date

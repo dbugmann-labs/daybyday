@@ -7,7 +7,7 @@ public enum Weekday: Hashable, Sendable {
     case saturday
     case sunday
 
-    /// Maps `Foundation.Calendar`'s weekday component, which numbers Sunday as 1.
+    /// Numbers Sunday as 1, as `Foundation.Calendar`'s weekday component does.
     private static let byFoundationWeekday: [Int: Weekday] = [
         1: .sunday,
         2: .monday,
