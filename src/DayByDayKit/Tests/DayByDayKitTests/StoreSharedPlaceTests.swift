@@ -138,3 +138,53 @@ func aRosterStoreWhosePlaceHasGoneKeepsTheNextChangeOnTheRosterItHolds() throws 
 
     #expect(try RosterStore(at: place).roster.commitments.map(\.name) == ["Gym", "Run"])
 }
+
+private func named(_ name: String) -> Happening {
+    Happening(name: name)!
+}
+
+@Test("an occurrence and a happening kept through two happening stores open at one place are both kept")
+func anOccurrenceAndAHappeningKeptThroughTwoHappeningStoresOpenAtOnePlaceAreBothKept() throws {
+    let place = KeepingPlaces().record
+    let first = try HappeningStore(at: place)
+    let headache = named("Kopfweh")
+    #expect(try first.add(headache))
+    let second = try HappeningStore(at: place)
+    let occurrence = Occurrence(of: headache, on: monday, at: nil, saying: nil)
+
+    #expect(try second.note(occurrence))
+    #expect(try first.add(named("Augenmigräne")))
+
+    let afterwards = try HappeningStore(at: place).happenings
+    #expect(afterwards.all.map(\.name) == ["Kopfweh", "Augenmigräne"])
+    #expect(afterwards.occurrences == [occurrence])
+    #expect(first.happenings == afterwards)
+}
+
+@Test("a happening store refuses a change where something else has written what it cannot read")
+func aHappeningStoreRefusesAChangeWhereSomethingElseHasWrittenWhatItCannotRead() throws {
+    let place = KeepingPlaces().record
+    let store = try HappeningStore(at: place)
+    #expect(try store.add(named("Kopfweh")))
+    try unreadableBytes.write(to: place)
+
+    #expect(throws: HappeningStoreError.cannotWrite(at: place)) {
+        try store.add(named("Augenmigräne"))
+    }
+
+    #expect(try Data(contentsOf: place) == unreadableBytes)
+    #expect(store.happenings.all.map(\.name) == ["Kopfweh"])
+}
+
+@Test("a happening store whose place has gone keeps the next change on what it holds")
+func aHappeningStoreWhosePlaceHasGoneKeepsTheNextChangeOnWhatItHolds() throws {
+    let place = KeepingPlaces().record
+    let store = try HappeningStore(at: place)
+    #expect(try store.add(named("Kopfweh")))
+    try FileManager.default.removeItem(at: place)
+
+    #expect(try store.add(named("Augenmigräne")))
+
+    #expect(
+        try HappeningStore(at: place).happenings.all.map(\.name) == ["Kopfweh", "Augenmigräne"])
+}
