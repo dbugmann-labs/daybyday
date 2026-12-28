@@ -1127,6 +1127,11 @@ Things that are built, or deliberately not built, in a state someone will trip o
 - **During a fast fling the number graph's line can leave the plot for a moment.** The scale follows the
   days in view while the graph moves, and a fast fling can outrun it; it is right again once the graph is
   still. Seen at #449's G7 on 2026-12-28. The owner was told, walked it on the phone and is content with it.
+- **The page of a very long number scrolls in jerks.** A number kept from 1583 spent 85 % of a scroll in slow
+  frames in a release build on a simulator, against 79 % before its months were calendars and 8 % with the
+  graph taken out, so the graph is the cause; the months make the page longer and so the scroll through it.
+  Ten years of a number gave a few brief hitches. Measured at the review of `add-month-calendar` (#450),
+  2026-12-28, with a UI test driving the app, and never on a phone.
 
 - **No test would notice if the roster store stopped telling a keeping's shift from a person's when it
   asks whether a roster changed.** Leaving the mark out of that comparison passes the whole suite, so an
