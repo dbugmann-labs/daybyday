@@ -4,7 +4,7 @@ without changing its title, a test that passes before the code it names is writt
 has to be edited or turns red but for § 2.3's form sweep, or a Kit signature that has to differ from
 `design.md` § *The seam*.
 
-Rule 3 governs §§ 3–9: take the next unticked box, write the one test named for it — the title verbatim,
+Rule 3 governs §§ 3–9 and 13: take the next unticked box, write the one test named for it — the title verbatim,
 which `pnpm run check:scenarios` checks — watch it fail, make it pass, then the next.
 
 ## 1. Before a line is written
@@ -89,23 +89,52 @@ which `pnpm run check:scenarios` checks — watch it fail, make it pass, then th
 
 ## 11. The records
 
-- [x] 11.1 `git diff --stat origin/main... -- openspec/specs/` reports nothing (rule 2); `CONTEXT.md` and ADRs 1049, 1066 and 1070 are as this folder's PR left them, and not edited since G4
+- [x] 11.1 `git diff --stat origin/main... -- openspec/specs/` reports nothing (rule 2); `CONTEXT.md` and ADRs 1049, 1066 and 1070 are as this folder's PR left them, and not edited since the last G4
 
 ## 12. The gates and the archive handover
 
-- [x] 12.1 `openspec validate wait-for-an-interval-day --strict` exits 0, and `pnpm run checks` is clean but for `check:budgets` warnings on the carried requirements
-- [x] 12.2 `pnpm run verify` green, and `swift test` in `src/DayByDayKit` passing with one more test for each box of §§ 3–9 than a run on `origin/main` reports, and one more for each unit test the PR body names, both read off runs
+- [ ] 12.1 `openspec validate wait-for-an-interval-day --strict` exits 0, and `pnpm run checks` is clean but for `check:budgets` warnings on the carried requirements
+- [ ] 12.2 `pnpm run verify` green, and `swift test` in `src/DayByDayKit` passing with one more test for each box of §§ 3–9 and 13 than a run on `origin/main` reports, and one more for each unit test the PR body names, both read off runs
 - [ ] 12.3 **G7** — the reviewer's findings answered, and the PR rebased onto current `main`
-- [ ] 12.4 **The archive handover — `implementer` ticks this in its last commit before the archive**, on the evidence that every other box is ticked and the walk comment's URL is in W.5. The janitor runs `/opsx:archive` itself, never a hand-applied version of the sync it prints, then reads the spec diff: `day-screen`, `commitment` and `restore` move, and no other spec file does. **Any other drift is a stop and a report, never a hand-edit** — the archive path is denied to every edit, so a box left unticked here cannot be reached afterwards.
+- [ ] 12.4 **The archive handover — `implementer` ticks this in its last commit before the archive**, on the evidence that every other box is ticked and the walk comment's URL is in W.6. The janitor runs `/opsx:archive` itself, never a hand-applied version of the sync it prints, then reads the spec diff: `day-screen`, `commitment`, `restore` and `look-back` move, and no other spec file does. **Any other drift is a stop and a report, never a hand-edit** — the archive path is denied to every edit, so a box left unticked here cannot be reached afterwards.
+
+## 13. The day a shift had left
+
+Worked before the reopened boxes of § 12. The boxes share three corrections: which of two shifts leading
+to each other is due, how long a day waits, and the days away its decline is read with. A test green when
+first written, an earlier box's correction answering it, is shown red with that correction taken out and
+named in the PR body.
+
+- [ ] 13.1 a commitment is due on the later of two days a shift leads from each to the other, and its count runs on from it — catches the rule hung on the keeping's mark, which two shifts of a person's do not carry
+- [ ] 13.2 a due day waiting on the day a shift took it from is kept there, and both shifts stand — catches the day made due and its row still saying "to"
+- [ ] 13.3 a keeping on the day a shift had taken its due day from, taken back, leaves that shift as it was — catches the person's shift taken back with the keeping's
+- [ ] 13.4 a keeping on the day a shift had taken its due day from, unticked while a later day is kept, leaves that day due — catches the due day lost with the mark
+- [ ] 13.5 a due day shifted from the today to a day gone by waits on the today until kept on its own page, and the today then says where it went — catches a waiting row that offers nothing
+- [ ] 13.6 a waiting row declined on the day a shift took its due day from leaves that day saying where the due day went — catches the decline refused there, or the today left with no row
+- [ ] 13.7 a waiting row declined after days away declines the day its commitment's count was begun again on — catches the decline asked of a commitment read without its days away, which keeps nothing and says nothing
+- [ ] 13.8 a due day waits for fewer days than its interval, though days away put the next due day further off — catches a keeping the record place can hold and never read again
+- [ ] 13.9 a due day shifted more than once is counted once, where it last landed — catches the look-back counting the day between
+
+## 14. What the review asked for
+
+Unit tests of code already written, each shown red by breaking the line it guards and named in the PR body.
+
+- [ ] 14.1 a keeping's shift a person shifts again is a person's from then on
+- [ ] 14.2 a keeping's shift is still one once its commitment is stopped and taken up again
+- [ ] 14.3 a kept waiting day unticked once a later era is kept keeps its shift, as one a person made
+- [ ] 14.4 a keeping's shift is still one once its commitment's range, target or rhythm is changed
+- [ ] 14.5 The doc comment of `commitmentLine` is wrapped at its neighbours' width
 
 ## The walk
 
 A fresh install, light, on the real date, the rhythm switch off. Nothing is made: the day-one "Nails",
 every 4 days, and "Contact Lenses", every 14 days, are walked as they stand. On a date when only one of
-them waits, W.4 is that one: its tick is taken back, it waits again, and it is declined.
+them waits, W.4 is that one: its tick is taken back, it waits again, and it is declined. The one W.4
+declines is one whose due day was not yesterday, which W.5 goes on from.
 
-- [x] W.1 Today as installed — the waiting row in its commitment's usual place, "- since" and a weekday and date in small grey words, then the small clock in the name's colour; the other rows carry no clock.
-- [x] W.2 The same day, that row ticked — its name grey and struck, "- from" and the same weekday and date, the green check, no clock.
-- [x] W.3 The day it came from, paged back to — the row says "- to" and today's weekday and date, the whole row faded.
-- [x] W.4 Today, the other waiting row declined with no reason from its long-press menu — its row is gone, and the ticked row stands.
-- [x] W.5 **The handover** — W.1–W.4, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and this box is ticked on that comment's URL. https://github.com/dbugmann-labs/daybyday/pull/465#issuecomment-8139488592
+- [ ] W.1 Today as installed — the waiting row in its commitment's usual place, "- since" and a weekday and date in small grey words, then the small clock in the name's colour; the other rows carry no clock.
+- [ ] W.2 The same day, that row ticked — its name grey and struck, "- from" and the same weekday and date, the green check, no clock.
+- [ ] W.3 The day it came from, paged back to — the row says "- to" and today's weekday and date, the whole row faded.
+- [ ] W.4 Today, the other waiting row declined with no reason from its long-press menu — its row is gone, and the ticked row stands.
+- [ ] W.5 Today as the day a hand shift had left — W.4's decline taken back on its due day's page, that commitment shifted from its waiting row to the day one interval before today, which makes it due today, and then from that row to yesterday: the row says "- since" and yesterday's weekday and date, then the clock, its name in the label colour and nothing faded.
+- [ ] W.6 **The handover** — W.1–W.5, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and this box is ticked on that comment's URL.

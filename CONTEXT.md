@@ -512,8 +512,9 @@ from, range or target, and a stop, are refused while a shift has either day afte
 person made** or one **a keeping made**: keeping a **waiting day** moves its due day to today, and the
 roster holds which of the two each shift is, because unticking takes back a keeping's and leaves a
 person's. A keeping's may take a due day on from the day a person's put it on; both then stand, the day
-between them is not due, and its row says "to". Once something stands on a keeping's shift, unticking
-leaves it and it is a person's from then on.
+between them is not due, and its row says "to". Where today is the very day the person's had left, the due
+day comes back to it: today is due and says "from", and the day it had been shifted to says "to". Once
+something stands on a keeping's shift, unticking leaves it and it is a person's from then on.
 
 **Free day** — a day a **shift** may put a due day on. For a weekday set or a day of the month, a
 day held by the same **era**, that the era's rhythm is not due on and that no other shift has put a
@@ -757,8 +758,10 @@ restart was the way to put a slipped day right.
 Unticking the day it was kept on, or taking away its number, its note or its total's last addition, puts
 everything back and it waits again. Kept on its own page instead, it stays where it was and so does the
 count. Declined from today's row, the decline is its own day's, the row leaves today, and the count does
-not move; taken back there, it waits again. It waits only while nothing of its commitment stands after
-it — a shift to or from a later day, a later era, a record on a later day — and never while **days away**
+not move; taken back there, it waits again. On a day a **shift** took a due day from, the waiting row
+stands in place of the one saying where the day went, which is back once it is declined or kept on its own
+page. It waits only while nothing of its commitment stands after it — a shift to or from a later day, a
+later era, a record on a later day — for fewer days than its interval, and never while **days away**
 cover today. A waiting day is worked out each time a day is drawn and never stored (ADR-1070).
 
 **Declined** — a **due** day a person chose not to keep, and said so: a record of its own, with an

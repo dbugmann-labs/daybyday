@@ -15,8 +15,8 @@ on today until it is kept, declined or its next due day comes (`CONTEXT.md` § *
 - Taking the day's last record back puts the due day back, and the row waits again.
 - A shift a person made by hand stays when its day is unticked, as it does now.
 - Declining it declines the day it waits since; the row leaves today and the count does not move.
-- Its long-press menu offers what the due day's own row offers.
-- Nothing waits while days away cover today, or while something later of the commitment stands.
+- Its long-press menu offers the due day's own. All this holds on the day a hand shift had left, too.
+- Nothing waits for a whole interval, while days away cover today, or while something later stands.
 - The roster says of each shift whether a keeping made it, in a new form; older rosters read as before.
 - One copy is written for each keeping and for each taking back.
 
@@ -28,9 +28,10 @@ None.
 
 ### Modified Capabilities
 
-- `day-screen`: six ADDED, fourteen MODIFIED.
+- `day-screen`: six ADDED, fifteen MODIFIED.
 - `commitment`: two ADDED, two MODIFIED.
 - `restore`: one ADDED, one MODIFIED.
+- `look-back`: one MODIFIED.
 
 ## Impact
 

@@ -100,8 +100,9 @@ On the day a commitment is kept from and on every date after it, the commitment 
 when the schedule it carries is due on that date, and SHALL NOT be due on any other such date, but
 that a date a shift of it took a due day from SHALL NOT be due, though another shift put one on it,
 and any other date a shift of it put a due
-day on SHALL be due, whatever its schedule says of either. On an every-N-days schedule, the count
-SHALL run from the latest day on or before the date asked about that a shift put a due day on, where
+day on SHALL be due, whatever its schedule says of either. Where a shift leads from each of two dates
+to the other, the later SHALL NOT be a date a shift took a due day from. On an every-N-days schedule,
+the count SHALL run from the latest day on or before the date asked about that a shift put a due day on, where
 both of that shift's days are on or after the earlier of the schedule's start date and the day the
 commitment is kept from, in place of that start date.
 Beyond its shifts it SHALL add nothing and
@@ -216,6 +217,19 @@ than the system treating it as an error.
   September 2026
 - **AND** it is due on none of the other thirteen, Sunday 30 August, Monday 31 August and Friday 4
   September 2026 among them
+
+#### Scenario: a commitment is due on the later of two days a shift leads from each to the other, and its count runs on from it
+
+- **WHEN** a roster holds a commitment named "Contact lenses" on a schedule of every 14 days
+  starting on Tuesday 25 August 2026, kept from that day, whose due day on Tuesday 8 September 2026
+  is shifted to Saturday 5 September 2026 and moved from there back to Tuesday 8 September 2026 by a
+  keeping, and the commitment it keeps is asked about each date from Tuesday 25 August through
+  Tuesday 22 September 2026
+- **THEN** it is due on Tuesday 25 August, Tuesday 8 and Tuesday 22 September 2026
+- **AND** it is due on none of the other twenty-six, Saturday 5 and Saturday 19 September 2026 among
+  them
+- **AND** a roster store opened at a place holding that roster, each of its two shifts a person's, is
+  not refused, and the commitment it holds answers alike on every one of those dates
 
 ### Requirement: A roster shifts an every-N-days due day onto a day between the due days either side of it, and runs its count on from there
 

@@ -5,8 +5,8 @@
 - Date: 2026-10-07
 - Deciders: Diego Bugmann
 - Amended: 2026-12-28 — `wait-for-an-interval-day` (#446): a day one shift put a due day on and
-  another took it from is not due, and the roster says of every shift whether a keeping made it.
-  ADR-1070
+  another took it from is not due, but the later of two days a shift leads from each to the other, and
+  the roster says of every shift whether a keeping made it. ADR-1070
 - Amended: 2026-10-08 — `shift-an-interval-day` (#393): an every-N-days shift runs its count on from
   where it landed, the record store keeps that shift beside every record its count reaches, and the
   roster form moves with no change of shape so an older app refuses it
@@ -37,10 +37,10 @@ would make the record store unreadable the next time the app opened.
 ## Decision
 
 **A shift is part of the commitment, beside its schedule, and `isDue(on:)` answers it.** A date a
-shift took a due day from is not due, even where another shift put one on it; any other date a shift
-put one on is due, and every other date answers its schedule — an every-N-days schedule counting
-from the latest day on or before the date that a shift of one of its own due days put a due day on,
-in place of its start date. A shift counts as one of its own where both of its days are on or after
+shift took a due day from is not due, even where another shift put one on it, but the later of two
+dates a shift leads from each to the other; that one and any other date a shift put one on is due, and
+every other date answers its schedule — an every-N-days schedule counting from the latest day on or
+before the date that a shift of one of its own due days put a due day on, in place of its start date. A shift counts as one of its own where both of its days are on or after
 the earlier of that start date and the day the era is kept from, so a shift made under an older
 interval never reaches a new one, even one whose origin is the day of the change, and one made
 before a range or target change, which keeps the count, still does. Every era of a commitment

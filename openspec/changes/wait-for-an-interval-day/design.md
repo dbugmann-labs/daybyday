@@ -1,6 +1,6 @@
 ## Context
 
-See `proposal.md` § *Why*, and `grill.md`, whose seven settled answers and layout this delta is written on.
+See `proposal.md` § *Why*, and `grill.md`, whose eight settled answers and layout this delta is written on.
 The facts it turns on, read off `origin/main` at 3f7c1b9:
 
 - **`Commitment.isDue(on:)` is the one dueness answer** and reads no record (ADR-1066). It asks first
@@ -21,7 +21,7 @@ The facts it turns on, read off `origin/main` at 3f7c1b9:
 the walk.
 
 **Non-Goals:** a waiting day of a day-of-the-month commitment (#447); any change to what a hand shift may
-do; any change to a look-back, which counts these shifts as it counts any; any notice at midnight.
+do; any change to how a look-back counts, whose requirement is only made exact; any notice at midnight.
 
 ## Decisions
 
@@ -59,30 +59,39 @@ the day it first came from. Settled 1 wins over the shift rules there, and settl
 - *Rejected:* one shift from the first day to today — it can span the interval, and the store refuses it.
 - *Rejected:* telling a keeping by its day holding a record — settled 6's hand shift would go on unticking.
 
+### A due day that comes back to the day it had left
+
+Keeping on the day a hand shift left (settled 8) makes two shifts, each leading to the other's day. The
+later day is then due, whoever made either: the second of the two is always a keeping's, which only
+moves forward. `isDue(on:)` and `tookDueDay(from:)` read the one rule; all else follows (ADR-1070).
+
 ### What ends a wait besides a keeping, a decline and the next due day
 
 Nothing waits while a later shift, a later era or a later record stands, because moving the due day under
 one would move what it stands on; the shift rules refuse the same. So a due day shifted ahead by hand
 stops the one before it waiting, and so does a change of range or target made after the slip. Unticking
-under something later leaves the shift and drops its mark, for the same reason, against settled 6's
-"puts everything back", which then has nothing whole to put back.
+under something later leaves the shift and drops its mark, against settled 6's "puts everything back",
+which then has nothing whole to put back. Nor does a day wait N days or more, as one shifted to before
+days away could: the record store refuses a shift that long, and the whole record with it.
 
 ### Two places, whole or not at all
 
 Keeping writes the roster and then the record, and puts the shift back if the record is refused. Taking
 back writes the record and then the roster, and puts the record back if the roster is refused. A stop
 between the two leaves a marked shift onto a day with no record, which each reading of the places —
-opening, `shown(asOf:)` and both ways of being returned to — takes back, in date order, before forming
-the day. One copy is asked for, after both. A screen without its record takes nothing back.
+opening, `shown(asOf:)`, being returned to — takes back before forming the day, latest first: oldest
+first, the earlier of two would find the later standing on it and stay as a person's. One copy is asked
+for, after both. A screen without its record takes nothing back.
 - *Rejected:* `SaveInProgress` — it names two commitments, and three capabilities read it.
 
 ### The row's day is today and its due day is not
 
 A waiting row's `date` is the today, and its commitment already carries the keeping's shift, so what it
-offers forms with no case of its own in `tick`, `enter`, `choose` and `add`. `shiftDays`, `shift`,
-`offersDecline` and `decline` ask for `waitsSince` where it holds one, with the commitment as the roster
-holds it. The day screen works out which commitments wait and hands that to the day view it forms, for
-its today alone, so the page swiped back onto from tomorrow holds the row too.
+offers forms with no case of its own in `tick`, `enter`, `choose` and `add`. `shiftDays`, `shift` and
+`decline` ask for `waitsSince` where it holds one, with the commitment as the roster reads it on that
+day, days away laid over it. `offersDecline` asks the row alone: a waiting row always offers its tick or
+entry and its today holds nothing, which is what its due day's own row answers. The day screen works out
+which commitments wait and hands that to the day view of its today alone, swiped back onto or shown.
 
 ### The shell
 
@@ -126,8 +135,7 @@ before the update waits from the first opening. An older app refuses form 13 as 
 
 - [A keeping's shift binds as a hand one does: days away may not be said over its two days] → accepted;
   the day was kept, and the refusal names the commitment as it does now.
-- [A chain of shifts read by code that expects one] → the chain has scenarios in both capabilities, and
-  the look-back asks `isDue(on:)` alone.
+- [A chain of shifts read by code that expects one] → each kind has scenarios, and nothing walks one.
 - [Undoing at every reading writes at a place nobody touched] → only where a mark has no record, which a
   finished keeping never leaves.
 - [A record store that reads as empty by mistake would undo every keeping] → a store that cannot be read
@@ -137,7 +145,5 @@ before the update waits from the first opening. An older app refuses form 13 as 
 
 ## Open Questions
 
-None. `grill.md` § *Left open* is "None.", and leaves this delta how the two writes become one act and how
-unticking knows whose the move was; both are decided above. Writing the delta raised no preference of the
-owner's: each edge the grill did not reach follows from a settled answer or from what the stores can hold,
-and is written down as a decision so that G4 can overturn it.
+None. What `grill.md` § *Left open* leaves to this delta is decided above. Each edge the grill did not
+reach follows from a settled answer or from what the stores can hold, and G4 can overturn it.
