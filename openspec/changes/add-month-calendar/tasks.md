@@ -56,22 +56,22 @@ through `CommitmentsScreen.lookBack(at:)`.
 
 ## 7. The shell (ADR-1019: no rule the Kit does not state)
 
-- [ ] 7.1 One view draws the four marks and takes a size, as `design.md` § *The shell* has them, and nothing else draws a kept, missed or declined day in the calendar
-- [ ] 7.2 The months are a view of their own that holds which are open; opening or shutting one and scrolling the page evaluate neither `LookBackView.body` nor `lookBack(at:)`, read off a `Self._logChanges()` that is not committed
-- [ ] 7.3 The months stand on each page where `design.md` § *Which pages change* has them, an empty number's, total's and note's included, always under the heading "Months"
-- [ ] 7.4 At the largest accessibility text size all seven columns stand on the screen with no number cut, no month's name breaks inside a word, and each fraction is whole; read off a run on this worktree's own simulator, `DayByDay walk daybyday-add-month-calendar`, its text size set with `xcrun simctl ui <udid> content_size accessibility-extra-extra-extra-large` and put back after to what it was
-- [ ] 7.5 VoiceOver reads a month line and a day as `design.md` § *The shell* has them, checked as the labels and values a UI test reads off the page, by a test that is not committed
-- [ ] 7.6 `heading(for:)`, `linesSection` and `LookBackGridLine`'s caption are gone, and the comments in `LookBackView.swift` and `LookBack.swift` that speak of lines in one order, of "Weeks" or of "Months and weeks" say what is now so
-- [ ] 7.7 `git diff --stat origin/main... -- src/DayByDay/` lists `LookBackView.swift` and the one new file alone; the app target builds for the simulator, and `WalkthroughUITests` passes unedited
+- [x] 7.1 One view draws the four marks and takes a size, as `design.md` § *The shell* has them, and nothing else draws a kept, missed or declined day in the calendar
+- [x] 7.2 The months are a view of their own that holds which are open; opening or shutting one and scrolling the page evaluate neither `LookBackView.body` nor `lookBack(at:)`, read off a `Self._logChanges()` that is not committed
+- [x] 7.3 The months stand on each page where `design.md` § *Which pages change* has them, an empty number's, total's and note's included, always under the heading "Months"
+- [x] 7.4 At the largest accessibility text size all seven columns stand on the screen with no number cut, no month's name breaks inside a word, and each fraction is whole; read off a run on this worktree's own simulator, `DayByDay walk daybyday-add-month-calendar`, its text size set with `xcrun simctl ui <udid> content_size accessibility-extra-extra-extra-large` and put back after to what it was
+- [x] 7.5 VoiceOver reads a month line and a day as `design.md` § *The shell* has them, checked as the labels and values a UI test reads off the page, by a test that is not committed
+- [x] 7.6 `heading(for:)`, `linesSection` and `LookBackGridLine`'s caption are gone, and the comments in `LookBackView.swift` and `LookBack.swift` that speak of lines in one order, of "Weeks" or of "Months and weeks" say what is now so
+- [x] 7.7 `git diff --stat origin/main... -- src/DayByDay/` lists `LookBackView.swift` and the one new file alone; the app target builds for the simulator, and `WalkthroughUITests` passes unedited
 
 ## 8. The records
 
-- [ ] 8.1 `git diff --stat origin/main... -- openspec/specs/` reports nothing (rule 2), and `CONTEXT.md` and `docs/adr/` are as this folder's PR left them and have not been edited since G4
+- [x] 8.1 `git diff --stat origin/main... -- openspec/specs/` reports nothing (rule 2), and `CONTEXT.md` and `docs/adr/` are as this folder's PR left them and have not been edited since G4
 
 ## 9. The gates and the archive handover
 
-- [ ] 9.1 `openspec validate add-month-calendar --strict` exits 0, and `pnpm run checks` is clean
-- [ ] 9.2 `pnpm run verify` is green, and `swift test` in `src/DayByDayKit` passes with 24 more tests than a run on `origin/main` reports, both counts read off runs
+- [x] 9.1 `openspec validate add-month-calendar --strict` exits 0, and `pnpm run checks` is clean
+- [x] 9.2 `pnpm run verify` is green, and `swift test` in `src/DayByDayKit` passes with 24 more tests than a run on `origin/main` reports, both counts read off runs
 - [ ] 9.3 **G7** — the reviewer's findings are answered, and the PR is rebased onto current `main`
 - [ ] 9.4 **The archive handover — `implementer` ticks this in its last commit before the archive**, once every other box is ticked and the walk comment's URL is in W.6. The janitor runs `/opsx:archive` itself, never a hand-applied version of the sync it prints, then reads the spec diff: `look-back` alone moves, gaining six requirements and 24 scenarios and changing three requirements. **Any other drift is a stop and a report, never a hand-edit**: the archive path is denied to every edit, so a box left unticked here cannot be reached afterwards.
 
@@ -90,9 +90,9 @@ holding the last number typed, so clear it before typing the next. On the first 
 present month holds little, and that is right: tick and type on today too, and in W.5 open the earlier
 month as well.
 
-- [ ] W.1 Weight's page with no number yet: "No number yet.", then "Months" at the same left edge, the present month open with a ring under each day that is over and none under today, whose number is blue.
-- [ ] W.2 Gym's page as it opens: "Months", the present month open under its fraction, the letters M T W T F S S over the numbers, today's number blue, the days still to come paler, and every earlier month a line with its fraction and a chevron.
-- [ ] W.3 The same visit after a tap on the earlier month, scrolled until its whole calendar is on screen: green circles, rings, one dash and bare numbers in one picture, as many circles as its fraction says kept, and "1 declined" under its name.
-- [ ] W.4 Yuno's page: the present month open with green circles and no ring anywhere, its week lines under the numbers in the same card, the running week first, each with its fraction, and the months' own lines with none.
-- [ ] W.5 Weight's page scrolled to below its graph: the average, then "Months", a green circle under each day typed and a ring under every other day that is over, and the shut months names alone.
-- [ ] W.6 **The handover**: W.1 to W.5 on the final build are posted to the PR with `pnpm run walk -- --post-only <pr>` before hand-back, never with `gh pr comment --attach`, and this box is ticked on that comment's URL.
+- [x] W.1 Weight's page with no number yet: "No number yet.", then "Months" at the same left edge, the present month open with a ring under each day that is over and none under today, whose number is blue.
+- [x] W.2 Gym's page as it opens: "Months", the present month open under its fraction, the letters M T W T F S S over the numbers, today's number blue, the days still to come paler, and every earlier month a line with its fraction and a chevron.
+- [x] W.3 The same visit after a tap on the earlier month, scrolled until its whole calendar is on screen: green circles, rings, one dash and bare numbers in one picture, as many circles as its fraction says kept, and "1 declined" under its name.
+- [x] W.4 Yuno's page: the present month open with green circles and no ring anywhere, its week lines under the numbers in the same card, the running week first, each with its fraction, and the months' own lines with none.
+- [x] W.5 Weight's page scrolled to below its graph: the average, then "Months", a green circle under each day typed and a ring under every other day that is over, and the shut months names alone.
+- [x] W.6 **The handover**: W.1 to W.5 on the final build are posted to the PR with `pnpm run walk -- --post-only <pr>` before hand-back, never with `gh pr comment --attach`, and this box is ticked on that comment's URL. https://github.com/dbugmann-labs/daybyday/pull/469#issuecomment-8161545983
