@@ -18,10 +18,10 @@ has gone will be, is shown red with the wrong implementation its box names and i
 
 ## 2. The carried tests — the only four that may be edited
 
-- [ ] 2.1 `DayScreenTests.swift`, "a day screen moved off today keeps the day it is showing when the app is shown again": shown on the same Monday, as the delta now says; every expectation stays
-- [ ] 2.2 `DayScreenTests.swift`, "a day screen shown again on a later day offers the way back to today from the day it stayed on": shown with something open over the day; every expectation stays
-- [ ] 2.3 a day screen shown again on a later day holds in its week strip the week of the day it then shows — the test of `DayScreenTests.swift` that ends "only where it was showing its today", retitled, its second screen now following and a third added; catches a strip that follows while something is open
-- [ ] 2.4 `DayScreenKeepingUndoTests.swift`, the loop over being shown and being returned to: the first closure drops the answer `shown` now gives, so both have one type; nothing else in it changes
+- [x] 2.1 `DayScreenTests.swift`, "a day screen moved off today keeps the day it is showing when the app is shown again": shown on the same Monday, as the delta now says; every expectation stays
+- [x] 2.2 `DayScreenTests.swift`, "a day screen shown again on a later day offers the way back to today from the day it stayed on": shown with something open over the day; every expectation stays
+- [x] 2.3 a day screen shown again on a later day holds in its week strip the week of the day it then shows — the test of `DayScreenTests.swift` that ends "only where it was showing its today", retitled, its second screen now following and a third added; catches a strip that follows while something is open
+- [x] 2.4 `DayScreenKeepingUndoTests.swift`, the loop over being shown and being returned to: the first closure drops the answer `shown` now gives, so both have one type; nothing else in it changes
 
 ## 3. The stores
 
@@ -58,12 +58,12 @@ has gone will be, is shown red with the wrong implementation its box names and i
 
 ## 6. A day screen's changes, and the app shown again
 
-- [ ] 6.1 a tick and a shift made on a day screen bring back no deleted commitment's record and lose no commitment defined since — catches a deletion undone by the next tick
-- [ ] 6.2 an occurrence noted on a day screen loses no happening made since the screen was opened — catches the same for happenings
-- [ ] 6.3 the app shown again on a later day with nothing open is to stand on the day, on that day — catches a day once moved to kept into the next morning
-- [ ] 6.4 the app shown again on the same day or an earlier one is to stand where it was — catches every return sent to Day
-- [ ] 6.5 the app shown again on a later day with something open over the day stays on that day, and what is entered is kept on it — catches a number typed before midnight dropped or kept on the next day
-- [ ] 6.6 the app shown again on a later day with something open over another page shows that day behind it — catches the day held back by a sheet that is not over it
+- [x] 6.1 a tick and a shift made on a day screen bring back no deleted commitment's record and lose no commitment defined since — catches a deletion undone by the next tick
+- [x] 6.2 an occurrence noted on a day screen loses no happening made since the screen was opened — catches the same for happenings
+- [x] 6.3 the app shown again on a later day with nothing open is to stand on the day, on that day — catches a day once moved to kept into the next morning
+- [x] 6.4 the app shown again on the same day or an earlier one is to stand where it was — catches every return sent to Day
+- [x] 6.5 the app shown again on a later day with something open over the day stays on that day, and what is entered is kept on it — catches a number typed before midnight dropped or kept on the next day
+- [x] 6.6 the app shown again on a later day with something open over another page shows that day behind it — catches the day held back by a sheet that is not over it
 - [ ] 6.7 The comments of `DayScreen.shown`, of the week strip (which names the requirement by its old title) and of the three stores say what now holds
 
 ## 7. The shell
