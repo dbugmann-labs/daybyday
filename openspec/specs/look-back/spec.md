@@ -1058,7 +1058,8 @@ the shift took that due day from as due. On a weekday set or a day of the month,
 is shifted into SHALL count it beside its own due days, and the month it left SHALL count one due day
 fewer, however few that leaves. On every N days, every due day after the shift SHALL be counted
 where the count running on from the day it landed puts it, in whichever month that falls. A
-look-back SHALL say nothing of a shift itself, in no line and no word.
+look-back SHALL say nothing of a shift itself, in no line and no word. A due day shifted again
+SHALL be counted only where it last landed.
 
 #### Scenario: a weekday-set day shifted into the next month is counted due and kept there
 
@@ -1090,6 +1091,22 @@ look-back SHALL say nothing of a shift itself, in no line and no word.
   30 September 2026
 - **THEN** the line for August 2026 says the fraction "2/2"
 - **AND** the line for September 2026 says the fraction "0/2"
+
+#### Scenario: a due day shifted more than once is counted once, where it last landed
+
+- **WHEN** a commitment named "Contact lenses" on a schedule of every 14 days starting on Tuesday 25
+  August 2026, kept from that day, whose days take a tick, is taken on at a roster place and its due
+  day on Tuesday 8 September 2026 is shifted there to Saturday 5 September 2026; a day screen is
+  opened at that roster place and a record place where nothing has been kept as of Tuesday 8
+  September 2026, and its one row, which is waiting, is ticked; and a look-back is asked for at
+  "Contact lenses" through a commitments screen opened at those places as of Wednesday 30 September
+  2026
+- **THEN** the line for September 2026 says the fraction "1/2"
+- **AND** the line for August 2026 says the fraction "0/1"
+- **AND** alike of a commitment named "Nails" on a schedule of every 4 days starting on Thursday 6
+  August 2026, kept from that day, whose due day on Sunday 30 August 2026 is shifted to Monday 31
+  August 2026 and whose waiting row is ticked as of Thursday 3 September 2026, as of Thursday 10
+  September 2026, the line for August 2026 says "0/6" and the line for September 2026 says "1/2"
 
 ### Requirement: A number or a total commitment's graph says an average over each span of its newest days
 
