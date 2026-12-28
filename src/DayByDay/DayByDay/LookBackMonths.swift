@@ -118,9 +118,9 @@ private struct MonthCalendarCard: View {
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity)
+                            .accessibilityHidden(true)
                     }
                 }
-                .accessibilityHidden(true)
                 ForEach(Array(month.rows.enumerated()), id: \.offset) { _, row in
                     GridRow {
                         ForEach(Array(row.enumerated()), id: \.offset) { _, day in
