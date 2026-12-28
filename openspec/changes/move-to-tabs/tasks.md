@@ -103,6 +103,6 @@ bar's own: "Day" is also the spoken name of the date line.
 ## 9. The gates and the archive handover
 
 - [ ] 9.1 `openspec validate move-to-tabs --strict` exits 0, and `pnpm run checks` is clean but for `check:budgets`' warning on *A day screen re-reads its day…*, carried over budget from `main`
-- [ ] 9.2 `pnpm run verify` green, and `pnpm run kit -- --all` passing with twenty-nine more tests than a run on `origin/main` reports, both read off runs
+- [ ] 9.2 `pnpm run verify` green, and `pnpm run kit -- --all` passing with thirty more tests than a run on `origin/main` reports, both read off runs: twenty-nine of them scenarios of this delta, and one for a take-back that the roster place refuses, which put a deleted commitment's record back
 - [ ] 9.3 **G7** — the reviewer's findings answered, and the PR rebased onto current `main`
 - [ ] 9.4 **The archive handover — `implementer` ticks this in its last commit before the archive**, on the evidence that every other box is ticked, the `phone:` lines by the conductor on the owner's word, and the walk comment's URL is in W.13. The janitor runs `/opsx:archive` itself, never a hand-applied version of the sync it prints, then reads the spec diff: `day-screen`, `commitment`, `look-back`, `record` and `happening` move, one requirement of `day-screen` goes and comes back at its foot under its new name, and no other spec file moves. **Any other drift is a stop and a report, never a hand-edit** — the archive path is denied to every edit, so a box left unticked here cannot be reached afterwards.
