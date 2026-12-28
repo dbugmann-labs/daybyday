@@ -28,6 +28,12 @@ The example all through: "Contact Lenses", every 14 days, due on Thu 24 Dec, and
    reason, and it is taken back there. The count does not move. *Asked; the other choice left a skipped row
    standing for up to 13 days.* Taken back, it waits again.
 
+8. **All of that holds on the day a hand shift had left, too.** A due day moved from Tue 8 Sep back to Sat 5 Sep and
+   then missed waits on the 8th as it does on the 7th and the 9th: the row can be kept, declined and shifted, keeping
+   it says "from Sat 5 Sep", and unticking it leaves the hand shift as it was, waiting again. *Not asked: 1, 4, 6 and
+   7 decide it. The review found the first build drawing that row faded and taking no tick, 2026-12-28; told to the
+   owner at the second G4. A due day moved one day earlier and missed meets it the very next day.*
+
 ## Taken as read, and told to nobody as a question
 
 - **It stands on today's page only.** Swiped to any other day, a page says what it says now.
