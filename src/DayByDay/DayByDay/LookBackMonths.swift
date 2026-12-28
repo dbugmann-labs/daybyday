@@ -12,7 +12,9 @@ import SwiftUI
 struct LookBackMonths: View {
     let months: [LookBack.Month]
 
-    /// The open months by name, the first at the start of a visit. Nothing is kept between visits.
+    /// The open months by name: the newest at the start of a visit, and a month that becomes the
+    /// newest while the page is up, as where the app comes back in a new month. Every other month
+    /// stays as a hand left it, a shut newest among them. Nothing is kept between visits.
     @State private var openMonths: Set<String>
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -40,6 +42,12 @@ struct LookBackMonths: View {
                         }
                     }
                 }
+            }
+        }
+        // `init` seeds the state once a visit, so a month that begins later is opened here.
+        .onChange(of: months.first?.inWords) { _, newest in
+            if let newest {
+                openMonths.insert(newest)
             }
         }
     }
