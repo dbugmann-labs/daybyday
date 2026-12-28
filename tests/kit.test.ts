@@ -1,7 +1,7 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { claim, contentKey, parseTree, SLOW_TESTS, testsRun, unmatched, verdict, type CheckRun } from '../scripts/lib/kit.ts'
+import { claim, contentKey, parseTree, platformLines, SLOW_TESTS, testsRun, unmatched, verdict, type CheckRun } from '../scripts/lib/kit.ts'
 
 // `pnpm run kit` reports code as passed without running it. What must hold is that it never does
 // so for other code, or on an answer GitHub has not given.
@@ -60,6 +60,15 @@ describe('testsRun', () => {
   })
 })
 
+it('finds the lines that hang on the platform, and no others', () => {
+  const source = (log: string, rest: string): string =>
+    `import Foundation\n#if canImport(os)\nimport os\n#if DEBUG\n${log}\n#endif\n#endif\n#if DEBUG\nlet a = 1\n#endif\n${rest}\n`
+  expect(platformLines(source('log()', 'x'))).toBe('#if canImport(os)\nimport os\n#if DEBUG\nlog()\n#endif\n#endif')
+  expect(platformLines(source('log()', 'x'))).toBe(platformLines(source('log()', 'y')))
+  expect(platformLines(source('log()', 'x'))).not.toBe(platformLines(source('other()', 'x')))
+  expect(platformLines('let a = 1')).toBe('')
+})
+
 it('names the patterns no test answers to', () => {
   const tests = ['DayByDayKitTests.dueOnAnchor()', 'DayByDayKitTests.CopySuite/aCopyIsKept()']
   expect(unmatched(['dueOn', 'CopySuite', 'dueOnAnchro'], tests)).toEqual(['dueOnAnchro'])
@@ -106,6 +115,9 @@ describe('the hook', () => {
     'cp -Rc src/DayByDayKit "$S/copy"',
     'cp -R src/DayByDayKit/. $S/x',
     'git archive HEAD | tar -x -C x',
+    'git archive HEAD:src/DayByDayKit | tar -x -C x',
+    '{ swift test; } 2>&1 | tail',
+    'cp -R src/DayByDayKit $S/x > $S/log',
     'timeout 600 swift test',
     'nohup swift test &',
     'caffeinate -t 3600 swift test',
@@ -130,6 +142,11 @@ describe('the hook', () => {
     'rsync -a $S/fixed/ src/DayByDayKit/',
     'cat <<A <<\'EOF-1\'\nswift test\nA\nswift test\nEOF-1',
     'sed -n 1,20p scripts/test-kit.sh',
+    'git archive HEAD:docs | tar -x -C $S',
+    'cat {scripts/kit.ts,scripts/test-kit.sh}',
+    'cp -R $S/fixed/. src/DayByDayKit > $S/log',
+    'cat <<\\EOF\nswift test\nEOF',
+    "cat <<'END OF'\nswift test\nEND OF",
     'swift test # kit: timing the whole suite before and after',
   ])('lets through %s', (command) => expect(turnedBack(command)).toBe(false))
 

@@ -23,7 +23,7 @@ function withoutHeredocs(script) {
       continue
     }
     kept.push(line)
-    for (const [, , word] of line.matchAll(/(?<!<)<<-?\s*(['"]?)([\w.-]+)\1/g)) open.push(word)
+    for (const [, , quoted, bare] of line.matchAll(/(?<!<)<<-?\s*(?:(['"])(.+?)\1|\\?([\w.-]+))/g)) open.push(quoted ?? bare)
   }
   return kept.join('\n')
 }
@@ -37,21 +37,25 @@ function commands(script) {
     .replace(/\\\n/g, ' ')
     .replace(/'[^']*'|"(?:\\.|[^"\\])*"/g, (quoted) => (/[\s|&;(){}`<>]/.test(quoted) ? 'QUOTED' : quoted.slice(1, -1)))
     .replace(/(^|\s)#[^\n]*/g, '$1')
-    .split(/&&|\|\||[;|&\n(){}`]|(?<![\w./-])(?:do|then|else|if|while|until)(?![\w./-])|(?<![\w.-])(?:\/usr\/bin\/)?time(?![\w./-])/)
+    // Where the output goes is no argument of the command.
+    .replace(/(?:\d+|&)?>>?\s*(?:&\d|[^\s;|&()]+)/g, ' ')
+    .split(/&&|\|\||[;|&\n()`]|(?<!\S)[{}](?!\S)|(?<![\w./-])(?:do|then|else|if|while|until)(?![\w./-])|(?<![\w.-])(?:\/usr\/bin\/)?time(?![\w./-])/)
     .map((command) => command.trim().replace(PREFIX, ''))
 }
 
-const isKit = (word) => /(?:^|\/)src\/DayByDayKit(?:\/\.?)?$/.test(word)
+const isKit = (word) => /(?:^|[/:])src\/DayByDayKit(?:\/\.?)?$/.test(word)
 
 /** Whether a command makes a copy of the kit somewhere else. */
 function copiesKit(command, script) {
   const [program, ...rest] = command.split(/\s+/)
-  const words = rest.filter((word) => !word.startsWith('-') && !/^\d*>/.test(word))
+  const words = rest.filter((word) => !word.startsWith('-'))
   if (program === 'cp') return rest.some((word) => /^-\w*[Rra]/.test(word)) && words.slice(0, -1).some(isKit)
   if (program === 'rsync') return words.slice(0, -1).some(isKit)
   if (program !== 'git' || !words.includes('archive')) return false
   // `git archive <commit>` alone is the whole tree, and is a working copy once unpacked.
-  const paths = words.slice(words.indexOf('archive') + 2)
+  // `<commit>:<path>` names a folder of it.
+  const [commit = '', ...paths] = words.slice(words.indexOf('archive') + 1)
+  if (commit.includes(':')) paths.push(commit.slice(commit.indexOf(':') + 1))
   return /\|\s*tar\b/.test(script) && (paths.length === 0 || paths.some(isKit))
 }
 

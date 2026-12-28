@@ -476,11 +476,11 @@ copy on this machine, and a later run of the same tests on the same code says wh
 runs nothing. `--again` runs it.
 
 **`--all` asks GitHub first.** For a pushed commit or for `main` it reads the `swift` job, waits for
-one that is running, and prints the failures of one that failed. It takes that answer only where it
-is about this very code: not when the kit on `main` has moved since the branch was cut, because
-GitHub tests the two merged, and not when a changed file holds lines only a Mac compiles, because
-`swift` runs on Linux. In those cases, and for code GitHub has not seen, it runs here without the
-two slow days-away tests, which hold a core for more than a minute each and are left to the pull
+one that is running, and prints the failures of one that failed. A failure there always counts. A
+pass counts only where it is about this very code: not when the kit on `main` has moved since the
+branch was cut, because GitHub tests the two merged, and not when lines inside an `#if canImport(…)`
+changed, because `swift` runs on Linux. Then, and for code GitHub has not seen, it runs here without
+the two slow days-away tests, which hold a core for more than a minute each and are left to the pull
 request. If your change touches days away, run them by name: `pnpm run kit -- everyActOnDaysAway`.
 
 **A copy keeps its place, and that is what saves the time.** SwiftPM rebuilds everything in a folder

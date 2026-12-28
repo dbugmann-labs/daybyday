@@ -56,6 +56,20 @@ export function testsRun(log: string): number {
   return [...log.matchAll(/Test run with (\d+) tests? /g)].reduce((sum, match) => sum + Number(match[1]), 0)
 }
 
+/** The lines of a Swift file that hang on the platform, `#if` to `#endif`, or none. */
+export function platformLines(source: string): string {
+  const kept: string[] = []
+  // One entry for each open `#if`: whether it, or one around it, asks for the platform.
+  const open: boolean[] = []
+  for (const line of source.split('\n')) {
+    const directive = /^\s*#(if|elseif|endif)\b(.*)/.exec(line)
+    if (directive?.[1] === 'if') open.push((open.at(-1) ?? false) || /\b(?:canImport|os|targetEnvironment)\(/.test(directive[2]!))
+    if (open.at(-1)) kept.push(line)
+    if (directive?.[1] === 'endif') open.pop()
+  }
+  return kept.join('\n')
+}
+
 /** The patterns no test answers to, given `swift test list`'s lines. */
 export function unmatched(patterns: readonly string[], tests: readonly string[]): string[] {
   return patterns.filter((pattern) => !tests.some((test) => new RegExp(pattern).test(test)))

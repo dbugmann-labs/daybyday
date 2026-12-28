@@ -21,7 +21,8 @@
  *
  * **GitHub's answer is taken only where it is about this very code.** It tests a pull request
  * merged into `main`, so the kit on `main` must not have moved since the branch was cut, and it
- * tests on Linux, so a change to a file with lines for Apple's platforms alone is tested here.
+ * tests on Linux, so a change to lines for one platform alone is tested here too. A failure there
+ * always counts.
  */
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -30,7 +31,7 @@ import { homedir } from 'node:os'
 import path from 'node:path'
 
 import { repoSlug } from './lib/ci.ts'
-import { claim, contentKey, parseTree, SLOW_TESTS, testsRun, unmatched, verdict, type CheckRun, type Slot } from './lib/kit.ts'
+import { claim, contentKey, parseTree, platformLines, SLOW_TESTS, testsRun, unmatched, verdict, type CheckRun, type Slot } from './lib/kit.ts'
 
 const KIT = 'src/DayByDayKit'
 const CACHE = path.join(homedir(), 'Library', 'Caches', 'daybyday', 'kit')
@@ -94,6 +95,13 @@ if (unknown !== undefined) fail(`no option ${unknown}; see the head of scripts/k
 if ((from !== undefined || reset) && copyName === undefined) fail('--from and --reset go with --copy')
 if (copyName !== undefined && (all || inName !== undefined || args.length > 0)) fail('--copy only makes the copy; run tests in it with --in')
 if (copyName === undefined && all === args.length > 0) fail('name the tests to run, or --all')
+for (const pattern of args) {
+  try {
+    new RegExp(pattern)
+  } catch {
+    fail(`cannot read the pattern ${pattern}`)
+  }
+}
 
 // --- the files that make up the package
 
@@ -198,7 +206,7 @@ if (copyName !== undefined) {
   const built = existsSync(path.join(folder, '.build'))
   // What the copy held when it was made. Anything else in it now is somebody's edit.
   const made = path.join(path.dirname(folder), 'made')
-  if (!reset && existsSync(made) && readFileSync(made, 'utf8') !== keyOfFolder(folder)) {
+  if (!reset && existsSync(folder) && existsSync(made) && readFileSync(made, 'utf8') !== keyOfFolder(folder)) {
     fail(`copy "${copyName}" has been edited since it was made. If the edits are yours, add --reset; if not, take another name.`)
   }
   const changed = sync(files, folder)
@@ -252,15 +260,20 @@ function checksOn(sha: string): CheckRun[] {
 
 const sleep = (seconds: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, seconds * 1000))
 
-/** The files that differ from `main`'s and hold lines only an Apple platform compiles. */
-function applesOwn(): string[] {
-  return git(['diff', '--name-only', 'origin/main', 'HEAD', '--', KIT])
+/** The files whose lines for one platform alone differ from `base`'s. GitHub's Linux run skips those. */
+function platformChanges(base: string): string[] {
+  const at = (ref: string, file: string): string => platformLines(gitOr(['show', `${ref}:${file}`]) ?? '')
+  return git(['diff', '--name-only', base, 'HEAD', '--', `${KIT}/*.swift`])
     .split('\n')
-    .filter((file) => file !== '' && existsSync(file) && /^\s*#(?:else)?if .*(?:canImport|os)\(/m.test(readFileSync(file, 'utf8')))
+    .filter((file) => file !== '' && at(base, file) !== at('HEAD', file))
+    .map((file) => path.basename(file))
 }
 
-/** Exits where GitHub has an answer about this very code; returns where it has none. */
-async function askGitHub(sha: string, name: string, fresh: boolean): Promise<void> {
+/**
+ * Exits where GitHub has an answer about this very code; returns where it has none. A failure
+ * always counts. `short` says why a pass would not cover this code, where it would not.
+ */
+async function askGitHub(sha: string, name: string, fresh: boolean, short: string | null): Promise<void> {
   const label = `${name} (${sha.slice(0, 7)})`
   const asked = Date.now()
   let answer = verdict(checksOn(sha))
@@ -280,6 +293,10 @@ async function askGitHub(sha: string, name: string, fresh: boolean): Promise<voi
   }
   // On a pull request a skip can also mean "the same kit as `main`'s", and then `main` is asked.
   if (answer.state === 'passed' || (answer.state === 'skipped' && (name === 'main' || key !== keyOfCommit('origin/main')))) {
+    if (short !== null) {
+      console.log(`kit: passed on GitHub for ${label}, but ${short}`)
+      return
+    }
     const count = answer.state === 'passed' ? testsRun(logOf(answer.run)) : 0
     const what = `GitHub ran ${count > 0 ? `all ${count} tests` : 'every test of this kit'} on Linux, for ${label}`
     remember('github', what)
@@ -295,15 +312,21 @@ if (all && !again) {
   const head = git(['rev-parse', 'HEAD']).trim()
   if (base !== null && base !== head && keyOfCommit('HEAD') === key) {
     const pushed = (gitOr(['branch', '--remotes', '--contains', 'HEAD']) ?? '') !== ''
-    const own = applesOwn()
+    const own = platformChanges(base)
     if (!pushed) console.log('kit: this commit is not pushed, so GitHub has not seen it')
-    else if (keyOfCommit(base) !== keyOfCommit('origin/main')) console.log('kit: the kit on main has moved, and GitHub tests this branch merged with it, so its answer is not about this code')
-    else if (own.length > 0) console.log(`kit: ${own.map((f) => path.basename(f)).join(', ')} changed and holds lines only a Mac compiles, which GitHub's Linux run does not cover`)
-    else await askGitHub(head, 'this commit', true)
+    else {
+      const short =
+        keyOfCommit(base) !== keyOfCommit('origin/main')
+          ? 'merged with a kit on main that has moved since this branch was cut'
+          : own.length > 0
+            ? `on Linux, which skips the platform lines changed in ${own.join(', ')}`
+            : null
+      await askGitHub(head, 'this commit', true, short)
+    }
   }
   for (const sha of git(['rev-list', `--max-count=${MAIN_COMMITS}`, 'origin/main']).trim().split('\n')) {
     if (keyOfCommit(sha) !== key) break
-    await askGitHub(sha, 'main', false)
+    await askGitHub(sha, 'main', false, null)
   }
   leaveIfRemembered('here')
 }
