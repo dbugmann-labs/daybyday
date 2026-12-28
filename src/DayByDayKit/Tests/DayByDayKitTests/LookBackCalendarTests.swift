@@ -242,3 +242,66 @@ func aMonthCalendarSaysEachDayOfAWeekdaySetAsKeptMissedDeclinedOrNotDue() throws
     #expect(try days(held, "March 2026", .missed) == [9, 11, 14])
     #expect(try days(held, "March 2026", .notDue) == [1, 3, 5, 6, 8, 10, 12, 13, 15])
 }
+
+@MainActor
+@Test("a month calendar says a due day of a number or a note that holds nothing as missed")
+func aMonthCalendarSaysADueDayOfANumberOrANoteThatHoldsNothingAsMissed() throws {
+    let march = date(2026, 3, 1)
+    let weight = commitment("Weight", everyDay, keptFrom: march, kind: .number(range: nil))
+    let journal = commitment("Journal", everyDay, keptFrom: march, kind: .note)
+    let today = date(2026, 3, 4)
+
+    let weighed = try lookBack(at: weight, asOf: today) { record in
+        try record.add(try #require(Number(Decimal(string: "72.5")!, for: weight, on: march)))
+        try decline(weight, date(2026, 3, 3), in: record)
+    }
+    let written = try lookBack(at: journal, asOf: today) { record in
+        try record.add(try #require(Note("Quiet day.", for: journal, on: march)))
+        try decline(journal, date(2026, 3, 3), in: record)
+    }
+
+    for held in [weighed, written] {
+        #expect(try day(held, "March 2026", 1).outcome == .kept)
+        #expect(try day(held, "March 2026", 2).outcome == .missed)
+        #expect(try day(held, "March 2026", 3).outcome == .declined)
+    }
+}
+
+@MainActor
+@Test(
+    "a month calendar says a day short of its own era's target as missed, whatever the newest target is"
+)
+func aMonthCalendarSaysADayShortOfItsOwnErasTargetAsMissed() throws {
+    let older = commitment(
+        "Protein", everyDay, keptFrom: date(2026, 3, 1),
+        kind: .total(target: Commitment.Target(120)!))
+    let newer = Commitment(
+        era: older, schedule: everyDay, keptFrom: date(2026, 3, 4),
+        kind: .total(target: Commitment.Target(100)!))!
+    let held = try lookBack(
+        older: older, until: date(2026, 3, 3), newer: newer, asOf: date(2026, 3, 8)
+    ) { record in
+        try record.add(try #require(Addition(110, for: older, on: date(2026, 3, 2))))
+        try record.add(try #require(Addition(110, for: newer, on: date(2026, 3, 5))))
+        try record.add(try #require(Addition(90, for: newer, on: date(2026, 3, 6))))
+    }
+
+    #expect(try day(held, "March 2026", 2).outcome == .missed)
+    #expect(try day(held, "March 2026", 5).outcome == .kept)
+    #expect(try day(held, "March 2026", 6).outcome == .missed)
+    #expect(try day(held, "March 2026", 3).outcome == .missed)
+}
+
+@MainActor
+@Test("a month calendar says an unkept day of a weekly quota as not due and never as missed")
+func aMonthCalendarSaysAnUnkeptDayOfAWeeklyQuotaAsNotDue() throws {
+    let gym = commitment("Gym", times(3), keptFrom: date(2026, 2, 23))
+    let held = try lookBack(at: gym, asOf: date(2026, 3, 15)) { record in
+        try tick(gym, date(2026, 3, 9), date(2026, 3, 11), in: record)
+    }
+
+    #expect(try days(held, "March 2026", .kept) == [9, 11])
+    #expect(try days(held, "March 2026", .notDue) == [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 13, 14, 15])
+    #expect(try days(held, "March 2026", .missed) == [])
+    #expect(try days(held, "February 2026", .notDue) == [23, 24, 25, 26, 27, 28])
+}

@@ -420,6 +420,9 @@ public struct LookBack: Hashable, Sendable {
                     currentWeek.hasQuotaDay = true
                     currentWeek.lastDay = day
                     currentWeek.lastCountedDay = day
+                    // Read for the calendar alone: the week's line counts it, not the month's.
+                    currentMonth.readings[day.day - 1] = DayReading(
+                        of: day, in: era, asOf: today, history: history)
                 } else {
                     currentMonth.hasNonQuotaDay = true
                     currentMonth.take(

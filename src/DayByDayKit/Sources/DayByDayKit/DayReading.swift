@@ -18,6 +18,9 @@ enum DayReading: Hashable, Sendable {
             self = .outcome(.notDue)
         } else if history.isKept(held, on: day) {
             self = .outcome(.kept)
+        } else if case .weeklyQuota = held.schedule {
+            // A quota owes its week and no day of it.
+            self = .outcome(.notDue)
         } else if history.decline(for: held, on: day) != nil {
             self = .outcome(.declined)
         } else {
