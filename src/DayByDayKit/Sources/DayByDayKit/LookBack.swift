@@ -204,13 +204,13 @@ public struct LookBack: Hashable, Sendable {
             }
         }
 
-        func month(holding weeks: [Week]) -> Month {
+        func month(holding weeks: [Week], today: CalendarDate) -> Month {
             Month(
                 inWords: LookBackWords.month(year: yearMonth.year, month: yearMonth.month),
                 fraction: hasNonQuotaDay ? LookBackWords.fraction(kept: kept, due: due) : nil,
                 declinedInWords: declined > 0 ? LookBackWords.declined(declined) : nil,
                 weeks: weeks, year: yearMonth.year, month: yearMonth.month,
-                readings: readings)
+                readings: readings, today: today)
         }
     }
 
@@ -465,7 +465,7 @@ public struct LookBack: Hashable, Sendable {
         // Every month walked, whether or not it holds a line — `spec.md` § *A look-back says a
         // month calendar for every month since the day the commitment is kept from*.
         let said: [Month] = months.reversed().map { tally in
-            tally.month(holding: weeksOfMonth[tally.yearMonth] ?? [])
+            tally.month(holding: weeksOfMonth[tally.yearMonth] ?? [], today: today)
         }
 
         let totalDeclined = months.reduce(0) { $0 + $1.declined }

@@ -23,8 +23,10 @@ enum DayReading: Hashable, Sendable {
             self = .outcome(.notDue)
         } else if history.decline(for: held, on: day) != nil {
             self = .outcome(.declined)
-        } else {
+        } else if day.days(until: today) > 0 {
             self = .outcome(.missed)
+        } else {
+            self = .stillDue
         }
     }
 }

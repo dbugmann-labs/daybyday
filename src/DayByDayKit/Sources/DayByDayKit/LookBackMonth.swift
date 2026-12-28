@@ -18,6 +18,7 @@ extension LookBack {
         let month: Int
         /// The reading of each day of the month, the 1st first.
         let readings: [DayReading]
+        let today: CalendarDate
 
         /// The month's days in rows of seven, Monday first, a place outside the month holding
         /// none. Formed on being read, not with the look-back — `design.md` § *What is computed
@@ -28,7 +29,7 @@ extension LookBack {
             var places: [Day?] = Array(repeating: nil, count: first.weekday.placeFromMonday)
             for number in 1...first.daysInMonth {
                 let date = CalendarDate(year: year, month: month, day: number)!
-                places.append(Day(date: date, reading: readings[number - 1], isToday: false))
+                places.append(Day(date: date, reading: readings[number - 1], isToday: date == today))
             }
             while places.count % 7 != 0 {
                 places.append(nil)
@@ -41,7 +42,8 @@ extension LookBack {
         var namedAlone: Month {
             Month(
                 inWords: inWords, fraction: nil, declinedInWords: nil, weeks: [], year: year,
-                month: month, readings: readings)
+                month: month, readings: readings,
+                today: today)
         }
     }
 

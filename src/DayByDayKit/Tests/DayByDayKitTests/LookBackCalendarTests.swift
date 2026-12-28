@@ -538,3 +538,33 @@ func aMonthCalendarSaysAnEveryNDaysCommitmentsDueDaysOnTheCountBegunAgain() thro
     #expect(try day(held, "October 2026", 17).outcome == .notDue)
     #expect(try day(held, "October 2026", 21).outcome == .notDue)
 }
+
+@MainActor
+@Test("a month calendar says no outcome on a due today until it is kept or declined")
+func aMonthCalendarSaysNoOutcomeOnADueTodayUntilItIsKeptOrDeclined() throws {
+    let gym = commitment()
+    let today = date(2026, 3, 14)
+    let held = try lookBack(at: gym, asOf: today)
+
+    let still = try day(held, "March 2026", 14)
+    #expect(still.isToday)
+    #expect(still.isCounted)
+    #expect(still.outcome == nil)
+    #expect(try day(held, "March 2026", 11).outcome == .missed)
+    let every = held.months.flatMap { $0.rows.joined().compactMap { $0 } }
+    #expect(every.filter(\.isToday) == [still])
+    #expect(try month(held, "March 2026").fraction == "0/6")
+
+    let kept = try lookBack(at: gym, asOf: today) { try tick(gym, today, in: $0) }
+    #expect(try day(kept, "March 2026", 14).outcome == .kept)
+    let declined = try lookBack(at: gym, asOf: today) { try decline(gym, today, in: $0) }
+    #expect(try day(declined, "March 2026", 14).outcome == .declined)
+
+    let protein = commitment(
+        "Protein", everyDay, keptFrom: date(2026, 3, 1),
+        kind: .total(target: Commitment.Target(120)!))
+    let short = try lookBack(at: protein, asOf: today) { record in
+        try record.add(try #require(Addition(50, for: protein, on: today)))
+    }
+    #expect(try day(short, "March 2026", 14).outcome == nil)
+}
