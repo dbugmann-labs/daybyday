@@ -9,8 +9,8 @@ public struct CalendarDate: Hashable, Sendable {
 
     public init?(year: Int, month: Int, day: Int) {
         // The year's lower bound is 1583 because the Gregorian calendar was adopted in October
-        // 1582: 1583 is the first year that is Gregorian throughout, and an earlier date would
-        // be given a weekday that the day it names never had. ADR-1004.
+        // 1582, and a date before that would be given a weekday that the day it names never had.
+        // 1583 is the first year that is Gregorian throughout. ADR-1004.
         guard (1583...9999).contains(year), (1...12).contains(month), day >= 1,
             day <= Self.length(ofMonth: month, in: year)
         else {

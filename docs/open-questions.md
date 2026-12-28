@@ -1114,8 +1114,8 @@ Things that are built, or deliberately not built, in a state someone will trip o
 - 2026-12-28 — **`CalendarDate.adding(days:)`'s comment names two callers and has eleven.** Closed
   on a chore that opened the file for its own reason: `CalendarDate` counts with integers rather than
   through Foundation's `Calendar`. The comment names no caller now and says what the method does for
-  any step — `nil` outside the supported range — which is true of `Int.max` and `Int.min` too, where
-  the Foundation arithmetic saturated to a plausible date inside the range.
+  any step — `nil` outside the supported range — where the
+  Foundation arithmetic could answer a step far outside it with a plausible date inside it.
 
 - 2026-09-22 — **ADR-1055 says "the same name and the same kind" where the shipped chain rule said
   "a kind of the same sort".** Closed at `give-a-commitment-an-identity` (#303), the next Story to

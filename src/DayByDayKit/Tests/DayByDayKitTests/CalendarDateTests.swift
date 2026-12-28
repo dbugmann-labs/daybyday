@@ -48,6 +48,7 @@ func everySupportedDayAgreesWithFoundation() {
     #expect(date == CalendarDate(year: 9999, month: 12, day: 31))
     #expect(agrees(first, after: 0, from: first))
     #expect(agrees(date, after: steps, from: first))
+    #expect(date.adding(days: -steps) == first)
     #expect(disagreements.prefix(5) == [])
 }
 
