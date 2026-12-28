@@ -93,8 +93,8 @@ which `pnpm run check:scenarios` checks — watch it fail, make it pass, then th
 
 ## 12. The gates and the archive handover
 
-- [ ] 12.1 `openspec validate wait-for-an-interval-day --strict` exits 0, and `pnpm run checks` is clean but for `check:budgets` warnings on the carried requirements
-- [ ] 12.2 `pnpm run verify` green, and `swift test` in `src/DayByDayKit` passing with one more test for each scenario box of §§ 3–9, 13 and 15 than a run on `origin/main` reports, and one more for each unit test the PR body names, both read off runs
+- [x] 12.1 `openspec validate wait-for-an-interval-day --strict` exits 0, and `pnpm run checks` is clean but for `check:budgets` warnings on the carried requirements
+- [x] 12.2 `pnpm run verify` green, and `swift test` in `src/DayByDayKit` passing with one more test for each scenario box of §§ 3–9, 13 and 15 than a run on `origin/main` reports, and one more for each unit test the PR body names, both read off runs
 - [ ] 12.3 **G7** — the reviewer's findings answered, and the PR rebased onto current `main`
 - [ ] 12.4 **The archive handover — `implementer` ticks this in its last commit before the archive**, on the evidence that every other box is ticked and the walk comment's URL is in W.6. The janitor runs `/opsx:archive` itself, never a hand-applied version of the sync it prints, then reads the spec diff: `day-screen`, `commitment`, `restore`, `look-back` and `record` move, and no other spec file does. **Any other drift is a stop and a report, never a hand-edit** — the archive path is denied to every edit, so a box left unticked here cannot be reached afterwards.
 
@@ -150,9 +150,9 @@ every 4 days, and "Contact Lenses", every 14 days, are walked as they stand. On 
 them waits, W.4 is that one: its tick is taken back, it waits again, and it is declined. The one W.4
 declines is one whose due day was not yesterday, which W.5 goes on from.
 
-- [ ] W.1 Today as installed — the waiting row in its commitment's usual place, "- since" and a weekday and date in small grey words, then the small clock in the name's colour; the other rows carry no clock.
-- [ ] W.2 The same day, that row ticked — its name grey and struck, "- from" and the same weekday and date, the green check, no clock.
-- [ ] W.3 The day it came from, paged back to — the row says "- to" and today's weekday and date, the whole row faded.
-- [ ] W.4 Today, the other waiting row declined with no reason from its long-press menu — its row is gone, and the ticked row stands.
-- [ ] W.5 Today as the day a hand shift had left — W.4's decline taken back on its due day's page, that commitment shifted from its waiting row to the day one interval before today, which makes it due today, and then from that row to yesterday: the row says "- since" and yesterday's weekday and date, then the clock, its name in the label colour and nothing faded.
-- [ ] W.6 **The handover** — W.1–W.5, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and this box is ticked on that comment's URL.
+- [x] W.1 Today as installed — the waiting row in its commitment's usual place, "- since" and a weekday and date in small grey words, then the small clock in the name's colour; the other rows carry no clock.
+- [x] W.2 The same day, that row ticked — its name grey and struck, "- from" and the same weekday and date, the green check, no clock.
+- [x] W.3 The day it came from, paged back to — the row says "- to" and today's weekday and date, the whole row faded.
+- [x] W.4 Today, the other waiting row declined with no reason from its long-press menu — its row is gone, and the ticked row stands.
+- [x] W.5 Today as the day a hand shift had left — W.4's decline taken back on its due day's page, that commitment shifted from its waiting row to the day one interval before today, which makes it due today, and then from that row to yesterday: the row says "- since" and yesterday's weekday and date, then the clock, its name in the label colour and nothing faded.
+- [x] W.6 **The handover** — W.1–W.5, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and this box is ticked on that comment's URL. https://github.com/dbugmann-labs/daybyday/pull/465#issuecomment-8149688835
