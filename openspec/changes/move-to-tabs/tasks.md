@@ -73,8 +73,8 @@ has gone will be, is shown red with the wrong implementation its box names and i
 - [ ] 7.3 On being shown, what is open is read first; every living screen is still told of the day; the tab goes to Day exactly where the day screen answers so, and Lists keeps its page
 - [ ] 7.4 `CommitmentsView` draws one page of three, each with its own refusals, questions, sheets and footers and with no section header repeating the page's title; "New happening" and "New days away" are its plus; reorder mode ends on leaving by the bar
 - [ ] 7.5 `PageSlide`, the head, the week strip, the rows, every sheet, `BirthdaysView.swift`, `SettingsView.swift` and `LookBackView.swift` are untouched, and so is `DayByDayUITests/` once the walk is done
-- [ ] 7.6 The comments that stop being true are put right where the code moves: in `ContentView.swift` on the copy place ("the toolbar button below pushes"), the Birthdays screen ("the gift on the day screen opened"), the Settings button, the trailing group and the callers of `commitFocusedOneOffField`; in `CommitmentsView.swift` its own header and those on the days away and happenings sections
-- [ ] 7.7 The app target builds for the simulator with no new warning
+- [x] 7.6 The comments that stop being true are put right where the code moves: in `ContentView.swift` on the copy place ("the toolbar button below pushes"), the Birthdays screen ("the gift on the day screen opened"), the Settings button, the trailing group and the callers of `commitFocusedOneOffField`; in `CommitmentsView.swift` its own header and those on the days away and happenings sections
+- [x] 7.7 The app target builds for the simulator with no new warning
 
 ## 8. The records
 
