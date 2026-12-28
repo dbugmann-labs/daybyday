@@ -1527,7 +1527,10 @@ public final class DayScreen {
     }
 
     /// The days `row`'s due day may be shifted to, in date order, each said with its date: the days
-    /// its roster would shift it onto. `design.md` § *The seam*.
+    /// its roster would shift it onto. A waiting row's are those of the day it waits since, on every
+    /// N days and on a day of the month alike. Where a shift had brought the due day there, they are
+    /// judged from the day it first came from: a day of the month's are looked for around that one,
+    /// every N days' within two intervals of the day it waits since. `design.md` § *The seam*.
     public func shiftDays(for row: DayView.Row) -> [ShiftDay] {
         guard dayView.rows.contains(row), !row.holdsARecord, recordStore != nil,
             rosterState == .kept
@@ -1554,9 +1557,9 @@ public final class DayScreen {
                 day.adding(days: $0)
             }
         case .dayOfMonth:
-            candidates = Self.candidates(around: row, reach: 30)
+            candidates = Self.candidates(around: day, of: commitment, reach: 30)
         case .weekdays:
-            candidates = Self.candidates(around: row, reach: 6)
+            candidates = Self.candidates(around: day, of: commitment, reach: 6)
         case .weeklyQuota:
             candidates = []
         }
@@ -1572,15 +1575,14 @@ public final class DayScreen {
         }
     }
 
-    /// The days a weekday-set or day-of-month row's due day can lie on: `reach` days either side of
-    /// the day it came from, the widest a free day lies; the roster judges every one.
-    private static func candidates(around row: DayView.Row, reach: Int) -> [CalendarDate] {
-        let origin: CalendarDate
-        if case .cameFrom(let day)? = row.shift {
-            origin = day
-        } else {
-            origin = row.date
-        }
+    /// The days a weekday-set or day-of-month due day on `day` can lie on: `reach` days either side
+    /// of the day it came from, the widest a free day lies; the roster judges every one. A waiting
+    /// row's `day` is the day it waits since, which a shift may have brought it to: its free days
+    /// are about the day it left, not about the one it waits since.
+    private static func candidates(
+        around day: CalendarDate, of commitment: Commitment, reach: Int
+    ) -> [CalendarDate] {
+        let origin = commitment.shifts.first { $0.value == day }?.key ?? day
         return (-reach...reach).compactMap { origin.adding(days: $0) }
     }
 

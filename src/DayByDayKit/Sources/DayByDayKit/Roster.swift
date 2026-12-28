@@ -994,7 +994,7 @@ public struct Roster: Hashable, Sendable {
             return false
         }
         var shifts = newest.shifts
-        if standsAfter(from, of: commitment, recordedIn: history) {
+        if standsAfter(from, through: from, of: commitment, recordedIn: history) {
             writeShifts(shifts, on: commitment, dropping: from)
         } else {
             shifts[from] = nil

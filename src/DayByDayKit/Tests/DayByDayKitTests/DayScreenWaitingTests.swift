@@ -200,6 +200,7 @@ func aCommitmentOnAnyOtherScheduleOneDueEveryDayAndOneStoppedHaveNoDayWaiting() 
     for commitment in [gym, finances, reading, stretch, nails] {
         try store.add(commitment)
     }
+    try store.retire(finances, keptUntil: date(2026, 8, 31))
     try store.retire(nails, keptUntil: date(2026, 8, 31))
 
     let day = screen(of: [], asOf: date(2026, 9, 1), at: places)
