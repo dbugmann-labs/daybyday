@@ -23,6 +23,10 @@ private func commitment(
     Commitment(name: name, schedule: schedule, keptFrom: keptFrom, kind: kind)!
 }
 
+private let lenses = commitment(
+    "Contact lenses", .everyNDays(DayInterval(days: 14)!, from: date(2026, 8, 25)),
+    keptFrom: date(2026, 8, 25))
+
 /// A roster file and a record file under one fresh temporary directory.
 private struct Places {
     let roster: URL
@@ -304,4 +308,131 @@ func aMonthCalendarSaysAnUnkeptDayOfAWeeklyQuotaAsNotDue() throws {
     #expect(try days(held, "March 2026", .notDue) == [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 13, 14, 15])
     #expect(try days(held, "March 2026", .missed) == [])
     #expect(try days(held, "February 2026", .notDue) == [23, 24, 25, 26, 27, 28])
+}
+
+@MainActor
+@Test("a month calendar reads each day against the rhythm of the era that holds it")
+func aMonthCalendarReadsEachDayAgainstTheRhythmOfTheEraThatHoldsIt() throws {
+    let older = commitment()
+    let newer = Commitment(
+        era: older, schedule: .weekdays([.tuesday, .thursday]), keptFrom: date(2026, 3, 4),
+        kind: .tick)!
+    let held = try lookBack(
+        older: older, until: date(2026, 3, 3), newer: newer, asOf: date(2026, 3, 11)
+    ) { record in
+        try tick(older, date(2026, 3, 2), in: record)
+        try tick(newer, date(2026, 3, 5), in: record)
+    }
+
+    #expect(try days(held, "March 2026", .kept) == [2, 5])
+    #expect(try days(held, "March 2026", .missed) == [10])
+    for number in [3, 4, 7, 9] {
+        #expect(try day(held, "March 2026", number).outcome == .notDue)
+    }
+
+    let quota = commitment("Gym", times(3), keptFrom: date(2026, 2, 23))
+    let weekdays = Commitment(
+        era: quota, schedule: gymDays, keptFrom: date(2026, 3, 4), kind: .tick)!
+    let second = try lookBack(
+        older: quota, until: date(2026, 3, 3), newer: weekdays, asOf: date(2026, 3, 11))
+
+    #expect(try day(second, "March 2026", 2).outcome == .notDue)
+    #expect(try day(second, "March 2026", 3).outcome == .notDue)
+    for number in [4, 7, 9] {
+        #expect(try day(second, "March 2026", number).outcome == .missed)
+    }
+}
+
+@MainActor
+@Test("a month calendar says a shifted due day on the day it landed and the day it came from as not due")
+func aMonthCalendarSaysAShiftedDueDayOnTheDayItLanded() throws {
+    let places = Places()
+    let roster = try RosterStore(at: places.roster)
+    try roster.add(commitment(keptFrom: date(2026, 8, 1)))
+    try roster.shift(roster.roster.commitments[0], from: date(2026, 8, 31), to: date(2026, 9, 1))
+    try tick(
+        roster.roster.commitments[0], date(2026, 9, 1), in: try RecordStore(at: places.record))
+    let screen = places.screen(asOf: date(2026, 9, 6))
+    let gym = try #require(screen.lookBack(at: screen.kept[0]))
+
+    #expect(try day(gym, "September 2026", 1).outcome == .kept)
+    #expect(try day(gym, "September 2026", 2).outcome == .missed)
+    #expect(try day(gym, "September 2026", 5).outcome == .missed)
+    #expect(try day(gym, "August 2026", 31).outcome == .notDue)
+    #expect(try day(gym, "August 2026", 29).outcome == .missed)
+
+    let lensPlaces = Places()
+    let lensRoster = try RosterStore(at: lensPlaces.roster)
+    try lensRoster.add(lenses)
+    try lensRoster.shift(
+        lensRoster.roster.commitments[0], from: date(2026, 9, 8), to: date(2026, 8, 31))
+    _ = try RecordStore(at: lensPlaces.record)
+    let lensScreen = lensPlaces.screen(asOf: date(2026, 9, 30))
+    let held = try #require(lensScreen.lookBack(at: lensScreen.kept[0]))
+
+    #expect(try day(held, "August 2026", 25).outcome == .missed)
+    #expect(try day(held, "August 2026", 31).outcome == .missed)
+    #expect(try day(held, "September 2026", 14).outcome == .missed)
+    #expect(try day(held, "September 2026", 28).outcome == .missed)
+    #expect(try day(held, "September 2026", 8).outcome == .notDue)
+    #expect(try day(held, "September 2026", 22).outcome == .notDue)
+}
+
+@MainActor
+@Test("a month calendar says a waiting row's due day as missed until it is kept, and then not due")
+func aMonthCalendarSaysAWaitingRowsDueDayAsMissedUntilItIsKept() throws {
+    let places = Places()
+    try RosterStore(at: places.roster).add(lenses)
+    _ = try RecordStore(at: places.record)
+    let today = date(2026, 9, 10)
+    func looked() throws -> LookBack {
+        let screen = places.screen(asOf: today)
+        return try #require(screen.lookBack(at: screen.kept[0]))
+    }
+
+    let before = try looked()
+    #expect(try day(before, "September 2026", 8).outcome == .missed)
+    #expect(try day(before, "September 2026", 10).outcome == .notDue)
+
+    let dayScreen = DayScreen(
+        startingFrom: [], asOf: today, keepingRecordAt: places.record,
+        keepingRosterAt: places.roster, keepingOneOffsAt: places.oneOffs)
+    let row = try #require(dayScreen.dayView.rows.first)
+    #expect(dayScreen.dayView.rows.count == 1)
+    #expect(row.isWaiting)
+    try dayScreen.tick(row)
+
+    let after = try looked()
+    #expect(try day(after, "September 2026", 8).outcome == .notDue)
+    #expect(try day(after, "September 2026", 10).outcome == .kept)
+    #expect(try day(before, "August 2026", 25).outcome == .missed)
+    #expect(try day(after, "August 2026", 25).outcome == .missed)
+}
+
+@MainActor
+@Test("a month a weekday set and a weekly quota share holds its month line and its week lines")
+func aMonthAWeekdaySetAndAWeeklyQuotaShareHoldsItsMonthLineAndItsWeekLines() throws {
+    let older = commitment("Gym", times(3), keptFrom: date(2026, 2, 23))
+    let newer = Commitment(
+        era: older, schedule: gymDays, keptFrom: date(2026, 3, 4), kind: .tick)!
+    let held = try lookBack(
+        older: older, until: date(2026, 3, 3), newer: newer, asOf: date(2026, 3, 15)
+    ) { record in
+        try tick(older, date(2026, 3, 2), in: record)
+        try tick(newer, date(2026, 3, 7), date(2026, 3, 9), in: record)
+        try decline(newer, date(2026, 3, 4), in: record)
+    }
+
+    let march = try month(held, "March 2026")
+    #expect(march.fraction == "2/5")
+    #expect(march.declinedInWords == "1 declined")
+    #expect(march.weeks.map { "\($0.inWords) \($0.fraction)" } == [
+        "2–8 Mar 2026 1/1", "23 Feb – 1 Mar 2026 0/3",
+    ])
+    #expect(try days(held, "March 2026", .kept) == [2, 7, 9])
+    #expect(try days(held, "March 2026", .declined) == [4])
+    #expect(try days(held, "March 2026", .missed) == [11, 14])
+    let february = try month(held, "February 2026")
+    #expect(february.fraction == nil)
+    #expect(february.weeks.isEmpty)
 }
