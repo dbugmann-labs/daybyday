@@ -43,7 +43,7 @@ nothing on screen to explain it, which is the hardest kind of bug this product c
 
 `Decimal` is `Hashable`, `Sendable`, `Codable` and `Comparable` — all four checked by compiling
 against them rather than remembered — so `Commitment` keeps every conformance it has and both
-documents keep deriving theirs. It comes from `Foundation`, which `CalendarDate.swift` already
+documents keep deriving theirs. It comes from `Foundation`, which the package already
 imports, so this adds no dependency and does not touch `Package.swift`.
 
 **One trap comes with it and is written down here because it is not visible at the call site.**

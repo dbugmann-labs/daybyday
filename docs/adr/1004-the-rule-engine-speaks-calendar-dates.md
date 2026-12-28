@@ -3,6 +3,11 @@
 - Status: accepted
 - Date: 2026-08-30
 - Deciders: Diego Bugmann
+- Amended: 2026-12-28 — `CalendarDate` counts with integers and no longer asks Foundation's
+  `Calendar`, which was most of the cost of the slowest tests in the suite. The supported range and
+  both its bounds stand: 1583 is still the first year that is Gregorian throughout. The hybrid
+  calendar and `DateComponents` named below are why the bounds were drawn, not what the engine
+  runs on now; the edges still convert through Foundation.
 - Amended: 2026-09-11 — a formed calendar date gives its three numbers back and none of them can be
   assigned, and why; and a four-digit year is past the horizon of any commitment.
   `add-commitments-screen` (#104) added the first rule with its argument in `schedule`'s requirement
