@@ -1,5 +1,8 @@
 import Foundation
+import Observation
+#if canImport(os)
 import os
+#endif
 
 /// The day view a person is looking at, and the record it is read from and kept at. See
 /// `openspec/specs/day-screen/spec.md` for the behaviour contract and this change's `design.md`
@@ -623,8 +626,10 @@ public final class DayScreen {
                     let message =
                         "could not remove the partial roster left at \(place.path) after day one "
                         + "failed to write: \(String(describing: removalError))"
+#if canImport(os)  // Linux, where CI tests the kit, has no unified log.
                     Logger(subsystem: "DayByDayKit", category: "RosterStore")
                         .error("\(message, privacy: .public)")
+#endif
                 }
             }
             return (.notKept, Roster(), [:], [])

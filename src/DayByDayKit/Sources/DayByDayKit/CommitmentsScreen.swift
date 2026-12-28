@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 
 /// The roster a person manages: what they keep, what they have stopped, and the form that
 /// defines a new commitment. See `openspec/specs/commitment/spec.md` for the behaviour contract

@@ -1,0 +1,65 @@
+# GitHub has fewer Macs than jobs asking for them. A job that gets none within about 15
+# minutes is cancelled without running a step, and the run goes red for a reason that is not
+# ours (actions/runner-images #15291). Between 2026-12-26 and 28 that was 23 of 59 jobs.
+#
+# This starts such a run's unfinished jobs again, three times at most. It does so only where
+# not having got a Mac is the *whole* of what went wrong: with any other failure beside it the
+# run stays red, because that one is ours to read.
+#
+# It checks out no code and runs none of the pull request's, which matters because
+# `workflow_run` holds a token that may write.
+name: restart CI
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+  contents: read
+
+jobs:
+  restart:
+    name: restart
+    if: >-
+      github.event.workflow_run.conclusion != 'success'
+      && github.event.workflow_run.run_attempt < 4
+      && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: did it only want for a Mac?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.event.workflow_run.id }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          EVENT: ${{ github.event.workflow_run.event }}
+        run: |
+          set -euo pipefail
+          # Only the newest run. Runs of one pull request share a concurrency group, so
+          # restarting an older one would cancel the run that replaced it. The runs are compared
+          # and not the commits: `main` gains a graph commit, which starts no run, seconds after
+          # a Story merges, and a pull request leaving draft starts a second run on one commit.
+          newest=$(gh api "repos/$GH_REPO/actions/workflows/ci.yml/runs?branch=$(jq -rn --arg b "$BRANCH" '$b|@uri')&event=$EVENT&per_page=1" \
+            --jq '.workflow_runs[0].id')
+          if [ "$newest" != "$RUN" ]; then
+            echo "Run $newest has replaced this one. Nothing to restart."
+            exit 0
+          fi
+
+          unfinished=$(gh api "repos/$GH_REPO/actions/runs/$RUN/jobs?per_page=100" \
+            --jq '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped") | .id')
+          if [ -z "$unfinished" ]; then
+            echo "Every job finished. Nothing to restart."
+            exit 0
+          fi
+          for job in $unfinished; do
+            why=$(gh api "repos/$GH_REPO/check-runs/$job/annotations" --jq '[.[].message] | join(" ")')
+            case $why in
+              *'was not acquired by Runner'*) echo "$job never got a machine." ;;
+              *) echo "$job ended for another reason. Leaving the run as it is: $why"; exit 0 ;;
+            esac
+          done
+          gh run rerun "$RUN" --failed

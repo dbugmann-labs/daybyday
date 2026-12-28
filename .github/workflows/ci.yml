@@ -16,11 +16,12 @@
 # in the trigger list: it is not one of the default pull_request types, and
 # without it the first full run would be whatever push happened to follow.
 #
-# Five jobs. `scope` decides which of the macOS ones this change needs. `verify` runs
-# the whole numbered check list on Linux — including check 4, which reads Swift test
-# names out of source text and so needs no Swift toolchain. `swift` runs the product's
-# own tests, `app-build` compiles the app shell, and `ui-smoke` launches the app on a
-# simulator and asks whether it drew.
+# Six jobs. `scope` decides which of the others this change needs, `verify` apart.
+# `verify` runs the whole numbered check list — including check 4, which reads Swift test
+# names out of source text and so needs no Swift toolchain. `swift` runs the product's own
+# tests on Linux. `app-build` compiles the app shell, and is the only job a pull request
+# needs a Mac for. After a merge, `swift-mac` runs the tests again on a Mac and `ui-smoke`
+# launches the app on a simulator and asks whether it drew.
 #
 # **A green tick here means "nothing in this diff needed me" at least as often as "I
 # ran and passed".** GitHub reports a skipped job as a success, to a required check
@@ -64,9 +65,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Which macOS jobs does this change need? Asked on Linux, in seconds, so that a change
-  # needing none of them never waits for a Mac: on 2026-12-27 and 28 eight `swift` jobs
-  # failed after 15 minutes because GitHub had none free.
+  # Which Swift jobs does this change need? Asked first and in seconds, so that a change
+  # needing no Mac never waits for one. GitHub is short of them: `restart-ci.yml`.
   #
   # The question is about content, not commits. Each job is keyed on the git hashes of
   # the files it reads, this workflow included, and is skipped on either of two grounds:
@@ -91,6 +91,7 @@ jobs:
       kit: ${{ steps.keys.outputs.kit }}
       app: ${{ steps.keys.outputs.app }}
       swift: ${{ github.event_name != 'workflow_dispatch' && (steps.keys.outputs.kit-as-main == 'yes' || steps.swift.outputs.cache-hit == 'true') && 'skip' || 'run' }}
+      swift-mac: ${{ github.event_name != 'workflow_dispatch' && steps.swift-mac.outputs.cache-hit == 'true' && 'skip' || 'run' }}
       app-build: ${{ github.event_name != 'workflow_dispatch' && (steps.keys.outputs.app-as-main == 'yes' || steps.app-build.outputs.cache-hit == 'true') && 'skip' || 'run' }}
       ui-smoke: ${{ github.event_name != 'workflow_dispatch' && steps.ui-smoke.outputs.cache-hit == 'true' && 'skip' || 'run' }}
     steps:
@@ -108,7 +109,7 @@ jobs:
             local ref=$1; shift
             for path in "$@"; do git rev-parse --verify "$ref:$path" || exit 1; done | sha256sum | cut -c1-40
           }
-          kit() { key "$1" .github/workflows/ci.yml src/DayByDayKit; }
+          kit() { key "$1" .github/workflows/ci.yml scripts/test-kit.sh src/DayByDayKit; }
           # Not the kit's tests: they cannot reach the app.
           app() { key "$1" .github/workflows/ci.yml src/DayByDay src/DayByDayKit/Sources src/DayByDayKit/Package.swift; }
 
@@ -127,6 +128,14 @@ jobs:
         with:
           path: green
           key: green-swift-${{ steps.keys.outputs.kit }}
+          lookup-only: true
+
+      - name: has the kit already passed on a Mac?
+        id: swift-mac
+        uses: actions/cache/restore@v6
+        with:
+          path: green
+          key: green-swift-mac-${{ steps.keys.outputs.kit }}
           lookup-only: true
 
       - name: has the app already compiled?
@@ -229,65 +238,34 @@ jobs:
   # public repositories, which ADR 0007 is the reason this repo is. Larger
   # runners are billed even here, so this stays on a standard one.
   #
-  # The kit's own tests. The path is written out rather than discovered: `scope` keys this
-  # job on `src/DayByDayKit`, so a second package needs an edit in both places.
+  # The kit's own tests, **on Linux since 2026-12-28** (ADR-1001 § *Amended 2026-12-28*).
+  # The kit is plain Swift, a Linux machine is there in seconds where a Mac may never come,
+  # and the run takes 4 minutes there against 9. What Linux lacks sits in the kit behind
+  # `#if canImport(…)`, and `swift-mac` below is what tests those lines.
+  #
+  # Only the tests run in the container, as the runner's own user: an administrator can write
+  # to a file that has been locked, and some 60 tests lock one. The home folder is outside
+  # `/tmp` because the kit is tested for never keeping its record in a temporary folder.
+  #
+  # The image is pinned. Move it when the Mac's Xcode moves to another Swift.
   swift:
     name: swift
     needs: scope
     if: ${{ !cancelled() && needs.scope.outputs.swift != 'skip' }}
-    runs-on: xcode-27
-    defaults:
-      run:
-        working-directory: src/DayByDayKit
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
-      - name: toolchain
-        run: swift --version
-
-      # No index store: nothing here reads one.
-      - name: swift build
-        run: swift build --build-tests --disable-index-store
-
-      # **Three runs at once, because two tests are nearly all of the time.** The days-away
-      # property tests take minutes each and hold the main actor throughout, so in one
-      # process they run one after the other with most of the suite waiting on them. Each
-      # run gets its own copy of the built package, which costs nothing on APFS, because
-      # SwiftPM locks a package while it tests it.
-      #
-      # **Nothing can fall between the three**: the last run skips exactly the two patterns
-      # the others select. A pattern that stops matching would select no test and still
-      # exit 0, so each of the two must also say it ran one.
       - name: swift test
         run: |
-          set -uo pipefail
-          forward='everyActOnDaysAway.*DaysMovingForward'
-          any='everyActOnDaysAway.*DaysInAnyOrder'
-          cp -Rc . "$RUNNER_TEMP/forward" && cp -Rc . "$RUNNER_TEMP/any" || exit 1
-
-          swift test --skip-build --package-path "$RUNNER_TEMP/forward" --filter "$forward" > "$RUNNER_TEMP/forward.log" 2>&1 &
-          forward_pid=$!
-          swift test --skip-build --package-path "$RUNNER_TEMP/any" --filter "$any" > "$RUNNER_TEMP/any.log" 2>&1 &
-          any_pid=$!
-
-          failed=0
-          swift test --skip-build --skip "$forward" --skip "$any" || failed=1
-          wait "$forward_pid" || failed=1
-          wait "$any_pid" || failed=1
-
-          for run in forward any; do
-            echo "== days away, $run"
-            cat "$RUNNER_TEMP/$run.log"
-            if ! grep -q 'Test run with 1 test in' "$RUNNER_TEMP/$run.log"; then
-              echo "::error::the $run run did not run exactly one test"
-              failed=1
-            fi
-          done
-          exit "$failed"
+          mkdir -p "$RUNNER_TEMP/home"
+          docker run --rm --user "$(id -u):$(id -g)" \
+            --volume "$GITHUB_WORKSPACE:/daybyday" \
+            --volume "$RUNNER_TEMP/home:/home/kit" --env HOME=/home/kit \
+            swift:6.4.4 /daybyday/scripts/test-kit.sh
 
       - name: remember that this passed
         if: needs.scope.outputs.kit != ''
-        working-directory: .
         run: echo "$GITHUB_RUN_ID" > green
 
       - uses: actions/cache/save@v6
@@ -296,12 +274,37 @@ jobs:
           path: green
           key: green-swift-${{ needs.scope.outputs.kit }}
 
-  # The app target is invisible to the job above: it adds no `Package.swift`, so without
+  # The same tests on a Mac, after a merge. The phone runs Apple's Swift and Apple's
+  # Foundation, so this is where a difference between those and Linux's would show, and the
+  # only place the lines Linux does not compile are tested. It blocks nothing, like
+  # `ui-smoke`, and is made up by the next merge in the same way.
+  swift-mac:
+    name: swift-mac
+    needs: scope
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.scope.outputs.swift-mac != 'skip' }}
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: swift test
+        run: scripts/test-kit.sh
+
+      - name: remember that this passed
+        if: needs.scope.outputs.kit != ''
+        run: echo "$GITHUB_RUN_ID" > green
+
+      - uses: actions/cache/save@v6
+        if: needs.scope.outputs.kit != ''
+        with:
+          path: green
+          key: green-swift-mac-${{ needs.scope.outputs.kit }}
+
+  # The app target is invisible to the kit's tests: it adds no `Package.swift`, so without
   # this a misspelled binding, a renamed kit symbol or a body that no longer type-checks
   # could land on `main` green. It proves the shell compiles and nothing about drawing.
   # ADR-1019 named the step and the trigger for adding it.
   #
-  # A job of its own since 2026-12-28, so that it does not wait behind the kit's tests.
+  # A job of its own since 2026-12-28, and the one a pull request needs a Mac for.
   #
   # `build` against the generic destination, which is both architectures and no
   # testability. No runtime download and no signing identity: the `xcode-27` image ships

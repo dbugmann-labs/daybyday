@@ -547,9 +547,10 @@ separate `archive/<change-id>` PRs landing after each story merges. Do not disco
 time: it is decided when the second Story is started, at Stage 2.
 
 **The merge-time check.** CI runs three jobs on a PR: `verify`, the eight checks below; `swift`,
-the kit's tests; and `app-build`, which compiles the app. A fourth, `scope`, first skips the last two
+the kit's tests, on Linux; and `app-build`, which compiles the app on a Mac. A fourth, `scope`, first skips the last two
 where the files they read are the same as `main`'s or have already passed, and GitHub reports a
-skipped job as a success. `ui-smoke`, which launches the app, runs after the merge. ADR-1029.
+skipped job as a success. After the merge `swift-mac` runs the kit's tests again on a Mac and
+`ui-smoke` launches the app. ADR-1001, ADR-1029.
 
 **There is no check 3.** The single-change rule was dropped on 2026-08-31 and the remaining
 checks kept their numbers, for the same reason there is no Stage 3: a number here is a name, read
