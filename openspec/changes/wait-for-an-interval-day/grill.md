@@ -34,6 +34,14 @@ The example all through: "Contact Lenses", every 14 days, due on Thu 24 Dec, and
    7 decide it. The review found the first build drawing that row faded and taking no tick, 2026-12-28; told to the
    owner at the second G4. A due day moved one day earlier and missed meets it the very next day.*
 
+9. **No change of rhythm may leave the record unreadable, and a record already left so is read again.** Found by the
+   second review, 2026-12-28, and older than this Story: a due day moved onto today by seven days or more, the rhythm
+   shortened to every 7 days the same day, and the day then ticked keeps a shift beside the record that the record
+   store refuses, and with it every record of every commitment. Keeping a waiting day opens a second way in, with no
+   hand shift: kept, shortened, unticked, kept or declined again. *Asked. The owner took the fix into this Story,
+   against the recommendation of a Story of its own, and #446 merges with it. Nothing they entered is lost or refused
+   for it: the change of rhythm, the tick and the shift all stand.*
+
 ## Taken as read, and told to nobody as a question
 
 - **It stands on today's page only.** Swiped to any other day, a page says what it says now.
