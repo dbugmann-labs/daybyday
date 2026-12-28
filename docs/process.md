@@ -361,7 +361,7 @@ reviewer sees the change folder at the path you approved at G4. **On a Story tha
 shell, G7 is also where you see the screen**: the stop links the walk comment on the PR, one
 picture per box of `tasks.md` § *The walk*, and lists any step marked `phone:` for you to walk
 on your own phone before you reply. Nothing else in the pipeline looks at the app before it
-merges — `ui-smoke` proves the shell drew, never what. ADR-1053.
+merges — `ui-smoke` runs after, and proves the shell drew, never what. ADR-1053.
 
 **G8 — CI green.** The only gate between a finished Story and `main`. It also carries what used
 to be a separate archive gate: `openspec validate --archived` proves every `tasks.md` box is
@@ -546,8 +546,10 @@ concurrent Stories ever target the **same** capability, either serialise them or
 separate `archive/<change-id>` PRs landing after each story merges. Do not discover this at merge
 time: it is decided when the second Story is started, at Stage 2.
 
-**The merge-time check.** CI runs two jobs on every PR: `verify`, the eight checks below, and
-`swift`, which discovers every `Package.swift` and runs `swift test` on it.
+**The merge-time check.** CI runs three jobs on a PR: `verify`, the eight checks below; `swift`,
+the kit's tests; and `app-build`, which compiles the app. A fourth, `scope`, first skips the last two
+where the files they read are the same as `main`'s or have already passed, and GitHub reports a
+skipped job as a success. `ui-smoke`, which launches the app, runs after the merge. ADR-1029.
 
 **There is no check 3.** The single-change rule was dropped on 2026-08-31 and the remaining
 checks kept their numbers, for the same reason there is no Stage 3: a number here is a name, read

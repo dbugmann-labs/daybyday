@@ -87,7 +87,8 @@ before review.** In nine parts, each an answer the owner gave:
    propose, and the owner walks them before replying at G7.
 8. **Screenshots only.** No recordings: they are large, hard to read in a PR, and the steps a
    recording would show best are the ones that go to the phone.
-9. **`ui-smoke` stays exactly as it is.** Its one unique guard is a shell chore merged without a
+9. **`ui-smoke` stays exactly as it is.** *(Superseded 2026-12-28: it runs after the merge instead
+   of before it, ADR-1029 § *Amended 2026-12-28*.)* Its one unique guard is a shell chore merged without a
    walk. It costs nothing attended and nothing in money, and removing it is a ruleset change
    plus an ADR amendment for a saving of a few unattended minutes.
 

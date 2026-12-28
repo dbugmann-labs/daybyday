@@ -1319,6 +1319,7 @@ Things that are built, or deliberately not built, in a state someone will trip o
   matter more for that, not less — they are the only thing in the job that can decline to pay a
   boot. What they do **not** promise is worth saying once: a green `ui-smoke` asserts that every
   merge whose diff reached the app drew it, not that this merge drew it.
+  Since 2026-12-28 it runs after the merge instead, so the gates above are history (ADR-1029).
   `docs/adr/1029-the-ui-smoke-layer-is-a-chore-and-it-is-xctest.md`.
 
 - 2026-09-06 — **the shell no longer swallows the one failure a tick reports.** `DayScreen` now
