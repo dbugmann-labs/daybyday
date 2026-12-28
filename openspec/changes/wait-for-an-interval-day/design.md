@@ -1,6 +1,6 @@
 ## Context
 
-See `proposal.md` § *Why*, and `grill.md`, whose eight settled answers and layout this delta is written on.
+See `proposal.md` § *Why*, and `grill.md`, whose nine settled answers and layout this delta is written on.
 The facts it turns on, read off `origin/main` at 3f7c1b9:
 
 - **`Commitment.isDue(on:)` is the one dueness answer** and reads no record (ADR-1066). It asks first
@@ -21,7 +21,8 @@ The facts it turns on, read off `origin/main` at 3f7c1b9:
 the walk.
 
 **Non-Goals:** a waiting day of a day-of-the-month commitment (#447); any change to what a hand shift may
-do; any change to how a look-back counts, whose requirement is only made exact; any notice at midnight.
+do; any change to how a look-back counts, whose requirement is only made exact; any notice at midnight;
+a number corrected after its range is widened the same day, which ships leaving the record unreadable too.
 
 ## Decisions
 
@@ -46,9 +47,12 @@ mutating func Roster.keepWaitingDay(of commitment: Commitment, on today: Calenda
 mutating func Roster.takeBackKeeping(of commitment: Commitment, on day: CalendarDate, recordedIn history: History) -> Bool
 func RosterStore.keepWaitingDay(of commitment: Commitment, on today: CalendarDate, recordedIn history: History) throws -> Bool
 func RosterStore.takeBackKeeping(of commitment: Commitment, on day: CalendarDate, recordedIn history: History) throws -> Bool
+init CommitmentRecord.init(_ commitment: Commitment, recordedOn date: CalendarDate)
+func CommitmentRecord.commitment(recordedOn date: CalendarDate) -> Commitment?
 ```
 
-`isWaiting` is the one new public member; the other public ones keep their signatures and answer more.
+`isWaiting` is the one new public member; the other public ones keep their signatures and answer more. The
+`record` scenarios are also driven through `CommitmentsScreen.change` and `RecordStore.init(at:)` as they are.
 
 ### A keeping makes a shift of its own, marked — ADR-1070
 
@@ -56,7 +60,7 @@ func RosterStore.takeBackKeeping(of commitment: Commitment, on day: CalendarDate
 keeping adds a second shift from that day. `grill.md` § *Facts* says the latest due day before today can
 always be shifted to today; it cannot where a hand shift put it there and today is N days or more past
 the day it first came from. Settled 1 wins over the shift rules there, and settled 4 holds otherwise.
-- *Rejected:* one shift from the first day to today — it can span the interval, and the store refuses it.
+- *Rejected:* one shift from the first day to today — unticking could not put the hand shift back.
 - *Rejected:* telling a keeping by its day holding a record — settled 6's hand shift would go on unticking.
 
 ### A due day that comes back to the day it had left
@@ -72,7 +76,19 @@ one would move what it stands on; the shift rules refuse the same. So a due day 
 stops the one before it waiting, and so does a change of range or target made after the slip. Unticking
 under something later leaves the shift and drops its mark, against settled 6's "puts everything back",
 which then has nothing whole to put back. Nor does a day wait N days or more, as one shifted to before
-days away could: the record store refuses a shift that long, and the whole record with it.
+days away could: it would stand past the day its next due day would have been.
+
+### A record is kept so that a shorter rhythm still reads it — ADR-1066
+
+The record store keeps the shift a record's day answers to beside it, and refuses one that spans N days or
+more, which a rhythm shortened after the shift leaves (settled 9). Where it does, the record is now
+written with no shift and its schedule starting on the day the shift landed, as days away already begin a
+count again: its day is due on that start alone, and an older app reads it. Of what is read, one refusal
+goes: a shift beside a record on its landing is read whatever it spans, because the app wrote such files.
+- *Rejected:* leaving the shift out only where the era is due on the day by its own schedule — a day kept
+  from moved past the older era and back leaves one due by the shift alone.
+- *Rejected:* reading any span and writing as before — an older app would refuse the file still, and the
+  shipped scenario that refuses a longer shift beside a record on a later day would be false.
 
 ### Two places, whole or not at all
 
@@ -128,8 +144,10 @@ Option C, the words and a clock, from https://claude.ai/artifact/HNLuZUP4Cw3aLmT
 
 The roster form moves from 12 to 13: each shift says whether a keeping made it. A form-12 roster on a
 phone reads with every shift a person's and is rewritten at the next kept change, never at opening. The
-record form stays 10 and the copy form 4; a copy made before reads as it did. A due day that slipped
-before the update waits from the first opening. An older app refuses form 13 as a later form.
+record form stays 10 and the copy form 4; a copy made before reads as it did. A record store the shipped
+app left unreadable is read, and is written right and copied again at the next kept change. A due day
+that slipped before the update waits from the first opening. An older app refuses form 13 as a later
+form.
 
 ## Risks / Trade-offs
 
@@ -140,6 +158,8 @@ before the update waits from the first opening. An older app refuses form 13 as 
   finished keeping never leaves.
 - [A record store that reads as empty by mistake would undo every keeping] → a store that cannot be read
   is refused, never emptied, and a screen without its record undoes none.
+- [A record on a *later* day beside a shift that spans its interval, which the shipped app could write
+  after two moves of the day kept from, stays refused, as a shipped scenario has it] → accepted.
 - [Carried requirements were already over the prose budget on `main`] → `check:budgets` warnings on them
   are expected.
 

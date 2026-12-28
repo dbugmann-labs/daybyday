@@ -27,9 +27,10 @@ the interval. There is no start line and nothing to clean up when it stops waiti
 
 **Keeping a waiting day makes a shift of its own, marked as a keeping's.** The roster holds the mark
 beside the shift. Where a person's shift put the due day there, both stand, one leading to the other,
-and the day between them is not due. Such a shift always spans fewer days than the interval, which is
-what lets the record store form the record again on its own, and why a day waits no longer than that: a
-due day shifted to before days away would otherwise wait on until the count begun after them came round.
+and the day between them is not due. A day waits for fewer days than the interval so that a due day
+shifted to before days away does not stand on until the count begun after them comes round. The limit is
+not what keeps the record readable: the interval may be shortened once the day is kept, and ADR-1066
+says how a record is kept beside a shift that spans it.
 
 **Where today is the day the person's shift had left, the due day comes back to it.** The two shifts then
 lead to each other, and the later of their days is the one that is due, whoever made either. Reading it
@@ -62,15 +63,15 @@ file is needed. A refused second write is put right on the spot.
 
 ## Alternatives considered
 
-- **Replace the person's shift with one from the first day to today.** Refused by the span the record
-  store can form a record from, and it would make the days between due again.
+- **Replace the person's shift with one from the first day to today.** Unticking could not put the
+  person's shift back.
 - **Refuse to let a shifted day wait past the shift's reach.** It would drop the row a day or two
   before the next due day, for a reason nobody could see.
 - **Let a day be due wherever a keeping put it, whatever left it.** Unticked under a later record, the
   shift stays and its mark goes: each of the two days would then say "to" the other, and neither be due.
 - **Take the person's shift away when the day it had left is kept.** Unticking could not put it back.
-- **Let the record store read a shift as long as the interval or longer.** It would take a new record
-  form to let a due day wait on past the day its next one would have been.
+- **Let a due day wait until something else comes due.** The record store could keep it, but the row
+  would stand past the day its next due day would have been.
 - **Tell a keeping's shift by its day holding a record.** A person who shifts a day by hand and then
   ticks it would lose the shift on unticking.
 - **A save in progress beside the record place, as a change that carries records leaves.** It names two
