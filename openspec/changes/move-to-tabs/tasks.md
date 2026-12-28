@@ -14,7 +14,7 @@ has gone will be, is shown red with the wrong implementation its box names and i
 ## 1. Before a line is written
 
 - [x] 1.1 From the repo root, `pnpm run check:scenarios` reports exactly the thirty titles boxed in §§ 2.3 and 3–6 uncovered and no other
-- [ ] 1.2 The new tests go in new files under `src/DayByDayKit/Tests/DayByDayKitTests/`; every place a test opens is a fresh temporary one, never a default. "By something else" is a second store or the other screen opened at the same place
+- [x] 1.2 The new tests go in new files under `src/DayByDayKit/Tests/DayByDayKitTests/`; every place a test opens is a fresh temporary one, never a default. "By something else" is a second store or the other screen opened at the same place
 
 ## 2. The carried tests — the only four that may be edited
 
@@ -64,7 +64,7 @@ has gone will be, is shown red with the wrong implementation its box names and i
 - [x] 6.4 the app shown again on the same day or an earlier one is to stand where it was — catches every return sent to Day
 - [x] 6.5 the app shown again on a later day with something open over the day stays on that day, and what is entered is kept on it — catches a number typed before midnight dropped or kept on the next day
 - [x] 6.6 the app shown again on a later day with something open over another page shows that day behind it — catches the day held back by a sheet that is not over it
-- [ ] 6.7 The comments of `DayScreen.shown`, of the week strip (which names the requirement by its old title) and of the three stores say what now holds
+- [x] 6.7 The comments of `DayScreen.shown`, of the week strip (which names the requirement by its old title) and of the three stores say what now holds
 
 ## 7. The shell
 
