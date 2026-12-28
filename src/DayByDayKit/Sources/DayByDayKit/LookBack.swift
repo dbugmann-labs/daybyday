@@ -279,7 +279,8 @@ public struct LookBack: Hashable, Sendable {
             return LookBack(
                 name: commitment.name, rhythmInWords: commitment.rhythmInWords,
                 keptFromInWords: LookBackWords.day(earliestEra.start),
-                keptUntilInWords: keptUntil.map(LookBackWords.day), whole: nil, months: walked.months.map(\.namedAlone),
+                keptUntilInWords: keptUntil.map(LookBackWords.day), whole: nil,
+                months: walked.months.map(\.namedAlone),
                 graph: graph, notes: [], noteCountInWords: nil,
                 declinedInWords: Self.inWords(declined: walked.totalDeclined))
         case .note:
@@ -290,7 +291,8 @@ public struct LookBack: Hashable, Sendable {
             return LookBack(
                 name: commitment.name, rhythmInWords: commitment.rhythmInWords,
                 keptFromInWords: LookBackWords.day(earliestEra.start),
-                keptUntilInWords: keptUntil.map(LookBackWords.day), whole: nil, months: walked.months.map(\.namedAlone),
+                keptUntilInWords: keptUntil.map(LookBackWords.day), whole: nil,
+                months: walked.months.map(\.namedAlone),
                 graph: nil, notes: notes,
                 noteCountInWords: notes.isEmpty ? nil : LookBackWords.notes(notes.count),
                 declinedInWords: Self.inWords(declined: walked.totalDeclined))
@@ -372,14 +374,13 @@ public struct LookBack: Hashable, Sendable {
     /// stop-and-resume-as-eras/specs/look-back/spec.md` § *A look-back counts nothing in a gap,
     /// and says its lines unbroken through it* — a month or a week that holds only such days
     /// still says a line, "nothing out of nothing", rather than being left out. Returns every
-    /// month, newest first, each week line in the month of its last counted
-    /// day, together with
+    /// month, newest first, each week line in the month of its last counted day, together with
     /// the whole's numerator and denominator — the sum of every line's own, month due days and
     /// week owed days alike, `openspec/changes/look-back-at-a-quota/specs/look-back/spec.md` § *A
     /// look-back says one whole across everything since the day the commitment is kept from*.
     /// The fourth value, `totalDeclined`, is the sum of every month's declined days, counted on a
     /// day the holding era is due on and does not run on a weekly quota; a number, total or note
-    /// look-back calls this walk only for that count.
+    /// look-back calls this walk for its months' days and that count.
     private static func walkDays(
         from start: CalendarDate, through end: CalendarDate, eras: [Era], history: History,
         asOf today: CalendarDate
