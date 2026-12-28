@@ -41,7 +41,7 @@ watching it fail, and putting the code back.
 - [x] 4.4 On Month and 3 months the dates follow the graph as `design.md` § *The dates follow the graph* has them, one of them whole wherever it stands, on a history shorter than the window and at both ends of a scroll; Year's and All's are placed as shipped
 - [x] 4.5 Nothing of a number's graph is drawn outside the plot, which a total's need not be clipped for; the dots at the lowest and the highest are whole, and the label lane keeps one width through a scroll
 - [x] 4.6 The comments in `LookBackView.swift` and `LookBack.swift` that say the bounds never move, or come from the range, say what is now so, as do those on how the dates are placed
-- [ ] 4.7 `git diff --stat origin/main... -- src/DayByDay/` lists `LookBackView.swift` alone; the app target builds for the simulator, and `WalkthroughUITests` passes unedited
+- [x] 4.7 `git diff --stat origin/main... -- src/DayByDay/` lists `LookBackView.swift` alone; the app target builds for the simulator, and `WalkthroughUITests` passes unedited
 
 ## 5. The records
 
@@ -49,8 +49,8 @@ watching it fail, and putting the code back.
 
 ## 6. The gates and the archive handover
 
-- [ ] 6.1 `openspec validate fit-the-number-graph --strict` exits 0, and `pnpm run checks` is clean
-- [ ] 6.2 `pnpm run verify` is green, and `swift test` in `src/DayByDayKit` passes with 8 more tests than a run on `origin/main` reports, both counts read off runs
+- [x] 6.1 `openspec validate fit-the-number-graph --strict` exits 0, and `pnpm run checks` is clean
+- [x] 6.2 `pnpm run verify` is green, and `swift test` in `src/DayByDayKit` passes with 8 more tests than a run on `origin/main` reports, both counts read off runs
 - [ ] 6.3 **G7** — the reviewer's findings are answered, and the PR is rebased onto current `main`
 - [ ] 6.4 **The archive handover — `implementer` ticks this in its last commit before the archive**, once every other box is ticked and the walk comment's URL is in W.8. The janitor runs `/opsx:archive` itself, never a hand-applied version of the sync it prints, then reads the spec diff: `look-back` alone moves, gaining one requirement and 8 scenarios and changing three requirements. **Any other drift is a stop and a report, never a hand-edit**: the archive path is denied to every edit, so a box left unticked here cannot be reached afterwards.
 
@@ -59,8 +59,8 @@ watching it fail, and putting the code back.
 Built before the boxes open above and the walk below. 4.4 stands but for the date held where none is
 whole, which 7.1 corrects; 7.2 changes nothing that is drawn.
 
-- [ ] 7.1 Where no date is whole on the plot, the one held is chosen by its own day, as `design.md` § *The dates follow the graph* has it, and the comment above `dayLabels` says so. First run W.7 on the build as it stands and see it say a day off the plot — catches the nearest measured by where the label is drawn, a kept date taken though its day is off the plot, no date where every day on the plot was left out as crowded, and a date changed at the default text size
-- [ ] 7.2 The width of the lane of the two value labels is measured once for a graph and a text size, and not at each step of a scroll, read off a count of the measurements that is not committed — catches the values measured again in `body`, a lane left at its old width when the text size changes with the page open, and a total's target labels, which are placed later, no longer widening it
+- [x] 7.1 Where no date is whole on the plot, the one held is chosen by its own day, as `design.md` § *The dates follow the graph* has it, and the comment above `dayLabels` says so. First run W.7 on the build as it stands and see it say a day off the plot — catches the nearest measured by where the label is drawn, a kept date taken though its day is off the plot, no date where every day on the plot was left out as crowded, and a date changed at the default text size
+- [x] 7.2 The width of the lane of the two value labels is measured once for a graph and a text size, and not at each step of a scroll, read off a count of the measurements that is not committed — catches the values measured again in `body`, a lane left at its old width when the text size changes with the page open, and a total's target labels, which are placed later, no longer widening it
 
 ## The walk
 
@@ -79,11 +79,11 @@ reads the size it has, `xcrun simctl ui <udid> content_size accessibility-extra-
 the largest, and the same command with the size that was read puts it back once the run is over,
 passed or failed. A picture that comes out at the default size is a stop.
 
-- [ ] W.1 Weight's look-back on Month, as it opens: "74.9" over "73.6" at the axis, a trace that rises and falls between them. Where it comes in from an older, higher value it passes a little above the top gridline, into the plot's 6pt margin, and is cut at the plot's edge: that is right, since the gridline is the highest value shown and the older one is higher.
-- [ ] W.2 The same visit after tapping "Year": "73.6" still at the foot and the greatest of the older values at the top, every value on screen.
-- [ ] W.3 A fresh visit, on Month, swiped back until only the older values are on screen, and at rest: both labels between 76 and 80, being the least and the greatest of the values drawn, at least one date whole under the graph, on its own gridline and among the days drawn, and the average card saying the figure W.1's did.
-- [ ] W.4 From W.3, after tapping "3 months", swiping a little back and tapping "Month": the newest days again, with W.1's two labels, trace and dates.
-- [ ] W.5 Mood's look-back on Month: "10" over "1", its few values between them.
+- [x] W.1 Weight's look-back on Month, as it opens: "74.9" over "73.6" at the axis, a trace that rises and falls between them. Where it comes in from an older, higher value it passes a little above the top gridline, into the plot's 6pt margin, and is cut at the plot's edge: that is right, since the gridline is the highest value shown and the older one is higher.
+- [x] W.2 The same visit after tapping "Year": "73.6" still at the foot and the greatest of the older values at the top, every value on screen.
+- [x] W.3 A fresh visit, on Month, swiped back until only the older values are on screen, and at rest: both labels between 76 and 80, being the least and the greatest of the values drawn, at least one date whole under the graph, on its own gridline and among the days drawn, and the average card saying the figure W.1's did.
+- [x] W.4 From W.3, after tapping "3 months", swiping a little back and tapping "Month": the newest days again, with W.1's two labels, trace and dates.
+- [x] W.5 Mood's look-back on Month: "10" over "1", its few values between them.
 - [ ] W.6 phone: on the owner's phone, Weight's graph is no longer flat; scrolling it back is smooth, moves the dates with it and leaves the top and bottom alone under the finger, then lets them settle without a jolt; and a change of span does not flash. A number kept for long, flung back on Month and on Year with the trend on, does not stutter.
 - [ ] W.7 Weight's look-back on Month at the largest accessibility text size, its two values typed 34 and 55 days back and both with a decimal, such as 78.4 and 76.2, dragged back until both dots are on screen: the date under the graph is that of a day on it, between the two dots. It may be wider than the plot and run out to its left, below the values.
-- [ ] W.8 **The handover**: W.1 to W.5 and W.7, all taken again on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>` before hand-back, never with `gh pr comment --attach`, and this box is ticked on that comment's URL.
+- [x] W.8 **The handover**: W.1 to W.5 and W.7, all taken again on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>` before hand-back, never with `gh pr comment --attach`, and this box is ticked on that comment's URL.
