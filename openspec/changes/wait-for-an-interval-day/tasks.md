@@ -132,9 +132,9 @@ every 4 days, and "Contact Lenses", every 14 days, are walked as they stand. On 
 them waits, W.4 is that one: its tick is taken back, it waits again, and it is declined. The one W.4
 declines is one whose due day was not yesterday, which W.5 goes on from.
 
-- [ ] W.1 Today as installed — the waiting row in its commitment's usual place, "- since" and a weekday and date in small grey words, then the small clock in the name's colour; the other rows carry no clock.
-- [ ] W.2 The same day, that row ticked — its name grey and struck, "- from" and the same weekday and date, the green check, no clock.
-- [ ] W.3 The day it came from, paged back to — the row says "- to" and today's weekday and date, the whole row faded.
-- [ ] W.4 Today, the other waiting row declined with no reason from its long-press menu — its row is gone, and the ticked row stands.
-- [ ] W.5 Today as the day a hand shift had left — W.4's decline taken back on its due day's page, that commitment shifted from its waiting row to the day one interval before today, which makes it due today, and then from that row to yesterday: the row says "- since" and yesterday's weekday and date, then the clock, its name in the label colour and nothing faded.
-- [ ] W.6 **The handover** — W.1–W.5, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and this box is ticked on that comment's URL.
+- [x] W.1 Today as installed — the waiting row in its commitment's usual place, "- since" and a weekday and date in small grey words, then the small clock in the name's colour; the other rows carry no clock.
+- [x] W.2 The same day, that row ticked — its name grey and struck, "- from" and the same weekday and date, the green check, no clock.
+- [x] W.3 The day it came from, paged back to — the row says "- to" and today's weekday and date, the whole row faded.
+- [x] W.4 Today, the other waiting row declined with no reason from its long-press menu — its row is gone, and the ticked row stands.
+- [x] W.5 Today as the day a hand shift had left — W.4's decline taken back on its due day's page, that commitment shifted from its waiting row to the day one interval before today, which makes it due today, and then from that row to yesterday: the row says "- since" and yesterday's weekday and date, then the clock, its name in the label colour and nothing faded.
+- [x] W.6 **The handover** — W.1–W.5, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and this box is ticked on that comment's URL. https://github.com/dbugmann-labs/daybyday/pull/465#issuecomment-8146535831
