@@ -2795,8 +2795,8 @@ one target is a **stretch** of the rule, and a rule with no step is one stretch.
 **Month calendar** — one calendar month of one commitment, drawn on its **look-back** under the letters
 M T W T F S S, each day with its **outcome**. A look-back has one for every month since the day the
 commitment is **kept from**, newest first, and each holds the lines of its month: the month line, where
-the page says one, and each week line whose **first counted day** falls in that month, so a week two
-months share is said once. On the page each is a line that opens where it is: the newest stands open on
+the page says one, and each week line whose **last counted day** falls in that month, so a week two
+months share is said once and the running week stands in the newest. On the page each is a line that opens where it is: the newest stands open on
 every visit, any number can, and nothing is remembered. Nothing in one takes a tap but its month's line,
 and it adds nothing up that the page does not already say. Not the **day picker**, which is a month grid
 too but only reaches a day and marks none, and not the **week strip**, which reaches a day and never says

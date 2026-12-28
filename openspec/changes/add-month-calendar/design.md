@@ -59,12 +59,13 @@ from and after today are never walked, and stay `uncounted`.
 ### `lines` goes, and each month holds its own
 
 The page draws no flat order any more, so `lines` would be read by tests alone. A month holds the weeks
-whose first counted day it holds; a week with none, all in a gap, stands by the first of its days said in
-weeks. Every carried test was run against a build of this: one turns red, *a look-back says nothing between
-the lines either side of a boundary*, whose order puts two weeks above their month (box 1.3). The others
-that read `lines` keep their assertions, through a test-target helper that reads the months in order.
-- *Rejected:* a week under the month of its Monday — grill 9 says its first counted day, and a week before
-  the day kept from would stand in a month that has no calendar.
+whose last counted day it holds, so the running week is in the month that stands open; a week with none,
+all in a gap or under days away, stands by the last of its days said in weeks. Every carried test was run
+against a build of this: one turns red, *a look-back says nothing between the lines either side of a
+boundary*, whose order puts two weeks above their month (box 1.3). The others that read `lines` keep their
+assertions, through a test-target helper that reads the months in order.
+- *Rejected:* a week by its Monday or first counted day — early in a month the running one would be shut away.
+- *Rejected:* a week by its Sunday — the running one could belong to a month with no calendar yet.
 
 ### What #454 and #451 take from it
 
@@ -121,6 +122,8 @@ An empty page keeps its months: its missed days are what it has to say.
 - **VoiceOver:** a month line says its name and caption, then its fraction and "open" or "closed", SwiftUI
   having no modifier for that state. A day says `inWords`. Letters and empty places are hidden.
 - **Dark** needs nothing of its own: every colour above is a system one.
+- **"No number yet." and its like** move in to the left edge of the heading and the cards' text. Today they
+  stand at the page's own edge, 16pt further out, with no heading beside them.
 
 ### What the shell draws
 
@@ -148,8 +151,6 @@ October 2026 >    5/7       November 2026 >               October 2026 >
   3.6 and 4.1 to 4.5 each hold a day on which that answer differs.
 - **The next likeliest makes the fraction agree with today's bare number.** → 5.1 asks for both.
 - **Opening a month could form the look-back again**, if the open months are held by the page. → 7.2.
-- **On the first days of a month a quota's running week stands under the month before**, which is shut:
-  on 1 March 2026 the week 23 February to 1 March is February's. It follows from grill 9.
 - **An empty number's page is all rings.** Grill 1 to 3 ask for it; ADR-1045 is amended with its bounds.
 - **A waiting row's due day carries a ring until it is kept**, and loses it then, its shift having moved
   the due day to the day it was kept on. → 3.7.

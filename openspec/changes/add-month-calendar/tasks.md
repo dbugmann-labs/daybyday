@@ -12,7 +12,7 @@ through `CommitmentsScreen.lookBack(at:)`.
 ## 1. Before a rule is written
 
 - [ ] 1.1 From the repo root, `pnpm run check:scenarios` reports exactly this change's 24 new scenarios uncovered and no other, and `openspec validate add-month-calendar --strict` exits 0 on a branch rebased onto current `main`
-- [ ] 1.2 `Month`, `Week`, `Day` and `DayOutcome` exist with the signatures in `design.md` § *The seam*, and `months` takes the place of `lines`, holding for now only the months that hold a line, each week line in the month of its last counted day; a helper in the test target reads the lines off the months in order, and every carried test but 1.3's passes with its assertions unedited
+- [ ] 1.2 `Month`, `Week`, `Day` and `DayOutcome` exist with the signatures in `design.md` § *The seam*, and `months` takes the place of `lines`, holding for now only the months that hold a line, each week line in the month of the last of its days said in weeks, which `WeekTally` has already; a helper in the test target reads the lines off the months in order, and every carried test but 1.3's passes with its assertions unedited
 - [ ] 1.3 a look-back says nothing between the lines either side of a boundary — carried, its expected order changed as the delta has it: March's month line, its two weeks, then February and January
 
 ## 2. The months and the lines they hold
@@ -21,8 +21,8 @@ through `CommitmentsScreen.lookBack(at:)`.
 - [ ] 2.2 a stopped commitment's month calendars end with the month of the day it was kept until — catches a calendar for the present month
 - [ ] 2.3 a look-back at a commitment kept from a day after today says no month calendar — catches an empty calendar for the month to come
 - [ ] 2.4 a month calendar says every day of its month in the place of its weekday, Monday first — catches a week starting on Sunday, a row too many, or days before the kept-from day left out
-- [ ] 2.5 a week two months share stands in the month its first counted day falls in, and is said once — catches a week placed by its Monday or its last counted day, or said in both months
-- [ ] 2.6 a week a gap opens stands in the month of its first counted day, and a week a gap fills in the month of its first — catches a week without a counted day left out
+- [ ] 2.5 a week two months share stands in the month its last counted day falls in, and is said once — catches a week placed by its Monday, its first counted day or its Sunday, or said in both months
+- [ ] 2.6 a week a gap cuts short stands in the month of its last counted day, and a week a gap fills in the month of its last day — catches a gap day read as a counted one, or a week without a counted day left out
 
 ## 3. What each day was
 
@@ -87,11 +87,12 @@ W.1 is taken first, with nothing typed. Then, in the earlier month, tick Gym on 
 it on one through the row's long press, and leave the rest of its days alone. Tick Yuno on a few days of
 the present month and of the weeks before. Type Weight on three of the last fourteen days; its field opens
 holding the last number typed, so clear it before typing the next. On the first days of a month the
-present month holds little, and that is right: W.4 and W.5 then open the earlier month as well.
+present month holds little, and that is right: tick and type on today too, and in W.5 open the earlier
+month as well.
 
-- [ ] W.1 Weight's page with no number yet: "No number yet.", then "Months", the present month open with a ring under each day that is over and none under today, whose number is blue.
+- [ ] W.1 Weight's page with no number yet: "No number yet.", then "Months" at the same left edge, the present month open with a ring under each day that is over and none under today, whose number is blue.
 - [ ] W.2 Gym's page as it opens: "Months", the present month open under its fraction, the letters M T W T F S S over the numbers, today's number blue, the days still to come paler, and every earlier month a line with its fraction and a chevron.
 - [ ] W.3 The same visit after a tap on the earlier month, scrolled until its whole calendar is on screen: green circles, rings, one dash and bare numbers in one picture, as many circles as its fraction says kept, and "1 declined" under its name.
-- [ ] W.4 Yuno's page: a month open with green circles and no ring anywhere, its week lines under the numbers in the same card, newest first, each with its fraction, and the months' own lines with none.
+- [ ] W.4 Yuno's page: the present month open with green circles and no ring anywhere, its week lines under the numbers in the same card, the running week first, each with its fraction, and the months' own lines with none.
 - [ ] W.5 Weight's page scrolled to below its graph: the average, then "Months", a green circle under each day typed and a ring under every other day that is over, and the shut months names alone.
 - [ ] W.6 **The handover**: W.1 to W.5 on the final build are posted to the PR with `pnpm run walk -- --post-only <pr>` before hand-back, never with `gh pr comment --attach`, and this box is ticked on that comment's URL.

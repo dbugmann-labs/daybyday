@@ -234,21 +234,23 @@ kept, missed or declined against an era not running on a weekly quota, and no ot
 
 Every line a look-back says SHALL be held by exactly one of its month calendars, and one holding no line
 SHALL still be said. A month line SHALL be held by the calendar of its own month. A week line SHALL be
-held by the calendar of the month its **first counted day** falls in: the first day of that week held by
-an era running on a weekly quota or, where the week holds none, the first of its days the look-back says
-in weeks. A calendar SHALL say its month line first and then its week lines, newest week first, and a
-look-back's lines SHALL run in that order through its calendars, newest month first.
+held by the calendar of the month its **last counted day** falls in: the last day of that week that the
+look-back counts and an era running on a weekly quota holds or, where there is none, the last of its days
+the look-back says in weeks. A calendar SHALL say its month line first and then its week lines, newest
+week first, and a look-back's lines SHALL run in that order through its calendars, newest month first.
 
-#### Scenario: a week two months share stands in the month its first counted day falls in, and is said once
+#### Scenario: a week two months share stands in the month its last counted day falls in, and is said once
 
 - **WHEN** a look-back is asked for at a commitment named "Gym" on a schedule of three times a week,
   kept from 1 January 2026, whose days take a tick, kept on no day at all, as of 5 March 2026
-- **THEN** its calendar for March 2026 holds the week "2–8 Mar 2026" alone
-- **AND** the one for February 2026 holds the weeks "23 Feb – 1 Mar 2026", "16–22 Feb 2026", "9–15 Feb
-  2026" and "2–8 Feb 2026", in that order
-- **AND** the oldest week line the one for January 2026 holds is "29 Dec 2025 – 4 Jan 2026", whose first
-  counted day is 1 January 2026
-- **AND** as of 1 March 2026 its calendar for March 2026 holds no line
+- **THEN** its calendar for March 2026 holds the weeks "2–8 Mar 2026" and "23 Feb – 1 Mar 2026", in that
+  order
+- **AND** the one for February 2026 holds the weeks "16–22 Feb 2026", "9–15 Feb 2026", "2–8 Feb 2026" and
+  "26 Jan – 1 Feb 2026", in that order
+- **AND** as of Saturday 28 February 2026, the last day of that month, the newest week line its calendar
+  for February 2026 holds is the running week "23 Feb – 1 Mar 2026", and no calendar names March 2026
+- **AND** as of Sunday 1 March 2026 its calendar for March 2026 holds that week alone, and the newest week
+  line the one for February 2026 holds is "16–22 Feb 2026"
 
 #### Scenario: a month a weekday set and a weekly quota share holds its month line and its week lines
 
@@ -256,22 +258,24 @@ look-back's lines SHALL run in that order through its calendars, newest month fi
   earlier era ran on a schedule of three times a week from 23 February 2026 until 3 March 2026 and
   whose newest runs on a schedule listing Monday, Wednesday and Saturday from 4 March 2026, kept on
   2 March 2026 and on 7 and 9 March 2026, and declined on 4 March 2026, as of 15 March 2026
-- **THEN** its calendar for March 2026 holds the month line saying "2/5" and "1 declined" and the week
-  "2–8 Mar 2026" saying "1/1"
+- **THEN** its calendar for March 2026 holds the month line saying "2/5" and "1 declined" and the weeks
+  "2–8 Mar 2026" saying "1/1" and "23 Feb – 1 Mar 2026" saying "0/3", in that order
 - **AND** that calendar says 7 and 9 March 2026 kept, 4 March 2026 declined and 11 and 14 March 2026
   missed, the five days its month line counts, and 2 March 2026 kept, which its week line counts
-- **AND** its calendar for February 2026 holds the week "23 Feb – 1 Mar 2026" and no month line
+- **AND** its calendar for February 2026 is said and holds no line
 
-#### Scenario: a week a gap opens stands in the month of its first counted day, and a week a gap fills in the month of its first
+#### Scenario: a week a gap cuts short stands in the month of its last counted day, and a week a gap fills in the month of its last day
 
 - **WHEN** a look-back is asked for at a commitment named "Gym" whose days take a tick, whose
-  earlier era ran on a schedule of three times a week from 16 February 2026 until 22 February 2026 and
-  whose newest runs on that schedule from Wednesday 1 April 2026, kept on no day at all, as of 5 April
-  2026
-- **THEN** its calendar for April 2026 holds the week "30 Mar – 5 Apr 2026" alone
+  earlier era ran on a schedule of three times a week from 16 February 2026 until Saturday 28 February
+  2026 and whose newest runs on that schedule from Wednesday 8 April 2026, kept on no day at all, as of
+  12 April 2026
+- **THEN** its calendar for April 2026 holds the weeks "6–12 Apr 2026" saying "0/2" and "30 Mar – 5 Apr
+  2026" saying "0/0"
 - **AND** the one for March 2026 holds the weeks "23–29 Mar 2026", "16–22 Mar 2026", "9–15 Mar 2026" and
   "2–8 Mar 2026", each saying "0/0"
-- **AND** the one for February 2026 holds the weeks "23 Feb – 1 Mar 2026" and "16–22 Feb 2026"
+- **AND** the one for February 2026 holds the weeks "23 Feb – 1 Mar 2026" and "16–22 Feb 2026", each saying
+  "0/3"
 
 ### Requirement: A month calendar says a day in words as its date, whether it is today, and its outcome
 

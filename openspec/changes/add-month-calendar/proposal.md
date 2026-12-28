@@ -14,7 +14,7 @@ slipping can be seen (`grill.md` § *Settled*).
 - A today still due has no outcome until it is kept, declined or over.
 - A day nothing counts, one before the day kept from, after a stop, in a gap, under days away or still to
   come, is told apart from a day not due.
-- Each calendar holds its month's line and the week lines whose first counted day falls in it, so a
+- Each calendar holds its month's line and the week lines whose last counted day falls in it, so a
   history of months and weeks runs month by month.
 - Each day is said in words, for VoiceOver.
 - The page draws a month as a line that opens where it is, the newest open on every visit: where the
