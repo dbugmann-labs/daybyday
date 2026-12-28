@@ -3,6 +3,10 @@ import Foundation
 /// A roster kept at a place, across the app being closed and opened again. See
 /// `openspec/specs/commitment/spec.md` for the behaviour contract and this change's `design.md`
 /// § *The seam* for why the surface is shaped this way.
+///
+/// More than one may be open at one place. A store writes over what stands there only where it has
+/// read it: every change starts from what the place holds, read again where something else has
+/// written since, and what cannot be read is never written over. ADR-1071.
 public final class RosterStore {
     private let place: URL
 

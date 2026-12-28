@@ -696,7 +696,7 @@ public final class DayScreen {
     /// The English letter this capability says for the day `mondayOffset` days after a Monday,
     /// "M" through "S" — fixed regardless of the device's language, region or calendar, and the
     /// same at every position of every week: `openspec/specs/day-screen/spec.md` § *A day screen
-    /// says the week of the day it is showing as its week strip*.
+    /// says the seven days of the week its day lies in as its week strip*.
     private static let weekStripLetters = ["M", "T", "W", "T", "F", "S", "S"]
 
     /// How many days `weekday` falls after the Monday of its own week, Monday itself being `0`.
@@ -1175,6 +1175,8 @@ public final class DayScreen {
     private func keep(
         on row: DayView.Row, in recordStore: RecordStore, _ write: () throws -> Void
     ) throws -> Bool {
+        // A keeping is judged on the record the place holds, not on the one read earlier.
+        _ = try? recordStore.caughtUp()
         do {
             guard row.isWaiting else {
                 try write()
@@ -1210,6 +1212,9 @@ public final class DayScreen {
     private func takeBack(
         on row: DayView.Row, in recordStore: RecordStore, _ remove: () throws -> Void
     ) throws {
+        // What is put back below is the record as the place holds it now: one read earlier would
+        // bring back what has been deleted since.
+        _ = try? recordStore.caughtUp()
         let before = recordStore.history
         do {
             try remove()
@@ -1646,6 +1651,7 @@ public final class DayScreen {
 
     /// Shifts `row`'s due day to `date`, a day `shiftDays(for:)` offers. `design.md` § *The seam*.
     public func shift(_ row: DayView.Row, to date: CalendarDate) throws {
+        _ = try? recordStore?.caughtUp()
         guard shiftDays(for: row).contains(where: { $0.date == date }) else {
             return
         }
