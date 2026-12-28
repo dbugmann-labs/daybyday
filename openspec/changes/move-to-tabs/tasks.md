@@ -39,13 +39,13 @@ has gone will be, is shown red with the wrong implementation its box names and i
 
 ## 4. A commitments screen's changes
 
-- [ ] 4.1 a commitment changed on a commitments screen keeps a shift made on a day screen since that screen was opened — catches a roster worked out from the lists the screen drew
-- [ ] 4.2 a commitment ticked on a day screen and then stopped on a commitments screen opened before the tick is still due that day — catches a stop judged on the record read at opening
-- [ ] 4.3 a commitment deleted on a commitments screen takes no other commitment's tick made since that screen was opened — catches an erasure written from the record read at opening
-- [ ] 4.4 a deletion a commitments screen takes back leaves a tick made on a day screen since that screen was opened — catches the record put back as it was at opening
-- [ ] 4.5 days away are refused over a day recorded on a day screen since the commitments screen was opened — catches a refusal judged on the record read at opening
-- [ ] 4.6 a happening made on a commitments screen loses no occurrence noted on a day screen since that screen was opened — catches a happening kept beside the occurrences read at opening
-- [ ] 4.7 Every act of `CommitmentsScreen` that keeps something in the three stores catches up as its first line, before it looks at a list or a store: read through one by one, and the acts named in the PR body
+- [x] 4.1 a commitment changed on a commitments screen keeps a shift made on a day screen since that screen was opened — catches a roster worked out from the lists the screen drew
+- [x] 4.2 a commitment ticked on a day screen and then stopped on a commitments screen opened before the tick is still due that day — catches a stop judged on the record read at opening
+- [x] 4.3 a commitment deleted on a commitments screen takes no other commitment's tick made since that screen was opened — catches an erasure written from the record read at opening
+- [x] 4.4 a deletion a commitments screen takes back leaves a tick made on a day screen since that screen was opened — catches the record put back as it was at opening
+- [x] 4.5 days away are refused over a day recorded on a day screen since the commitments screen was opened — catches a refusal judged on the record read at opening
+- [x] 4.6 a happening made on a commitments screen loses no occurrence noted on a day screen since that screen was opened — catches a happening kept beside the occurrences read at opening
+- [x] 4.7 Every act of `CommitmentsScreen` that keeps something in the three stores catches up as its first line, before it looks at a list or a store: read through one by one, and the acts named in the PR body
 
 ## 5. A commitments screen returned to
 
