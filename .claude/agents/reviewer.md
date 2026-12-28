@@ -111,8 +111,9 @@ and `design.md` is silent, that is a finding. This is the one artifact rule whos
 count cannot show, because the section missing entirely is what puts the file *under* budget.
 
 **Do not run the suite to learn that it passes.** `pnpm run kit -- --all` reads GitHub's answer for
-the pull request's head. What you may owe is a mutation: `pnpm run kit -- --copy review`, edit the
-copy it prints, then `--in review <test function>`. `docs/running-the-app.md` § *Testing the kit*.
+the pull request's head. What you may owe is a mutation: `pnpm run kit -- --copy <name>`, edit the
+copy it prints, run `--in <name> <test function>`, and `--copy <name> --reset` before the next one.
+The name is yours alone, `g7-2` for a second pass. `docs/running-the-app.md` § *Testing the kit*.
 
 ## What you are reviewing against
 

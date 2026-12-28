@@ -466,19 +466,22 @@ pnpm run kit -- --all                            # the whole suite
 pnpm run kit -- --copy probe                     # a scratch copy; prints its folder
 pnpm run kit -- --copy base --from origin/main   # the same, holding another commit
 pnpm run kit -- --in probe <test function>       # test in that copy, or --in probe --all
+pnpm run kit -- --copy probe --reset             # back to what the worktree holds, over your edits
 ```
 
-A name is the test's function or a pattern of it, never its title. A run that matches no test fails.
+A name is the test's function or a pattern of it, never its title. A name that no test answers to fails the run.
 
 **Code that has passed is not tested again.** A pass is remembered by content, for every worktree and
 copy on this machine, and a later run of the same tests on the same code says when it passed and
 runs nothing. `--again` runs it.
 
 **`--all` asks GitHub first.** For a pushed commit or for `main` it reads the `swift` job, waits for
-one that is running, and prints the failures of one that failed. For code GitHub has not seen it
-runs here without the two slow days-away tests, which hold a core for more than a minute each and
-are left to the pull request. If your change touches days away, run them by name:
-`pnpm run kit -- everyActOnDaysAway`.
+one that is running, and prints the failures of one that failed. It takes that answer only where it
+is about this very code: not when the kit on `main` has moved since the branch was cut, because
+GitHub tests the two merged, and not when a changed file holds lines only a Mac compiles, because
+`swift` runs on Linux. In those cases, and for code GitHub has not seen, it runs here without the
+two slow days-away tests, which hold a core for more than a minute each and are left to the pull
+request. If your change touches days away, run them by name: `pnpm run kit -- everyActOnDaysAway`.
 
 **A copy keeps its place, and that is what saves the time.** SwiftPM rebuilds everything in a folder
 it has not seen, a clone with its `.build` included. Measured on 2026-12-28 on the owner's M5 Pro:
@@ -489,8 +492,9 @@ it has not seen, a clone with its `.build` included. Measured on 2026-12-28 on t
 | Reused copy, a change inside a function | 3 to 4 s | 3 s |
 | Reused copy, a declaration added or removed | 30 to 40 s | 2 to 4 min |
 
-`--copy` again puts the copy back to what the worktree holds. Copies live in
-`~/Library/Caches/daybyday/kit`, and one whose worktree is gone passes to the next that asks.
+A copy that has been edited is not made again without `--reset`: the edits may be another agent's.
+Two agents in one worktree take two names. Copies live in `~/Library/Caches/daybyday/kit`, and one
+whose worktree is gone passes to the next that asks.
 
 **A Claude Code session that types `swift test` bare is turned back** and shown the line above that
 does it (`scripts/hooks/kit-once.mjs`, ADR-0013 § *Amended 2026-12-28*). So is a fresh copy of the

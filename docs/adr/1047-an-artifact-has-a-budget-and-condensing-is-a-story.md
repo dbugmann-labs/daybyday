@@ -234,7 +234,7 @@ names the seam its new tests attach at. It holds to these:
    unchanged title, because a rule whose only test cannot fail is not covered. Its body is
    rewritten. Its scenario's text changes only where it does not already name what would fail.
 8. **A test shown to survive a mutant is proven by that mutant.** Its rewrite must redden under the
-   mutation, run in a tree built from `git archive`. The diff and the red run go in the pull request,
+   mutation, run in a scratch copy (`pnpm run kit -- --copy`), never the worktree. The diff and the red run go in the pull request,
    and the reviewer re-runs the mutation at G7.
 9. **Where no test can observe a rule from outside, the Story may widen an internal member for
    tests**, and only after a test-only observable has failed. It is reached through `@testable`, with

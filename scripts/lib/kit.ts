@@ -26,23 +26,27 @@ export function parseTree(listing: string): { path: string; blob: string }[] {
     .map((match) => ({ blob: match[1]!, path: match[2]! }))
 }
 
-export type CheckRun = { id: number; name: string; status: string; conclusion: string | null; started_at: string | null }
-export type Verdict = { state: 'passed' | 'failed'; run: CheckRun } | { state: 'running' | 'unknown' }
+export type CheckRun = { id: number; name: string; status: string; conclusion: string | null; check_suite: { id: number } }
+export type Verdict = { state: 'passed' | 'skipped' | 'failed'; run: CheckRun } | { state: 'running' | 'unknown' | 'none' }
 
 /**
- * What GitHub says about the kit's tests on one commit. Its `swift` job is skipped where the same
- * kit has passed before, and that is a pass only if `scope`, the job that decides it, succeeded:
- * a run cancelled by hand can leave `swift` skipped as well.
+ * What GitHub says about the kit's tests on one commit, read from its newest CI run alone. `none`
+ * is a commit CI has not run on. A skipped `swift` counts only if `scope`, the job that decides
+ * it, succeeded: a run cancelled by hand can leave `swift` skipped as well.
  */
 export function verdict(checks: readonly CheckRun[]): Verdict {
+  const ci = checks.filter((c) => c.name === 'scope' || c.name === 'swift')
+  if (ci.length === 0) return { state: 'none' }
+  const latest = Math.max(...ci.map((c) => c.check_suite.id))
   const newest = (name: string): CheckRun | undefined =>
-    checks.filter((c) => c.name === name).sort((a, b) => b.id - a.id)[0]
+    ci.filter((c) => c.name === name && c.check_suite.id === latest).sort((a, b) => b.id - a.id)[0]
   const swift = newest('swift')
   const scope = newest('scope')
-  if (!swift) return { state: scope && scope.status !== 'completed' ? 'running' : 'unknown' }
+  // `swift` appears some seconds after `scope` has let it through.
+  if (!swift) return { state: scope?.status !== 'completed' || scope.conclusion === 'success' ? 'running' : 'unknown' }
   if (swift.status !== 'completed') return { state: 'running' }
   if (swift.conclusion === 'success') return { state: 'passed', run: swift }
-  if (swift.conclusion === 'skipped' && scope?.conclusion === 'success') return { state: 'passed', run: swift }
+  if (swift.conclusion === 'skipped' && scope?.conclusion === 'success') return { state: 'skipped', run: swift }
   if (swift.conclusion === 'failure') return { state: 'failed', run: swift }
   return { state: 'unknown' }
 }
@@ -52,6 +56,12 @@ export function testsRun(log: string): number {
   return [...log.matchAll(/Test run with (\d+) tests? /g)].reduce((sum, match) => sum + Number(match[1]), 0)
 }
 
+/** The patterns no test answers to, given `swift test list`'s lines. */
+export function unmatched(patterns: readonly string[], tests: readonly string[]): string[] {
+  return patterns.filter((pattern) => !tests.some((test) => new RegExp(pattern).test(test)))
+}
+
+/** `worktree` is the folder's whole path: two clones may each have a worktree of one name. */
 export type Slot = { slot: number; worktree: string; name: string }
 
 /**
@@ -59,10 +69,10 @@ export type Slot = { slot: number; worktree: string; name: string }
  * worktree is gone goes to the next one that asks: SwiftPM rebuilds everything in a folder it has
  * not seen, and only what changed in one it has. A place whose worktree still stands is never taken.
  */
-export function claim(slots: readonly Slot[], worktree: string, name: string, standing: ReadonlySet<string>): Slot {
+export function claim(slots: readonly Slot[], worktree: string, name: string, stands: (worktree: string) => boolean): Slot {
   const own = slots.find((s) => s.worktree === worktree && s.name === name)
   if (own) return own
-  const left = slots.find((s) => !standing.has(s.worktree))
+  const left = slots.find((s) => !stands(s.worktree))
   if (left) return { slot: left.slot, worktree, name }
   const taken = new Set(slots.map((s) => s.slot))
   let slot = 1
