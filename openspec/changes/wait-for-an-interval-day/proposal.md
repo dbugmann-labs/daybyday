@@ -5,8 +5,8 @@ Wednesday: the row stands only on the day it was due, so the slip is out of sigh
 two weeks on. A due day of an every-N-days commitment that went by with nothing recorded now **waits**
 on today until it is kept, declined or its next due day comes (`CONTEXT.md` § *Waiting day*).
 
-A rhythm shortened on the day a due day was moved to could also leave the whole record unreadable once
-that day was kept, in the app as it ships and by one more way in this Story. That is put right here.
+A rhythm shortened on the day a due day was moved to, or a range widened and that day's number corrected,
+could also leave the whole record unreadable, in the app as it ships. That is put right here.
 
 ## What Changes
 
@@ -21,7 +21,7 @@ that day was kept, in the app as it ships and by one more way in this Story. Tha
 - Nothing waits for a whole interval, while days away cover today, or while something later stands.
 - The roster says of each shift whether a keeping made it, in a new form; older rosters read as before.
 - One copy is written for each keeping and for each taking back.
-- No change of rhythm leaves the record unreadable, and a record already left so is read again.
+- No change of rhythm or range leaves the record unreadable, and a record already left so is read again.
 
 ## Capabilities
 

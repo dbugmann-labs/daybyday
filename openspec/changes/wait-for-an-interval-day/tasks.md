@@ -125,18 +125,23 @@ Unit tests of code already written, each shown red by breaking the line it guard
 - [x] 14.4 a keeping's shift is still one once its commitment's range, target or rhythm is changed
 - [x] 14.5 The doc comment of `commitmentLine` is wrapped at its neighbours' width
 
-## 15. `record` — a rhythm shortened after a due day was moved
+## 15. `record` — a rhythm, a range or a count changed after a due day was moved
 
-Worked before the reopened boxes of § 12. The boxes share two corrections in `CommitmentRecord`: what is
-written beside a record, and what is read back. A test green when first written is shown red with the
-correction it rests on taken out, and named in the PR body.
+Worked before the reopened boxes of § 12. The boxes share four corrections: what `CommitmentRecord` writes
+beside a record and what it reads back, the commitment a corrected number keeps, and which shifts a count runs
+on from. A test green when first written is shown red with the correction it rests on taken out, and named in
+the PR body.
 
 - [ ] 15.1 a due day shifted to the day its rhythm is then shortened on is kept there, and read back after the app is closed and opened again — catches the shift kept beside a record it no longer fits
 - [ ] 15.2 a due day of a weekday set shifted to the day its rhythm becomes every few days on is kept there, and read back after the app is closed and opened again — catches the rule asked only of an interval made shorter
 - [ ] 15.3 a waiting row kept, its rhythm then shortened, taken back and kept again, is read back after the app is closed and opened again — catches the rule asked only of a shift a person made, or a decline kept the old way
 - [ ] 15.4 a record on a day a count runs on to from a shift made under a longer rhythm is read back after the app is closed and opened again — catches the shift left out only beside a record on its landing
-- [ ] 15.5 a store holding a record beside a shift as long as its interval, on the day that shift put a due day on, is read rather than refused — catches a file the app left before this still refused
-- [ ] 15.6 The comment over the limit in `Roster.waitingDay` says why a day waits no longer, which is no more what the record's place can form
+- [ ] 15.5 a store holding a record beside a shift as long as its interval is read rather than refused — catches a file the app left before this still refused, or only the landing's read
+- [ ] 15.6 a number corrected after its range is widened is kept with the range it was corrected under, and read back after the app is closed and opened again — catches the number replaced and its commitment not
+- [ ] 15.7 a store holding a number outside the range kept beside it is read rather than refused — catches the range judged again where the number is read
+- [ ] 15.8 a due day shifted to before days away and kept after them runs its count on from the today, whatever is unticked later — catches the count begun at the end of the days away, or a store that then refuses the next due day's record
+- [ ] 15.9 The tests of *a store holding a number its commitment would refuse is refused* and *a store holding a record beside an every-N-days shift that could not be one is refused* lose the one case each that the delta takes out, with 15.7 and 15.5, and keep every other
+- [ ] 15.10 The comment over the limit in `Roster.waitingDay` says why a day waits no longer, which is no more what the record's place can form
 
 ## The walk
 

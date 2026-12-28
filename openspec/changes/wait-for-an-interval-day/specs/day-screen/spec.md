@@ -219,6 +219,20 @@ SHALL shift nothing.
 - **AND** once moved to each, it holds a row saying "to Tue 8 Sep" and offering nothing on Saturday 5
   September, no row on Saturday 19 September and a row on Tuesday 22 September 2026
 
+#### Scenario: a due day shifted to before days away and kept after them runs its count on from the today, whatever is unticked later
+
+- **WHEN** a roster place holds a commitment named "Contact lenses" on a schedule of every 14 days
+  starting on Tuesday 25 August 2026, kept from that day, whose due day on Tuesday 8 September 2026 is
+  shifted to Tuesday 1 September 2026; days away from Thursday 3 through Monday 7 September 2026 are said
+  over it; and a day screen is opened at it as of Monday 14 September 2026, at a record place where
+  nothing has been kept, and its one row ticked
+- **THEN** the row it then holds says it is kept and says "from Tue 1 Sep"
+- **AND** once moved to each, it holds no row on Tuesday 22 September and a row on Monday 28 September
+  2026
+- **AND** once a day screen as of that 28 September ticks its one row, is moved to Monday 14 September and
+  ticks its one row there, which takes that tick back, a day screen opened again at the same places holds
+  no row on Tuesday 22 September and says its row on Monday 28 September is kept
+
 #### Scenario: a waiting day kept on its own page ends the wait and leaves the count where it was
 
 - **WHEN** a day screen is opened as of Thursday 10 September 2026, at places where nothing has been

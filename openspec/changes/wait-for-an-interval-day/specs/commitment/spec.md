@@ -102,9 +102,10 @@ that a date a shift of it took a due day from SHALL NOT be due, though another s
 and any other date a shift of it put a due
 day on SHALL be due, whatever its schedule says of either. Where a shift leads from each of two dates
 to the other, the later SHALL NOT be a date a shift took a due day from. On an every-N-days schedule,
-the count SHALL run from the latest day on or before the date asked about that a shift put a due day on, where
-both of that shift's days are on or after the earlier of the schedule's start date and the day the
-commitment is kept from, in place of that start date.
+the count SHALL run from the latest day on or before the date asked about that a shift put a due day on,
+in place of the schedule's start date, where that day is on or after the earlier of that start date and
+the day the commitment is kept from, and so is either the day the shift took the due day from or, another
+shift having put it there, the day that one took it from.
 Beyond its shifts it SHALL add nothing and
 take nothing away: the system MUST NOT consider the commitment's name, the
 current time, the device's time zone, the locale, or whether the commitment has been ticked. The

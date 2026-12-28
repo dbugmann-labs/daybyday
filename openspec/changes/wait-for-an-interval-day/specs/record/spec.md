@@ -8,17 +8,19 @@ or keep the part of it that could be read: the whole SHALL be refused and what i
 unchanged. What this app cannot read as a store SHALL include content that is not a store at all, a
 store written in a form later than the one this app knows, and a store holding something that could
 not be a record: a date that names no day, a commitment on a date it is not due on — its schedule and the shift kept beside the record deciding
-which —, a record against a commitment of another kind, a number outside the range its commitment
-declares, a note whose text says nothing, an addition of an amount that is not above zero, a day
+which —, a record against a commitment of another kind, a note whose text says nothing, an addition of an amount that is not above zero, a day
 carrying no addition at all, a decline of a commitment on a weekly quota or one whose reason
 says nothing, a day holding a decline beside any other record of its commitment, or a shift kept beside a record that could not be one: of a
 commitment not every N days, one that took its due day from that record's own date, or put it on a
 day other than that date, whatever week each lies in; of one every N
-days, one whose two days are one day, one that put its due day on a day after that date, or one that
-put it on a day before that date and whose two days are not fewer days apart than its interval. One
-that put its due day on that date SHALL be read however far apart its two days lie.
+days, one whose two days are one day, or that put its due day on a day after that date.
 
-Every rule a record is formed by SHALL be applied again to what comes off the place, and of a shift
+A bound that a later change of its commitment can move SHALL be judged where a record is made and never
+where it is read. So a number outside the range kept beside it SHALL be read, as the number it is, and so
+SHALL a record of an every-N-days commitment beside a shift, however far apart that shift's two days lie,
+its commitment counting from the day the shift put the due day on.
+
+Every other rule a record is formed by SHALL be applied again to what comes off the place, and of a shift
 kept beside a record exactly the ones its last case names; this capability SHALL add no other rule
 there and drop none: a note SHALL NOT be read back more leniently than
 it was written. Each addition SHALL be re-formed on its own, and no rule SHALL be applied across a
@@ -54,14 +56,13 @@ rule of that kind SHALL be applied to what comes off the place.
 #### Scenario: a store holding a number its commitment would refuse is refused
 
 - **WHEN** a store is opened at a place holding a store in the form this app writes, whose one
-  number is 300 for a commitment named "Weight" of the number kind with a range of 40 to 150, on a
-  schedule listing Monday, Wednesday and Saturday, kept from 1 January 2026, on Monday 31 August
-  2026 — a number outside its commitment's range
+  number is 70.5 for a commitment named "Weight" of the tick kind, on a schedule listing Monday,
+  Wednesday and Saturday, kept from 1 January 2026, on Monday 31 August 2026 — a number against a
+  commitment of another kind
 - **THEN** opening is refused with an error
-- **AND** a store at a place holding one number of 70.5 against a commitment alike in every way but
-  of the tick kind is refused the same way
 - **AND** a store at a place holding one number of 70.5 on Tuesday 1 September 2026, a date its
-  commitment is not due on, is refused the same way
+  commitment is not due on, against a commitment alike in every way but of the number kind with a range
+  of 40 to 150, is refused the same way
 - **AND** the content at each place is byte-for-byte what it was before
 
 #### Scenario: a store holding a note that could not be a note is refused
@@ -146,11 +147,9 @@ rule of that kind SHALL be applied to what comes off the place.
 
 - **WHEN** a store is opened at a place holding a store in the form this app writes, whose one tick
   is of a commitment named "Nails" on a schedule of every 4 days starting on Thursday 6 August 2026,
-  kept from that day, on Friday 4 September 2026, kept beside a shift from Wednesday
-  26 August 2026 to Monday 31 August 2026 — five days apart
+  kept from that day, on Thursday 3 September 2026, kept beside a shift from Friday 4 September to
+  Saturday 5 September 2026 — a day after the one ticked
 - **THEN** opening is refused with an error
-- **AND** a store at a place holding a tick of "Nails" on Thursday 3 September 2026 kept beside a
-  shift from Friday 4 September to Saturday 5 September 2026 is refused the same way
 - **AND** a store at a place holding a tick of a commitment named "Gym" on a schedule listing
   Monday, Wednesday and Saturday, kept from 1 January 2026, on Wednesday 2 September 2026, kept
   beside a shift from Monday 31 August to Tuesday 1 September 2026, is refused the same way
@@ -172,21 +171,34 @@ rule of that kind SHALL be applied to what comes off the place.
   spaces, and one holding both a decline and a tick of "Magnesium" on that date
 - **AND** the content at each place is byte-for-byte what it was before
 
-#### Scenario: a store holding a record beside a shift as long as its interval, on the day that shift put a due day on, is read rather than refused
+#### Scenario: a store holding a number outside the range kept beside it is read rather than refused
 
-- **WHEN** a store is opened at a place holding a store in the form this app writes, whose three
+- **WHEN** a store is opened at a place holding a store in the form this app writes, whose records are a
+  number of 180 for a commitment named "Weight" of the number kind with a range of 40 to 150 and a tick
+  of one named "Gym", both on schedules listing Monday, Wednesday and Saturday, kept from 1 January 2026,
+  on Monday 31 August 2026
+- **THEN** it opens without error, and the content at that place is byte-for-byte what it was before
+- **AND** its history answers 180 for "Weight" and keeps "Gym" on that day
+- **AND** once a tick of "Gym" on Wednesday 2 September 2026 is kept there, a store opened there again
+  answers the same of that Monday
+
+#### Scenario: a store holding a record beside a shift as long as its interval is read rather than refused
+
+- **WHEN** a store is opened at a place holding a store in the form this app writes, whose four
   records are a tick of a commitment named "Contact lenses" on a schedule of every 7 days starting on
   Thursday 10 September 2026, kept from that day, on that day, kept beside a shift from Tuesday
   1 September 2026 — nine days apart; a decline of a commitment named "Bed sheets" on a schedule of
   every 2 days starting on that Thursday, kept from that day, on that day, kept beside a shift from
-  Monday 7 September 2026 — three days apart; and a tick of one named "Nails" on a schedule of every
-  4 days starting on Thursday 6 August 2026, kept from that day, on Sunday 30 August 2026
+  Monday 7 September 2026 — three days apart; a tick of one named "Nails" on a schedule of every 4 days
+  starting on Thursday 6 August 2026, kept from that day, on Friday 4 September 2026, kept beside a shift
+  from Wednesday 26 August to Monday 31 August 2026 — five days apart; and a tick of one named "Creatine"
+  on a schedule of every day starting on that 6 August, kept from that day, on Sunday 30 August 2026
 - **THEN** it opens without error, and the content at that place is byte-for-byte what it was before
-- **AND** its history keeps "Contact lenses" on Thursday 10 September and "Nails" on Sunday 30 August
-  2026, and holds the decline of "Bed sheets" on Thursday 10 September 2026
-- **AND** once a tick of "Nails" on Thursday 3 September 2026 is kept there, the content at that place
-  holds neither Tuesday 1 nor Monday 7 September 2026, and a store opened there again answers the same
-  of all three days
+- **AND** its history keeps "Contact lenses" on Thursday 10 September, "Nails" on Friday 4 September and
+  "Creatine" on Sunday 30 August 2026, and holds the decline of "Bed sheets" on Thursday 10 September 2026
+- **AND** once a tick of "Creatine" on Thursday 3 September 2026 is kept there, the content at that place
+  holds none of Wednesday 26 August, Tuesday 1 and Monday 7 September 2026, and a store opened there again
+  answers the same of all four
 - **AND** a store at a place holding that tick of "Contact lenses" kept beside a shift from Thursday
   10 September 2026 itself is refused with an error
 
@@ -208,8 +220,9 @@ length and in every script, blank space and line breaks included, each character
 given. A store MUST NOT round or shorten a number or an amount, trim, re-spell or otherwise tidy a
 note, or pass a date through an instant, a time zone or a locale. The order read back SHALL be the
 order they were made in, which names the addition a take-back removes. A store SHALL keep the later
-of two numbers or two notes given for one day, hold every addition a day was given, and MUST NOT
-persist the day's sum.
+of two numbers or two notes given for one day, the number with its commitment as that later one was
+formed against, its range included, hold every addition a day was given, and MUST NOT persist the
+day's sum.
 
 #### Scenario: ticks of commitments on every schedule shape are read back as the same ticks
 
@@ -341,6 +354,16 @@ persist the day's sum.
 - **THEN** the later store's history answers that the commitment was kept on Monday 3 August 2026
   and on Tuesday 1 September 2026, asked with either era
 - **AND** its history is the same as a history those two ticks were added to
+
+#### Scenario: a number corrected after its range is widened is kept with the range it was corrected under, and read back after the app is closed and opened again
+
+- **WHEN** a day screen as of Monday 31 August 2026 holds a commitment named "Weight" of the number kind
+  with a range of 40 to 150 and one named "Gym", both on schedules listing Monday, Wednesday and Saturday
+  and kept from 1 January 2026; "Gym" is ticked, and 72 is entered on "Weight"; the range of "Weight" is
+  changed to 40 to 200 on a commitments screen as of that day; and 180 is entered on its row
+- **THEN** the change is not refused, and a store opened afterwards at that record place is not refused
+- **AND** its history answers 180 for "Weight" and keeps "Gym" on Monday 31 August 2026
+- **AND** the content at that record place holds a range of 40 to 200, and one of 40 to 150 nowhere
 
 ### Requirement: A store keeps a record on a day a shift put a due day on, and reads it back
 

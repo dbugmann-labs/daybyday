@@ -6,9 +6,11 @@
 - Deciders: Diego Bugmann
 - Amended: 2026-12-28 — `wait-for-an-interval-day` (#446): a day one shift put a due day on and
   another took it from is not due, but the later of two days a shift leads from each to the other, and
-  the roster says of every shift whether a keeping made it. ADR-1070. And a record beside a shift that
-  spans its commitment's interval or more, as a rhythm shortened after the shift leaves one, is kept
-  with no shift and its schedule starting on the day the shift landed
+  the roster says of every shift whether a keeping made it. ADR-1070. A shift counts, too, where another
+  shift had brought its due day from a day of the count. And a record beside a shift that spans its
+  commitment's interval or more, as a rhythm shortened after the shift leaves one, is kept with no shift
+  and its schedule starting on the day the shift landed, and the record store judges neither a shift's
+  span nor a number's range when it reads one
 - Amended: 2026-10-08 — `shift-an-interval-day` (#393): an every-N-days shift runs its count on from
   where it landed, the record store keeps that shift beside every record its count reaches, and the
   roster form moves with no change of shape so an older app refuses it
@@ -44,10 +46,11 @@ dates a shift leads from each to the other; that one and any other date a shift 
 and every other date answers its schedule — an every-N-days schedule counting from the latest day on
 or before the date that a shift of one of its own due days put a due day on, in place of its start
 date. A shift counts as one of its own where both of its days are on or after the earlier of that
-start date and the day the era is kept from, so a shift made under an older interval never reaches a
-new one, even one whose origin is the day of the change, unless the day kept from is later moved to
-before it, and one made before a range or target change, which keeps the count, still does. Every
-era of a commitment carries the same shifts, as it carries the same name, so the answer does not
+start date and the day the era is kept from, or where another shift had brought the due day from such a
+day to the one it left, which only a keeping's leaves (ADR-1070). So a shift made under an older
+interval never reaches a new one, even one whose origin is the day of the change, unless the day kept
+from is later moved to before it, and one made before a range or target change, which keeps the count,
+still does. Every era of a commitment carries the same shifts, as it carries the same name, so the answer does not
 depend on which era is asked or on an era beginning between a shift's two days. Identity stays the
 whole of equality: two values of one commitment differing only in shifts are the same commitment.
 
@@ -62,9 +65,15 @@ ever made.
 on a shift is judged by the rhythm it was made under, and that rhythm may be shortened the same day, so
 such a shift is ordinary. The record is kept with its schedule starting on the day the shift landed
 instead, as days away begin a count again: the record's day is due on that start alone, whatever app
-reads it, and the roster goes on holding the shift. The app wrote records on a landing beside such a
-shift until this was found, and could not read its own store again; one on the landing is now read
-whatever its shift spans.
+reads it, and the roster goes on holding the shift. The app wrote records beside such a shift until this
+was found, and could not read its own store again; one is now read whatever its shift spans, its
+commitment counting from the day the shift landed. A shift that left a day before its era's count, which a
+keeping after days away makes, is read the same way; an app before #446 would refuse that record, as it
+already refuses the roster that holds the keeping.
+
+**A number is read whatever the range beside it.** A range is the one other bound a later change can move:
+the app kept a corrected number beside the range the first was typed under, and refused its own store. The
+number is now kept with its own commitment, and the range is judged where it is entered and never again.
 
 ## Consequences
 
@@ -102,8 +111,11 @@ whatever its shift spans.
   each would read as a later change to the next.
 - **An every-N-days shift written as a new start date on its era.** Every due day of that era before
   the shift would move under the records already kept on them.
-- **A shift that spans the interval read back wherever it is kept.** It would not bring back what an
-  older app refuses, and it would open a store the `record` capability says is refused.
+- **A record outside such a bound refused still, as shipped scenarios had it.** Nothing in the file tells
+  one the app broke from one it could not have written, and what is refused is the whole record.
+- **The number's range asked of the roster when the record is opened.** Every opening, a copy's too, would
+  need both places, and a range narrowed since would refuse the number all the same.
+- **The one record left out and the rest read.** The store would lose it without a word.
 - **That shift left out only where the era is due on the day by its own schedule.** Not enough: a day
   kept from moved past the older era and back leaves a day due by the shift alone.
 - **Every shift written beside every record.** Simplest for the record writer; the history would
