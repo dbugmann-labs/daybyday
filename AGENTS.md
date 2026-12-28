@@ -168,7 +168,9 @@ workers have it, `orchestrator` does not and needs none.
 `bypassPermissions` but load only in a session started at the repo root); frontmatter
 `disallowedTools`; and CI check 2. Everything finer is convention caught at review, because
 path-scoped permissions cannot be set per agent, and `Bash` writes through all of it. Do not
-assume a guardrail exists because a table has a row for it. ADR-0013.
+assume a guardrail exists because a table has a row for it. ADR-0013. A **hook** in that same file
+is a reminder and no guardrail: it turns back a bare `swift test` and a fresh copy of the kit, and
+names the `pnpm run kit` line that does the same for less.
 
 ## Vocabulary you need before Stage 4
 
@@ -235,6 +237,9 @@ pnpm run status      # where is this Story, and whose turn is it? start every se
 pnpm run verify      # lint + typecheck + test — must pass before any PR
 pnpm run checks      # the merge-time checks; advisory locally, binding in CI
 pnpm run check:g4    # is this Story approved? run it before writing any code
+pnpm run kit -- <test function>   # the kit's tests you are working on; never a bare `swift test`
+pnpm run kit -- --all             # the whole suite: GitHub's answer where it has one, else run here
+pnpm run kit -- --copy <name>     # a scratch copy to break or measure, which keeps its build
 pnpm run test:watch  # TDD loop
 pnpm run phone       # build, install and launch on a paired iPhone; the only way a new version gets there
 pnpm run graph       # regenerate docs/graph.mmd — CI already does this on every issue event

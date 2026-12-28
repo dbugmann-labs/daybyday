@@ -78,6 +78,11 @@ Never transcribe every scenario into tests up front. Rule 3. A settled spec is a
 of behaviours imagined before any code, and consuming it all at once is horizontal slicing —
 the thing the `tdd` skill exists to prevent.
 
+**Run only the test you are on:** `pnpm run kit -- <test function>`. The whole suite is one run at
+the end, `pnpm run kit -- --all` once you have pushed, and it reads GitHub's answer rather than
+repeating it. A baseline of `main` is `--copy base --from origin/main`, then `--in base --all`. A
+mutation is made in a copy, never in the worktree: `docs/running-the-app.md` § *Testing the kit*.
+
 ## The loop — chore branch
 
 There is no delta, so there are no scenarios, no `tasks.md` and **no red-green cycle to run**.

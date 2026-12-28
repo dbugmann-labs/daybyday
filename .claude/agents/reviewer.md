@@ -110,6 +110,11 @@ Story's to declare — if the diff changes a stored type, its `Codable` conforma
 and `design.md` is silent, that is a finding. This is the one artifact rule whose absence a line
 count cannot show, because the section missing entirely is what puts the file *under* budget.
 
+**Do not run the suite to learn that it passes.** `pnpm run kit -- --all` reads GitHub's answer for
+the pull request's head. What you may owe is a mutation: `pnpm run kit -- --copy <name>`, edit the
+copy it prints, run `--in <name> <test function>`, and `--copy <name> --reset` before the next one.
+The name is yours alone, `g7-2` for a second pass. `docs/running-the-app.md` § *Testing the kit*.
+
 ## What you are reviewing against
 
 The change folder at the path the human approved at G4, which is why review runs **before** the

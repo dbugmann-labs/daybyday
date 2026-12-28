@@ -63,7 +63,7 @@ records they had partly superseded; that is what a gap looks like, and it is fin
 | [0010](0010-tdd-enforcement.md) | TDD is enforced by convention and a PR-time lint, not commit-order forensics |
 | [0011](0011-supply-chain-quarantine.md) | Dependency versions are quarantined for 24 hours |
 | [0012](0012-no-project-board.md) | No GitHub Project board; the gate checkboxes are the status |
-| [0013](0013-permission-matrix-enforcement.md) | The write-permission matrix is enforced in three layers, and only partly |
+| [0013](0013-permission-matrix-enforcement.md) | The write-permission matrix is enforced in three layers, and only partly. Amended 2026-12-28: a hook turns back repeated test runs, and guards nothing |
 | [0014](0014-g4-approval-marker.md) | G4 is a relayed human decision, recorded as `G4: approved` and enforced at merge time |
 
 DayByDay's own records start here.

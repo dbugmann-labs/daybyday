@@ -110,8 +110,8 @@ operations:
         returns only after Xcode has finished its failure diagnostics, which outruns a
         foreground tool's watchdog and killed a session with work uncommitted once. ADR-1053.
       - >-
-        swift test --filter takes the test function name, not the scenario title. A filter that
-        matches nothing prints "0 tests passed" and exits 0, which reads as green.
+        Run the test you are on with pnpm run kit -- <test function>, never a bare swift test. It
+        takes the function name, not the scenario title, and fails when nothing matches.
   archive:
     guidance:
       - >-
