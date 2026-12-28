@@ -336,8 +336,9 @@ private struct LookBackGraphCard: View {
     /// before the first day, which holds no point, and on a number's graph every point's value.
     private let valueWords: Set<String>
 
-    /// The value at the plot's left edge, as the chart says it while it scrolls.
-    @State private var scrollX: Double
+    /// Where the graph is scrolled to, written by the chart at each step of a scroll and read
+    /// only when the graph is still.
+    @State private var scrollEdge: ScrollEdge
     /// The first of the days shown, moved only when the graph is still.
     @State private var shownFrom: Int
     // Where the two values-axis labels, and each distinct target's own, sit in the lane beside
@@ -374,7 +375,7 @@ private struct LookBackGraphCard: View {
     @State private var selectedDay: Int?
     @State private var labelWidths = LabelWidths()
     // Read so that a change of text size with the page open runs `body` again: nothing else here
-    // moves on it, and the lane would keep its old width until the next scroll.
+    // moves on it, and the lane would keep its old width until the graph was next scrolled.
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     init(graph: LookBack.Graph, span: LookBack.Span, showsTrend: Bool) {
@@ -391,7 +392,7 @@ private struct LookBackGraphCard: View {
         valueWords = words
 
         let opening = Window(dayCount: graph.days.count, span: span).openingPosition
-        _scrollX = State(initialValue: opening)
+        _scrollEdge = State(initialValue: ScrollEdge(opening))
         _shownFrom = State(initialValue: Int(opening.rounded()))
     }
 
@@ -682,14 +683,16 @@ private struct LookBackGraphCard: View {
             .chartXScale(domain: domainStart...domainEnd, range: .plotDimension(padding: 4))
             .chartScrollableAxes(.horizontal)
             .chartXVisibleDomain(length: visibleSpan)
-            .chartScrollPosition(x: $scrollX)
+            .chartScrollPosition(
+                x: Binding(get: { scrollEdge.x }, set: { scrollEdge.x = $0 })
+            )
             // The days shown are taken once the graph is still, and never from the position as it
             // moves: the bounds stay put under the finger and through a fling, then animate to
             // the new ones.
             .onScrollPhaseChange { _, phase in
                 guard phase == .idle else { return }
                 withAnimation {
-                    shownFrom = Int(scrollX.rounded())
+                    shownFrom = Int(scrollEdge.x.rounded())
                 }
             }
             // A tap picks the point nearest it across the dates axis, within a fingertip's
@@ -732,9 +735,10 @@ private struct LookBackGraphCard: View {
             // read off this proxy that would mean anything — only their own fixed y-position,
             // cached in state below and read by the lane.
             //
-            // The overlay is drawn again at each step of a scroll: `plotFrame` is then the whole
-            // record, sliding, and the overlay's own width is what is on screen. So the dates
-            // are placed from those two, with no state of their own.
+            // The overlay is drawn again at each step of a scroll, though this card's `body` is
+            // not run: `plotFrame` is then the whole record, sliding, and the overlay's own width
+            // is what is on screen. So the dates are placed from those two, with no state of
+            // their own.
             //
             // Charts' own axes were tried again on 2026-09-28 (`look-back-one-title`) and not
             // taken. `AxisValueLabel(collisionResolution: .greedy)` on the days that hold a point
@@ -1085,10 +1089,21 @@ private struct LookBackGraphCard: View {
     }
 }
 
+/// The value at the left edge of a scrolling graph's plot. A plain object and not observed, on
+/// purpose: the chart writes it at each step of a scroll, and as `@State` each write ran the card's
+/// whole `body` again, every mark with it, which a long record could not do at the screen's rate.
+private final class ScrollEdge {
+    var x: Double
+
+    init(_ x: Double) {
+        self.x = x
+    }
+}
+
 /// The widths of the graph card's labels at the `.caption2` size they draw at, measured rather
 /// than estimated from a count of characters, which a proportional font makes an unreliable guide.
-/// Each is measured once for a text size and kept, since the card's body and its overlay run again
-/// at each step of a scroll.
+/// Each is measured once for a text size and kept, since the card's overlay runs again at each
+/// step of a scroll and its `body` each time the graph comes to rest.
 private final class LabelWidths {
     private var font: UIFont?
     private var widths: [String: CGFloat] = [:]
