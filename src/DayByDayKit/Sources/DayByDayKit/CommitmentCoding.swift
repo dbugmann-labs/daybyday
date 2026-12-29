@@ -110,7 +110,8 @@ public struct CommitmentRecord: Codable, Hashable {
     /// `kind` decoded as `nil` — the form written before a commitment carried a kind — means the
     /// tick kind, per `design.md` § *The form on disk*. `identity` decoded as `nil` — the form
     /// written before a commitment carried one — mints a fresh identity, exactly as forming a
-    /// commitment for the first time does; `identity` present but not a UUID refuses the whole
+    /// commitment for the first time does, which is a record's alone: a roster's fold gives an
+    /// entry its identity before asking. `identity` present but not a UUID refuses the whole
     /// record, as an unreadable `schedule` or `keptFrom` already does.
     func commitment(
         shifts: [CalendarDate: CalendarDate] = [:], keepings: Set<CalendarDate> = []

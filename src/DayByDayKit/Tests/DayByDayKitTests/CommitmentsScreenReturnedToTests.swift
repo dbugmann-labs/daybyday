@@ -223,3 +223,70 @@ func whatReadsALookBackIsToldToReadAgainWhenTheScreenIsReturnedTo() throws {
     #expect(commitmentRead.toReadAgain)
     #expect(happeningRead.toReadAgain)
 }
+
+/// A roster in form 4, before a commitment had an identity, holding "Gym" and "Run", and beside it
+/// a record in form 5 holding twenty ticks of each, on 1 to 20 August.
+private func writeAFoldedRosterAndItsRecord(at places: KeepingPlaces) throws {
+    let weekdays = """
+        { "weekdays": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"] }
+        """
+    let commitments = ["Gym", "Run"].map {
+        """
+        { "name": "\($0)", "keptFrom": { "year": 2026, "month": 1, "day": 1 }, "schedule": \(weekdays) }
+        """
+    }
+    let entries = commitments.map { "{ \"commitment\": \($0), \"removed\": false, \"category\": null }" }
+    let ticks = commitments.flatMap { commitment in
+        (1...20).map {
+            "{ \"commitment\": \(commitment), \"date\": { \"year\": 2026, \"month\": 8, \"day\": \($0) } }"
+        }
+    }
+    for (place, document) in [
+        (places.roster, "{ \"version\": 4, \"commitments\": [\(entries.joined(separator: ","))] }"),
+        (
+            places.record,
+            """
+            { "version": 5, "ticks": [\(ticks.joined(separator: ","))], "numbers": [], "notes": [],
+              "additions": [] }
+            """
+        ),
+    ] {
+        try FileManager.default.createDirectory(
+            at: place.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data(document.utf8).write(to: place)
+    }
+}
+
+/// What `screen` says each commitment it keeps has been kept of, by name.
+@MainActor
+private func keptCounts(of screen: CommitmentsScreen) -> [String: String] {
+    Dictionary(
+        uniqueKeysWithValues: screen.kept.map {
+            ($0.name, String(screen.lookBack(at: $0)?.whole?.prefix { $0 != "/" } ?? "none"))
+        })
+}
+
+@MainActor
+@Test("two screens open on a roster kept before a commitment had an identity lose no record")
+func twoScreensOpenOnARosterKeptBeforeACommitmentHadAnIdentityLoseNoRecord() throws {
+    let places = KeepingPlaces()
+    try writeAFoldedRosterAndItsRecord(at: places)
+    let screen = commitmentsScreen(at: places)
+    let day = keepingScreen(asOf: monday, at: places)
+
+    day.returnedTo()
+    screen.returnedTo()
+
+    #expect(keptCounts(of: screen) == ["Gym": "20", "Run": "20"])
+    #expect(!screen.recordsBelongToNoCommitment)
+
+    let gym = try #require(screen.kept.first)
+    #expect(
+        screen.change(
+            gym, toName: "Lift", on: Rhythm(gym.schedule), keptFrom: gym.keptFrom, under: nil)
+            == nil)
+    let opened = commitmentsScreen(at: places)
+
+    #expect(keptCounts(of: opened) == ["Lift": "20", "Run": "20"])
+    #expect(!opened.recordsBelongToNoCommitment)
+}

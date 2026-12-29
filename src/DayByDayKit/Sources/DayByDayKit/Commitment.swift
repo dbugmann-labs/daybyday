@@ -11,6 +11,35 @@ public struct Commitment: Sendable {
             value = UUID()
         }
 
+        /// The identity of the entry at `index` of `content`, a roster kept before a commitment
+        /// had one: the same content answers the same identity to every store, screen and launch,
+        /// which two screens open at once need, the fold being made again at every read and
+        /// writing nothing. FNV-1a over 128 bits, spelled out since the kit also builds where
+        /// there is no CryptoKit. Marked as a UUID of version 8, so it is never one `init()`
+        /// gives, those being of version 4.
+        init(derivedFrom content: Data, at index: Int) {
+            var high: UInt64 = 0x6c62_272e_07bb_0142
+            var low: UInt64 = 0x62b8_2175_6295_c58d
+            func take(_ byte: UInt8) {
+                low ^= UInt64(byte)
+                // Times the FNV prime, 2^88 + 0x13B, modulo 2^128.
+                let product = low.multipliedFullWidth(by: 0x13B)
+                high = high &* 0x13B &+ product.high &+ (low &<< 24)
+                low = product.low
+            }
+            content.forEach(take)
+            withUnsafeBytes(of: UInt64(index).bigEndian) { $0.forEach(take) }
+
+            high = high & ~0xf000 | 0x8000
+            low = low & ~(0b11 << 62) | (0b10 << 62)
+            var bytes = UUID().uuid
+            withUnsafeMutableBytes(of: &bytes) {
+                $0.storeBytes(of: high.bigEndian, toByteOffset: 0, as: UInt64.self)
+                $0.storeBytes(of: low.bigEndian, toByteOffset: 8, as: UInt64.self)
+            }
+            value = UUID(uuid: bytes)
+        }
+
         /// Reconstructs the identity `uuidString` names — `nil` where it does not read as a
         /// UUID. Package-internal: `CommitmentRecord.commitment()` is the one caller, reading a
         /// stored identity back exactly rather than minting a new one. `design.md` § *The form on

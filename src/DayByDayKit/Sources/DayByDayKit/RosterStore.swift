@@ -56,7 +56,7 @@ public final class RosterStore {
         }
 
         if document.version < RosterDocument.identityIntroducedInVersion {
-            guard let fold = document.folded() else {
+            guard let fold = document.folded(readFrom: data) else {
                 throw RosterStoreError.notAStore(at: place)
             }
             return (fold.roster, fold.identities, [])
