@@ -169,3 +169,53 @@ func theWeekSaysWhatTheMonthCalendarSaysOfAShiftedDayADeclinedOneAndOneThatWaite
     #expect(before[3] == .notDue)
     #expect(monthBeforeTheTick.map { $0?.outcome } == [.missed, .notDue])
 }
+
+@MainActor
+@Test("the week says what the month calendar says of a week two rhythms share, one a gap cuts and one whose target changed")
+func theWeekSaysWhatTheMonthCalendarSaysOfAWeekTwoRhythmsShareOneAGapCutsAndOneWhoseTargetChanged()
+    throws
+{
+    let places = WeekPlaces()
+    let run = commitment("Run", gymDays)
+    let journal = commitment("Journal", kind: .note)
+    let protein = commitment("Protein", kind: .total(target: Commitment.Target(120)!))
+    let newerRun = try #require(
+        Commitment(
+            era: run, schedule: .weekdays([.tuesday, .thursday]), keptFrom: date(2026, 9, 9),
+            kind: .tick))
+    let newerProtein = try #require(
+        Commitment(
+            era: protein, schedule: everyDay, keptFrom: date(2026, 9, 9),
+            kind: .total(target: Commitment.Target(100)!)))
+    let roster = try RosterStore(at: places.roster)
+    for held in [run, journal, protein] {
+        try roster.add(held)
+    }
+    #expect(try roster.put(era: newerRun, on: run, keptUntil: date(2026, 9, 8), under: nil))
+    #expect(try roster.put(era: newerProtein, on: protein, keptUntil: date(2026, 9, 8), under: nil))
+    #expect(try roster.retire(journal, keptUntil: date(2026, 9, 8)))
+    #expect(try roster.keepAgain(journal, from: date(2026, 9, 11)))
+
+    let record = try RecordStore(at: places.record)
+    try record.add(try #require(Tick(run, on: date(2026, 9, 7))))
+    for day in [7, 9, 11] {
+        try record.add(try #require(Note("A line", for: journal, on: date(2026, 9, day))))
+    }
+    try record.add(try #require(Addition(110, for: protein, on: date(2026, 9, 7))))
+    try record.add(try #require(Addition(110, for: newerProtein, on: date(2026, 9, 9))))
+    try record.add(try #require(Addition(90, for: newerProtein, on: date(2026, 9, 10))))
+
+    let sunday = date(2026, 9, 13)
+    let screen = places.week(asOf: sunday)
+
+    #expect(
+        try outcomes("Run", in: screen)
+            == [.kept, .notDue, .notDue, .missed, .notDue, .notDue, .notDue])
+    #expect(
+        try outcomes("Journal", in: screen) == [.kept, .missed, nil, nil, .kept, .missed, nil])
+    #expect(
+        try outcomes("Protein", in: screen)
+            == [.missed, .missed, .kept, .missed, .missed, .missed, nil])
+    try expectTheMonthCalendar(
+        of: ["Run", "Journal", "Protein"], in: screen, at: places, asOf: sunday)
+}
