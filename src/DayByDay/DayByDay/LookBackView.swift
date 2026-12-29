@@ -55,6 +55,9 @@ struct LookBackView: View {
     /// Whether a number's trend is drawn — off on every visit and untouched by a change of span,
     /// `design.md` § *The shell*. The only thing the shell decides about it.
     @State private var showsTrend = false
+    /// The day tapped in a month calendar. Held here so that a tap on the page can put it away, and
+    /// never read by this `body`, which a tap on a day must not evaluate.
+    @State private var tappedDay = TappedDay()
 
     private var lookBack: LookBack? { screen.lookBack(at: commitment) }
 
@@ -105,7 +108,12 @@ struct LookBackView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding([.horizontal, .bottom])
+            .coordinateSpace(.named(LookBackMonths.pageSpace))
         }
+        // Any place that takes no tap of its own, the page below its content among them, puts a
+        // day's bubble away. What takes one, or keeps the bubble, has its own gesture, which wins.
+        .contentShape(Rectangle())
+        .onTapGesture { tappedDay.place = nil }
         .background(Color(.systemGroupedBackground))
         .navigationTitle(lookBack?.name ?? "")
         .navigationBarTitleDisplayMode(.large)
@@ -145,7 +153,9 @@ struct LookBackView: View {
     @ViewBuilder
     private func monthsSection(_ lookBack: LookBack) -> some View {
         if !lookBack.months.isEmpty {
-            LookBackMonths(months: lookBack.months)
+            // Over what follows it, so that a day's bubble stands over the notes under the months.
+            LookBackMonths(months: lookBack.months, tappedDay: tappedDay)
+                .zIndex(1)
         }
     }
 
@@ -204,6 +214,9 @@ struct LookBackView: View {
         // edge into the old chart does not do it: a chart still gliding drops the write.
         LookBackGraphCard(graph: graph, span: span, showsTrend: showsTrend)
             .id(span)
+            // A tap anywhere on the graph's card is the graph's, and leaves a day's bubble.
+            .contentShape(Rectangle())
+            .onTapGesture {}
 
         // The average over the picked span, a card of its own under the graph's, drawn only where
         // the Kit says one — `design.md` § *What the shell draws*.
@@ -279,6 +292,9 @@ private struct LookBackNoteCards: View {
             } else {
                 content
                     .padding()
+                    // Nothing to open, and a tap on a note card leaves a day's bubble all the same.
+                    .contentShape(Rectangle())
+                    .onTapGesture {}
             }
         }
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
