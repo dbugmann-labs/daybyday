@@ -551,3 +551,26 @@ func aChangeIsRefusedForItsNameFirstAndThenForItsLinkAndLeavesTheMealAsItWas() t
     #expect(screen.others.map(\.name) == ["Lasagne", "Risotto"])
     #expect(screen.others.first?.link == "example.com/lasagne")
 }
+
+@MainActor
+@Test("a change to the name and the link a meal has writes nothing and is not refused")
+func aChangeToTheNameAndTheLinkAMealHasWritesNothingAndIsNotRefused() throws {
+    let place = freshPlace()
+    let screen = MealsScreen(keepingMealsAt: place)
+    screen.add(name: "Lasagne", link: "example.com/lasagne")
+    screen.add(name: "Risotto", link: "")
+    #expect(screen.add(name: "", link: "") == .namesNothing)
+    let restore = try makeKeepingPlaceUnwritable(place)
+    defer { restore() }
+
+    #expect(
+        screen.change(
+            try meal("Lasagne", in: screen), name: " Lasagne ", link: " example.com/lasagne ")
+            == nil)
+    #expect(
+        screen.change(try meal("Risotto", in: screen), name: "Risotto", link: " \t ") == nil)
+    #expect(screen.selected.isEmpty)
+    #expect(screen.others.map(\.name) == ["Lasagne", "Risotto"])
+    #expect(screen.others.map(\.link) == ["example.com/lasagne", nil])
+    #expect(screen.refusal == .namesNothing)
+}
