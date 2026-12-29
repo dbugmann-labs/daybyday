@@ -153,7 +153,7 @@ private final class FocusOnAppearTextView: UITextView {
 /// resting at its very foot comes out shorter and scrolls up by itself, under a finger moving dead
 /// level. This held still where both of those moved; a page that slides into a side safe area can
 /// still set it off, and a portrait iPhone 15 Pro has none.
-private struct PageSlide: GeometryEffect {
+struct PageSlide: GeometryEffect {
     var x: CGFloat
 
     var animatableData: CGFloat {
@@ -456,9 +456,10 @@ private struct NoteHappeningSheet: View {
     }
 }
 
-/// The two tabs at the foot.
+/// The three tabs at the foot.
 private enum AppTab: Hashable {
     case day
+    case week
     case lists
 }
 
@@ -509,6 +510,10 @@ struct ContentView: View {
     @State private var listsPath: [ListsPage] = []
     // Bumped where Day is tapped again on today; the list of the day shown scrolls up on it.
     @State private var scrollsToTop = 0
+    // The screen behind the Week tab, formed when the tab is first chosen and kept, and the count
+    // of taps on the tab while it is chosen, which the week's view acts on.
+    @State private var weekScreen: WeekScreen?
+    @State private var weekTappedAgain = 0
     // The screen behind the Commitments, Happenings or Days away page, formed as the page is
     // pushed and dropped as the path empties.
     @State private var commitmentsScreen: CommitmentsScreen?
@@ -953,13 +958,18 @@ struct ContentView: View {
         }
     }
 
-    /// The two tabs: the day screen, and the menu every other screen is reached from.
+    /// The three tabs: the day screen, the week, and the menu every other screen is reached from.
     private var tabs: some View {
         // Read off the setter, which the system also calls for the tab already chosen.
         TabView(selection: Binding(get: { tab }, set: { choose($0) })) {
             Tab("Day", systemImage: "checkmark", value: AppTab.day) {
                 NavigationStack {
                     dayStackPresentations
+                }
+            }
+            Tab("Week", systemImage: "calendar", value: AppTab.week) {
+                if let weekScreen {
+                    WeekView(screen: weekScreen, tappedAgain: weekTappedAgain)
                 }
             }
             Tab("Lists", systemImage: "list.bullet", value: AppTab.lists) {
@@ -1082,6 +1092,12 @@ struct ContentView: View {
             // In every case: it forms the rows again, so none of a commitment deleted under
             // Lists is left to tick.
             screen.returnedTo()
+        case .week:
+            if let weekScreen {
+                weekScreen.returnedTo()
+            } else {
+                weekScreen = WeekScreen(asOf: today())
+            }
         case .lists:
             // `nil` on the menu and on the Birthdays page, which is told nothing.
             commitmentsScreen?.returnedTo()
@@ -1092,6 +1108,8 @@ struct ContentView: View {
         switch tab {
         case .lists:
             listsPath = []
+        case .week:
+            weekTappedAgain += 1
         case .day:
             if screen.offersGoingBackToToday {
                 commitFocusedOneOffField(forDeparture: true)
@@ -1149,6 +1167,8 @@ struct ContentView: View {
                 if screen.shown(asOf: today(), with: open) {
                     tab = .day
                 }
+                // After the day screen, which undoes what was left unfinished.
+                weekScreen?.shown(asOf: today())
                 commitmentsScreen?.shown(asOf: today())
                 birthdaysScreen?.shown(asOf: today())
                 mealsScreen?.shown()
@@ -1405,37 +1425,10 @@ struct ContentView: View {
             // the way out grey, no colour of its own. The look-back's radius; its fill would vanish here, on
             // the plain `systemBackground` the controls stand on, so the fill is the next step grey.
             if storeLinesApply {
-                HStack(alignment: .top, spacing: 8) {
-                    Image(systemName: "exclamationmark.triangle")
-                        .font(.caption)
-                        .foregroundStyle(.red)
-                    VStack(alignment: .leading, spacing: 8) {
-                    switch screen.recordState {
-                    case .kept:
-                        EmptyView()
-                    case .unreadable:
-                        Text("The record could not be read.")
-                            .font(.caption)
-                            .foregroundStyle(.red)
-                    case .writtenByALaterVersion:
-                        Text("The record was written by a newer version of DayByDay and must not be deleted.")
-                            .font(.caption)
-                            .foregroundStyle(.red)
-                    }
-
-                    switch screen.rosterState {
-                    case .kept:
-                        EmptyView()
-                    case .notKept:
-                        Text("The roster could not be read or could not be written.")
-                            .font(.caption)
-                            .foregroundStyle(.red)
-                    case .writtenByALaterVersion:
-                        Text("The roster was written by a newer version of DayByDay and must not be deleted.")
-                            .font(.caption)
-                            .foregroundStyle(.red)
-                    }
-
+                StoreLines(
+                    recordState: screen.recordState, rosterState: screen.rosterState,
+                    saysACopyCanBeRestored: screen.saysACopyCanBeRestored
+                ) {
                     switch screen.oneOffState {
                     case .kept:
                         EmptyView()
@@ -1485,23 +1478,7 @@ struct ContentView: View {
                         .font(.caption)
                         .foregroundStyle(.red)
                     }
-
-                    // The one line pointing at the way out — `design.md` § *What the shell draws*: the
-                    // secondary grey, not the red the causes above take, so the way out does not read as a
-                    // third thing wrong.
-                    if screen.saysACopyCanBeRestored {
-                        Text("A copy can be restored from Settings")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    }
-                    Spacer(minLength: 0)
                 }
-                .padding(12)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(
-                    Color(.secondarySystemBackground),
-                    in: RoundedRectangle(cornerRadius: 12))
             }
         }
         .padding(.horizontal)
