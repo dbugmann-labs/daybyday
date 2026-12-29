@@ -29,7 +29,7 @@ func aKeepingWhoseRecordWasNeverKeptIsUndoneWhenADayScreenIsOpenedShownAgainOrRe
     #expect(day.dayView.rows.map(\.rhythmInWords) == ["since Tue 8 Sep"])
     #expect(try shifts(at: places) == [[:]])
 
-    for readAgain in [{ day.shown(asOf: today) }, { day.returnedTo() }] {
+    for readAgain in [{ _ = day.shown(asOf: today) }, { day.returnedTo() }] {
         let store = try RosterStore(at: places.roster)
         let lenses = try #require(store.roster.commitments(on: today).first)
         #expect(try store.keepWaitingDay(of: lenses, on: today, recordedIn: History()))

@@ -110,6 +110,7 @@ public final class CommitmentsScreen {
         _ daysAway: DaysAway, named name: String, from firstDay: CalendarDate,
         through lastDay: CalendarDate, over commitments: [Commitment]
     ) -> Refusal? {
+        catchUp()
         guard let rosterStore else {
             return refuseDaysAway(.notKept)
         }
@@ -176,6 +177,7 @@ public final class CommitmentsScreen {
         named name: String, from firstDay: CalendarDate, through lastDay: CalendarDate,
         over commitments: [Commitment]
     ) -> Refusal? {
+        catchUp()
         guard let rosterStore else {
             return refuseDaysAway(.notKept)
         }
@@ -351,6 +353,7 @@ public final class CommitmentsScreen {
     /// leaving every commitment it was over as though it had never been said. Answers `nil` and
     /// does nothing when nothing is awaiting removal.
     @discardableResult public func confirmRemovingDaysAway() -> Refusal? {
+        catchUp()
         guard let removing = daysAwayAwaitingRemoval else {
             return nil
         }
@@ -423,6 +426,7 @@ public final class CommitmentsScreen {
     /// is kept.
     @discardableResult
     public func makeHappening(named name: String) -> Refusal? {
+        catchUp()
         guard let store = happeningStore else {
             return refuseHappening(.notKept)
         }
@@ -453,6 +457,7 @@ public final class CommitmentsScreen {
     /// none where it asks for no change.
     @discardableResult
     public func rename(_ happening: Happening, to name: String) -> Refusal? {
+        catchUp()
         guard let store = happeningStore,
             let listed = happenings.first(where: { $0 == happening })
         else {
@@ -518,6 +523,7 @@ public final class CommitmentsScreen {
     /// Answers `nil` and does nothing when nothing is awaiting a stop. Writes a copy once it is
     /// kept.
     @discardableResult public func confirmStoppingHappening() -> Refusal? {
+        catchUp()
         guard let happening = happeningAwaitingStop else {
             return nil
         }
@@ -535,6 +541,7 @@ public final class CommitmentsScreen {
     /// Resumes `happening`, without confirmation, kept at the happening place before the list says
     /// so. Does nothing and says nothing where this screen does not list it or it is not stopped.
     @discardableResult public func resume(_ happening: Happening) -> Refusal? {
+        catchUp()
         guard let store = happeningStore, happenings.contains(happening),
             store.happenings.isStopped(happening)
         else {
@@ -602,6 +609,7 @@ public final class CommitmentsScreen {
     /// place before the list says so. Answers `nil` and does nothing where nothing is awaiting
     /// deletion or what has been typed back does not match. Writes a copy once it is kept.
     @discardableResult public func confirmDeletingHappening() -> Refusal? {
+        catchUp()
         guard let happening = happeningAwaitingDeletion, happeningNameTypedBackMatches else {
             return nil
         }
@@ -732,6 +740,20 @@ public final class CommitmentsScreen {
         let said = store?.roster.daysAway ?? []
         daysAway = said.filter { dayToKeepFrom.days(until: $0.lastDay) >= 0 }
         pastDaysAway = said.filter { dayToKeepFrom.days(until: $0.lastDay) < 0 }.reversed()
+    }
+
+    /// The first line of every act that keeps something, before it looks at a list or a store:
+    /// the three stores take on what something else has kept at their places since they read
+    /// them, and the lists say what they then hold. What cannot be read is left as held, and the
+    /// store then refuses the write. ADR-1071.
+    private func catchUp() {
+        _ = try? rosterStore?.caughtUp()
+        _ = try? recordStore?.caughtUp()
+        refreshLists(from: rosterStore)
+        if let happeningStore {
+            _ = try? happeningStore.caughtUp()
+            listHappenings(from: happeningStore)
+        }
     }
 
     /// Ends `refusedChange`, `stoppedRefusal` and `copyRestored`, which last alike: until the
@@ -1181,6 +1203,7 @@ public final class CommitmentsScreen {
         kind: KindChoice = .tick, lowest: String = "", highest: String = "", target: String = "",
         usualAmounts: [TypedUsualAmount] = []
     ) -> Refusal? {
+        catchUp()
         if case .weekdays(let weekdays) = rhythm, weekdays.isEmpty {
             refuse(.defining(.dueOnNoDay), on: .rhythm)
             return .dueOnNoDay
@@ -1549,6 +1572,7 @@ public final class CommitmentsScreen {
         under category: String?, lowest: String? = nil, highest: String? = nil, target: String? = nil,
         usualAmounts: [TypedUsualAmount]? = nil
     ) -> Refusal? {
+        catchUp()
         guard kept.contains(commitment) || stopped.contains(commitment) else {
             return nil
         }
@@ -1792,6 +1816,7 @@ public final class CommitmentsScreen {
     /// record cannot be read stops as of the day before, as it ships — nothing is known to keep.
     /// Answers `nil` and does nothing when nothing is awaiting confirmation.
     @discardableResult public func confirmStopKeeping() -> Refusal? {
+        catchUp()
         guard let commitment = awaitingConfirmation else {
             return nil
         }
@@ -1873,6 +1898,7 @@ public final class CommitmentsScreen {
     /// not keeping its roster, or not keeping its record, refuses without touching either place.
     /// `design.md` § *Deletion writes the record place first and puts it back*.
     @discardableResult public func confirmDeleting() -> Refusal? {
+        catchUp()
         guard let commitment = awaitingDeletion else {
             return nil
         }
@@ -1922,6 +1948,7 @@ public final class CommitmentsScreen {
     /// always was where it does not. `design.md` § *A resume is a dated take-up-again, and `add`
     /// stays the undo*. Answers `nil` and does nothing when `stopped` does not hold it.
     @discardableResult public func keepAgain(_ commitment: Commitment) -> Refusal? {
+        catchUp()
         guard stopped.contains(commitment) else {
             return nil
         }
@@ -1999,6 +2026,7 @@ public final class CommitmentsScreen {
     @discardableResult public func move(
         _ commitment: Commitment, toOffset offset: Int, under category: String?
     ) -> Refusal? {
+        catchUp()
         guard kept.contains(commitment) else {
             return nil
         }
@@ -2041,6 +2069,7 @@ public final class CommitmentsScreen {
     /// Answers `nil` on the change being kept, including a move that leaves what is drawn exactly
     /// where it was. `design.md` § *The seam*.
     @discardableResult public func move(group category: String?, toOffset offset: Int) -> Refusal? {
+        catchUp()
         guard let category, categoriesInUse.contains(category) else {
             return nil
         }
@@ -2418,16 +2447,7 @@ public final class CommitmentsScreen {
             return .notKept
         }
 
-        let opened = Self.readPlaces(
-            place: place, recordPlace: recordPlace, oneOffPlace: oneOffPlace,
-            birthdayPlace: birthdayPlace, happeningPlace: happeningPlace,
-            presentIdeaPlace: presentIdeaPlace)
-        rosterStore = opened.rosterStore
-        rosterState = opened.rosterState
-        recordStore = opened.recordStore
-        recordsBelongToNoCommitment = opened.recordsBelongToNoCommitment
-        storesNotRead = opened.storesNotRead
-        refreshLists(from: opened.rosterStore)
+        take(readThePlaces())
         readHappenings()
 
         refusedChange = nil
@@ -2469,8 +2489,10 @@ public final class CommitmentsScreen {
             return nil
         }
 
+        // The roster's own commitment, not the one handed in: that may have been read before a
+        // shift made on the day screen.
         return LookBack.form(
-            for: commitment, keptUntil: entry.keptUntil, entries: rosterStore.roster.entries,
+            for: entry.commitment, keptUntil: entry.keptUntil, entries: rosterStore.roster.entries,
             daysAway: rosterStore.roster.mask(over: commitment.identity), today: dayToKeepFrom,
             history: recordStore.history)
     }
@@ -2532,6 +2554,70 @@ public final class CommitmentsScreen {
             months: Self.months(of: newestFirst, through: dayToKeepFrom), occurrences: said)
     }
 
+    /// The person has come back to this screen from the day screen: a torn restore and a torn
+    /// save are undone, the roster, the record and the happenings are read again, each where
+    /// this screen is keeping it, and the lists say what they then hold. Takes no new day, and
+    /// ends no refusal and no question. A place that can no longer be read is left as held, its
+    /// store refusing every change there; a place not being kept stays so.
+    public func returnedTo() {
+        // A store is a class whose content nothing observes, and a list assigned what it already
+        // held says nothing either, so whatever read a look-back is told here to read it again.
+        defer {
+            withMutation(keyPath: \.rosterStore) {}
+            withMutation(keyPath: \.recordStore) {}
+            withMutation(keyPath: \.happeningStore) {}
+        }
+        guard
+            RestoreInProgress.undoTornRestore(
+                recordAt: recordPlace, rosterAt: place, oneOffsAt: oneOffPlace,
+                birthdayTicksAt: birthdayPlace, happeningsAt: happeningPlace,
+                presentIdeasAt: presentIdeaPlace),
+            SaveInProgress.undoTornSave(recordAt: recordPlace, rosterAt: place)
+        else {
+            // Nothing is to be written at either place while one of the two stands, so this
+            // screen answers as reading the places answers it.
+            take(readThePlaces())
+            return
+        }
+
+        catchUp()
+        // Only where both stores hold what stands at their places: a record judged against a
+        // roster read earlier could be carried to the wrong commitment.
+        if let rosterStore, let recordStore, (try? rosterStore.caughtUp()) != nil,
+            (try? recordStore.caughtUp()) != nil
+        {
+            recordsBelongToNoCommitment = SaveInProgress.carryBackOrphanedRecords(
+                in: recordStore, against: rosterStore.roster)
+            refreshLists(from: rosterStore)
+        }
+    }
+
+    /// The six places, read as `readPlaces` reads them.
+    private func readThePlaces() -> (
+        rosterStore: RosterStore?, rosterState: RosterState, recordStore: RecordStore?,
+        recordsBelongToNoCommitment: Bool, storesNotRead: [StoreNotRead]
+    ) {
+        Self.readPlaces(
+            place: place, recordPlace: recordPlace, oneOffPlace: oneOffPlace,
+            birthdayPlace: birthdayPlace, happeningPlace: happeningPlace,
+            presentIdeaPlace: presentIdeaPlace)
+    }
+
+    /// Takes on what reading the places produced, and lists it.
+    private func take(
+        _ opened: (
+            rosterStore: RosterStore?, rosterState: RosterState, recordStore: RecordStore?,
+            recordsBelongToNoCommitment: Bool, storesNotRead: [StoreNotRead]
+        )
+    ) {
+        rosterStore = opened.rosterStore
+        rosterState = opened.rosterState
+        recordStore = opened.recordStore
+        recordsBelongToNoCommitment = opened.recordsBelongToNoCommitment
+        storesNotRead = opened.storesNotRead
+        refreshLists(from: opened.rosterStore)
+    }
+
     /// The app has been shown on `today`: the day this screen holds is replaced and the roster is
     /// read again.
     public func shown(asOf today: CalendarDate) {
@@ -2548,16 +2634,7 @@ public final class CommitmentsScreen {
         refusedCopyPlace = nil
         happeningRefusal = nil
 
-        let opened = Self.readPlaces(
-            place: place, recordPlace: recordPlace, oneOffPlace: oneOffPlace,
-            birthdayPlace: birthdayPlace, happeningPlace: happeningPlace,
-            presentIdeaPlace: presentIdeaPlace)
-        rosterStore = opened.rosterStore
-        rosterState = opened.rosterState
-        recordStore = opened.recordStore
-        recordsBelongToNoCommitment = opened.recordsBelongToNoCommitment
-        storesNotRead = opened.storesNotRead
-        refreshLists(from: opened.rosterStore)
+        take(readThePlaces())
         readHappenings()
     }
 }

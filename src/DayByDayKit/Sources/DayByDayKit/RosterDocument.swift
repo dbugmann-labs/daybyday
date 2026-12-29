@@ -399,7 +399,18 @@ struct RosterDocument: Codable {
     /// every part, mint two identities `identities` cannot tell apart, and are refused rather than
     /// folded; an era attaching to a chain that already holds its shape is mended instead, on the
     /// same footing as every other era a chain gathers.
-    func folded() -> Fold? {
+    ///
+    /// Each commitment's identity is derived from `content`, the bytes the document was read
+    /// from, and the place its entry has in it: `Commitment.Identity(derivedFrom:at:)`. A copy
+    /// holds its roster inside its own content and passes none, and the roster written out again
+    /// stands for it.
+    func folded(readFrom content: Data? = nil) -> Fold? {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        guard let content = content ?? (try? encoder.encode(self)) else {
+            return nil
+        }
+
         struct Decoded {
             let record: CommitmentRecord
             let commitment: Commitment
@@ -409,8 +420,10 @@ struct RosterDocument: Codable {
         }
 
         var decoded: [Decoded] = []
-        for entry in commitments {
-            guard let commitment = entry.commitment.commitment() else {
+        for (index, entry) in commitments.enumerated() {
+            var identified = entry.commitment
+            identified.identity = Commitment.Identity(derivedFrom: content, at: index).uuidString
+            guard let commitment = identified.commitment() else {
                 return nil
             }
 

@@ -696,7 +696,7 @@ public final class DayScreen {
     /// The English letter this capability says for the day `mondayOffset` days after a Monday,
     /// "M" through "S" — fixed regardless of the device's language, region or calendar, and the
     /// same at every position of every week: `openspec/specs/day-screen/spec.md` § *A day screen
-    /// says the week of the day it is showing as its week strip*.
+    /// says the seven days of the week its day lies in as its week strip*.
     private static let weekStripLetters = ["M", "T", "W", "T", "F", "S", "S"]
 
     /// How many days `weekday` falls after the Monday of its own week, Monday itself being `0`.
@@ -1175,6 +1175,8 @@ public final class DayScreen {
     private func keep(
         on row: DayView.Row, in recordStore: RecordStore, _ write: () throws -> Void
     ) throws -> Bool {
+        // A keeping is judged on the record the place holds, not on the one read earlier.
+        _ = try? recordStore.caughtUp()
         do {
             guard row.isWaiting else {
                 try write()
@@ -1210,6 +1212,9 @@ public final class DayScreen {
     private func takeBack(
         on row: DayView.Row, in recordStore: RecordStore, _ remove: () throws -> Void
     ) throws {
+        // What is put back below is the record as the place holds it now: one read earlier would
+        // bring back what has been deleted since.
+        _ = try? recordStore.caughtUp()
         let before = recordStore.history
         do {
             try remove()
@@ -1646,6 +1651,7 @@ public final class DayScreen {
 
     /// Shifts `row`'s due day to `date`, a day `shiftDays(for:)` offers. `design.md` § *The seam*.
     public func shift(_ row: DayView.Row, to date: CalendarDate) throws {
+        _ = try? recordStore?.caughtUp()
         guard shiftDays(for: row).contains(where: { $0.date == date }) else {
             return
         }
@@ -1897,20 +1903,32 @@ public final class DayScreen {
         dayView = dayViewOfShownDay()
     }
 
-    /// The app has been shown on `today`: the day view and the record are read again. A screen
-    /// showing its today follows onto the new one; a screen showing any other day goes on
-    /// showing that day. The comparison is against the today the screen held before this call.
+    /// What stands open in front of the app, for a person to fill in or answer, when the app is
+    /// shown: only the shell can see it.
+    public enum Open: Hashable, Sendable {
+        case nothing, overTheDay, overAnotherPage
+    }
+
+    /// The app has been shown on `today`, with `open` standing in front of it: the day view and
+    /// the record are read again. With something open over the day, this screen goes on showing
+    /// the day it shows, since what is entered there is kept on it. In every other case it
+    /// follows onto the new today where that is later than the one it held, whatever day it was
+    /// showing, or where it was showing that today, and otherwise stays. Answers whether the app
+    /// is to stand on the day screen: exactly on a later day with nothing open. ADR-1026.
+    ///
     /// Shows the birthday switch first, so access withdrawn in Settings is followed before the
     /// calendar is asked anything — `design.md` § *The switch at every forming, the birthday
     /// place at opening and showing*. The birthday place is opened again here, exactly as the
     /// record, the roster and the one-offs are.
-    public func shown(asOf today: CalendarDate) {
+    @discardableResult
+    public func shown(asOf today: CalendarDate, with open: Open = .nothing) -> Bool {
         birthdaySwitch?.shown()
 
         notice = nil
         nameRefusal = nil
 
-        if shownDay == self.today {
+        let later = self.today.days(until: today) > 0
+        if open != .overTheDay, later || shownDay == self.today {
             shownDay = today
         }
         self.today = today
@@ -1937,6 +1955,7 @@ public final class DayScreen {
             oneOffs: read.oneOffStore, asOf: self.today, on: shownDay, in: read.recordStore?.history,
             birthdayGroup: birthdayGroup(on: shownDay)
         ).withHappenings(heldHappenings)
+        return later && open == .nothing
     }
 
     /// The person has come back to this screen from somewhere else in the app: the roster, and

@@ -1406,11 +1406,10 @@ func aDayScreenMovedOffTodayKeepsTheDayItIsShowingWhenTheAppIsShownAgain() {
         ]), keptFrom: keptFrom)!
     let monday = CalendarDate(year: 2026, month: 8, day: 31)!
     let sunday = CalendarDate(year: 2026, month: 8, day: 30)!
-    let wednesday = CalendarDate(year: 2026, month: 9, day: 2)!
 
     let screen = DayScreen(startingFrom: [gym, journaling], asOf: monday, keepingRecordAt: place, keepingRosterAt: rosterPlace, keepingOneOffsAt: freshOneOffPlace())
     screen.showPreviousDay()
-    screen.shown(asOf: wednesday)
+    screen.shown(asOf: monday)
 
     let expected = DayView(of: [Roster.Group(category: nil, commitments: [gym, journaling])], oneOffs: OneOffs(), asOf: sunday, on: sunday, in: History())
     #expect(screen.dayView == expected)
@@ -8036,7 +8035,7 @@ func aDayScreenShownAgainOnALaterDayOffersTheWayBackToTodayFromTheDayItStayedOn(
 
     let screen = DayScreen(startingFrom: [journaling], asOf: monday, keepingRecordAt: place, keepingRosterAt: rosterPlace, keepingOneOffsAt: freshOneOffPlace())
     screen.showPreviousDay()
-    screen.shown(asOf: wednesday)
+    screen.shown(asOf: wednesday, with: .overTheDay)
 
     #expect(screen.offersGoingBackToToday)
 
@@ -10652,8 +10651,8 @@ func aDayScreensWeekStripHoldsNoDateForADayOutsideTheCalendar() {
 }
 
 @MainActor
-@Test("a day screen shown again on a later day follows it in its week strip only where it was showing its today")
-func aDayScreenShownAgainOnALaterDayFollowsItInItsWeekStripOnlyWhereItWasShowingItsToday() {
+@Test("a day screen shown again on a later day holds in its week strip the week of the day it then shows")
+func aDayScreenShownAgainOnALaterDayHoldsInItsWeekStripTheWeekOfTheDayItThenShows() {
     let daily: Schedule = .weekdays([
         .monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday,
     ])
@@ -10690,7 +10689,20 @@ func aDayScreenShownAgainOnALaterDayFollowsItInItsWeekStripOnlyWhereItWasShowing
     secondScreen.shown(asOf: followingMonday)
 
     let secondStrip = secondScreen.weekStrip
-    #expect(secondStrip.map(\.date) == [
+    #expect(secondStrip.map(\.date) == firstStrip.map(\.date))
+    #expect(secondStrip.map(\.isShown) == [true, false, false, false, false, false, false])
+    #expect(secondStrip.map(\.isToday) == [true, false, false, false, false, false, false])
+
+    let (thirdPlace, thirdRosterPlace) = freshPlaces()
+    let journalingThree = Commitment(name: "Journaling", schedule: daily, keptFrom: keptFrom)!
+    let thirdScreen = DayScreen(
+        startingFrom: [journalingThree], asOf: sunday, keepingRecordAt: thirdPlace,
+        keepingRosterAt: thirdRosterPlace, keepingOneOffsAt: freshOneOffPlace())
+    thirdScreen.showPreviousDay()
+    thirdScreen.shown(asOf: followingMonday, with: .overTheDay)
+
+    let thirdStrip = thirdScreen.weekStrip
+    #expect(thirdStrip.map(\.date) == [
         CalendarDate(year: 2026, month: 8, day: 31)!,
         CalendarDate(year: 2026, month: 9, day: 1)!,
         CalendarDate(year: 2026, month: 9, day: 2)!,
@@ -10699,8 +10711,8 @@ func aDayScreenShownAgainOnALaterDayFollowsItInItsWeekStripOnlyWhereItWasShowing
         CalendarDate(year: 2026, month: 9, day: 5)!,
         CalendarDate(year: 2026, month: 9, day: 6)!,
     ])
-    #expect(secondStrip.map(\.isShown) == [false, false, false, false, false, true, false])
-    #expect(secondStrip.map(\.isToday) == [false, false, false, false, false, false, false])
+    #expect(thirdStrip.map(\.isShown) == [false, false, false, false, false, true, false])
+    #expect(thirdStrip.map(\.isToday) == [false, false, false, false, false, false, false])
 }
 
 @MainActor

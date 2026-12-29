@@ -4,6 +4,8 @@
   (#93) on 2026-09-04, answered against the recommendation; this record is written by that change
 - Date: 2026-09-04
 - Deciders: Diego Bugmann
+- Amended: 2026-12-28 — `move-to-tabs` (#448): the day you moved to is kept for the rest of that day and
+  no longer; shown on a later day the screen is on the new today, unless something is open over it
 - Amended: 2026-09-10 — a day view is a value rather than a window, which is what lets this
   decision hold no state of its own; recorded here by `condense-day-screen-spec` (#201), which
   deletes the requirement prose that argued it.
@@ -72,6 +74,14 @@ views at once while a day change pages under the finger. The rules stay stated i
 *A day view is a value and nothing else*, and the reasoning is here because this is the decision
 that rests on them.
 
+**On a later day the exception is the rule.** The owner's answer at the grill of `move-to-tabs` (#448): opened
+again on a later day the app stands on Day, on today, whichever tab and day it was left on. The loss this record
+was written to prevent is a day being filled in while a message is read, and that is over in minutes; a day still
+open the next morning is one nobody is filling in. So the day moves where the new today is later than the one
+held, or where the screen was on its today, and it still takes one comparison of two days and no state. What is
+being filled in is told apart by what can be seen: with a sheet, a question or a popover open over the day, the day
+stays, and what is typed there is kept on it.
+
 ## Consequences
 
 - **A day being filled in survives an app-switch**, which is the failure this record exists to
@@ -83,11 +93,14 @@ that rests on them.
   meeting `if shownDay == today { shownDay = day }` will reasonably wonder why the day sometimes
   follows the clock and sometimes does not. Both "fixes" — always assign, never assign — break one of
   the two cases above. That is the whole reason this file exists.
-- **A screen can be left on a day that is not today, indefinitely.** Accepted knowingly. Two things
-  make it survivable, and neither is optional: `add-screen-date` (#92) put the day on the screen in
-  words the day before this Story, so a person can always read where they are; and the way home is in
-  this Story rather than a later one, so getting back is one tap. Removing either would make this
-  decision wrong.
+- **A screen can be left on a day that is not today**, until the app is shown on a later day.
+  Accepted knowingly. Two things make it survivable, and neither is optional: `add-screen-date`
+  (#92) put the day on the screen in words the day before this Story, so a person can always read
+  where they are; and the way home is in this Story rather than a later one, so getting back is one
+  tap. Removing either would make this decision wrong.
+- **Someone reading an old day across midnight** finds the new today once the app has been out of
+  sight for a moment, and pages or picks their way back. The other way round, every morning after a
+  look back would start on an old day.
 - **The exception is invisible to a caller.** A day screen answers no question about whether it is
   on today — no `isShowingToday`, no way to ask what it would do next time it is shown. What it says
   is its day, in words, which is the thing a person reads. Adding the predicate would be adding

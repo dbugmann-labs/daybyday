@@ -3,8 +3,15 @@ import Foundation
 /// A roster kept at a place, across the app being closed and opened again. See
 /// `openspec/specs/commitment/spec.md` for the behaviour contract and this change's `design.md`
 /// § *The seam* for why the surface is shaped this way.
+///
+/// More than one may be open at one place. A store writes over what stands there only where it has
+/// read it: every change starts from what the place holds, read again where something else has
+/// written since, and what cannot be read is never written over. ADR-1071.
 public final class RosterStore {
     private let place: URL
+
+    /// The bytes this store last read at `place` or wrote there, `nil` where nothing stood there.
+    private var bytes: Data?
 
     /// Opens the roster store kept at `place`, reading what is there. A place where nothing has
     /// been kept opens holding nothing; a place holding something that cannot be read throws. A
@@ -22,6 +29,16 @@ public final class RosterStore {
 
         let data = try Data(contentsOf: place)
 
+        (self.roster, self.fold, self.erased) = try Self.read(data, at: place)
+        self.bytes = data
+    }
+
+    /// The roster `data`, standing at `place`, is written as, with what reading it folded and
+    /// erased.
+    private static func read(_ data: Data, at place: URL) throws -> (
+        roster: Roster, fold: [CommitmentRecord: Commitment.Identity?],
+        erased: Set<Commitment.Identity>
+    ) {
         guard let envelope = try? JSONDecoder().decode(RosterDocumentEnvelope.self, from: data)
         else {
             throw RosterStoreError.notAStore(at: place)
@@ -39,20 +56,41 @@ public final class RosterStore {
         }
 
         if document.version < RosterDocument.identityIntroducedInVersion {
-            guard let fold = document.folded() else {
+            guard let fold = document.folded(readFrom: data) else {
                 throw RosterStoreError.notAStore(at: place)
             }
-            self.roster = fold.roster
-            self.fold = fold.identities
-            self.erased = []
-        } else {
-            guard let formed = document.formRoster() else {
-                throw RosterStoreError.notAStore(at: place)
-            }
-            self.roster = formed.roster
-            self.fold = [:]
-            self.erased = formed.erased
+            return (fold.roster, fold.identities, [])
         }
+        guard let formed = document.formRoster() else {
+            throw RosterStoreError.notAStore(at: place)
+        }
+        return (formed.roster, [:], formed.erased)
+    }
+
+    /// Takes on what stands at `place` where something else has written there since this store
+    /// last read or wrote it, and answers the roster it then holds. Nothing there is no news: the
+    /// store goes on holding what it holds. Throws `.cannotWrite`, holding what it held, where
+    /// what is there cannot be read as a roster, since it is never to be written over. ADR-1071.
+    @discardableResult
+    func caughtUp() throws -> Roster {
+        do {
+            guard let data = try standing(), data != bytes else {
+                return roster
+            }
+            (roster, fold, erased) = try Self.read(data, at: place)
+            bytes = data
+            return roster
+        } catch {
+            throw RosterStoreError.cannotWrite(at: place)
+        }
+    }
+
+    /// What stands at `place` now, `nil` where nothing does.
+    private func standing() throws -> Data? {
+        guard FileManager.default.fileExists(atPath: place.path) else {
+            return nil
+        }
+        return try Data(contentsOf: place)
     }
 
     /// Forms the roster `document` holds — folded once where it predates
@@ -147,7 +185,7 @@ public final class RosterStore {
     /// throwing and without writing, when the roster is already keeping `commitment`.
     @discardableResult
     public func add(_ commitment: Commitment) throws -> Bool {
-        var nextRoster = roster
+        var nextRoster = try caughtUp()
         guard nextRoster.add(commitment) else {
             return false
         }
@@ -162,7 +200,7 @@ public final class RosterStore {
     /// `commitment`.
     @discardableResult
     public func add(_ commitment: Commitment, under category: String?) throws -> Bool {
-        var nextRoster = roster
+        var nextRoster = try caughtUp()
         guard nextRoster.add(commitment, under: category) else {
             return false
         }
@@ -174,7 +212,8 @@ public final class RosterStore {
 
     /// Writes `nextRoster` as the whole document, in the byte-stable form `design.md` § *The
     /// form on disk* fixes: `.sortedKeys` so a keyed container's keys do not follow Foundation's
-    /// per-process hash order, on top of the roster's own order, which is never sorted.
+    /// per-process hash order, on top of the roster's own order, which is never sorted. The one
+    /// write, and it refuses where the place holds anything this store has not read: ADR-1071.
     private func write(_ nextRoster: Roster) throws {
         let document = RosterDocument(nextRoster)
         let encoder = JSONEncoder()
@@ -184,7 +223,11 @@ public final class RosterStore {
         do {
             try FileManager.default.createDirectory(
                 at: place.deletingLastPathComponent(), withIntermediateDirectories: true)
+            if let standing = try standing(), standing != bytes {
+                throw RosterStoreError.cannotWrite(at: place)
+            }
             try data.write(to: place, options: .atomic)
+            bytes = data
         } catch {
             throw RosterStoreError.cannotWrite(at: place)
         }
@@ -195,7 +238,7 @@ public final class RosterStore {
     /// already stopped keeping it.
     @discardableResult
     public func retire(_ commitment: Commitment, keptUntil date: CalendarDate) throws -> Bool {
-        var nextRoster = roster
+        var nextRoster = try caughtUp()
         guard nextRoster.retire(commitment, keptUntil: date) else {
             return false
         }
@@ -211,7 +254,7 @@ public final class RosterStore {
     /// another commitment this roster keeps or has stopped keeping. `design.md` § *The seam*.
     @discardableResult
     public func keepAgain(_ commitment: Commitment, from date: CalendarDate) throws -> Bool {
-        var nextRoster = roster
+        var nextRoster = try caughtUp()
         guard nextRoster.keepAgain(commitment, from: date) else {
             return false
         }
@@ -226,7 +269,7 @@ public final class RosterStore {
     /// does not hold at all, one already deleted included.
     @discardableResult
     public func delete(_ commitment: Commitment) throws -> Bool {
-        var nextRoster = roster
+        var nextRoster = try caughtUp()
         guard nextRoster.delete(commitment) else {
             return false
         }
@@ -246,7 +289,7 @@ public final class RosterStore {
     public func move(_ commitment: Commitment, toOffset offset: Int, under category: String?)
         throws -> Bool
     {
-        var nextRoster = roster
+        var nextRoster = try caughtUp()
         guard nextRoster.move(commitment, toOffset: offset, under: category) else {
             return false
         }
@@ -265,7 +308,7 @@ public final class RosterStore {
     /// outside the groups it is keeping under one.
     @discardableResult
     public func move(group category: String?, toOffset offset: Int) throws -> Bool {
-        var nextRoster = roster
+        var nextRoster = try caughtUp()
         guard nextRoster.move(group: category, toOffset: offset) else {
             return false
         }
@@ -283,7 +326,7 @@ public final class RosterStore {
     /// not currently keeping `commitment`.
     @discardableResult
     public func put(_ commitment: Commitment, under category: String?) throws -> Bool {
-        var nextRoster = roster
+        var nextRoster = try caughtUp()
         guard nextRoster.put(commitment, under: category) else {
             return false
         }
@@ -303,7 +346,7 @@ public final class RosterStore {
     /// rebuilds every matching entry whether or not `name` is the one it already carries.
     @discardableResult
     public func rename(_ commitment: Commitment, to name: String) throws -> Bool {
-        var nextRoster = roster
+        var nextRoster = try caughtUp()
         guard nextRoster.rename(commitment, to: name) else {
             return false
         }
@@ -327,7 +370,7 @@ public final class RosterStore {
         era: Commitment, on commitment: Commitment, keptUntil date: CalendarDate,
         under category: String?
     ) throws -> Bool {
-        var nextRoster = roster
+        var nextRoster = try caughtUp()
         guard nextRoster.put(era: era, on: commitment, keptUntil: date, under: category) else {
             return false
         }
@@ -349,7 +392,7 @@ public final class RosterStore {
     public func change(_ commitment: Commitment, to changed: Commitment, under category: String?)
         throws -> Bool
     {
-        var nextRoster = roster
+        var nextRoster = try caughtUp()
         guard nextRoster.change(commitment, to: changed, under: category) else {
             return false
         }
@@ -367,7 +410,7 @@ public final class RosterStore {
     public func shift(_ commitment: Commitment, from day: CalendarDate, to other: CalendarDate)
         throws -> Bool
     {
-        var nextRoster = roster
+        var nextRoster = try caughtUp()
         guard nextRoster.shift(commitment, from: day, to: other) else {
             return false
         }
@@ -383,7 +426,7 @@ public final class RosterStore {
     func keepWaitingDay(
         of commitment: Commitment, on today: CalendarDate, recordedIn history: History
     ) throws -> Bool {
-        var nextRoster = roster
+        var nextRoster = try caughtUp()
         guard nextRoster.keepWaitingDay(of: commitment, on: today, recordedIn: history) else {
             return false
         }
@@ -398,7 +441,7 @@ public final class RosterStore {
     func takeBackKeeping(
         of commitment: Commitment, on day: CalendarDate, recordedIn history: History
     ) throws -> Bool {
-        var nextRoster = roster
+        var nextRoster = try caughtUp()
         guard nextRoster.takeBackKeeping(of: commitment, on: day, recordedIn: history) else {
             return false
         }
