@@ -1159,6 +1159,13 @@ Things that are built, or deliberately not built, in a state someone will trip o
   old, at the largest text on an iPhone SE: the bubble runs past the top of the page, where scrolling does not
   reach. `design.md` of #451 says it is whole. At the size the app has by default the same reason fits. Found at #451's review,
   2026-12-29.
+- **Behind the question a bin asks, the rows close up and come back.** The bins of the lists under Lists carry the destructive role, for which
+  the system takes the row away at once; the row returns within half a second, before anything is confirmed. Filmed on a
+  trial Meals page on iOS 27.0; the other lists use the same code and were not filmed. A bin red by its tint alone does not do it, and
+  #457 builds the Meals page's so. Found 2026-12-29.
+- **VoiceOver names the swipes of the older lists by their symbols.** On the present ideas page it is handed "Bin" and "Gift", not "Delete" and "Mark
+  given": the label stands on the button, where a swipe ignores it. On the image it counts, and #457 puts it there for the Meals page. Read off the app on
+  iOS 27.0, not by ear; the lists of Commitments, Happenings and Days away are written the same way. Found 2026-12-29.
 
 ## Settled
 
