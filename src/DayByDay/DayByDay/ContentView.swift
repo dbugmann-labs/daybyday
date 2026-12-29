@@ -504,6 +504,7 @@ struct ContentView: View {
     // tracking the finger either way. The chevrons that once played the same settle on a tap are
     // gone (`add-week-strip`, #346); the week strip replaces the day where it stands instead.
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     // The tab chosen, and Lists' own path: empty on the menu. Both outlive a switch of tabs, so
     // each tab keeps its place.
     @State private var tab = AppTab.day
@@ -588,10 +589,18 @@ struct ContentView: View {
     // losing focus; without this, the second finds the field already emptied by the first — a
     // harmless no-op for an add, but not for a rename, which a blank text removes outright.
     @State private var justCommittedOneOffField = false
-    // Whether the calendar sheet the date row opens is showing — `dayControls`' own `Button`
-    // sets it, and a day picked in the sheet clears it, so the sheet never stays open over the
-    // day it has just moved to.
+    // Whether the calendar sheet is showing — the date row, or the bar's line once the head is
+    // shut, sets it, and a day picked in the sheet clears it, so the sheet never stays open over
+    // the day it has just moved to.
     @State private var pickingDay = false
+    // How far the list of the day shown is scrolled from its top, `0` for a list too short to
+    // scroll, and the height of the weekday and the date row. The head is pushed up by the first
+    // until it has gone the second: see `dayHead`.
+    @State private var listScrolled: CGFloat = 0
+    @State private var dayTitleHeight: CGFloat = 0
+    // The window's height, whatever the keyboard takes of it: a short one cuts the date row to
+    // one line at the largest text rather than give the list's room to a second.
+    @State private var windowHeight: CGFloat = 0
     // The paged day content's own width, measured off `GeometryReader` and used both to size the
     // full slide a carry settles to and as the threshold a drag must cross to carry.
     // `dragTranslation` is the live slide `PageSlide` applies to the three-list `HStack`: the
@@ -715,14 +724,23 @@ struct ContentView: View {
     /// The day screen's content and its toolbar, apart from `dayStackPresentations` so the
     /// compiler checks each on its own: one `body` holding all of it took 150ms to type-check.
     private var dayStackBase: some View {
-        VStack(spacing: 0) {
-            dayControls
-            pagedDayContent
+        pagedDayContent
+        // The head is the day screen's own, not the system's large title, so that it can give up
+        // the weekday and the date while the list is scrolled. As a top inset it keeps one height
+        // for the lists however far it is pushed up, so no row moves but under the finger.
+        .safeAreaInset(edge: .top, spacing: 0) {
+            dayHead
         }
-        // The day is the title: the weekday in full, large, over the date row `dayControls`
-        // draws beneath it. `screen.title` ("Fri") stays the kit's and is no longer drawn.
-        .navigationTitle(weekdayInWords)
-        .navigationBarTitleDisplayMode(.large)
+        .sheet(isPresented: $pickingDay) {
+            dayPickerSheet
+        }
+        // A day turned to opens at its top, so the head comes down again. Its lists were already
+        // drawn under a full head, so no row moves as it does.
+        .onChange(of: screen.dayPickerReach.opensOn) { _, _ in
+            listScrolled = 0
+        }
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
         // ADR-1045's 2026-09-28 amendment: "one light impact for every change the screen
         // keeps, and a selection tick when a day turns, never the success haptic". Neither
         // trigger's value is read — `keeping(_:)` and the day-turn call sites bump a counter
@@ -744,7 +762,123 @@ struct ContentView: View {
                     }
                 }
             }
+            // The weekday and the date on the bar's own line, once the head below has given
+            // them up. Always in the bar and only shown or not: an empty bar is shorter at the
+            // largest text, and the lists' inset must not change under a scroll.
+            ToolbarItem(placement: .principal) {
+                // `hidden()` until it starts to show, so VoiceOver does not say at rest what the
+                // head already says.
+                if headShut > 0.5 {
+                    dayLine
+                        .opacity(2 * headShut - 1)
+                        .allowsHitTesting(headIsShut)
+                } else {
+                    dayLine.hidden()
+                }
+            }
+            .sharedBackgroundVisibility(.hidden)
         }
+    }
+
+    /// How far the head is pushed up: with the list, up to the foot of the date row.
+    private var headPushed: CGFloat {
+        min(listScrolled, dayTitleHeight)
+    }
+
+    /// How much of the way the head is shut, `0` at rest and `1` once it is. The title and the
+    /// bar's line fade on it, so a list resting half-way shows a faded title rather than a cut
+    /// one. A `List` takes no scroll target behaviour, so nothing snaps it.
+    private var headShut: CGFloat {
+        dayTitleHeight > 0 ? headPushed / dayTitleHeight : 0
+    }
+
+    /// Whether the weekday and the date have left the head, give or take a point of rounding.
+    private var headIsShut: Bool {
+        dayTitleHeight > 0 && listScrolled >= dayTitleHeight - 1
+    }
+
+    /// The weekday and the date on one line, a tap opening the day picker as the date row's does.
+    /// The year goes first where the line does not fit, then the date.
+    private var dayLine: some View {
+        Button {
+            pickingDay = true
+        } label: {
+            ViewThatFits(in: .horizontal) {
+                dayLineText(dateRowInWords)
+                dayLineText(shortDateRowInWords)
+                Text(weekdayInWords).font(.headline)
+            }
+            .lineLimit(1)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("DayLine")
+        .accessibilityLabel("Day")
+        .accessibilityValue("\(weekdayInWords), \(dateRowInWords)")
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private func dayLineText(_ date: String) -> Text {
+        Text("\(Text(weekdayInWords).font(.headline))  \(Text(date).font(.subheadline).foregroundStyle(.tint))")
+    }
+
+    /// The head over the lists: the weekday, the date row, the week strip and the store lines.
+    /// It rises with the list by `headPushed`: the weekday and the date are cut off where the
+    /// bar begins, and the strip comes to rest there with the lists passing behind it.
+    private var dayHead: some View {
+        VStack(spacing: 8) {
+            // `hidden()` once shut, keeping its room: the bar's line says both then, and VoiceOver
+            // is not to say either twice.
+            Group {
+                if headIsShut {
+                    dayTitle.hidden()
+                } else {
+                    dayTitle
+                }
+            }
+            .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { height in
+                dayTitleHeight = height + 8
+            }
+            .opacity(1 - headShut)
+            .mask {
+                Rectangle().padding(.top, headPushed)
+            }
+            dayControls
+        }
+        .padding(.horizontal)
+        // 12pt down to where the rows start — half the 24pt the phone walk on PR #194 chose when
+        // the dock stood alone under an empty bar.
+        .padding(.bottom, 12)
+        .background(Color(.systemBackground), ignoresSafeAreaEdges: .top)
+        .offset(y: -headPushed)
+    }
+
+    /// The day is the title: the weekday in full, large, and the date row under it, which is the
+    /// way into the day picker. `screen.title` ("Fri") stays the kit's and is not drawn. The date
+    /// says "Today" in words on today, where the toolbar offers no Today button, so the word shows
+    /// once in either state.
+    private var dayTitle: some View {
+        VStack(alignment: .leading, spacing: typeSize.isAccessibilitySize ? 1 : 8) {
+            Text(weekdayInWords)
+                .font(.largeTitle.bold())
+                .accessibilityAddTraits(.isHeader)
+            HStack {
+                Button {
+                    pickingDay = true
+                } label: {
+                    Text(dateRowInWords)
+                        .lineLimit(windowHeight < 700 ? 1 : 2)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityIdentifier("DayDate")
+                .accessibilityLabel("Day")
+                .accessibilityValue(dateRowInWords)
+                Spacer()
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // Where the system's large title had the weekday: a touch below the bar, and against it
+        // at the largest texts.
+        .padding(.top, typeSize.isAccessibilitySize ? 0 : 10.0 / 3)
     }
 
     private var dayStackPresentations: some View {
@@ -1145,6 +1279,13 @@ struct ContentView: View {
 
     var body: some View {
         tabs
+        .background {
+            Color.clear
+                .ignoresSafeArea()
+                .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { height in
+                    windowHeight = height
+                }
+        }
         .onChange(of: listsPath) { _, path in
             if path.isEmpty {
                 commitmentsScreen = nil
@@ -1384,10 +1525,11 @@ struct ContentView: View {
         return screen.nameRefusal?.row == row
     }
 
-    /// The controls that stay put while the day's rows page beneath them: the date row that opens
-    /// the day picker, the week strip under it, and the store messages — facts about the screen
-    /// rather than about a day. `design.md` § *What the shell draws*: "the icons travel, the dock
-    /// stays." Drawn outside the paged `List`s entirely, on purpose — ADR-1019's amended guard is
+    /// The controls that never leave the head while the day's rows page and scroll beneath them:
+    /// the week strip and the store messages, facts about the screen rather than about a day. The
+    /// weekday and the date row over them are `dayTitle`'s. `design.md` § *What the shell draws*:
+    /// "the icons travel, the dock stays." Drawn outside the paged `List`s entirely, on purpose —
+    /// ADR-1019's amended guard is
     /// that nothing here decides anything a test cannot already see decided behind the seam; this
     /// view only reads what `screen` already computed and calls `showDay(_:)`, the same move the
     /// day picker already called before this Story (`add-week-strip`, #346) replaced the chevrons
@@ -1396,28 +1538,6 @@ struct ContentView: View {
     /// (`dayStackBase`'s `.toolbar`).
     private var dayControls: some View {
         VStack(spacing: 8) {
-            HStack {
-                // The date row: leading, under the weekday title, and the way into the day
-                // picker — a tap opens the calendar sheet below. The chevrons that used to
-                // flank it are gone (`add-week-strip`, #346): the week strip beneath it is what
-                // shows a day move now. It says "Today" in words on today, where the toolbar
-                // offers no Today button, so the word shows once in either state. It animates
-                // nothing, whatever a page settle is doing (`design.md` § *What the shell
-                // draws*).
-                Button {
-                    pickingDay = true
-                } label: {
-                    Text(dateRowInWords)
-                }
-                .buttonStyle(.borderless)
-                .accessibilityIdentifier("DayDate")
-                .accessibilityLabel("Day")
-                .accessibilityValue(dateRowInWords)
-                Spacer()
-            }
-            .sheet(isPresented: $pickingDay) {
-                dayPickerSheet
-            }
             weekStripRowWithChevrons
             // The store lines, held in one card and drawn only while one of them applies — the
             // same states the switches below read, so the card can neither appear empty nor hide
@@ -1481,12 +1601,6 @@ struct ContentView: View {
                 }
             }
         }
-        .padding(.horizontal)
-        // No gap above: the large title carries the space the 24pt here used to. And 12pt below,
-        // down to where `pagedDayContent` starts — half the 24pt the phone walk on PR #194 chose
-        // when the dock stood alone under an empty bar, now that the title sits over it. A
-        // starting point for the owner to tune on the phone, not a measurement.
-        .padding(.bottom, 12)
     }
 
     /// Whether the roster, the one-offs and the birthdays — the three places a day's list is drawn
@@ -1547,7 +1661,7 @@ struct ContentView: View {
             || screen.saysACopyCanBeRestored
     }
 
-    /// The navigation title: the shown day's weekday in full, "Friday". Formatted here from
+    /// The day's title: the shown day's weekday in full, "Friday". Formatted here from
     /// `screen.dayPickerReach.opensOn` — the day being shown — through `date(from:)`, in British
     /// English because every word the kit draws is English ("Every day", "14 March 2026") and a
     /// weekday in the device's own language beside them would be the worse mix.
@@ -1571,6 +1685,13 @@ struct ContentView: View {
     /// the toolbar offers no Today button, so "Today" is said here and only here.
     private var dateRowInWords: String {
         let words = fullDateInWords(screen.dayPickerReach.opensOn)
+        return screen.offersGoingBackToToday ? words : "Today, \(words)"
+    }
+
+    /// `dateRowInWords` without the year, for the bar's line where the whole of it does not fit.
+    private var shortDateRowInWords: String {
+        let words = date(from: screen.dayPickerReach.opensOn)
+            .formatted(Date.FormatStyle().day().month(.wide).locale(Locale(identifier: "en_GB")))
         return screen.offersGoingBackToToday ? words : "Today, \(words)"
     }
 
@@ -1755,6 +1876,9 @@ struct ContentView: View {
                 .font(.body)
         }
         .foregroundStyle(textColor)
+        // One line each, cut short where the column is too narrow: the top inset the head stands
+        // in would otherwise let a day of the month wrap one digit over the other.
+        .lineLimit(1)
         .padding(.vertical, 6)
         .frame(maxWidth: .infinity)
         .overlay(alignment: .bottom) {
@@ -1869,6 +1993,18 @@ struct ContentView: View {
                 ScrollViewReader { reader in
                     dayList(for: screen.dayView)
                         .accessibilityIdentifier("CurrentDayList")
+                        // How far down the list is, never further than it can rest: a rubber
+                        // band past its foot, or one on a list too short to scroll, counts for
+                        // nothing.
+                        .onScrollGeometryChange(for: CGFloat.self) { geometry in
+                            let insets = geometry.contentInsets
+                            let reach =
+                                geometry.contentSize.height + insets.top + insets.bottom
+                                - geometry.containerSize.height
+                            return max(0, min(geometry.contentOffset.y + insets.top, reach))
+                        } action: { _, scrolled in
+                            listScrolled = scrolled
+                        }
                         .onChange(of: scrollsToTop) { _, _ in
                             scrollToTop(of: screen.dayView, with: reader)
                         }
