@@ -84,12 +84,16 @@ extension LookBack {
         /// What the day was or held, read off the record when asked — `nil` on a day the
         /// look-back does not count.
         public var readOut: ReadOut? {
-            guard case .outcome(let outcome) = reading else {
+            // The era holding the day, so that its target is the one said: a day the look-back
+            // counts has one.
+            guard case .outcome(let outcome) = reading, let held = source.commitment(on: date)
+            else {
                 return nil
             }
+            let number = source.history.number(for: held, on: date)
             return ReadOut(
-                headline: LookBackWords.outcome(outcome), reason: nil, note: nil, cameFrom: nil,
-                dayInWords: LookBackWords.day(date))
+                headline: number.map(LookBackWords.number) ?? LookBackWords.outcome(outcome),
+                reason: nil, note: nil, cameFrom: nil, dayInWords: LookBackWords.day(date))
         }
 
         /// The day said to be read aloud.
@@ -113,6 +117,12 @@ extension LookBack {
     struct Source: Hashable, Sendable {
         let eras: [WeekQuota.Link]
         let history: History
+
+        /// The commitment of the era holding `day`, as days away over it leave it there.
+        func commitment(on day: CalendarDate) -> Commitment? {
+            WeekQuota.link(holding: day, in: eras, history: history)?.commitment(
+                on: day, in: history)
+        }
 
         /// The record and, era by era, what a read-out can turn on. Written out because two
         /// commitments are equal by identity alone, and days away are left out because their

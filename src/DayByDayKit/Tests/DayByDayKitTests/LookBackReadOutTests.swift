@@ -125,3 +125,25 @@ func aMonthCalendarReadsOutATicksDayAsWhatItWas() throws {
     #expect(try readOut(counted, "March 2026", 9)?.headline == "kept")
     #expect(try readOut(counted, "March 2026", 10)?.headline == "not due")
 }
+
+@MainActor
+@Test("a month calendar reads out a number's day as the number it holds, whatever its range is now")
+func aMonthCalendarReadsOutANumbersDayAsTheNumberItHolds() throws {
+    let older = commitment(
+        "Weight", everyDay, keptFrom: date(2026, 3, 1),
+        kind: .number(range: Commitment.Range(lowest: 40, highest: 200)!))
+    let newer = Commitment(
+        era: older, schedule: everyDay, keptFrom: date(2026, 3, 4),
+        kind: .number(range: Commitment.Range(lowest: 40, highest: 150)!))!
+    let held = try lookBack(
+        older: older, until: date(2026, 3, 3), newer: newer, asOf: date(2026, 3, 8)
+    ) { record in
+        try record.add(
+            try #require(Number(Decimal(string: "160.5")!, for: older, on: date(2026, 3, 2))))
+        try record.add(try #require(Number(72, for: newer, on: date(2026, 3, 5))))
+    }
+
+    #expect(try readOut(held, "March 2026", 2)?.headline == "160.5")
+    #expect(try readOut(held, "March 2026", 5)?.headline == "72")
+    #expect(try readOut(held, "March 2026", 6)?.headline == "missed")
+}

@@ -18,7 +18,7 @@ another agent reads it: a copy is `pnpm run kit -- --copy <name>`. Every test re
 ## 2. What a day was or held
 
 - [x] 2.1 a month calendar reads out a tick's day as what it was, with its date — catches a quota's unkept day said as missed, or the date left to the shell
-- [ ] 2.2 a month calendar reads out a number's day as the number it holds, whatever its range is now — catches the number judged by, or looked up under, the newest era
+- [x] 2.2 a month calendar reads out a number's day as the number it holds, whatever its range is now — catches the number judged by, or looked up under, the newest era
 - [ ] 2.3 a month calendar reads out a total's day as its sum of its own era's target, reached or not — catches the newest target, a short day said as "missed", or "0 of 120"
 - [ ] 2.4 a month calendar reads out a note's day as the whole note, every line break kept — catches a note cut in the Kit, or "kept" said over it
 - [ ] 2.5 a month calendar reads out a due today as due today until it holds something — catches a today said as missed, or with no word at all
