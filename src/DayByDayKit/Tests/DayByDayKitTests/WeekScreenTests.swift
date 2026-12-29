@@ -714,3 +714,24 @@ func aWeekScreenShownAgainOnTheSameDayKeepsItsWeekAndOnALaterDayStandsOnThePrese
     #expect(screen.week.inWords == "7–13 Sep 2026")
     #expect(screen.nextWeek == nil)
 }
+
+@MainActor
+@Test("a week screen asked for the present week shows it, and stays where it shows it already")
+func aWeekScreenAskedForThePresentWeekShowsItAndStaysWhereItShowsItAlready() throws {
+    let places = WeekPlaces()
+    try RosterStore(at: places.roster).add(commitment("Gym"))
+    let screen = places.week(asOf: date(2026, 9, 13))
+    for _ in 0..<3 {
+        screen.showPreviousWeek()
+    }
+
+    screen.showPresentWeek()
+
+    #expect(screen.week.inWords == "7–13 Sep 2026")
+    #expect(screen.nextWeek == nil)
+    let shown = screen.week
+    let before = screen.previousWeek
+    screen.showPresentWeek()
+    #expect(screen.week == shown)
+    #expect(screen.previousWeek == before)
+}

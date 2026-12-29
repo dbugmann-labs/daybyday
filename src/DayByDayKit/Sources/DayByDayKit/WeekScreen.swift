@@ -135,6 +135,17 @@ public final class WeekScreen {
         self.nextWeek = nextStart.map(week(from:))
     }
 
+    /// Shows the present week, reading neither place; left as it is where it shows it already.
+    public func showPresentWeek() {
+        let present = WeekQuota.monday(of: today)
+        guard shown != present else {
+            return
+        }
+        shown = present
+        week = week(from: present)
+        formNeighbours()
+    }
+
     /// The first day of the week before the one shown, where it is offered: exactly while a
     /// commitment on the roster, kept or stopped, is kept from a day before the one shown begins.
     private var previousStart: CalendarDate? {
