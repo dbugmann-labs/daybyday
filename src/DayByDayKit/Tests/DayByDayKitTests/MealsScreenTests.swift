@@ -28,3 +28,24 @@ func theMealPlaceIsAFileOfTheAppsOwnUnderApplicationSupportTheSameEveryTime() {
     #expect(others.count == 6)
     #expect(!others.contains(first))
 }
+
+/// A meal place where nothing has been kept, in a directory of its own.
+private func freshPlace() -> URL {
+    FileManager.default.temporaryDirectory
+        .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        .appendingPathComponent("meals.json")
+}
+
+@MainActor
+@Test("a Meals screen opened where no meal has been kept lists none and writes nothing")
+func aMealsScreenOpenedWhereNoMealHasBeenKeptListsNoneAndWritesNothing() {
+    let place = freshPlace()
+    let screen = MealsScreen(keepingMealsAt: place)
+    screen.shown()
+
+    #expect(screen.selected.isEmpty)
+    #expect(screen.others.isEmpty)
+    #expect(screen.mealState == .kept)
+    #expect(!FileManager.default.fileExists(atPath: place.path))
+    #expect(!FileManager.default.fileExists(atPath: place.deletingLastPathComponent().path))
+}

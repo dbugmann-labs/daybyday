@@ -6,6 +6,18 @@ import Observation
 @MainActor
 @Observable
 public final class MealsScreen {
+    private let place: URL
+
+    public private(set) var selected: [Meal] = []
+    public private(set) var others: [Meal] = []
+    public private(set) var mealState: RosterState = .kept
+
+    public init(keepingMealsAt mealPlace: URL) {
+        self.place = mealPlace
+    }
+
+    public func shown() {}
+
     public static var mealPlace: URL {
         let applicationSupport = FileManager.default.urls(
             for: .applicationSupportDirectory, in: .userDomainMask)[0]
