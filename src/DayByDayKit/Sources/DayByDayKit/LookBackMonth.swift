@@ -101,9 +101,10 @@ extension LookBack {
                     headline = LookBackWords.sum(sum, of: target.amount)
                 }
             }
+            let reason =
+                outcome == .declined ? source.history.decline(for: held, on: date)?.reason : nil
             return ReadOut(
-                headline: headline,
-                reason: nil, note: note, cameFrom: nil, dayInWords: LookBackWords.day(date))
+                headline: headline, reason: reason, note: note, cameFrom: nil, dayInWords: LookBackWords.day(date))
         }
 
         /// The day said to be read aloud.

@@ -255,3 +255,22 @@ func aMonthCalendarReadsOutNoDayTheLookBackDoesNotCount() throws {
     #expect(try readOut(away, "October 2026", 12)?.headline == "kept")
     #expect(try readOut(away, "October 2026", 13) == nil)
 }
+
+@MainActor
+@Test("a month calendar reads out a declined day with its whole reason, and with none where none was given")
+func aMonthCalendarReadsOutADeclinedDayWithItsWholeReason() throws {
+    let gym = commitment()
+    let long = String(repeating: "My knee was sore. ", count: 40) + "\nSo I rested."
+    #expect(long.count > 700)
+    let held = try lookBack(at: gym, asOf: date(2026, 3, 15)) { record in
+        try decline(gym, date(2026, 3, 4), "Sore knee", in: record)
+        try decline(gym, date(2026, 3, 7), in: record)
+        try decline(gym, date(2026, 3, 9), long, in: record)
+    }
+
+    for (number, reason) in [(4, "Sore knee"), (7, nil), (9, long)] as [(Int, String?)] {
+        let readOut = try #require(try readOut(held, "March 2026", number))
+        #expect(readOut.headline == "declined")
+        #expect(readOut.reason == reason)
+    }
+}
