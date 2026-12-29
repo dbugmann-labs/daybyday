@@ -312,6 +312,13 @@ Things that are built, or deliberately not built, in a state someone will trip o
   refused rather than kept. Every other row keeps such an entry on the day it was typed on from
   `move-to-tabs` (#448) on; before it, every one was dropped. Closing it would let a day gone by hold
   waiting rows. Found while the delta of #448 was written, 2026-12-28.
+- **A page under Lists goes on saying "not kept" after a save that was stuck is gone.** Where a torn save or
+  restore cannot be undone as a person comes back to a commitments screen, the screen lists nothing, and
+  once what stood in the way is gone it still does until the app is shown again. `move-to-tabs` (#448) has
+  it so ("A place it was not keeping SHALL stay so"), and the shipped rule on a torn save reads as if it
+  should keep again at once. In that same state a day screen could still hold the row of a commitment
+  deleted under Lists. Nothing is lost by the first; no way to reach the second was found. Found at the
+  review of #448, 2026-12-29; settling the words is a delta.
 - **The walk cannot draw the app in dark on this machine's simulator.** At #391's walk the
   throwaway XCUITest asked for dark four ways — `XCUIDevice.shared.appearance = .dark`,
   `xcrun simctl ui <udid> appearance dark` before the run, `-AppleInterfaceStyle Dark` at launch, and
