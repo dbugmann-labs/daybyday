@@ -263,3 +263,23 @@ func selectingAMealTwiceOrTakingBackOneThatIsNotSelectedChangesNothingAndWritesN
     #expect(try Data(contentsOf: place) == before)
     #expect(screen.refusal == .namesNothing)
 }
+
+@MainActor
+@Test("a selecting or a taking back that cannot be kept is refused as not kept, and the meal stays where it was")
+func aSelectingOrATakingBackThatCannotBeKeptIsRefusedAsNotKeptAndTheMealStaysWhereItWas() throws {
+    let place = freshPlace()
+    let screen = try screenHolding(
+        ["Lasagne", "Risotto", "Pizza"], selecting: ["Pizza", "Lasagne"], at: place)
+    let restore = try makeKeepingPlaceUnwritable(place)
+    defer { restore() }
+
+    #expect(screen.select(try meal("Risotto", in: screen)) == .notKept)
+    #expect(screen.others.map(\.name) == ["Risotto"])
+
+    #expect(screen.takeBack(try meal("Pizza", in: screen)) == .notKept)
+    #expect(screen.selected.map(\.name) == ["Pizza", "Lasagne"])
+
+    let reopened = MealsScreen(keepingMealsAt: place)
+    #expect(reopened.selected.map(\.name) == ["Pizza", "Lasagne"])
+    #expect(reopened.others.map(\.name) == ["Risotto"])
+}

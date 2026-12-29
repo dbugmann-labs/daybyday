@@ -51,7 +51,9 @@ public final class MealsScreen {
         guard others.contains(where: { $0.identity == meal.identity }) else {
             return nil
         }
-        try? store?.select(meal.identity)
+        guard let store, (try? store.select(meal.identity)) != nil else {
+            return refuse(.notKept)
+        }
         form()
         return nil
     }
@@ -62,7 +64,9 @@ public final class MealsScreen {
         guard selected.contains(where: { $0.identity == meal.identity }) else {
             return nil
         }
-        try? store?.takeBack(meal.identity)
+        guard let store, (try? store.takeBack(meal.identity)) != nil else {
+            return refuse(.notKept)
+        }
         form()
         return nil
     }
