@@ -16,8 +16,7 @@ public final class MealsScreen {
 
     public init(keepingMealsAt mealPlace: URL) {
         self.place = mealPlace
-        self.store = try? MealStore(at: mealPlace)
-        form()
+        read()
     }
 
     /// The app has come back to the page.
@@ -91,6 +90,18 @@ public final class MealsScreen {
     private func refuse(_ refusal: MealRefusal) -> MealRefusal {
         self.refusal = refusal
         return refusal
+    }
+
+    /// Reads the meal place afresh.
+    private func read() {
+        do {
+            store = try MealStore(at: place)
+            mealState = .kept
+        } catch {
+            store = nil
+            mealState = .notKept
+        }
+        form()
     }
 
     /// The two groups, from what the store holds.

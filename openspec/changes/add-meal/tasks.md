@@ -42,7 +42,7 @@ implementation its box names, and is listed in the PR body with it.
 
 ## 5. A place that cannot be read
 
-- [ ] 5.1 a Meals screen that cannot read its meal place lists no meal and leaves the place as it was — catches bytes that cannot be read taken for no meals and written over
+- [x] 5.1 a Meals screen that cannot read its meal place lists no meal and leaves the place as it was — catches bytes that cannot be read taken for no meals and written over
 - [ ] 5.2 a meal place written by a later version makes a Meals screen that says so — catches the version read after the rest
 - [ ] 5.3 a Meals screen that could not read its meal place reads it again when it is shown — catches a screen that is told it is shown and keeps what it had
 - [ ] 5.4 meals that contradict themselves are refused whole and left as they were — catches an unknown or a doubled selected meal dropped in silence

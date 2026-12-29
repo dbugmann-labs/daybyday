@@ -318,3 +318,28 @@ func whatAMealsScreenTellsEndsWhenAFieldIsEditedTheSheetClosesTheNextAskIsKeptOr
     screen.takeBack(try meal("Lasagne", in: screen))
     #expect(screen.refusal == nil)
 }
+
+/// Bytes that are not what meals are written as.
+private let unreadableBytes = Data("not meals".utf8)
+
+/// Writes `data` at `place`, making its directory.
+private func write(_ data: Data, at place: URL) throws {
+    try FileManager.default.createDirectory(
+        at: place.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try data.write(to: place)
+}
+
+@MainActor
+@Test("a Meals screen that cannot read its meal place lists no meal and leaves the place as it was")
+func aMealsScreenThatCannotReadItsMealPlaceListsNoMealAndLeavesThePlaceAsItWas() throws {
+    let place = freshPlace()
+    try write(unreadableBytes, at: place)
+    let screen = MealsScreen(keepingMealsAt: place)
+    let refusal = screen.add(name: "Lasagne", link: "")
+
+    #expect(screen.selected.isEmpty)
+    #expect(screen.others.isEmpty)
+    #expect(screen.mealState == .notKept)
+    #expect(refusal == .notKept)
+    #expect(try Data(contentsOf: place) == unreadableBytes)
+}
