@@ -57,16 +57,16 @@ implementation its box names, and is listed in the PR body with it.
 
 ## 7. The shell
 
-- [ ] 7.1 The Week tab stands between Day and Lists, and is formed, returned to, shown again and tapped again as `design.md` § *The shell* says; leaving it for Day or Lists tells those two what it told them before
-- [ ] 7.2 `WeekView.swift` draws `design.md` § *What the shell draws*, and reads every day, mark, figure and arrow off the Kit; no date is reckoned in the shell
-- [ ] 7.3 The lines about the record, the roster and the copy are one view that the day screen and the week draw, and the day screen looks as it did
-- [ ] 7.4 At the largest text all seven columns stand on the screen, no number is cut and no name covers a mark, read off a run on this worktree's own simulator
-- [ ] 7.5 VoiceOver reaches a row's name with its figure, then each of its seven days in the Kit's words, and nothing of the two pages beside, checked as the labels a UI test reads, by a test that is not committed
-- [ ] 7.6 `WalkthroughUITests` passes unedited, and the app target builds for the simulator with no new warning
+- [x] 7.1 The Week tab stands between Day and Lists, and is formed, returned to, shown again and tapped again as `design.md` § *The shell* says; leaving it for Day or Lists tells those two what it told them before
+- [x] 7.2 `WeekView.swift` draws `design.md` § *What the shell draws*, and reads every day, mark, figure and arrow off the Kit; no date is reckoned in the shell
+- [x] 7.3 The lines about the record, the roster and the copy are one view that the day screen and the week draw, and the day screen looks as it did
+- [x] 7.4 At the largest text all seven columns stand on the screen, no number is cut and no name covers a mark, read off a run on this worktree's own simulator
+- [x] 7.5 VoiceOver reaches a row's name with its figure, then each of its seven days in the Kit's words, and nothing of the two pages beside, checked as the labels a UI test reads, by a test that is not committed
+- [x] 7.6 `WalkthroughUITests` passes unedited, and the app target builds for the simulator with no new warning
 
 ## 8. The records
 
-- [ ] 8.1 `git diff --stat origin/main...` names nothing under `openspec/specs/` (rule 2); ADR-1045 and `CONTEXT.md` are as this folder's PR left them and say what shipped
+- [x] 8.1 `git diff --stat origin/main...` names nothing under `openspec/specs/` (rule 2); ADR-1045 and `CONTEXT.md` are as this folder's PR left them and say what shipped
 
 ## The walk
 
@@ -76,16 +76,16 @@ on Day, in the week before this one: tick most of what is due, leave two due day
 long press, and tick Yuno on four days. Tick two rows on today as well. If the walk runs early in a week, little
 stands in the present one, and that is right.
 
-- [ ] W.1 Week chosen, on the present week — the three tabs with Week between Day and Lists, the week's words with the arrow after faded, today's letter and number in blue over a light band, a green dot on what was ticked today, nothing on a due today not ticked and nothing on the days to come.
-- [ ] W.2 The week before, reached by its arrow — green dots, rings, one dash and small faint dots in one picture, "Yuno 4/5", the headings "Supplements" and "Sport", the rest last with no heading, both arrows in blue and no band.
-- [ ] W.3 The first week, "31 Aug – 6 Sep 2026", reached by the arrow — the arrow before faded, nothing under Monday to Thursday, and "Yuno 0/2".
-- [ ] W.4 The week before at the largest text — each name above its seven marks, all seven days on the screen under their numbers.
+- [x] W.1 Week chosen, on the present week — the three tabs with Week between Day and Lists, the week's words with the arrow after faded, today's letter and number in blue over a light band, a green dot on what was ticked today, nothing on a due today not ticked and nothing on the days to come.
+- [x] W.2 The week before, reached by its arrow — green dots, rings, one dash and small faint dots in one picture, "Yuno 4/5", the headings "Supplements" and "Sport", the rest last with no heading, both arrows in blue and no band.
+- [x] W.3 The first week, "31 Aug – 6 Sep 2026", reached by the arrow — the arrow before faded, nothing under Monday to Thursday, and "Yuno 0/2".
+- [x] W.4 The week before at the largest text — each name above its seven marks, all seven days on the screen under their numbers.
 - [ ] W.5 phone: swiping from week to week, slowly and fast, and going between the three tabs — the days and the list slide together under words that stand still, no empty list shows, and each tab stands as it was left.
-- [ ] W.6 **The handover** — W.1 to W.4, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and the implementer ticks this on that comment's URL
+- [x] W.6 **The handover** — W.1 to W.4, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and the implementer ticks this on that comment's URL
 
 ## 9. The gates and the archive handover
 
-- [ ] 9.1 `openspec validate add-week-screen --strict` exits 0, and `pnpm run checks` is clean, with no budget warning
-- [ ] 9.2 `pnpm run verify` green, and `pnpm run kit -- --all` passing with twenty-three more tests than a run on `origin/main` reports, both read off runs
+- [x] 9.1 `openspec validate add-week-screen --strict` exits 0, and `pnpm run checks` is clean, with no budget warning
+- [x] 9.2 `pnpm run verify` green, and `pnpm run kit -- --all` passing with twenty-three more tests than a run on `origin/main` reports, both read off runs
 - [ ] 9.3 **G7** — the reviewer's findings answered, and the PR rebased onto current `main`
 - [ ] 9.4 **The archive handover — `implementer` ticks this in its last commit before the archive**, on the evidence that every other box is ticked, W.5 by the conductor on the owner's word, and the walk comment's URL is in W.6. The janitor runs `/opsx:archive` itself, never a hand-applied version of the sync it prints, then reads the spec diff: `openspec/specs/week/spec.md` alone appears, with ten requirements and twenty-three scenarios, and no other capability moves. **Any other drift is a stop and a report, never a hand-edit**: the archive path is denied to every edit, so a box left unticked here cannot be reached afterwards.
