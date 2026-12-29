@@ -859,3 +859,72 @@ func aRosterAndARecordInAnEarlierFormShowTheirTicks() throws {
 
     #expect(try outcomes("Gym", in: screen)[5] == .kept)
 }
+
+/// Opens a week screen at `places` and asks it everything, expecting the directory to stand as
+/// it did.
+@MainActor
+private func expectNothingWritten(at places: WeekPlaces) throws {
+    let before = try contents(of: places.directory)
+    let screen = places.week(asOf: date(2026, 9, 13))
+    screen.showPreviousWeek()
+    screen.showNextWeek()
+    screen.showPreviousWeek()
+    screen.showPresentWeek()
+    screen.returnedTo()
+    screen.shown(asOf: date(2026, 9, 13))
+    screen.shown(asOf: date(2026, 9, 14))
+    screen.showPreviousWeek()
+    #expect(try contents(of: places.directory) == before)
+}
+
+@MainActor
+@Test("a week screen leaves every place byte for byte as it was, one it cannot read among them")
+func aWeekScreenLeavesEveryPlaceByteForByteAsItWasOneItCannotReadAmongThem() throws {
+    let gym = commitment("Gym")
+
+    /// Places holding "Gym" with a tick on 12 September.
+    func kept() throws -> WeekPlaces {
+        let places = WeekPlaces()
+        try RosterStore(at: places.roster).add(gym)
+        try RecordStore(at: places.record).add(try #require(Tick(gym, on: date(2026, 9, 12))))
+        return places
+    }
+
+    try expectNothingWritten(at: try kept())
+
+    let badRecord = try kept()
+    try write("not a record", at: badRecord.record)
+    try expectNothingWritten(at: badRecord)
+
+    let badRoster = try kept()
+    try write("not a roster", at: badRoster.roster)
+    try expectNothingWritten(at: badRoster)
+
+    let earlier = WeekPlaces()
+    try write(earliestFormRoster, at: earlier.roster)
+    try write(earliestFormRecord, at: earlier.record)
+    try expectNothingWritten(at: earlier)
+
+    // A restore stopped after two of its writes, and a save that a day screen would undo.
+    let unfinished = try kept()
+    let copy = Copy(
+        moment: Moment(on: date(2026, 9, 13), hour: 14, minute: 32)!, history: History(),
+        roster: Roster(), oneOffs: OneOffs())
+    try RestoreInProgress.restore(
+        copy, recordAt: unfinished.record, rosterAt: unfinished.roster,
+        oneOffsAt: unfinished.oneOffs,
+        birthdayTicksAt: DayScreen.birthdayPlace(besideRecordAt: unfinished.record),
+        stoppingAfter: 2)
+    try SaveInProgress(carriedFrom: gym, to: commitment("Gym", gymDays))
+        .keep(at: SaveInProgress.place(besideRecordAt: unfinished.record))
+    try expectNothingWritten(at: unfinished)
+
+    let torn = try kept()
+    try SaveInProgress(carriedFrom: gym, to: commitment("Gym", gymDays))
+        .keep(at: SaveInProgress.place(besideRecordAt: torn.record))
+    try expectNothingWritten(at: torn)
+
+    let empty = WeekPlaces()
+    try expectNothingWritten(at: empty)
+    #expect(!FileManager.default.fileExists(atPath: empty.directory.path))
+}
