@@ -148,6 +148,12 @@ private final class FocusOnAppearTextView: UITextView {
     }
 }
 
+/// Where a list stands: how far it is scrolled from its top, and whether that is its foot.
+private struct ListRest: Equatable {
+    var scrolled: CGFloat
+    var atFoot: Bool
+}
+
 /// Slides the day pages sideways, in place of `.offset` or `.visualEffect`. From iOS 27.1 those make
 /// a `List` inside work its margins out again and forget the row heights it had measured, so one
 /// resting at its very foot comes out shorter and scrolls up by itself, under a finger moving dead
@@ -597,6 +603,10 @@ struct ContentView: View {
     // scroll, and the height of the weekday and the date row. The head is pushed up by the first
     // until it has gone the second: see `dayHead`.
     @State private var listScrolled: CGFloat = 0
+    // Whether that list rests on its foot, where bringing it back would hide its last rows.
+    @State private var listAtFoot = false
+    // What the head is still pushed up by after a jump to another day, animated away to `0`.
+    @State private var headHeld: CGFloat = 0
     @State private var dayTitleHeight: CGFloat = 0
     // The window's height, whatever the keyboard takes of it: a short one cuts the date row to
     // one line at the largest text rather than give the list's room to a second.
@@ -758,7 +768,7 @@ struct ContentView: View {
                     Button("Today") {
                         commitFocusedOneOffField(forDeparture: true)
                         cancelPendingDaySettle()
-                        screen.showToday()
+                        jump { screen.showToday() }
                     }
                 }
             }
@@ -766,12 +776,9 @@ struct ContentView: View {
             // them up. Always in the bar and only shown or not: an empty bar is shorter at the
             // largest text, and the lists' inset must not change under a scroll.
             ToolbarItem(placement: .principal) {
-                // `hidden()` until it starts to show, so VoiceOver does not say at rest what the
-                // head already says.
-                if headShut > 0.5 {
+                // `hidden()` until the title has gone, so VoiceOver always finds one of the two.
+                if barSaysDay {
                     dayLine
-                        .opacity(2 * headShut - 1)
-                        .allowsHitTesting(headIsShut)
                 } else {
                     dayLine.hidden()
                 }
@@ -780,21 +787,57 @@ struct ContentView: View {
         }
     }
 
-    /// How far the head is pushed up: with the list, up to the foot of the date row.
+    /// How far the head is pushed up: with the list, up to the foot of the date row, and let
+    /// down again as a day slides across, so that it is whole where the page lands.
     private var headPushed: CGFloat {
-        min(listScrolled, dayTitleHeight)
+        let slid = pageWidth > 0 ? min(abs(dragTranslation) / pageWidth, 1) : 0
+        return min(max(listScrolled, headHeld), dayTitleHeight) * (1 - slid)
     }
 
-    /// How much of the way the head is shut, `0` at rest and `1` once it is. The title and the
-    /// bar's line fade on it, so a list resting half-way shows a faded title rather than a cut
-    /// one. A `List` takes no scroll target behaviour, so nothing snaps it.
+    /// How much of the way the head is shut, `0` at rest and `1` once it is.
     private var headShut: CGFloat {
         dayTitleHeight > 0 ? headPushed / dayTitleHeight : 0
     }
 
-    /// Whether the weekday and the date have left the head, give or take a point of rounding.
-    private var headIsShut: Bool {
-        dayTitleHeight > 0 && listScrolled >= dayTitleHeight - 1
+    /// Past half-way the bar's line says the day and the title has faded out; up to there the
+    /// title does. Never both and never neither.
+    private var barSaysDay: Bool {
+        headShut > 0.5
+    }
+
+    /// Runs `move`, a jump to a day with no slide, and opens the head in a short animation where
+    /// the day changed, or at once under Reduce Motion. The animation starts a turn later, so
+    /// that it carries the head alone and not the new day's rows.
+    private func jump(_ move: () -> Void) {
+        let before = screen.dayPickerReach.opensOn
+        let pushed = headPushed
+        move()
+        guard screen.dayPickerReach.opensOn != before else {
+            return
+        }
+        listScrolled = 0
+        guard !reduceMotion, pushed > 0 else {
+            headHeld = 0
+            return
+        }
+        headHeld = pushed
+        Task { @MainActor in
+            withAnimation(.easeOut(duration: 0.25)) {
+                headHeld = 0
+            }
+        }
+    }
+
+    /// Brings a list that came to rest with the head less than half shut back to its top, rather
+    /// than leave the title part faded and cut. Not under a finger, a field being typed in or a
+    /// day sliding, and not from the list's foot, which it may only just reach.
+    private func comeBackToTop(of dayView: DayView, with reader: ScrollViewProxy) {
+        guard headPushed > 0.5, !barSaysDay, !listAtFoot, oneOffFocus == nil, lockedDragAxis != .horizontal,
+            !daySettling, dragTranslation == 0
+        else {
+            return
+        }
+        scrollToTop(of: dayView, with: reader, animated: !reduceMotion)
     }
 
     /// The weekday and the date on one line, a tap opening the day picker as the date row's does.
@@ -804,8 +847,8 @@ struct ContentView: View {
             pickingDay = true
         } label: {
             ViewThatFits(in: .horizontal) {
-                dayLineText(dateRowInWords)
-                dayLineText(shortDateRowInWords)
+                dayLineText(fullDateInWords(screen.dayPickerReach.opensOn))
+                dayLineText(shortDateInWords)
                 Text(weekdayInWords).font(.headline)
             }
             .lineLimit(1)
@@ -826,10 +869,9 @@ struct ContentView: View {
     /// bar begins, and the strip comes to rest there with the lists passing behind it.
     private var dayHead: some View {
         VStack(spacing: 8) {
-            // `hidden()` once shut, keeping its room: the bar's line says both then, and VoiceOver
-            // is not to say either twice.
+            // `hidden()` once the bar's line says it, keeping its room.
             Group {
-                if headIsShut {
+                if barSaysDay {
                     dayTitle.hidden()
                 } else {
                     dayTitle
@@ -838,7 +880,7 @@ struct ContentView: View {
             .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { height in
                 dayTitleHeight = height + 8
             }
-            .opacity(1 - headShut)
+            .opacity(max(0, 1 - 2 * headShut))
             .mask {
                 Rectangle().padding(.top, headPushed)
             }
@@ -1248,7 +1290,7 @@ struct ContentView: View {
             if screen.offersGoingBackToToday {
                 commitFocusedOneOffField(forDeparture: true)
                 cancelPendingDaySettle()
-                screen.showToday()
+                jump { screen.showToday() }
             } else {
                 scrollsToTop += 1
             }
@@ -1688,11 +1730,10 @@ struct ContentView: View {
         return screen.offersGoingBackToToday ? words : "Today, \(words)"
     }
 
-    /// `dateRowInWords` without the year, for the bar's line where the whole of it does not fit.
-    private var shortDateRowInWords: String {
-        let words = date(from: screen.dayPickerReach.opensOn)
+    /// The day and the month alone, for the bar's line where the date in full does not fit.
+    private var shortDateInWords: String {
+        date(from: screen.dayPickerReach.opensOn)
             .formatted(Date.FormatStyle().day().month(.wide).locale(Locale(identifier: "en_GB")))
-        return screen.offersGoingBackToToday ? words : "Today, \(words)"
     }
 
     /// The week strip: three weeks — `screen.previousWeekStrip`, `screen.weekStrip` and
@@ -1917,7 +1958,7 @@ struct ContentView: View {
                     // day already shown does not tick (ADR-1045, amended 2026-09-28).
                     let before = screen.dayPickerReach.opensOn
                     cancelPendingDaySettle()
-                    screen.showDay(date)
+                    jump { screen.showDay(date) }
                     if screen.dayPickerReach.opensOn != before {
                         daysTurned += 1
                     }
@@ -1953,7 +1994,7 @@ struct ContentView: View {
                     else { return }
                     commitFocusedOneOffField(forDeparture: true)
                     cancelPendingDaySettle()
-                    screen.showDay(picked)
+                    jump { screen.showDay(picked) }
                     pickingDay = false
                 }
             ),
@@ -1996,14 +2037,30 @@ struct ContentView: View {
                         // How far down the list is, never further than it can rest: a rubber
                         // band past its foot, or one on a list too short to scroll, counts for
                         // nothing.
-                        .onScrollGeometryChange(for: CGFloat.self) { geometry in
+                        .onScrollGeometryChange(for: ListRest.self) { geometry in
                             let insets = geometry.contentInsets
                             let reach =
                                 geometry.contentSize.height + insets.top + insets.bottom
                                 - geometry.containerSize.height
-                            return max(0, min(geometry.contentOffset.y + insets.top, reach))
-                        } action: { _, scrolled in
-                            listScrolled = scrolled
+                            let scrolled = max(0, min(geometry.contentOffset.y + insets.top, reach))
+                            // Past `400` the head is long shut, and nothing is redrawn for it.
+                            return ListRest(
+                                scrolled: min(scrolled, 400), atFoot: scrolled >= reach - 1)
+                        } action: { _, rest in
+                            listScrolled = rest.scrolled
+                            listAtFoot = rest.atFoot
+                        }
+                        // At rest is no finger down and no movement for a moment. The list's
+                        // own scroll phase reports no drag here, so the day swipe's gesture,
+                        // true for any drag on the lists, says where the finger is. Restarted,
+                        // and so put off, by every change of either.
+                        .task(id: [listScrolled, isDraggingDay ? 1 : 0]) {
+                            guard (try? await Task.sleep(for: .milliseconds(150))) != nil,
+                                !isDraggingDay
+                            else {
+                                return
+                            }
+                            comeBackToTop(of: screen.dayView, with: reader)
                         }
                         .onChange(of: scrollsToTop) { _, _ in
                             scrollToTop(of: screen.dayView, with: reader)
@@ -2082,11 +2139,13 @@ struct ContentView: View {
     /// Scrolls the list of `dayView` to its first row. The rows carry no ids of their own: each
     /// group counts them from 0 and the one-offs go by key. Anchored at the foot, which the list
     /// cannot reach for its first row, so it stops at its own top, headings and margin included.
-    private func scrollToTop(of dayView: DayView, with reader: ScrollViewProxy) {
+    private func scrollToTop(
+        of dayView: DayView, with reader: ScrollViewProxy, animated: Bool = true
+    ) {
         let firstOneOff =
             dayView.daysAwayInWords.isEmpty && dayView.birthdayGroup == nil && dayView.groups.isEmpty
             ? dayView.oneOffGroup?.rows.first : nil
-        withAnimation {
+        withAnimation(animated ? .default : nil) {
             if let firstOneOff {
                 reader.scrollTo(firstOneOff.key, anchor: .bottom)
             } else {
@@ -3159,6 +3218,8 @@ struct ContentView: View {
             dragTranslation = 0
             if move != nil {
                 daysTurned += 1
+                listScrolled = 0
+                headHeld = 0
             }
             move?()
             return
@@ -3178,6 +3239,9 @@ struct ContentView: View {
             dragTranslation = 0
             if move != nil {
                 daysTurned += 1
+                // With the slide gone the head would shut again for a frame, over the new day.
+                listScrolled = 0
+                headHeld = 0
             }
             move?()
         }
@@ -3207,6 +3271,8 @@ struct ContentView: View {
         cancelPendingDaySettle()
         if move != nil {
             daysTurned += 1
+            listScrolled = 0
+            headHeld = 0
         }
         move?()
     }
@@ -3351,7 +3417,7 @@ struct ContentView: View {
         weekDragTranslation = 0
         if let move = weekStripSettleMove {
             let before = screen.dayPickerReach.opensOn
-            move()
+            jump(move)
             if screen.dayPickerReach.opensOn != before {
                 daysTurned += 1
             }
