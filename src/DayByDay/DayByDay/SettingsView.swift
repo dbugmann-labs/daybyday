@@ -360,8 +360,8 @@ struct SettingsView: View {
                                 screen.forgetTheCopyPlace()
                             } label: {
                                 Image(systemName: "xmark.circle")
+                                    .accessibilityLabel("Forget")
                             }
-                            .accessibilityLabel("Forget")
                         }
                     }
                 } footer: {
