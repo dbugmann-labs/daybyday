@@ -283,3 +283,38 @@ func aSelectingOrATakingBackThatCannotBeKeptIsRefusedAsNotKeptAndTheMealStaysWhe
     #expect(reopened.selected.map(\.name) == ["Pizza", "Lasagne"])
     #expect(reopened.others.map(\.name) == ["Risotto"])
 }
+
+@MainActor
+@Test("what a Meals screen tells ends when a field is edited, the sheet closes, the next ask is kept or the screen is shown again")
+func whatAMealsScreenTellsEndsWhenAFieldIsEditedTheSheetClosesTheNextAskIsKeptOrTheScreenIsShownAgain() throws {
+    let screen = try screenHolding(["Lasagne"])
+
+    screen.add(name: "", link: "")
+    #expect(screen.refusal == .namesNothing)
+    screen.fieldEdited()
+    #expect(screen.refusal == nil)
+
+    screen.add(name: "", link: "")
+    screen.sheetClosed()
+    #expect(screen.refusal == nil)
+
+    screen.add(name: "", link: "")
+    screen.shown()
+    #expect(screen.refusal == nil)
+
+    screen.add(name: "", link: "")
+    screen.add(name: "Focaccia", link: "focaccia rezept")
+    #expect(screen.refusal == .linkIsNotAWebAddress)
+
+    screen.add(name: "", link: "")
+    screen.add(name: "Pizza", link: "")
+    #expect(screen.refusal == nil)
+
+    screen.add(name: "", link: "")
+    screen.select(try meal("Lasagne", in: screen))
+    #expect(screen.refusal == nil)
+
+    screen.add(name: "", link: "")
+    screen.takeBack(try meal("Lasagne", in: screen))
+    #expect(screen.refusal == nil)
+}

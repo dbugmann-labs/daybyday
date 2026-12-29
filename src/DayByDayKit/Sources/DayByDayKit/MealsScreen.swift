@@ -20,7 +20,20 @@ public final class MealsScreen {
         form()
     }
 
-    public func shown() {}
+    /// The app has come back to the page.
+    public func shown() {
+        refusal = nil
+    }
+
+    /// A field of the meal sheet has been edited.
+    public func fieldEdited() {
+        refusal = nil
+    }
+
+    /// The meal sheet has been closed.
+    public func sheetClosed() {
+        refusal = nil
+    }
 
     /// Adds a meal of `name` and `link`, last in the whole list and not selected. `nil` where it
     /// is kept; otherwise why not, and nothing written. Where both are refused, the name is.
@@ -41,8 +54,7 @@ public final class MealsScreen {
         guard let store, (try? store.add(Meal(name: name, link: link))) != nil else {
             return refuse(.notKept)
         }
-        form()
-        return nil
+        return kept()
     }
 
     /// Puts `meal` last among the selected ones.
@@ -54,8 +66,7 @@ public final class MealsScreen {
         guard let store, (try? store.select(meal.identity)) != nil else {
             return refuse(.notKept)
         }
-        form()
-        return nil
+        return kept()
     }
 
     /// Takes `meal` out of the selected ones.
@@ -67,6 +78,12 @@ public final class MealsScreen {
         guard let store, (try? store.takeBack(meal.identity)) != nil else {
             return refuse(.notKept)
         }
+        return kept()
+    }
+
+    /// What a kept ask leaves behind: no refusal, and the groups as the place now holds them.
+    private func kept() -> MealRefusal? {
+        refusal = nil
         form()
         return nil
     }
