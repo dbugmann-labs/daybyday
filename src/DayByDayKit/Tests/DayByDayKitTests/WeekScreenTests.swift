@@ -378,3 +378,48 @@ func aCommitmentStandsOnceInAWeekItsRhythmChangedInOrItWasStoppedAndTakenUpAgain
     screen.showPreviousWeek()
     #expect(names(in: screen) == ["Jog", "Journal"])
 }
+
+/// Each group of `screen`'s week: its category and its rows' names.
+@MainActor
+private func groups(in screen: WeekScreen) -> [Roster.Group.Named] {
+    screen.week.groups.map { Roster.Group.Named($0.category, $0.rows.map(\.name)) }
+}
+
+private extension Roster.Group {
+    struct Named: Equatable {
+        let category: String?
+        let names: [String]
+
+        init(_ category: String?, _ names: [String]) {
+            self.category = category
+            self.names = names
+        }
+    }
+}
+
+@MainActor
+@Test("a week screen's groups and rows stand in the day screen's order, those under no category last")
+func aWeekScreensGroupsAndRowsStandInTheDayScreensOrderThoseUnderNoCategoryLast() throws {
+    let places = WeekPlaces()
+    let roster = try RosterStore(at: places.roster)
+    try roster.add(commitment("Zinc", keptFrom: date(2026, 9, 21)), under: "Supplements")
+    try roster.add(commitment("Sweep"))
+    try roster.add(commitment("Gym"), under: "Sport")
+    try roster.add(commitment("Creatine"), under: "Supplements")
+    try roster.add(commitment("Run"), under: "Sport")
+
+    let sunday = date(2026, 9, 13)
+    let screen = places.week(asOf: sunday)
+
+    let expected = [
+        Roster.Group.Named("Supplements", ["Creatine"]),
+        Roster.Group.Named("Sport", ["Gym", "Run"]),
+        Roster.Group.Named(nil, ["Sweep"]),
+    ]
+    #expect(groups(in: screen) == expected)
+    let day = DayScreen(
+        startingFrom: [], asOf: sunday, keepingRecordAt: places.record,
+        keepingRosterAt: places.roster, keepingOneOffsAt: places.oneOffs)
+    #expect(
+        day.dayView.groups.map { Roster.Group.Named($0.category, $0.rows.map(\.name)) } == expected)
+}

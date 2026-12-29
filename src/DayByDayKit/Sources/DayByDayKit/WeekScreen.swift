@@ -121,32 +121,57 @@ public final class WeekScreen {
         return Week(
             inWords: LookBackWords.week(from: held.first!, through: held.last!),
             days: zip(letters, dates).map { Day(letter: $0, date: $1, isToday: $1 == today) },
-            groups: [Group(category: nil, rows: rows(on: dates, today: today, roster: roster, history: history))])
+            groups: groups(on: dates, today: today, roster: roster, history: history))
     }
 
-    /// The rows of the week whose days are `dates`, each commitment read as its look-back reads
-    /// it: the same chain, the same era holding a day, the same reading of the day —
-    /// `design.md` § *One path for what a day was*.
+    /// The groups of the week whose days are `dates`, in the order the day screen draws them in
+    /// on the week's last day, or on today where today is earlier, the rows not on that day taken
+    /// in at their places — `design.md` § *The day screen's groups, with the week's other rows
+    /// taken in*.
+    private static func groups(
+        on dates: [CalendarDate?], today: CalendarDate, roster: Roster, history: History
+    ) -> [Group] {
+        let held = dates.compactMap { $0 }
+        let rows = rows(on: dates, today: today, roster: roster, history: history)
+        let last = held.last!
+        let day = last.days(until: today) >= 0 ? last : today
+        return roster.entryGroups(on: day, takingIn: Set(rows.keys), recordedIn: history)
+            .compactMap { group in
+                let inGroup = group.places.compactMap { rows[$0] }
+                return inGroup.isEmpty ? nil : Group(category: group.category, rows: inGroup)
+            }
+    }
+
+    /// The rows of the week, each at the place in `roster`'s entries of the era that holds its
+    /// last counted day, the era whose category it stands under. Each commitment is read as its
+    /// look-back reads it: the same chain, the same era holding a day, the same reading of the
+    /// day — `design.md` § *One path for what a day was*.
     private static func rows(
         on dates: [CalendarDate?], today: CalendarDate, roster: Roster, history: History
-    ) -> [Row] {
-        var seen: Set<Commitment.Identity> = []
-        let newest = roster.entries.filter { seen.insert($0.commitment.identity).inserted }
-        return newest.compactMap { entry in
-            let chain = WeekQuota.chain(of: entry.commitment, in: roster)
-            // A row is for a commitment a day of the week counts for, today at the latest.
-            let counted = dates.compactMap { $0 }.filter {
-                $0.days(until: today) >= 0
-                    && WeekQuota.link(holding: $0, in: chain, history: history) != nil
-            }
-            guard !counted.isEmpty else {
-                return nil
+    ) -> [Int: Row] {
+        let eras = Dictionary(grouping: roster.entries.indices) {
+            roster.entries[$0].commitment.identity
+        }
+        var rows: [Int: Row] = [:]
+        for places in eras.values {
+            let commitment = roster.entries[places[0]].commitment
+            let chain = WeekQuota.chain(of: commitment, in: roster)
+            // A row is for a commitment a day of the week counts for, today at the latest. Its
+            // chain stands in the order of its places.
+            let counted = dates.compactMap { $0 }.filter { $0.days(until: today) >= 0 }
+            guard
+                let era = counted.reversed().lazy.compactMap({ day in
+                    chain.firstIndex { $0.holds(day, in: history) }
+                }).first
+            else {
+                continue
             }
             let marks = dates.map { date in
                 mark(on: date, chain: chain, today: today, history: history)
             }
-            return Row(name: entry.commitment.name, quotaInWords: nil, marks: marks)
+            rows[places[era]] = Row(name: commitment.name, quotaInWords: nil, marks: marks)
         }
+        return rows
     }
 
     /// What one day of a row says: nothing past the calendar's end; after today its date alone;
