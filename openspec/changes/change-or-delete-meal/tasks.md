@@ -34,7 +34,7 @@ implementation its box names, and is listed in the PR body with it.
 
 ## 4. What the screen tells
 
-- [ ] 4.1 what a Meals screen tells of a change or a deletion ends with the next one that is kept, and not with a question — catches a refusal ended by asking
+- [x] 4.1 what a Meals screen tells of a change or a deletion ends with the next one that is kept, and not with a question — catches a refusal ended by asking
 
 ## 5. The shell
 

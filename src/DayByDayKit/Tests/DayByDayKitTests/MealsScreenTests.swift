@@ -714,3 +714,31 @@ func aDeletionItsPlaceCannotKeepIsRefusedAsNotKeptAndTheMealStaysWhereItWas() th
     #expect(reopened.selected == screen.selected)
     #expect(reopened.others == screen.others)
 }
+
+@MainActor
+@Test("what a Meals screen tells of a change or a deletion ends with the next one that is kept, and not with a question")
+func whatAMealsScreenTellsOfAChangeOrADeletionEndsWithTheNextOneThatIsKeptAndNotWithAQuestion() throws {
+    let place = freshPlace()
+    let screen = try screenHolding(["Lasagne", "Risotto"], at: place)
+
+    screen.change(try meal("Lasagne", in: screen), name: "", link: "")
+    screen.askToDelete(try meal("Risotto", in: screen))
+    screen.cancelDeleting()
+    #expect(screen.refusal == .namesNothing)
+
+    screen.change(try meal("Lasagne", in: screen), name: "Lasagne verde", link: "")
+    #expect(screen.refusal == nil)
+
+    screen.change(try meal("Lasagne verde", in: screen), name: "", link: "")
+    screen.askToDelete(try meal("Risotto", in: screen))
+    #expect(screen.confirmDeleting() == nil)
+    #expect(screen.refusal == nil)
+
+    let restore = try makeKeepingPlaceUnwritable(place)
+    defer { restore() }
+    screen.askToDelete(try meal("Lasagne verde", in: screen))
+    screen.confirmDeleting()
+    #expect(screen.refusal == .notKept)
+    screen.fieldEdited()
+    #expect(screen.refusal == nil)
+}
