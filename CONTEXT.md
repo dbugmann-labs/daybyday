@@ -1314,6 +1314,12 @@ words, read aloud as "Waiting", where a quota's "!" is read "Needed today"; no r
 row **is** grows by the day it waits since. It stands on today, in its commitment's own place, and what
 it offers is today's: the tick or the entry of its commitment on today.
 
+**Amended 2026-12-29**, while writing the delta of `open-a-page-from-its-row` (#452). A long press on the row
+opens a menu, on every row of the day shown, in every state and on every day: first what can be done with its
+day, its **shift** and its **decline**, and last, under a line, "Look back", the way to its **look-back**. A
+kept row's menu and a **weekly quota**'s hold that alone, so a long press ticks no row any more. A day screen
+without its record offers none. A **one-off**'s long press still offers its removal and nothing else.
+
 **Today** — the day a screen is being looked at on, and the only thing in the system that does not
 come from the calendar. It is always handed in and never asked for: nothing in the rule engine reads
 a clock, a time zone or a locale (ADR-1004), so *today* arrives as an argument at the moment a
@@ -2175,6 +2181,11 @@ the same day everything stands where it was. A sheet, a question or a popover st
 the page and, on Day, the day under it. The app staying in front past midnight is still not being
 shown.
 
+**Amended 2026-12-29**, while writing the delta of `open-a-page-from-its-row` (#452). A **look-back** opened
+from a **row** stands on the Day tab, and is a page like those under **Lists**: on a later day it is gone and
+the day screen shows today, and with a sheet or a question open over it the page stays and only the day under
+it moves on.
+
 **Day title** — what a day view says its day is, and so what a day screen says the day it is showing
 is: the day said as a weekday, a day of the month, a month and a year — "Monday 31 August 2026" —
 with *Today* said in front of it on the one day the question is asked as of. Like every other
@@ -2806,6 +2817,15 @@ drawn, not as it was when the page was opened.
 **Amended 2026-12-28**, at the grill of `read-a-day-in-the-calendar` (#451). A day of a month calendar can
 be tapped on every commitment's page and says what it was or held, its **read-out**. The page still enters
 nothing, and nothing on it leads to the day.
+
+**Amended 2026-12-29**, while writing the delta of `open-a-page-from-its-row` (#452). A commitment's page is
+reached from its **row** on the **day screen** too, by a long press and "Look back", and then stands on the
+Day tab. It says what it says from Commitments, as of today whichever day the row was on. That it enters
+nothing now holds for a day and no longer for the commitment: a pencil on the page, from both ways in, opens
+the sheet that changes it, and what is saved shows on the page at once. Closing that sheet on Day is coming
+back to the day screen, as choosing its tab is. One page can stand on Day and another under **Lists**. A page
+goes once its commitment is **deleted**, or once a **copy** without it is **restored**; one that was stopped
+keeps its page. A happening's page is as it was, and has no pencil.
 
 **Graph** — what a number commitment's **look-back** draws: one unbroken trace through its
 **points**, a point for each day that holds a number, over a dates axis running from the day it is
