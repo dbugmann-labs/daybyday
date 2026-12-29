@@ -75,13 +75,16 @@ struct WeekView: View {
             arrow(.before)
             Text(screen.week.inWords)
                 .font(.headline)
-                .multilineTextAlignment(.center)
+                // One line at every size, shrunk where the words are wider than the room between
+                // the arrows: a second line would move the table as a week is paged.
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity)
                 .accessibilityAddTraits(.isHeader)
             arrow(.after)
         }
         .padding(.horizontal, 4)
-        // The words and the arrows beside them stop growing where the words still fit a line.
+        // The words and the arrows beside them stop growing at the first of the large sizes.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 

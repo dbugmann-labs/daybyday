@@ -121,12 +121,8 @@ public struct Roster: Hashable, Sendable {
     /// day from being hidden; with none, every day days away cover is hidden. `design.md` §
     /// *The model: days away are a mask*.
     public func groups(on date: CalendarDate, recordedIn history: History? = nil) -> [Group] {
-        entryGroups(on: date, takingIn: [], recordedIn: history).map { group in
-            Group(
-                category: group.category,
-                commitments: group.places.compactMap {
-                    read(entries[$0], on: date, recordedIn: history)
-                })
+        readGroups(on: date, takingIn: [], recordedIn: history).map { group in
+            Group(category: group.category, commitments: group.items.compactMap(\.commitment))
         }
     }
 
@@ -137,18 +133,26 @@ public struct Roster: Hashable, Sendable {
     func entryGroups(
         on date: CalendarDate, takingIn others: Set<Int>, recordedIn history: History?
     ) -> [(category: String?, places: [Int])] {
-        let places = entries.indices.filter { place in
+        readGroups(on: date, takingIn: others, recordedIn: history)
+            .map { (category: $0.category, places: $0.items.map(\.place)) }
+    }
+
+    /// `entryGroups`, each place beside its commitment as read on `date`, so that nothing is read
+    /// a second time: `nil` for one of `others`, which is taken in without being read.
+    private func readGroups(
+        on date: CalendarDate, takingIn others: Set<Int>, recordedIn history: History?
+    ) -> [(category: String?, items: [(place: Int, commitment: Commitment?)])] {
+        let read = entries.indices.compactMap { place -> (place: Int, commitment: Commitment?)? in
             if others.contains(place) {
-                return true
+                return (place, nil)
             }
             let entry = entries[place]
             if let keptUntil = entry.keptUntil, date.days(until: keptUntil) < 0 {
-                return false
+                return nil
             }
-            return read(entry, on: date, recordedIn: history) != nil
+            return self.read(entry, on: date, recordedIn: history).map { (place, $0) }
         }
-        return Self.byCategory(places) { entries[$0].category }
-            .map { (category: $0.category, places: $0.items) }
+        return Self.byCategory(read) { entries[$0.place].category }
     }
 
     /// Groups `entries`, in the order they are given, by category.

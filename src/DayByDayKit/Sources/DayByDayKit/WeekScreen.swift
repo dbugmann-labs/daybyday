@@ -11,12 +11,6 @@ public final class WeekScreen {
         public let inWords: String
         public let days: [Day]
         public let groups: [Group]
-
-        public init(inWords: String, days: [Day], groups: [Group]) {
-            self.inWords = inWords
-            self.days = days
-            self.groups = groups
-        }
     }
 
     /// One of a week's seven days: its letter, its date — `nil` past either end of the calendar —
@@ -25,44 +19,22 @@ public final class WeekScreen {
         public let letter: String
         public let date: CalendarDate?
         public let isToday: Bool
-
-        public init(letter: String, date: CalendarDate?, isToday: Bool) {
-            self.letter = letter
-            self.date = date
-            self.isToday = isToday
-        }
     }
 
     public struct Group: Hashable, Sendable {
         public let category: String?
         public let rows: [Row]
-
-        public init(category: String?, rows: [Row]) {
-            self.category = category
-            self.rows = rows
-        }
     }
 
     public struct Row: Hashable, Sendable {
         public let name: String
         public let quotaInWords: String?
         public let marks: [Mark]
-
-        public init(name: String, quotaInWords: String?, marks: [Mark]) {
-            self.name = name
-            self.quotaInWords = quotaInWords
-            self.marks = marks
-        }
     }
 
     public struct Mark: Hashable, Sendable {
         public let outcome: DayOutcome?
         public let inWords: String?
-
-        public init(outcome: DayOutcome?, inWords: String?) {
-            self.outcome = outcome
-            self.inWords = inWords
-        }
     }
 
     private static let letters = ["M", "T", "W", "T", "F", "S", "S"]
