@@ -501,3 +501,35 @@ func aMonthCalendarSaysAMovedDueDayAloudWithWhereItWent() throws {
     #expect(
         try day(held, "September 2026", 1).readAloud == "1 September 2026, kept, from Mon 31 Aug")
 }
+
+@MainActor
+@Test("two look-backs that read out a day differently are not the same, and neither are their calendars")
+func twoLookBacksThatReadOutADayDifferentlyAreNotTheSame() throws {
+    let gym = commitment()
+    let today = date(2026, 3, 15)
+    func declined(_ reason: String) throws -> LookBack {
+        try lookBack(at: gym, asOf: today) { record in
+            try decline(gym, date(2026, 3, 4), reason, in: record)
+        }
+    }
+    func march(_ lookBack: LookBack) throws -> LookBack.Month {
+        try #require(lookBack.months.first { $0.inWords == "March 2026" })
+    }
+
+    let ill = try declined("Ill")
+    let knee = try declined("Sore knee")
+    #expect(ill != knee)
+    #expect(try march(ill) != march(knee))
+
+    let weight = commitment("Weight", everyDay, kind: .number(range: nil))
+    func weighed(_ value: Decimal) throws -> LookBack {
+        try lookBack(at: weight, asOf: today) { record in
+            try record.add(try #require(Number(value, for: weight, on: date(2026, 3, 4))))
+        }
+    }
+    #expect(try march(weighed(Decimal(string: "72.5")!)) != march(weighed(73)))
+
+    let again = try declined("Ill")
+    #expect(ill == again)
+    #expect(try march(ill) == march(again))
+}
