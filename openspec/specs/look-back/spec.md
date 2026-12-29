@@ -14,7 +14,8 @@ list, whatever kind that commitment's days take. A look-back SHALL say the commi
 rhythm it runs on in words, the day it is kept from and, where the roster has stopped keeping that
 commitment, the day it was kept until; where the roster is keeping it, the look-back SHALL say no
 day kept until. The screen SHALL answer no look-back at a commitment on neither list, and none at
-all while it cannot read its roster or cannot read its record. A look-back SHALL be a value: asking
+all while it cannot read its roster or cannot read its record. The commitment SHALL be
+read as the roster then holds it. A look-back SHALL be a value: asking
 for the same commitment twice SHALL answer the same look-back, and asking SHALL change nothing the
 screen holds and SHALL write nothing at either place it keeps.
 
@@ -58,6 +59,16 @@ screen holds and SHALL write nothing at either place it keeps.
 - **THEN** both answers are the same look-back
 - **AND** the lists it draws, the change it last refused and the bytes at its roster place and at
   its record place are exactly what they were before the first ask
+
+#### Scenario: a look-back asked for with a commitment read before a shift counts the shift
+
+- **WHEN** a commitment named "Gym" on a schedule listing Monday, kept from 1 January 2026, whose days
+  take a tick, is taken on at a roster place; a commitments screen and a day screen are opened there
+  as of Monday 31 August 2026; that Monday's "Gym" is shifted to Tuesday 1 September 2026 on the day
+  screen; and the commitments screen, returned to, is asked for a look-back with the commitment it
+  listed before the shift
+- **THEN** it answers the same look-back as one asked for with the commitment it lists now
+- **AND** the whole that look-back says counts one due day fewer than one asked for before the shift
 
 ### Requirement: A tick commitment's look-back counts each calendar month's kept days out of its due days
 

@@ -2789,14 +2789,16 @@ the screen says about its roster.
 ### Requirement: A day screen re-reads its day and its places when the app is shown again
 
 A day screen SHALL be told when the app has been shown — opened from nothing, or brought back in
-front of a person — and SHALL be handed the day it has been shown on. It SHALL then take that day as
-its today and form its day view again from the record, the roster and the one-offs read again at
-their places, whatever day it is showing, a tick made on it being no such moment. A day screen
-showing the day it was last handed as today SHALL show the day it has now been shown on, and one
-showing any other day SHALL go on showing that day; that comparison SHALL be made against the today
-the screen held before it was told, and against nothing kept for the purpose. A day screen shown
-again on the day it is already showing SHALL hold that day's day view, formed again rather than
-merely kept.
+front of a person — and SHALL be handed the day it has been shown on and what stands open in front of
+the app for a person to fill in or answer: nothing, something over the day, or something over another
+page. It SHALL then take that day as its today and form its day view again from the record, the
+roster and the one-offs read again at their places, whatever day it is showing, a tick made on it
+being no such moment. With something open over the day it SHALL go on showing the day it shows. In
+every other case it SHALL show the day it has now been shown on where that day is later than the
+today it was last handed or it was showing that today, and SHALL otherwise go on showing the day it
+shows; that comparison SHALL be made against the today the screen held before it was told, and
+against nothing kept for the purpose. A day screen shown again on the day it is already showing SHALL
+hold that day's day view, formed again rather than merely kept.
 
 Reading either place again SHALL be a fresh opening there, so a change made since SHALL be seen, and
 what the screen says about the record, about the roster and about its one-offs SHALL each be formed
@@ -2897,8 +2899,8 @@ all a day screen carries across.
 - **WHEN** a day screen is opened as of Monday 31 August 2026, at a place where nothing has been
   kept, of a commitment named "Gym" on a schedule listing Monday, Wednesday and Saturday and a
   commitment named "Journaling" on a schedule listing all seven weekdays, in that order and both kept
-  from 1 January 2026; it is moved to the day before; and the app is then shown again as of Wednesday
-  2 September 2026
+  from 1 January 2026; it is moved to the day before; and the app is then shown again as of that same
+  Monday
 - **THEN** its day view is the same day view as one formed directly of those two commitments, in
   that order and of one-offs holding nothing, on Sunday 30 August 2026 as of that same day, from a
   history that has taken no tick
@@ -4129,7 +4131,7 @@ screen shows, including its today, leaving it showing that today.
 - **WHEN** a day screen is opened as of Monday 31 August 2026, at a place where nothing has been
   kept, of a commitment named "Journaling" on a schedule listing all seven weekdays, kept from
   1 January 2026; it is moved to the day before; and the app is then shown again as of Wednesday
-  2 September 2026
+  2 September 2026 with something open over the day
 - **THEN** it offers the way back to today
 - **AND** sent back, its day picker opens on Wednesday 2 September 2026 and it offers no way back
 
@@ -5752,84 +5754,6 @@ what a day screen says about birthdays.
 - **AND** it tells nothing on the birthday row
 - **AND** after the birthday row is ticked and refused again and the one-off row is then ticked and
   refused, it tells on the one-off row and nothing on the birthday row
-
-### Requirement: A day screen says the week of the day it is showing as its week strip
-
-A day screen SHALL say its week strip: the seven days of the week the day being shown lies in,
-Monday to Sunday. Each day SHALL say its letter, "M", "T", "W", "T", "F", "S" and "S" in that order,
-and its date; a day outside the calendar SHALL keep its letter and hold no date. The letters SHALL
-be this capability's own English and MUST NOT come from the device's language, region, locale or
-calendar. The strip SHALL mark the day being shown as shown and the today last handed where that
-week holds it, and SHALL mark nothing else but days away and the earliest kept-from day. It SHALL
-follow the day being shown and the today, read no clock and take no day from the caller, and what
-it holds and marks MUST NOT depend on the record or on the rows of any day.
-
-#### Scenario: a day screen says the seven days of its week, Monday first, each by its letter
-
-- **WHEN** a day screen is opened as of Wednesday 2 September 2026, at a place where nothing has been
-  kept, of a commitment named "Journaling" on a schedule listing all seven weekdays, kept from
-  1 January 2026
-- **THEN** its week strip holds Monday 31 August 2026 to Sunday 6 September 2026, in that order,
-  saying "M", "T", "W", "T", "F", "S" and "S"
-- **AND** Wednesday 2 September 2026 is marked as shown and as the today, and no other day is marked
-
-#### Scenario: a day screen's week strip marks the today apart from the day it is showing
-
-- **WHEN** a day screen is opened as of Thursday 3 September 2026, at a place where nothing has been
-  kept, of a commitment named "Journaling" on a schedule listing all seven weekdays, kept from
-  1 January 2026, and it is moved to the day before twice
-- **THEN** its week strip still holds Monday 31 August 2026 to Sunday 6 September 2026
-- **AND** Tuesday 1 September 2026 is marked as shown and Thursday 3 September 2026 as the today, and
-  no other day is marked
-
-#### Scenario: a day screen moved into another week holds that week in its strip and marks no day as the today
-
-- **WHEN** a day screen is opened as of Monday 31 August 2026, at a place where nothing has been
-  kept, of a commitment named "Journaling" on a schedule listing all seven weekdays, kept from
-  1 January 2026, and it is moved to the day before
-- **THEN** its week strip holds Monday 24 August 2026 to Sunday 30 August 2026, with Sunday 30 August
-  2026 marked as shown and no day marked as the today
-- **AND** moved to the day after, its week strip holds Monday 31 August 2026 to Sunday 6 September
-  2026, with Monday 31 August 2026 marked as shown and as the today
-
-#### Scenario: a day screen's week strip runs across the turn of a month and a year
-
-- **WHEN** a day screen is opened as of Thursday 31 December 2026, at a place where nothing has been
-  kept, of a commitment named "Journaling" on a schedule listing all seven weekdays, kept from
-  1 January 2026
-- **THEN** its week strip holds Monday 28 December 2026 to Sunday 3 January 2027, in that order,
-  saying "M", "T", "W", "T", "F", "S" and "S"
-
-#### Scenario: a day screen's week strip holds no date for a day outside the calendar
-
-- **WHEN** a day screen is opened as of Saturday 1 January 1583, at a place where nothing has been
-  kept, of a commitment named "Journaling" on a schedule listing all seven weekdays, kept from
-  1 January 1583
-- **THEN** its week strip holds seven days saying "M", "T", "W", "T", "F", "S" and "S", the first
-  five holding no date and none of them marked, then Saturday 1 January 1583 marked as shown and as
-  the today, then Sunday 2 January 1583
-- **AND** a day screen opened the same way as of Friday 31 December 9999 holds Monday 27 December
-  9999 to Friday 31 December 9999, then two days saying "S" and holding no date
-
-#### Scenario: a day screen shown again on a later day follows it in its week strip only where it was showing its today
-
-- **WHEN** a day screen is opened as of Sunday 6 September 2026, at a place where nothing has been
-  kept, of a commitment named "Journaling" on a schedule listing all seven weekdays, kept from
-  1 January 2026, and the app is then shown again as of Monday 7 September 2026
-- **THEN** its week strip holds Monday 7 September 2026 to Sunday 13 September 2026, with Monday 7
-  September 2026 marked as shown and as the today
-- **AND** a second day screen opened the same way, moved to the day before and then shown again as
-  of Monday 7 September 2026, holds Monday 31 August 2026 to Sunday 6 September 2026, with Saturday
-  5 September 2026 marked as shown and no day marked as the today
-
-#### Scenario: a day screen's week strip is the same whatever its record holds and whatever is ticked
-
-- **WHEN** a day screen is opened as of Wednesday 2 September 2026, at a record place holding a run
-  of bytes that is not what a record is written as, of a commitment named "Journaling" on a schedule
-  listing all seven weekdays, kept from 1 January 2026
-- **THEN** its week strip is the same week strip as that of a day screen opened the same way at a
-  place where nothing has been kept
-- **AND** that second day screen's week strip is the same after its one row is ticked as before
 
 ### Requirement: A day screen pages to the week before and the week after, keeping the weekday it is showing
 
@@ -8635,3 +8559,161 @@ On a day of the month no such shift SHALL have taken a due day from a later day 
 - **THEN** its day view holds one row, named "Rent", and it is waiting and says "since Mon 28 Dec"
 - **AND** one opened as of that day, at places where nothing has been kept, of a commitment on a
   schedule on the 25th of the month, kept from Monday 28 December 2026, holds no row
+
+### Requirement: A day screen says whether the app shown again is to stand on the day
+
+Told that the app has been shown, a day screen SHALL answer whether the app is to stand on the day
+screen. It SHALL answer that it is where the day shown on is later than the today the screen held
+before it was told and nothing is open in front of the app, whatever day the screen was showing. It
+SHALL answer that it is not in every other case: on the same day or an earlier one, and while
+something is open, over the day or over another page. The answer SHALL be about that one showing and
+MUST NOT be held back for a later one.
+
+#### Scenario: the app shown again on a later day with nothing open is to stand on the day, on that day
+
+- **WHEN** a day screen is opened as of Monday 31 August 2026, at places where nothing has been kept,
+  of a commitment named "Journaling" on a schedule listing all seven weekdays, kept from 1 January
+  2026; it is moved to the day before twice; and the app is then shown again as of Wednesday
+  2 September 2026 with nothing open
+- **THEN** it answers that the app is to stand on the day
+- **AND** its day picker opens on Wednesday 2 September 2026, and it offers no way back to today
+
+#### Scenario: the app shown again on the same day or an earlier one is to stand where it was
+
+- **WHEN** a day screen is opened as of Monday 31 August 2026, at places where nothing has been kept,
+  of a commitment named "Journaling" on a schedule listing all seven weekdays, kept from 1 January
+  2026; it is moved to the day before twice; and the app is then shown again as of that same Monday,
+  and then as of Sunday 30 August 2026, each time with nothing open
+- **THEN** it answers both times that the app is not to stand on the day
+- **AND** after each its day picker opens on Saturday 29 August 2026
+
+#### Scenario: the app shown again on a later day with something open over the day stays on that day, and what is entered is kept on it
+
+- **WHEN** a day screen is opened as of Monday 31 August 2026, at places where nothing has been kept,
+  of a commitment named "Weight" on a schedule listing all seven weekdays, kept from 1 January 2026,
+  whose days take a number; the app is shown again as of Tuesday 1 September 2026 with something open
+  over the day; and "70.5" is then entered on the row the screen held before that
+- **THEN** it answers that the app is not to stand on the day, its day picker opens on Monday 31 August
+  2026, and it offers the way back to today
+- **AND** a record store opened afterwards at its record place answers 70.5 for that commitment on
+  Monday 31 August 2026 and no number on Tuesday 1 September 2026
+- **AND** shown once more as of that same Tuesday with nothing open, it answers the same and still
+  shows Monday 31 August 2026
+
+#### Scenario: the app shown again on a later day with something open over another page shows that day behind it
+
+- **WHEN** a day screen is opened as of Monday 31 August 2026, at places where nothing has been kept,
+  of a commitment named "Journaling" on a schedule listing all seven weekdays, kept from 1 January
+  2026; it is moved to the day before; and the app is then shown again as of Wednesday 2 September
+  2026 with something open over another page
+- **THEN** it answers that the app is not to stand on the day
+- **AND** its day picker opens on Wednesday 2 September 2026, and it offers no way back to today
+
+### Requirement: A change made on a day screen leaves what has been kept at its places since it read them
+
+A day screen SHALL keep every change made on it on what the record, the roster and the happenings
+hold at their places when the change is made, whatever something else has kept there since the screen
+read them. Everything kept there SHALL hold afterwards but for what the change itself changes, and
+nothing taken away there since SHALL be brought back.
+
+#### Scenario: a tick and a shift made on a day screen bring back no deleted commitment's record and lose no commitment defined since
+
+- **WHEN** a day screen is opened as of Monday 31 August 2026, at places where nothing has been kept,
+  of commitments named "Gym" and "Journaling" on a schedule listing all seven weekdays and "Run" on a
+  schedule listing Monday, all kept from 1 January 2026, and "Gym" is ticked; a commitments screen is
+  opened at the same places as of that day, deletes "Gym" with its records and defines a commitment
+  named "Swim"; and on the day screen, neither shown nor returned to since, "Journaling" is ticked and
+  "Run" is shifted to Tuesday 1 September 2026
+- **THEN** a roster store opened afterwards at the roster place answers "Journaling", "Run" and "Swim",
+  in that order, "Run" holding that shift
+- **AND** a record store opened afterwards at the record place answers a record of "Journaling" on
+  that Monday and none of "Gym"
+
+#### Scenario: an occurrence noted on a day screen loses no happening made since the screen was opened
+
+- **WHEN** a happening named "Kopfweh" is kept at a happening place; a day screen is opened at that
+  place as of Monday 31 August 2026; a commitments screen opened at the same place makes a happening
+  named "Augenmigräne"; and an occurrence of "Kopfweh" with no time and no note is then noted on the
+  day screen, neither shown nor returned to since
+- **THEN** a happening store opened afterwards at that place answers both happenings, in the order
+  made, and that one occurrence
+
+### Requirement: A day screen says the seven days of the week its day lies in as its week strip
+
+A day screen SHALL say its week strip: the seven days of the week the day being shown lies in,
+Monday to Sunday. Each day SHALL say its letter, "M", "T", "W", "T", "F", "S" and "S" in that order,
+and its date; a day outside the calendar SHALL keep its letter and hold no date. The letters SHALL
+be this capability's own English and MUST NOT come from the device's language, region, locale or
+calendar. The strip SHALL mark the day being shown as shown and the today last handed where that
+week holds it, and SHALL mark nothing else but days away and the earliest kept-from day. It SHALL
+follow the day being shown and the today, read no clock and take no day from the caller, and what
+it holds and marks MUST NOT depend on the record or on the rows of any day.
+
+#### Scenario: a day screen says the seven days of its week, Monday first, each by its letter
+
+- **WHEN** a day screen is opened as of Wednesday 2 September 2026, at a place where nothing has been
+  kept, of a commitment named "Journaling" on a schedule listing all seven weekdays, kept from
+  1 January 2026
+- **THEN** its week strip holds Monday 31 August 2026 to Sunday 6 September 2026, in that order,
+  saying "M", "T", "W", "T", "F", "S" and "S"
+- **AND** Wednesday 2 September 2026 is marked as shown and as the today, and no other day is marked
+
+#### Scenario: a day screen's week strip marks the today apart from the day it is showing
+
+- **WHEN** a day screen is opened as of Thursday 3 September 2026, at a place where nothing has been
+  kept, of a commitment named "Journaling" on a schedule listing all seven weekdays, kept from
+  1 January 2026, and it is moved to the day before twice
+- **THEN** its week strip still holds Monday 31 August 2026 to Sunday 6 September 2026
+- **AND** Tuesday 1 September 2026 is marked as shown and Thursday 3 September 2026 as the today, and
+  no other day is marked
+
+#### Scenario: a day screen moved into another week holds that week in its strip and marks no day as the today
+
+- **WHEN** a day screen is opened as of Monday 31 August 2026, at a place where nothing has been
+  kept, of a commitment named "Journaling" on a schedule listing all seven weekdays, kept from
+  1 January 2026, and it is moved to the day before
+- **THEN** its week strip holds Monday 24 August 2026 to Sunday 30 August 2026, with Sunday 30 August
+  2026 marked as shown and no day marked as the today
+- **AND** moved to the day after, its week strip holds Monday 31 August 2026 to Sunday 6 September
+  2026, with Monday 31 August 2026 marked as shown and as the today
+
+#### Scenario: a day screen's week strip runs across the turn of a month and a year
+
+- **WHEN** a day screen is opened as of Thursday 31 December 2026, at a place where nothing has been
+  kept, of a commitment named "Journaling" on a schedule listing all seven weekdays, kept from
+  1 January 2026
+- **THEN** its week strip holds Monday 28 December 2026 to Sunday 3 January 2027, in that order,
+  saying "M", "T", "W", "T", "F", "S" and "S"
+
+#### Scenario: a day screen's week strip holds no date for a day outside the calendar
+
+- **WHEN** a day screen is opened as of Saturday 1 January 1583, at a place where nothing has been
+  kept, of a commitment named "Journaling" on a schedule listing all seven weekdays, kept from
+  1 January 1583
+- **THEN** its week strip holds seven days saying "M", "T", "W", "T", "F", "S" and "S", the first
+  five holding no date and none of them marked, then Saturday 1 January 1583 marked as shown and as
+  the today, then Sunday 2 January 1583
+- **AND** a day screen opened the same way as of Friday 31 December 9999 holds Monday 27 December
+  9999 to Friday 31 December 9999, then two days saying "S" and holding no date
+
+#### Scenario: a day screen shown again on a later day holds in its week strip the week of the day it then shows
+
+- **WHEN** a day screen is opened as of Sunday 6 September 2026, at a place where nothing has been
+  kept, of a commitment named "Journaling" on a schedule listing all seven weekdays, kept from
+  1 January 2026, and the app is then shown again as of Monday 7 September 2026
+- **THEN** its week strip holds Monday 7 September 2026 to Sunday 13 September 2026, with Monday 7
+  September 2026 marked as shown and as the today
+- **AND** a second day screen opened the same way, moved to the day before and then shown again as
+  of Monday 7 September 2026, holds that same week with those same marks
+- **AND** a third, moved to the day before and then shown again as of Monday 7 September 2026 with
+  something open over the day, holds Monday 31 August 2026 to Sunday 6 September 2026, with Saturday
+  5 September 2026 marked as shown and no day marked as the today
+
+#### Scenario: a day screen's week strip is the same whatever its record holds and whatever is ticked
+
+- **WHEN** a day screen is opened as of Wednesday 2 September 2026, at a record place holding a run
+  of bytes that is not what a record is written as, of a commitment named "Journaling" on a schedule
+  listing all seven weekdays, kept from 1 January 2026
+- **THEN** its week strip is the same week strip as that of a day screen opened the same way at a
+  place where nothing has been kept
+- **AND** that second day screen's week strip is the same after its one row is ticked as before
