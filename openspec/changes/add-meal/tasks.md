@@ -22,7 +22,7 @@ implementation its box names, and is listed in the PR body with it.
 - [x] 2.1 the meal place is a file of the app's own under Application Support, the same every time — catches the place of another store reused
 - [x] 2.2 a Meals screen opened where no meal has been kept lists none and writes nothing — catches an empty file written by opening
 - [x] 2.3 a meal added from a name and a link holds both as typed, with the blank space around them trimmed — catches the link kept with https:// in front, as a present idea's is
-- [ ] 2.4 a meal's link opens with https:// in front where it names neither http nor https, and stays as typed — catches https:// put in front of "HTTP://"
+- [x] 2.4 a meal's link opens with https:// in front where it names neither http nor https, and stays as typed — catches https:// put in front of "HTTP://"
 - [ ] 2.5 a meal keeps its identity when it is selected, taken back and read again — catches an identity made anew each time the file is read
 
 ## 3. Adding

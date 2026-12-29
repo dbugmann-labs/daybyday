@@ -24,6 +24,9 @@ public struct Meal: Hashable, Sendable {
     public let name: String
     public let link: String?
 
+    /// The address a tap on the link opens, `nil` where there is no link.
+    public var opens: URL? { link.flatMap { URL(string: WebAddress.kept($0)) } }
+
     /// A new meal of `name` and `link`, both already trimmed, with an identity of its own.
     init(name: String, link: String?) {
         self.identity = Identity()

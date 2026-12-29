@@ -76,3 +76,24 @@ func aMealAddedFromANameAndALinkHoldsBothAsTypedWithTheBlankSpaceAroundThemTrimm
     screen.add(name: long, link: "")
     #expect(try meal(long, in: screen).name.count == 1000)
 }
+
+@MainActor
+@Test("a meal's link opens with https:// in front where it names neither http nor https, and stays as typed")
+func aMealsLinkOpensWithHttpsInFrontWhereItNamesNeitherHttpNorHttpsAndStaysAsTyped() throws {
+    let screen = MealsScreen(keepingMealsAt: freshPlace())
+    screen.add(name: "Risotto", link: "example.com/risotto")
+    let risotto = try meal("Risotto", in: screen)
+    #expect(risotto.link == "example.com/risotto")
+    #expect(risotto.opens?.absoluteString == "https://example.com/risotto")
+
+    screen.add(name: "Chili", link: "HTTP://Example.com/chili?for=4#top")
+    let chili = try meal("Chili", in: screen)
+    #expect(chili.link == "HTTP://Example.com/chili?for=4#top")
+    #expect(chili.opens?.absoluteString == "HTTP://Example.com/chili?for=4#top")
+
+    screen.add(name: "Lasagne", link: "https://example.com/lasagne")
+    #expect(try meal("Lasagne", in: screen).opens?.absoluteString == "https://example.com/lasagne")
+
+    screen.add(name: "Pizza", link: "")
+    #expect(try meal("Pizza", in: screen).opens == nil)
+}
