@@ -187,3 +187,15 @@ func anAddWhoseNameAndLinkAreBothRefusedIsRefusedForItsName() throws {
     #expect(screen.add(name: "", link: "focaccia rezept") == .namesNothing)
     #expect(screen.add(name: "lasagne", link: "focaccia rezept") == .nameAlreadyInUse("Lasagne"))
 }
+
+@MainActor
+@Test("a meal its place cannot take is refused as not kept and is not listed")
+func aMealItsPlaceCannotTakeIsRefusedAsNotKeptAndIsNotListed() throws {
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try Data("not a directory".utf8).write(to: file)
+    let screen = MealsScreen(keepingMealsAt: file.appendingPathComponent("meals.json"))
+
+    #expect(screen.add(name: "Lasagne", link: "") == .notKept)
+    #expect(screen.selected.isEmpty)
+    #expect(screen.others.isEmpty)
+}

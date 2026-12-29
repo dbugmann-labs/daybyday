@@ -37,7 +37,9 @@ public final class MealsScreen {
         if let link, !WebAddress.readsAsAWebAddress(link) {
             return .linkIsNotAWebAddress
         }
-        try? store?.add(Meal(name: name, link: link))
+        guard let store, (try? store.add(Meal(name: name, link: link))) != nil else {
+            return .notKept
+        }
         form()
         return nil
     }

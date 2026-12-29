@@ -30,7 +30,7 @@ implementation its box names, and is listed in the PR body with it.
 - [x] 3.1 a meal added through a Meals screen stands last and not selected, and is there when it is opened again — catches a meal added after the others alone, before a selected one
 - [x] 3.2 an add is refused for a name that says nothing, a name in use or a link that is not a web address, and writes nothing — catches a name compared with the others only, or refused with the words as typed
 - [x] 3.3 an add whose name and link are both refused is refused for its name — catches the link judged first
-- [ ] 3.4 a meal its place cannot take is refused as not kept and is not listed — catches a meal listed before it is written
+- [x] 3.4 a meal its place cannot take is refused as not kept and is not listed — catches a meal listed before it is written
 
 ## 4. Selecting and taking back
 
