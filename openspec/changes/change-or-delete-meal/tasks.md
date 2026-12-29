@@ -24,7 +24,7 @@ implementation its box names, and is listed in the PR body with it.
 - [x] 2.4 a change is refused for its name first and then for its link, and leaves the meal as it was — catches rules of its own beside those of an add
 - [x] 2.5 a change to the name and the link a meal has writes nothing and is not refused — catches a write of the same again, which the place would refuse
 - [x] 2.6 a change its place cannot take is refused as not kept, and the meal stays as it was — catches a name drawn before it is written
-- [ ] 2.7 a change of a meal a Meals screen does not list is refused as not kept and writes nothing — catches a change passed over in silence, which would close the sheet over the words typed
+- [x] 2.7 a change of a meal a Meals screen does not list is refused as not kept and writes nothing — catches a change passed over in silence, which would close the sheet over the words typed
 
 ## 3. Deleting
 

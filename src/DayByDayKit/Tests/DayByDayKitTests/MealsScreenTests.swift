@@ -595,3 +595,25 @@ func aChangeItsPlaceCannotTakeIsRefusedAsNotKeptAndTheMealStaysAsItWas() throws 
     #expect(reopened.selected == screen.selected)
     #expect(reopened.others == screen.others)
 }
+
+@MainActor
+@Test("a change of a meal a Meals screen does not list is refused as not kept and writes nothing")
+func aChangeOfAMealAMealsScreenDoesNotListIsRefusedAsNotKeptAndWritesNothing() throws {
+    let place = freshPlace()
+    let screen = try screenHolding(["Lasagne"], at: place)
+    let lasagne = try meal("Lasagne", in: screen)
+    let before = try Data(contentsOf: place)
+    let another = try screenHolding(["Risotto"])
+
+    #expect(
+        screen.change(try meal("Risotto", in: another), name: "Risotto verde", link: "")
+            == .notKept)
+    #expect(screen.selected.isEmpty)
+    #expect(screen.others.map(\.name) == ["Lasagne"])
+    #expect(try Data(contentsOf: place) == before)
+
+    try write(unreadableBytes, at: place)
+    screen.shown()
+    #expect(screen.change(lasagne, name: "Lasagne verde", link: "") == .notKept)
+    #expect(try Data(contentsOf: place) == unreadableBytes)
+}
