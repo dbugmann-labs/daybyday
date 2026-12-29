@@ -38,32 +38,32 @@ implementation its box names, and is listed in the PR body with it.
 
 ## 5. The shell
 
-- [ ] 5.1 `MealsView.swift` has the two swipes on the row of both groups, the question and the one sheet, as `design.md` §§ *The shell* and *What the shell draws* say, and its header comment names them
-- [ ] 5.2 The bin is red by its tint and has no destructive role, and "Edit" and "Delete" stand on the images: filmed or stepped through once, no row moves behind the question before it is answered
-- [ ] 5.3 No other file under `src/DayByDay/DayByDay/` is touched, nor is `DayByDayUITests/` once the walk is done
-- [ ] 5.4 The app target builds for the simulator with no new warning
+- [x] 5.1 `MealsView.swift` has the two swipes on the row of both groups, the question and the one sheet, as `design.md` §§ *The shell* and *What the shell draws* say, and its header comment names them
+- [x] 5.2 The bin is red by its tint and has no destructive role, and "Edit" and "Delete" stand on the images: filmed or stepped through once, no row moves behind the question before it is answered
+- [x] 5.3 No other file under `src/DayByDay/DayByDay/` is touched, nor is `DayByDayUITests/` once the walk is done
+- [x] 5.4 The app target builds for the simulator with no new warning
 
 ## 6. The records
 
-- [ ] 6.1 `git diff --stat origin/main...` names nothing under `openspec/specs/` (rule 2), and `CONTEXT.md` is as this folder's PR left it and says what shipped
+- [x] 6.1 `git diff --stat origin/main...` names nothing under `openspec/specs/` (rule 2), and `CONTEXT.md` is as this folder's PR left it and says what shipped
 
 ## The walk
 
 A fresh install, light, birthdays off. Typed with the plus, in this order: "Lasagne" with "example.com/lasagne",
 "Pizza", "Chili sin Carne" with "example.com/chili" and "Risotto". Then "Chili sin Carne" and "Risotto" are tapped.
 
-- [ ] W.1 "Chili sin Carne" swiped right — a pencil in the accent colour at its left; both selected ones still under "Selected" with filled circles, nothing opened.
-- [ ] W.2 The pencil tapped — the sheet "Change Chili sin Carne" with Cancel and Save, "Chili sin Carne" and "example.com/chili" in its two fields.
-- [ ] W.3 The page after the name was changed to "Chili con Carne" and the link to "example.com/chili-con-carne" — it still stands first under "Selected", with the new link, "Risotto" second; "Lasagne" and "Pizza" below.
-- [ ] W.4 "Lasagne" swiped left — a red bin at its right; it is still not selected.
-- [ ] W.5 The bin tapped — 'Delete "Lasagne"?' in the middle of the page, Cancel and a red Delete; behind it both groups as before.
-- [ ] W.6 The page after Delete — "Pizza" alone below, the two selected ones as before.
+- [x] W.1 "Chili sin Carne" swiped right — a pencil in the accent colour at its left; both selected ones still under "Selected" with filled circles, nothing opened.
+- [x] W.2 The pencil tapped — the sheet "Change Chili sin Carne" with Cancel and Save, "Chili sin Carne" and "example.com/chili" in its two fields.
+- [x] W.3 The page after the name was changed to "Chili con Carne" and the link to "example.com/chili-con-carne" — it still stands first under "Selected", with the new link, "Risotto" second; "Lasagne" and "Pizza" below.
+- [x] W.4 "Lasagne" swiped left — a red bin at its right; it is still not selected.
+- [x] W.5 The bin tapped — 'Delete "Lasagne"?' in the middle of the page, Cancel and a red Delete; behind it both groups as before.
+- [x] W.6 The page after Delete — "Pizza" alone below, the two selected ones as before.
 - [ ] W.7 phone: a swipe either way on a row with a link, begun on the link — it neither opens the browser nor selects the meal.
-- [ ] W.8 **The handover** — W.1–W.6, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and the implementer ticks this on that comment's URL.
+- [x] W.8 **The handover** — W.1–W.6, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and the implementer ticks this on that comment's URL.
 
 ## 7. The gates and the archive handover
 
-- [ ] 7.1 `openspec validate change-or-delete-meal --strict` exits 0, and `pnpm run checks` is clean, with no budget warning but one that `main` already has
-- [ ] 7.2 `pnpm run verify` green, and `pnpm run kit -- --all` passing with eleven more tests than a run on `origin/main` reports, both read off runs
+- [x] 7.1 `openspec validate change-or-delete-meal --strict` exits 0, and `pnpm run checks` is clean, with no budget warning but one that `main` already has
+- [x] 7.2 `pnpm run verify` green, and `pnpm run kit -- --all` passing with eleven more tests than a run on `origin/main` reports, both read off runs
 - [ ] 7.3 **G7** — the reviewer's findings answered, and the PR rebased onto current `main`
 - [ ] 7.4 **The archive handover — `implementer` ticks this in its last commit before the archive**, on the evidence that every other box is ticked, the `phone:` line by the conductor on the owner's word, and the walk comment's URL is in W.8. The janitor runs `/opsx:archive` itself, never a hand-applied version of the sync it prints, then reads the spec diff: `openspec/specs/meal/spec.md` gains two requirements, one of its own changes in place and gains a scenario, and no other spec file moves. **Any other drift is a stop and a report, never a hand-edit** — the archive path is denied to every edit, so a box left unticked here cannot be reached afterwards.
