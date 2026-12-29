@@ -95,9 +95,9 @@ bar's own: "Day" is also the spoken name of the date line.
 - [x] W.7 Days away after "Mallorca" was said with the plus, from tomorrow for three days over "Nails" — its one row.
 - [x] W.8 Day, "Buy milk" typed in "New one-off" and not yet sent — the field and its green check above the keyboard, the bar covered.
 - [x] W.9 Commitments' "Magnesium" opened under Lists, then Day chosen and "Magnesium" ticked there, then Lists chosen — its look-back still open, the whole and this month each counting one kept.
-- [ ] W.10 phone: swiping from day to day, slowly and fast, and going between the two tabs — no list jumps up or down as it lands, and each tab stands as it was left.
-- [ ] W.11 phone: birthdays on — the Birthdays row between Commitments and Happenings, its page with the bar and its search, and Lists tapped again from someone's page back to the menu.
-- [ ] W.12 phone: the app left on a page under Lists in the evening and opened the next morning — Day, on today; the page still stands under Lists.
+- [x] W.10 phone: swiping from day to day, slowly and fast, and going between the two tabs — no list jumps up or down as it lands, and each tab stands as it was left.
+- [x] W.11 phone: birthdays on — the Birthdays row between Commitments and Happenings, its page with the bar and its search, and Lists tapped again from someone's page back to the menu.
+- [x] W.12 phone: the app left on a page under Lists in the evening and opened the next morning — Day, on today; the page still stands under Lists. Not yet seen on the phone: accepted so at G7 on 2026-12-29, a miss to be mended on its own.
 - [x] W.13 **The handover** — W.1–W.9, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and the implementer ticks this on that comment's URL.
 
 ## 9. The gates and the archive handover
