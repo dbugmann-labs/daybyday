@@ -76,18 +76,59 @@ public final class WeekScreen {
         keepingRecordAt recordPlace: URL = DayScreen.recordPlace,
         keepingRosterAt rosterPlace: URL = DayScreen.rosterPlace
     ) {
-        week = Self.week(holding: today, today: today)
+        let roster = (try? RosterStore(at: rosterPlace))?.roster ?? Roster()
+        let history = (try? RecordStore(at: recordPlace))?.history ?? History()
+        week = Self.week(holding: today, today: today, roster: roster, history: history)
     }
 
     /// The week holding `date`, each of its seven days by letter and — `nil` past either end of
     /// the calendar — by date.
-    private static func week(holding date: CalendarDate, today: CalendarDate) -> Week {
+    private static func week(
+        holding date: CalendarDate, today: CalendarDate, roster: Roster, history: History
+    ) -> Week {
         let place = date.weekday.placeFromMonday
         let dates = (0..<7).map { date.adding(days: $0 - place) }
         let held = dates.compactMap { $0 }
         return Week(
             inWords: LookBackWords.week(from: held.first!, through: held.last!),
             days: zip(letters, dates).map { Day(letter: $0, date: $1, isToday: $1 == today) },
-            groups: [])
+            groups: [Group(category: nil, rows: rows(on: dates, today: today, roster: roster, history: history))])
+    }
+
+    /// The rows of the week whose days are `dates`, each commitment read as its look-back reads
+    /// it: the same chain, the same era holding a day, the same reading of the day —
+    /// `design.md` § *One path for what a day was*.
+    private static func rows(
+        on dates: [CalendarDate?], today: CalendarDate, roster: Roster, history: History
+    ) -> [Row] {
+        var seen: Set<Commitment.Identity> = []
+        return roster.entries.filter { seen.insert($0.commitment.identity).inserted }.map { entry in
+            let chain = WeekQuota.chain(of: entry.commitment, in: roster)
+            let marks = dates.map { date in
+                mark(on: date, chain: chain, today: today, history: history)
+            }
+            return Row(name: entry.commitment.name, quotaInWords: nil, marks: marks)
+        }
+    }
+
+    /// What one day of a row says: nothing past the calendar's end; after today its date alone;
+    /// otherwise what a month calendar says of it.
+    private static func mark(
+        on date: CalendarDate?, chain: [WeekQuota.Link], today: CalendarDate, history: History
+    ) -> Mark {
+        guard let date else {
+            return Mark(outcome: nil, inWords: nil)
+        }
+        guard date.days(until: today) >= 0 else {
+            return Mark(outcome: nil, inWords: LookBackWords.day(date))
+        }
+        let link = WeekQuota.link(holding: date, in: chain, history: history)
+        var outcome: DayOutcome?
+        if case .outcome(let held) = DayReading(of: date, in: link, asOf: today, history: history) {
+            outcome = held
+        }
+        return Mark(
+            outcome: outcome,
+            inWords: LookBackWords.day(date, isToday: date == today, outcome: outcome))
     }
 }

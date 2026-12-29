@@ -30,6 +30,67 @@ private func date(_ year: Int, _ month: Int, _ day: Int) -> CalendarDate {
 
 private let letters = ["M", "T", "W", "T", "F", "S", "S"]
 
+private let gymDays: Schedule = .weekdays([.monday, .wednesday, .saturday])
+private let everyDay: Schedule = .weekdays([
+    .monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday,
+])
+
+private func commitment(
+    _ name: String, _ schedule: Schedule = everyDay, keptFrom: CalendarDate = date(2026, 8, 1),
+    kind: Commitment.Kind = .tick
+) -> Commitment {
+    Commitment(name: name, schedule: schedule, keptFrom: keptFrom, kind: kind)!
+}
+
+private let lenses = commitment(
+    "Contact lenses", .everyNDays(DayInterval(days: 14)!, from: date(2026, 8, 25)),
+    keptFrom: date(2026, 8, 25))
+
+@MainActor
+private func row(_ name: String, in screen: WeekScreen) throws -> WeekScreen.Row {
+    try #require(screen.week.groups.flatMap(\.rows).first { $0.name == name })
+}
+
+@MainActor
+private func outcomes(_ name: String, in screen: WeekScreen) throws -> [DayOutcome?] {
+    try row(name, in: screen).marks.map(\.outcome)
+}
+
+/// What the month calendar of the look-back at `name` says of each day of `dates`, asked for
+/// through a commitments screen opened at `places` as of `today`.
+@MainActor
+private func calendar(
+    of name: String, on dates: [CalendarDate], at places: WeekPlaces, asOf today: CalendarDate
+) throws -> [LookBack.Day?] {
+    let screen = CommitmentsScreen(
+        asOf: today, keepingRosterAt: places.roster, keepingRecordAt: places.record,
+        keepingOneOffsAt: places.oneOffs)
+    let held = try #require((screen.kept + screen.stopped).first { $0.name == name })
+    let months = try #require(screen.lookBack(at: held)).months
+    return dates.map { day in
+        let inWords = "\(LookBackWords.monthNames[day.month]!) \(day.year)"
+        return months.first { $0.inWords == inWords }?.rows.flatMap { $0 }
+            .compactMap { $0 }.first { $0.number == day.day }
+    }
+}
+
+/// Holds each of `names` on the week shown against what its month calendar says, day for day.
+@MainActor
+private func expectTheMonthCalendar(
+    of names: [String], in screen: WeekScreen, at places: WeekPlaces, asOf today: CalendarDate
+) throws {
+    let dates = screen.week.days.compactMap(\.date)
+    for name in names {
+        let said = try calendar(of: name, on: dates, at: places, asOf: today)
+        for (mark, (day, held)) in zip(try row(name, in: screen).marks, zip(dates, said)) {
+            #expect(mark.outcome == (day.days(until: today) >= 0 ? held?.outcome : nil))
+            if day.days(until: today) >= 0 {
+                #expect(mark.inWords == held?.inWords)
+            }
+        }
+    }
+}
+
 @MainActor
 @Test("a week screen says its week in words, and each day by its letter and its date")
 func aWeekScreenSaysItsWeekInWordsAndEachDayByItsLetterAndItsDate() {
@@ -65,4 +126,46 @@ func aWeekAtEitherEndOfTheCalendarHoldsSevenLettersAndNoDatePastThatEnd() {
     #expect(first.nextWeek == nil)
     #expect(last.previousWeek == nil)
     #expect(last.nextWeek == nil)
+}
+
+@MainActor
+@Test("the week says what the month calendar says of a shifted day, a declined one and one that waited")
+func theWeekSaysWhatTheMonthCalendarSaysOfAShiftedDayADeclinedOneAndOneThatWaited() throws {
+    let places = WeekPlaces()
+    let gym = commitment("Gym", gymDays, keptFrom: date(2026, 8, 25))
+    let roster = try RosterStore(at: places.roster)
+    try roster.add(gym)
+    try roster.add(lenses)
+    #expect(try roster.shift(gym, from: date(2026, 9, 7), to: date(2026, 9, 8)))
+    let shifted = try #require(roster.roster.commitments.first)
+    let record = try RecordStore(at: places.record)
+    try record.add(try #require(Tick(shifted, on: date(2026, 9, 8))))
+    try record.add(
+        try #require(Decline(for: shifted, on: date(2026, 9, 9), reason: nil)))
+    let thursday = date(2026, 9, 10)
+    let day = DayScreen(
+        startingFrom: [], asOf: thursday, keepingRecordAt: places.record,
+        keepingRosterAt: places.roster, keepingOneOffsAt: places.oneOffs)
+
+    let beforeTheTick = places.week(asOf: thursday)
+    let monthBeforeTheTick = try calendar(
+        of: "Contact lenses", on: [date(2026, 9, 8), thursday], at: places, asOf: thursday)
+
+    try day.tick(try #require(day.dayView.rows.first { $0.name == "Contact lenses" }))
+    let sunday = date(2026, 9, 13)
+    let screen = places.week(asOf: sunday)
+
+    #expect(
+        try outcomes("Gym", in: screen)
+            == [.notDue, .kept, .declined, .notDue, .notDue, .missed, .notDue])
+    #expect(
+        try outcomes("Contact lenses", in: screen)
+            == [.notDue, .notDue, .notDue, .kept, .notDue, .notDue, .notDue])
+    try expectTheMonthCalendar(
+        of: ["Gym", "Contact lenses"], in: screen, at: places, asOf: sunday)
+
+    let before = try outcomes("Contact lenses", in: beforeTheTick)
+    #expect(before[1] == .missed)
+    #expect(before[3] == .notDue)
+    #expect(monthBeforeTheTick.map { $0?.outcome } == [.missed, .notDue])
 }

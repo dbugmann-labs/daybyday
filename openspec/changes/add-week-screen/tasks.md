@@ -19,9 +19,9 @@ implementation its box names, and is listed in the PR body with it.
 
 ## 2. The week and what a day was
 
-- [ ] 2.1 a week screen says its week in words, and each day by its letter and its date — catches a week starting on Sunday, or a year left out
-- [ ] 2.2 a week at either end of the calendar holds seven letters, and no date past that end — catches a crash, or a week left short
-- [ ] 2.3 the week says what the month calendar says of a shifted day, a declined one and one that waited — catches the schedule asked with no shift, or a ring left on a day kept later
+- [x] 2.1 a week screen says its week in words, and each day by its letter and its date — catches a week starting on Sunday, or a year left out
+- [x] 2.2 a week at either end of the calendar holds seven letters, and no date past that end — catches a crash, or a week left short
+- [x] 2.3 the week says what the month calendar says of a shifted day, a declined one and one that waited — catches the schedule asked with no shift, or a ring left on a day kept later
 - [ ] 2.4 the week says what the month calendar says of a week two rhythms share, one a gap cuts and one whose target changed — catches the newest era read for every day, or a record in a gap said
 - [ ] 2.5 the week says what the month calendar says of a weekly quota's part week, and of days away with and without a record — catches a quota's day said missed, or a kept day hidden
 - [ ] 2.6 a week screen says no outcome on a due today until it is kept or declined, and none on a day to come — catches a ring on today, a dot on a day to come, or its record said
