@@ -481,3 +481,53 @@ func aWeeklyQuotasRowSaysTheDaysKeptOutOfWhatTheWeekOwes() throws {
     screen.showPreviousWeek()
     #expect(try row("Yuno", in: screen).quotaInWords == "7/5")
 }
+
+@MainActor
+@Test("a part week's figure is out of the part it owes, and a row no weekly quota holds says none")
+func aPartWeeksFigureIsOutOfThePartItOwesAndARowNoWeeklyQuotaHoldsSaysNone() throws {
+    let places = WeekPlaces()
+    let yuno = commitment("Yuno", quota(5), keptFrom: date(2026, 9, 9))
+    let swim = commitment("Swim", quota(3))
+    let gym = commitment("Gym", gymDays)
+    let newerSwim = try #require(
+        Commitment(era: swim, schedule: gymDays, keptFrom: date(2026, 9, 9), kind: .tick))
+    let roster = try RosterStore(at: places.roster)
+    for held in [yuno, swim, gym] {
+        try roster.add(held)
+    }
+    #expect(try roster.put(era: newerSwim, on: swim, keptUntil: date(2026, 9, 8), under: nil))
+    let record = try RecordStore(at: places.record)
+    for day in [9, 11] {
+        try record.add(try #require(Tick(yuno, on: date(2026, 9, day))))
+    }
+    try record.add(try #require(Tick(swim, on: date(2026, 9, 7))))
+    try record.add(try #require(Tick(newerSwim, on: date(2026, 9, 9))))
+    try record.add(try #require(Tick(gym, on: date(2026, 9, 7))))
+
+    let sunday = date(2026, 9, 13)
+    let screen = places.week(asOf: sunday)
+
+    #expect(try row("Yuno", in: screen).quotaInWords == "2/4")
+    #expect(try row("Swim", in: screen).quotaInWords == "1/1")
+    #expect(try row("Gym", in: screen).quotaInWords == nil)
+
+    screen.showPreviousWeek()
+    #expect(try row("Swim", in: screen).quotaInWords == "0/3")
+
+    sayDaysAway(from: date(2026, 9, 12), through: sunday, over: [yuno], at: places)
+    #expect(try row("Yuno", in: places.week(asOf: sunday)).quotaInWords == "2/2")
+}
+
+@MainActor
+@Test("a quota that begins after today says no figure in the week it begins in")
+func aQuotaThatBeginsAfterTodaySaysNoFigureInTheWeekItBeginsIn() throws {
+    let places = WeekPlaces()
+    let run = commitment("Run")
+    let newer = try #require(
+        Commitment(era: run, schedule: quota(2), keptFrom: date(2026, 9, 11), kind: .tick))
+    let roster = try RosterStore(at: places.roster)
+    try roster.add(run)
+    #expect(try roster.put(era: newer, on: run, keptUntil: date(2026, 9, 10), under: nil))
+
+    #expect(try row("Run", in: places.week(asOf: date(2026, 9, 9))).quotaInWords == nil)
+}
