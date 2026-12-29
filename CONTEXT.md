@@ -2381,6 +2381,12 @@ taken back stands where it stood there.
 **Meals screen** — the screen listing the **meals** in two groups, the **selected** ones first, each in
 the order the person put them. Agreed 2026-12-27 at the Feature grill of B-096.
 
+**Amended 2026-12-29**, while writing the delta of `change-or-delete-meal` (#457). A meal is changed and
+deleted there, in either group. A changed meal keeps its identity and stands where it stood in both orders;
+its own name is no name another meal has, so its capitals alone can change. A deletion is asked about first,
+with the meal's name and nothing to type back, since a meal holds no history: it goes from both orders at
+once, and its name is free again.
+
 **Meal store** — the store that keeps the **meals**: each one's identity, name and link, in the order of
 the whole list, and beside them the **selected** ones in theirs. It is the seventh store, at a place of
 its own, and it is in no **copy** until `carry-meals-in-a-copy` (#459); a **restore** made before that
