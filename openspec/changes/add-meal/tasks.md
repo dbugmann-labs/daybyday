@@ -69,8 +69,8 @@ A fresh install, light, birthdays off. The meals are typed with the plus, in the
 - [x] W.4 The page after "Lasagne", "Risotto" with "example.com/risotto", "Ofengemüse", "Chili sin Carne" with "example.com/recipes/chili-sin-carne-with-black-beans" and "Pizza" — five open circles in that order, two links in the accent colour, the long one on one line cut with "…".
 - [x] W.5 "Chili sin Carne" tapped, then "Ofengemüse" — both under "Selected" in that order with filled circles in the text colour, the other three below with no heading.
 - [x] W.6 "Chili sin Carne" tapped again — "Ofengemüse" alone under "Selected"; below, "Lasagne", "Risotto", "Chili sin Carne" and "Pizza".
-- [ ] W.7 phone: a tap on a link opens the browser, and back in DayByDay nothing was selected by it.
-- [ ] W.8 phone: a tap anywhere else on a row — the circle fills, then the row goes to its group in one calm movement, and back again the same way.
+- [x] W.7 phone: a tap on a link opens the browser, and back in DayByDay nothing was selected by it.
+- [x] W.8 phone: a tap anywhere else on a row — the circle fills, then the row goes to its group in one calm movement, and back again the same way.
 - [x] W.9 **The handover** — W.1–W.6, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and the implementer ticks this on that comment's URL. https://github.com/dbugmann-labs/daybyday/pull/475#issuecomment-8182759819
 
 ## 8. The gates and the archive handover
