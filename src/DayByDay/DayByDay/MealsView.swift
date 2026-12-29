@@ -14,7 +14,16 @@ struct MealsView: View {
     /// The move waiting for its moment, while one is.
     @State private var moving: Task<Void, Never>?
     @State private var addingMeal = false
+    /// True from the plus until the sheet's `onDismiss`, which runs after it has slid away:
+    /// `addingMeal` goes false as the dismissal starts, so the foot of the page waits on this
+    /// and never draws a refusal the sheet raised.
+    @State private var sheetStillShown = false
+    /// The widths of a row's label and of its circle, the same in every row, from which the point an
+    /// activation taps is worked out.
+    @State private var rowWidth: CGFloat = 0
+    @State private var circleWidth: CGFloat = 0
     @Environment(\.openURL) private var openURL
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(screen: MealsScreen) {
         self.screen = screen
@@ -45,6 +54,7 @@ struct MealsView: View {
                 ToolbarItem(placement: .primaryAction) {
                     Button {
                         screen.fieldEdited()
+                        sheetStillShown = true
                         addingMeal = true
                     } label: {
                         Image(systemName: "plus")
@@ -53,7 +63,14 @@ struct MealsView: View {
                 }
             }
         }
-        .sheet(isPresented: $addingMeal) {
+        .sheet(
+            isPresented: $addingMeal,
+            onDismiss: {
+                // The sheet's own refusal ends with it, before the footer may draw again.
+                screen.sheetClosed()
+                sheetStillShown = false
+            }
+        ) {
             NewMealSheet(screen: screen)
         }
         .onChange(of: Groups(screen)) { _, groups in
@@ -95,7 +112,7 @@ struct MealsView: View {
 
     /// What a refused tap is told, under the last card of the page; the sheet tells its own.
     @ViewBuilder private var refusalFooter: some View {
-        if !addingMeal, let refusal = screen.refusal {
+        if !sheetStillShown, let refusal = screen.refusal {
             refusalText(refusal)
         }
     }
@@ -109,6 +126,7 @@ struct MealsView: View {
         } label: {
             HStack {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .onGeometryChange(for: CGFloat.self, of: \.size.width) { circleWidth = $0 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(meal.name)
                     if let link = meal.link {
@@ -119,9 +137,14 @@ struct MealsView: View {
             }
             .contentShape(Rectangle())
             .foregroundStyle(.primary)
+            .onGeometryChange(for: CGFloat.self, of: \.size.width) { rowWidth = $0 }
         }
         .buttonStyle(.plain)
         .accessibilityLabel(meal.name)
+        // On the circle, which leads the row and stands at its middle: the point the row would
+        // otherwise be activated at can lie on its link.
+        .accessibilityActivationPoint(
+            UnitPoint(x: rowWidth > 0 ? circleWidth / 2 / rowWidth : 0, y: 0.5))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityActions {
             if let opens = meal.opens {
@@ -154,8 +177,12 @@ struct MealsView: View {
             try? await Task.sleep(for: .milliseconds(250))
             guard !Task.isCancelled else { return }
             moving = nil
-            withAnimation(.snappy) {
+            if reduceMotion {
                 drawn = Groups(screen)
+            } else {
+                withAnimation(.snappy) {
+                    drawn = Groups(screen)
+                }
             }
         }
         if inSelected {
@@ -215,9 +242,6 @@ private struct NewMealSheet: View {
                     }
                 }
             }
-        }
-        .onDisappear {
-            screen.sheetClosed()
         }
     }
 }

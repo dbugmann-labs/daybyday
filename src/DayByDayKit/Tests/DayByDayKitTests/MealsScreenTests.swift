@@ -285,6 +285,27 @@ func aSelectingOrATakingBackThatCannotBeKeptIsRefusedAsNotKeptAndTheMealStaysWhe
 }
 
 @MainActor
+@Test("a meal or a selecting refused as not kept does not come back with the next one kept")
+func aMealOrASelectingRefusedAsNotKeptDoesNotComeBackWithTheNextOneKept() throws {
+    let place = freshPlace()
+    let screen = try screenHolding(["Lasagne", "Risotto"], at: place)
+    let restore = try makeKeepingPlaceUnwritable(place)
+    defer { restore() }
+
+    #expect(screen.add(name: "Pizza", link: "") == .notKept)
+    #expect(screen.select(try meal("Risotto", in: screen)) == .notKept)
+    restore()
+    #expect(screen.add(name: "Focaccia", link: "") == nil)
+    #expect(screen.select(try meal("Lasagne", in: screen)) == nil)
+
+    let reopened = MealsScreen(keepingMealsAt: place)
+    for held in [screen, reopened] {
+        #expect(held.selected.map(\.name) == ["Lasagne"])
+        #expect(held.others.map(\.name) == ["Risotto", "Focaccia"])
+    }
+}
+
+@MainActor
 @Test("what a Meals screen tells ends when a field is edited, the sheet closes, the next ask is kept or the screen is shown again")
 func whatAMealsScreenTellsEndsWhenAFieldIsEditedTheSheetClosesTheNextAskIsKeptOrTheScreenIsShownAgain() throws {
     let screen = try screenHolding(["Lasagne"])
