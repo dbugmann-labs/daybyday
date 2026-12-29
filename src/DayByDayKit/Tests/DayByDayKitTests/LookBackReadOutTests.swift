@@ -290,3 +290,46 @@ func aMonthCalendarReadsOutNeitherADeclineNorItsReasonOnADayItSaysNotDue() throw
     #expect(readOut.headline == "not due")
     #expect(readOut.reason == nil)
 }
+
+private let lenses = commitment(
+    "Contact lenses", .everyNDays(DayInterval(days: 14)!, from: date(2026, 8, 25)),
+    keptFrom: date(2026, 8, 25))
+
+/// A day screen opened at `places` as of `today`, of no commitment but those its roster holds.
+@MainActor
+private func dayScreen(at places: Places, asOf today: CalendarDate) -> DayScreen {
+    DayScreen(
+        startingFrom: [], asOf: today, keepingRecordAt: places.record,
+        keepingRosterAt: places.roster, keepingOneOffsAt: places.oneOffs)
+}
+
+/// The look-back at the first commitment kept, asked for through a commitments screen opened at
+/// `places` as of `today`.
+@MainActor
+private func lookBack(at places: Places, asOf today: CalendarDate) throws -> LookBack {
+    let screen = places.screen(asOf: today)
+    return try #require(screen.lookBack(at: screen.kept[0]))
+}
+
+@MainActor
+@Test("a month calendar reads out a decline made from a waiting row on the due day it declined")
+func aMonthCalendarReadsOutADeclineMadeFromAWaitingRow() throws {
+    let places = Places()
+    try RosterStore(at: places.roster).add(lenses)
+    _ = try RecordStore(at: places.record)
+    let today = date(2026, 9, 10)
+    let screen = dayScreen(at: places, asOf: today)
+    let row = try #require(screen.dayView.rows.first)
+    #expect(screen.dayView.rows.count == 1)
+    #expect(row.isWaiting)
+    try screen.decline(row, reason: "Ran out")
+
+    let held = try lookBack(at: places, asOf: today)
+
+    let due = try #require(try readOut(held, "September 2026", 8))
+    #expect(due.headline == "declined")
+    #expect(due.reason == "Ran out")
+    let waited = try #require(try readOut(held, "September 2026", 10))
+    #expect(waited.headline == "not due")
+    #expect(waited.reason == nil)
+}
