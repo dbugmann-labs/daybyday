@@ -70,6 +70,15 @@ public final class WeekScreen {
     public private(set) var week: Week
     public private(set) var previousWeek: Week?
     public private(set) var nextWeek: Week?
+    /// What this screen is doing with the record, and with the roster, as a day screen says it.
+    public private(set) var recordState: DayScreen.RecordState
+    public private(set) var rosterState: RosterState
+
+    /// Whether a copy could put right what cannot be read: exactly where one of the two cannot
+    /// be read for a cause other than a later version.
+    public var saysACopyCanBeRestored: Bool {
+        recordState == .unreadable || rosterState == .notKept
+    }
 
     private let recordPlace: URL
     private let rosterPlace: URL
@@ -91,6 +100,8 @@ public final class WeekScreen {
         let read = Self.read(recordAt: recordPlace, rosterAt: rosterPlace)
         roster = read.roster
         history = read.history
+        recordState = read.recordState
+        rosterState = read.rosterState
         week = Self.week(holding: today, today: today, roster: read.roster, history: read.history)
         formNeighbours()
     }
@@ -168,6 +179,8 @@ public final class WeekScreen {
         let read = Self.read(recordAt: recordPlace, rosterAt: rosterPlace)
         roster = read.roster
         history = read.history
+        recordState = read.recordState
+        rosterState = read.rosterState
         week = week(from: shown)
         formNeighbours()
     }
@@ -177,13 +190,36 @@ public final class WeekScreen {
         nextWeek = nextStart.map(week(from:))
     }
 
-    /// What stands at the two places, read without writing either.
+    /// What stands at the two places, read without writing either. A screen that cannot read one
+    /// of the two holds no roster and no history, and so no row in any week.
     private static func read(recordAt recordPlace: URL, rosterAt rosterPlace: URL) -> (
-        roster: Roster, history: History
+        roster: Roster, rosterState: RosterState, history: History,
+        recordState: DayScreen.RecordState
     ) {
-        let roster = (try? RosterStore(at: rosterPlace))?.roster ?? Roster()
-        let history = (try? RecordStore(at: recordPlace))?.history ?? History()
-        return (roster, history)
+        var rosterStore: RosterStore?
+        var rosterState = RosterState.kept
+        do {
+            rosterStore = try RosterStore(at: rosterPlace)
+        } catch RosterStoreError.laterForm {
+            rosterState = .writtenByALaterVersion
+        } catch {
+            rosterState = .notKept
+        }
+
+        var recordStore: RecordStore?
+        var recordState = DayScreen.RecordState.kept
+        do {
+            recordStore = try RecordStore(at: recordPlace)
+        } catch RecordStoreError.laterForm {
+            recordState = .writtenByALaterVersion
+        } catch {
+            recordState = .unreadable
+        }
+
+        guard let rosterStore, let recordStore else {
+            return (Roster(), rosterState, History(), recordState)
+        }
+        return (rosterStore.roster, rosterState, recordStore.history, recordState)
     }
 
     private func week(from start: CalendarDate) -> Week {

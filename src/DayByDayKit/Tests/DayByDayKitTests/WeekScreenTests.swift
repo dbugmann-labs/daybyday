@@ -735,3 +735,58 @@ func aWeekScreenAskedForThePresentWeekShowsItAndStaysWhereItShowsItAlready() thr
     #expect(screen.week == shown)
     #expect(screen.previousWeek == before)
 }
+
+private func write(_ text: String, at place: URL) throws {
+    try FileManager.default.createDirectory(
+        at: place.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try Data(text.utf8).write(to: place)
+}
+
+/// A day screen opened at `places` as of `today`, taking on nothing.
+@MainActor
+private func dayScreen(at places: WeekPlaces, asOf today: CalendarDate) -> DayScreen {
+    DayScreen(
+        startingFrom: [], asOf: today, keepingRecordAt: places.record,
+        keepingRosterAt: places.roster, keepingOneOffsAt: places.oneOffs)
+}
+
+@MainActor
+@Test("a week screen that cannot read its record or its roster says which, as the day screen does, and shows no row")
+func aWeekScreenThatCannotReadItsRecordOrItsRosterSaysWhichAsTheDayScreenDoesAndShowsNoRow()
+    throws
+{
+    let sunday = date(2026, 9, 13)
+    let places = WeekPlaces()
+    try RosterStore(at: places.roster).add(commitment("Gym"))
+    try write("not a record", at: places.record)
+
+    let screen = places.week(asOf: sunday)
+
+    #expect(screen.recordState == .unreadable)
+    #expect(screen.rosterState == .kept)
+    #expect(screen.week.groups.isEmpty)
+    #expect(screen.week.inWords == "7–13 Sep 2026")
+    #expect(screen.previousWeek == nil)
+    #expect(screen.saysACopyCanBeRestored)
+
+    try write(#"{"version": 99, "ticks": []}"#, at: places.record)
+    let later = places.week(asOf: sunday)
+    #expect(later.recordState == .writtenByALaterVersion)
+    #expect(later.week.groups.isEmpty)
+    #expect(!later.saysACopyCanBeRestored)
+
+    for bytes in ["not a roster", #"{"version": 99, "commitments": []}"#] {
+        let other = WeekPlaces()
+        try write(bytes, at: other.roster)
+        let week = other.week(asOf: sunday)
+        #expect(week.rosterState == dayScreen(at: other, asOf: sunday).rosterState)
+        #expect(week.rosterState != .kept)
+        #expect(week.recordState == .kept)
+        #expect(week.week.groups.isEmpty)
+    }
+
+    try FileManager.default.removeItem(at: places.record)
+    screen.returnedTo()
+    #expect(names(in: screen) == ["Gym"])
+    #expect(screen.previousWeek != nil)
+}
