@@ -97,6 +97,9 @@ public final class MealsScreen {
         do {
             store = try MealStore(at: place)
             mealState = .kept
+        } catch MealStoreError.laterForm {
+            store = nil
+            mealState = .writtenByALaterVersion
         } catch {
             store = nil
             mealState = .notKept

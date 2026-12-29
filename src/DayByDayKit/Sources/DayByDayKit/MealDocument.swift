@@ -20,6 +20,11 @@ struct MealDocument: Codable {
     }
 }
 
+/// Reads only `version`, so a later form is told apart from a body this app cannot parse.
+struct MealDocumentEnvelope: Decodable {
+    var version: Int
+}
+
 struct MealRecord: Codable {
     var identity: String
     var name: String

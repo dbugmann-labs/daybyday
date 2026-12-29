@@ -343,3 +343,18 @@ func aMealsScreenThatCannotReadItsMealPlaceListsNoMealAndLeavesThePlaceAsItWas()
     #expect(refusal == .notKept)
     #expect(try Data(contentsOf: place) == unreadableBytes)
 }
+
+@MainActor
+@Test("a meal place written by a later version makes a Meals screen that says so")
+func aMealPlaceWrittenByALaterVersionMakesAMealsScreenThatSaysSo() throws {
+    let place = freshPlace()
+    let later = Data(#"{"version":2,"meals":"a shape this app does not know"}"#.utf8)
+    try write(later, at: place)
+    let screen = MealsScreen(keepingMealsAt: place)
+
+    #expect(screen.selected.isEmpty)
+    #expect(screen.others.isEmpty)
+    #expect(screen.mealState == .writtenByALaterVersion)
+    #expect(screen.add(name: "Lasagne", link: "") == .notKept)
+    #expect(try Data(contentsOf: place) == later)
+}

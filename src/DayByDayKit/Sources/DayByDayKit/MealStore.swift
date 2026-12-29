@@ -20,8 +20,12 @@ final class MealStore {
         guard FileManager.default.fileExists(atPath: place.path) else {
             return
         }
-        let document = try JSONDecoder().decode(
-            MealDocument.self, from: Data(contentsOf: place))
+        let data = try Data(contentsOf: place)
+        let version = try JSONDecoder().decode(MealDocumentEnvelope.self, from: data).version
+        guard version <= MealDocument.currentVersion else {
+            throw MealStoreError.laterForm(at: place, version: version)
+        }
+        let document = try JSONDecoder().decode(MealDocument.self, from: data)
         meals = document.meals.compactMap { record in
             Meal.Identity(record.identity).map {
                 Meal(identity: $0, name: record.name, link: record.link)
@@ -54,4 +58,9 @@ final class MealStore {
         self.meals = meals
         self.selected = selected
     }
+}
+
+enum MealStoreError: Error, Equatable {
+    /// A store in a form later than this app writes; `version` is the form found.
+    case laterForm(at: URL, version: Int)
 }
