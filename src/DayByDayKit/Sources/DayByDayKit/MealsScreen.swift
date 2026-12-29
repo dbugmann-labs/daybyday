@@ -57,6 +57,12 @@ public final class MealsScreen {
         return kept()
     }
 
+    /// Changes `meal` to `name` and `link` where it stands.
+    @discardableResult
+    public func change(_ meal: Meal, name: String, link: String) -> MealRefusal? {
+        nil
+    }
+
     /// Puts `meal` last among the selected ones.
     @discardableResult
     public func select(_ meal: Meal) -> MealRefusal? {

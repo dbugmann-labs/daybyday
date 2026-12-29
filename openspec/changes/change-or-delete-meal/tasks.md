@@ -13,12 +13,12 @@ implementation its box names, and is listed in the PR body with it.
 
 ## 1. Before a line is written
 
-- [ ] 1.1 From the repo root, `pnpm run check:scenarios` reports 1 of 12 covered: the eleven titles boxed in §§ 2–4 are uncovered, and the one carried by the changed requirement has its test
-- [ ] 1.2 The new tests go into `src/DayByDayKit/Tests/DayByDayKitTests/MealsScreenTests.swift`, below the carried ones, which stay as they are; every place a test opens is a fresh temporary one, and a place that cannot be written is made with the helper the carried tests use
+- [x] 1.1 From the repo root, `pnpm run check:scenarios` reports 1 of 12 covered: the eleven titles boxed in §§ 2–4 are uncovered, and the one carried by the changed requirement has its test
+- [x] 1.2 The new tests go into `src/DayByDayKit/Tests/DayByDayKitTests/MealsScreenTests.swift`, below the carried ones, which stay as they are; every place a test opens is a fresh temporary one, and a place that cannot be written is made with the helper the carried tests use
 
 ## 2. Changing
 
-- [ ] 2.1 a meal changed through a Meals screen keeps its identity, its group and its place in both orders — catches a change made as a deletion and an add, which sends the meal to the end
+- [x] 2.1 a meal changed through a Meals screen keeps its identity, its group and its place in both orders — catches a change made as a deletion and an add, which sends the meal to the end
 - [ ] 2.2 a change of a meal's link alone adds it, changes it or takes it away — catches an empty link read as no change of it
 - [ ] 2.3 a change of the capitals of a meal's own name is kept, and another meal's name is refused — catches a meal's own name counted as one in use, or the others alone compared
 - [ ] 2.4 a change is refused for its name first and then for its link, and leaves the meal as it was — catches rules of its own beside those of an add

@@ -450,3 +450,29 @@ func mealsThatContradictThemselvesAreRefusedWholeAndLeftAsTheyWere() throws {
         #expect(try Data(contentsOf: place) == data, "\(what)")
     }
 }
+
+@MainActor
+@Test("a meal changed through a Meals screen keeps its identity, its group and its place in both orders")
+func aMealChangedThroughAMealsScreenKeepsItsIdentityItsGroupAndItsPlaceInBothOrders() throws {
+    let place = freshPlace()
+    let screen = try screenHolding(
+        ["Lasagne", "Risotto", "Ofengemüse", "Pizza"], selecting: ["Pizza", "Risotto"], at: place)
+    let pizza = try meal("Pizza", in: screen)
+
+    #expect(
+        screen.change(pizza, name: " Pizza Margherita ", link: " example.com/pizza ") == nil)
+    #expect(screen.selected.map(\.name) == ["Pizza Margherita", "Risotto"])
+    #expect(screen.selected.first?.link == "example.com/pizza")
+    #expect(screen.others.map(\.name) == ["Lasagne", "Ofengemüse"])
+    #expect(try meal("Pizza Margherita", in: screen).identity == pizza.identity)
+
+    screen.change(try meal("Lasagne", in: screen), name: "Lasagne verde", link: "")
+    #expect(screen.others.map(\.name) == ["Lasagne verde", "Ofengemüse"])
+
+    screen.takeBack(try meal("Pizza Margherita", in: screen))
+    #expect(screen.others.map(\.name) == ["Lasagne verde", "Ofengemüse", "Pizza Margherita"])
+
+    let reopened = MealsScreen(keepingMealsAt: place)
+    #expect(reopened.selected == screen.selected)
+    #expect(reopened.others == screen.others)
+}
