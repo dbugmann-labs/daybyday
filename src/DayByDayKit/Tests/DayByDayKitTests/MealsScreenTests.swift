@@ -97,3 +97,27 @@ func aMealsLinkOpensWithHttpsInFrontWhereItNamesNeitherHttpNorHttpsAndStaysAsTyp
     screen.add(name: "Pizza", link: "")
     #expect(try meal("Pizza", in: screen).opens == nil)
 }
+
+@MainActor
+@Test("a meal keeps its identity when it is selected, taken back and read again")
+func aMealKeepsItsIdentityWhenItIsSelectedTakenBackAndReadAgain() throws {
+    let place = freshPlace()
+    let screen = MealsScreen(keepingMealsAt: place)
+    screen.add(name: "Lasagne", link: "")
+    screen.add(name: "Risotto", link: "")
+    let lasagne = try meal("Lasagne", in: screen).identity
+    let risotto = try meal("Risotto", in: screen).identity
+
+    screen.select(try meal("Risotto", in: screen))
+    #expect(screen.selected.map(\.name) == ["Risotto"])
+    #expect(lasagne != risotto)
+    #expect(try meal("Risotto", in: screen).identity == risotto)
+
+    screen.takeBack(try meal("Risotto", in: screen))
+    #expect(screen.selected.isEmpty)
+    #expect(try meal("Risotto", in: screen).identity == risotto)
+
+    let reopened = MealsScreen(keepingMealsAt: place)
+    #expect(try meal("Lasagne", in: reopened).identity == lasagne)
+    #expect(try meal("Risotto", in: reopened).identity == risotto)
+}
