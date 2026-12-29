@@ -58,10 +58,15 @@ public final class MealsScreen {
         case .failure(let why):
             return refuse(why)
         case .success(let (name, link)):
-            guard let held = listed(meal), let store,
+            let held = listed(meal)
+            // The same again asks for no change, so there is nothing a place could refuse.
+            if let held, held.name == name, held.link == link {
+                return nil
+            }
+            guard let held, let store,
                 (try? store.change(Meal(identity: held.identity, name: name, link: link))) != nil
             else {
-                return nil
+                return refuse(.notKept)
             }
             return kept()
         }
