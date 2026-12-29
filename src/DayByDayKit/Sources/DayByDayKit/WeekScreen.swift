@@ -314,7 +314,8 @@ public final class WeekScreen {
     /// the days kept out of what the week owes, as a week line counts them — `nil` where no
     /// weekly quota holds one of those days.
     private static func figure(
-        of chain: [WeekQuota.Link], on throughToday: [CalendarDate], today: CalendarDate, history: History
+        of chain: [WeekQuota.Link], on throughToday: [CalendarDate], today: CalendarDate,
+        history: History
     ) -> String? {
         let heldByAQuota = throughToday.contains { day in
             if case .weeklyQuota = WeekQuota.link(holding: day, in: chain, history: history)?
