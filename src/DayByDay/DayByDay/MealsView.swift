@@ -72,7 +72,7 @@ struct MealsView: View {
         if !drawn.selected.isEmpty {
             Section {
                 ForEach(drawn.selected, id: \.identity) { meal in
-                    row(meal, inSelected: true)
+                    row(meal)
                 }
             } header: {
                 Text("Selected")
@@ -85,7 +85,7 @@ struct MealsView: View {
         if !drawn.others.isEmpty {
             Section {
                 ForEach(drawn.others, id: \.identity) { meal in
-                    row(meal, inSelected: false)
+                    row(meal)
                 }
             } footer: {
                 refusalFooter
@@ -102,10 +102,10 @@ struct MealsView: View {
 
     /// One button for the whole row, so that only the characters of the link open it and every
     /// other point selects. To VoiceOver it is one element named for the meal.
-    private func row(_ meal: Meal, inSelected: Bool) -> some View {
+    private func row(_ meal: Meal) -> some View {
         let isSelected = screen.selected.contains { $0.identity == meal.identity }
         return Button {
-            tap(meal, inSelected: inSelected)
+            tap(meal)
         } label: {
             HStack {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
@@ -145,7 +145,10 @@ struct MealsView: View {
     }
 
     /// Asks the Kit at once, by the group the row is drawn in, and moves the row a moment later.
-    private func tap(_ meal: Meal, inSelected: Bool) {
+    /// The group is looked up at the tap: a row moved while the page was out of sight may still
+    /// hold the action of its old group.
+    private func tap(_ meal: Meal) {
+        let inSelected = drawn.selected.contains { $0.identity == meal.identity }
         moving?.cancel()
         moving = Task {
             try? await Task.sleep(for: .milliseconds(250))
