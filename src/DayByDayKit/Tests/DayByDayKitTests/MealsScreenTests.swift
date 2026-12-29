@@ -654,3 +654,43 @@ func askingToDeleteAMealChangesNothingUntilItIsConfirmedAndACancelChangesNothing
     #expect(screen.others == [lasagne])
     #expect(try Data(contentsOf: place) == before)
 }
+
+@MainActor
+@Test("a confirmed deletion takes a meal out of both orders, and every other meal stays where it stood")
+func aConfirmedDeletionTakesAMealOutOfBothOrdersAndEveryOtherMealStaysWhereItStood() throws {
+    let place = freshPlace()
+    let screen = try screenHolding(
+        ["Lasagne", "Risotto", "Ofengemüse", "Pizza"],
+        selecting: ["Pizza", "Lasagne", "Risotto"], at: place)
+    let lasagne = try meal("Lasagne", in: screen)
+
+    screen.askToDelete(lasagne)
+    #expect(screen.confirmDeleting() == nil)
+    #expect(screen.mealAwaitingDeletion == nil)
+    #expect(screen.selected.map(\.name) == ["Pizza", "Risotto"])
+    #expect(screen.others.map(\.name) == ["Ofengemüse"])
+
+    let reopened = MealsScreen(keepingMealsAt: place)
+    #expect(reopened.selected == screen.selected)
+    #expect(reopened.others == screen.others)
+
+    screen.takeBack(try meal("Pizza", in: screen))
+    screen.takeBack(try meal("Risotto", in: screen))
+    #expect(screen.others.map(\.name) == ["Risotto", "Ofengemüse", "Pizza"])
+
+    #expect(screen.add(name: "Lasagne", link: "") == nil)
+    #expect(screen.others.map(\.name) == ["Risotto", "Ofengemüse", "Pizza", "Lasagne"])
+    #expect(try meal("Lasagne", in: screen).identity != lasagne.identity)
+
+    for name in ["Risotto", "Ofengemüse", "Pizza", "Lasagne"] {
+        screen.askToDelete(try meal(name, in: screen))
+        #expect(screen.confirmDeleting() == nil)
+    }
+    #expect(screen.selected.isEmpty)
+    #expect(screen.others.isEmpty)
+
+    let emptied = MealsScreen(keepingMealsAt: place)
+    #expect(emptied.selected.isEmpty)
+    #expect(emptied.others.isEmpty)
+    #expect(emptied.mealState == .kept)
+}

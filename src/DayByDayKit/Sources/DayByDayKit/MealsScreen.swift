@@ -105,7 +105,14 @@ public final class MealsScreen {
     }
 
     @discardableResult
-    public func confirmDeleting() -> MealRefusal? { nil }
+    public func confirmDeleting() -> MealRefusal? {
+        guard let meal = mealAwaitingDeletion, let store else {
+            return nil
+        }
+        mealAwaitingDeletion = nil
+        try? store.delete(meal.identity)
+        return kept()
+    }
 
     /// Puts `meal` last among the selected ones.
     @discardableResult
