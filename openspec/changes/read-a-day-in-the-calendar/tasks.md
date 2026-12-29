@@ -36,7 +36,7 @@ another agent reads it: a copy is `pnpm run kit -- --copy <name>`. Every test re
 - [x] 4.2 a month calendar reads out a waiting row kept later on the day it was due and on the day it was kept — catches a keeping's shift passed over
 - [x] 4.3 a month calendar reads out a day a due day landed on and left again as where it went alone — catches both words said
 - [x] 4.4 a month calendar reads out a due day that came back with where it came back from — catches "to" said of a day that is due
-- [ ] 4.5 a month calendar reads out a moved due day's other day with no year, counted or not — catches the look-back's own way of saying a day
+- [x] 4.5 a month calendar reads out a moved due day's other day with no year, counted or not — catches the look-back's own way of saying a day
 
 ## 5. Read aloud
 

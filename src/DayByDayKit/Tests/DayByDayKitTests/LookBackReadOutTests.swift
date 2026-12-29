@@ -431,3 +431,26 @@ func aMonthCalendarReadsOutADueDayThatCameBack() throws {
     #expect(back.cameFrom == "from Sat 5 Sep")
     #expect(try readOut(held, "September 2026", 5)?.headline == "to Tue 8 Sep")
 }
+
+@MainActor
+@Test("a month calendar reads out a moved due day's other day with no year, counted or not")
+func aMonthCalendarReadsOutAMovedDueDaysOtherDayWithNoYear() throws {
+    let places = Places()
+    try RosterStore(at: places.roster).add(
+        commitment("Finances", .dayOfMonth(DayOfMonth(day: 25)!), keptFrom: date(2026, 1, 1)))
+    _ = try RecordStore(at: places.record)
+    let screen = dayScreen(at: places, asOf: date(2027, 1, 5))
+    let row = try #require(screen.dayView.rows.first)
+    #expect(row.isWaiting)
+    try screen.tick(row)
+
+    let held = try lookBack(at: places, asOf: date(2027, 1, 31))
+
+    #expect(try readOut(held, "December 2026", 25)?.headline == "to Tue 5 Jan")
+    let kept = try #require(try readOut(held, "January 2027", 5))
+    #expect(kept.headline == "kept")
+    #expect(kept.cameFrom == "from Fri 25 Dec")
+
+    let ahead = try lookBack(at: shiftedGym(ticked: false), asOf: date(2026, 8, 31))
+    #expect(try readOut(ahead, "August 2026", 31)?.headline == "to Tue 1 Sep")
+}
