@@ -533,3 +533,21 @@ func twoLookBacksThatReadOutADayDifferentlyAreNotTheSame() throws {
     #expect(ill == again)
     #expect(try march(ill) == march(again))
 }
+
+@MainActor
+@Test("a look-back goes on reading its days out as they stood when it was asked for")
+func aLookBackGoesOnReadingItsDaysOutAsTheyStood() throws {
+    let places = Places()
+    try RosterStore(at: places.roster).add(commitment())
+    _ = try RecordStore(at: places.record)
+    let today = date(2026, 3, 4)
+    let before = try lookBack(at: places, asOf: today)
+
+    let screen = dayScreen(at: places, asOf: today)
+    try screen.decline(try #require(screen.dayView.rows.first), reason: "Ill")
+
+    #expect(try readOut(before, "March 2026", 4)?.headline == "due today")
+    let afresh = try #require(try readOut(lookBack(at: places, asOf: today), "March 2026", 4))
+    #expect(afresh.headline == "declined")
+    #expect(afresh.reason == "Ill")
+}

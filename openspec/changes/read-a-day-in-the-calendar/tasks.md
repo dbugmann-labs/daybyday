@@ -46,7 +46,7 @@ another agent reads it: a copy is `pnpm run kit -- --copy <name>`. Every test re
 ## 6. What a look-back is
 
 - [x] 6.1 two look-backs that read out a day differently are not the same, and neither are their calendars — catches an equality of readings, or of commitments, which are equal by identity alone
-- [ ] 6.2 a look-back goes on reading its days out as they stood when it was asked for — catches a read-out taken from the screen's record at the tap
+- [x] 6.2 a look-back goes on reading its days out as they stood when it was asked for — catches a read-out taken from the screen's record at the tap
 
 ## 7. The shell (ADR-1019: no rule the Kit does not state)
 
