@@ -22,9 +22,9 @@ enum LookBackWords {
         12: "December",
     ]
 
-    /// The three-letter month names a week's span is said in — the one place a look-back says a
-    /// month short, `openspec/changes/look-back-at-a-quota/specs/look-back/spec.md` § *A look-back
-    /// says a week as the span of its days, in short month names*.
+    /// The three-letter month names a week's span is said in, `openspec/specs/look-back/spec.md`
+    /// § *A look-back says a week as the span of its days, in short month names*, and a day said
+    /// short, as where a moved due day went or came from.
     static let shortMonthNames: [Int: String] = [
         1: "Jan",
         2: "Feb",
