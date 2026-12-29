@@ -62,6 +62,11 @@ public final class MealsScreen {
     public func change(_ meal: Meal, name: String, link: String) -> MealRefusal? {
         let name = Blank.trimmed(name)
         let link = Blank.saysNothing(link) ? nil : Blank.trimmed(link)
+        if let other = (selected + others).first(where: {
+            $0.identity != meal.identity && $0.name.lowercased() == name.lowercased()
+        }) {
+            return refuse(.nameAlreadyInUse(other.name))
+        }
         guard let held = listed(meal), let store,
             (try? store.change(Meal(identity: held.identity, name: name, link: link))) != nil
         else {

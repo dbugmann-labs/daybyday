@@ -503,3 +503,24 @@ func aChangeOfAMealsLinkAloneAddsItChangesItOrTakesItAway() throws {
     #expect(reopened.selected == screen.selected)
     #expect(reopened.others == screen.others)
 }
+
+@MainActor
+@Test("a change of the capitals of a meal's own name is kept, and another meal's name is refused")
+func aChangeOfTheCapitalsOfAMealsOwnNameIsKeptAndAnotherMealsNameIsRefused() throws {
+    let place = freshPlace()
+    let screen = try screenHolding(["Lasagne", "Risotto"], selecting: ["Risotto"], at: place)
+
+    #expect(screen.change(try meal("Lasagne", in: screen), name: "LASAGNE", link: "") == nil)
+    #expect(screen.others.map(\.name) == ["LASAGNE"])
+
+    #expect(
+        screen.change(try meal("LASAGNE", in: screen), name: " risotto ", link: "")
+            == .nameAlreadyInUse("Risotto"))
+    #expect(
+        screen.change(try meal("Risotto", in: screen), name: "lasagne", link: "")
+            == .nameAlreadyInUse("LASAGNE"))
+
+    let reopened = MealsScreen(keepingMealsAt: place)
+    #expect(reopened.selected.map(\.name) == ["Risotto"])
+    #expect(reopened.others.map(\.name) == ["LASAGNE"])
+}
