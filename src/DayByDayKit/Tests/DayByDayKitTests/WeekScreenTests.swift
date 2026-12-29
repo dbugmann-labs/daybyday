@@ -45,3 +45,24 @@ func aWeekScreenSaysItsWeekInWordsAndEachDayByItsLetterAndItsDate() {
     #expect(turn.week.days.first?.date == date(2026, 12, 28))
     #expect(turn.week.days.last?.date == date(2027, 1, 3))
 }
+
+@MainActor
+@Test("a week at either end of the calendar holds seven letters, and no date past that end")
+func aWeekAtEitherEndOfTheCalendarHoldsSevenLettersAndNoDatePastThatEnd() {
+    let first = WeekPlaces().week(asOf: date(1583, 1, 1))
+
+    #expect(first.week.inWords == "1–2 Jan 1583")
+    #expect(first.week.days.map(\.letter) == letters)
+    #expect(
+        first.week.days.map(\.date) == [nil, nil, nil, nil, nil, date(1583, 1, 1), date(1583, 1, 2)])
+
+    let last = WeekPlaces().week(asOf: date(9999, 12, 31))
+    #expect(last.week.inWords == "27–31 Dec 9999")
+    #expect(last.week.days.map(\.letter) == letters)
+    #expect(last.week.days.map(\.date).suffix(2) == [nil, nil])
+
+    #expect(first.previousWeek == nil)
+    #expect(first.nextWeek == nil)
+    #expect(last.previousWeek == nil)
+    #expect(last.nextWeek == nil)
+}

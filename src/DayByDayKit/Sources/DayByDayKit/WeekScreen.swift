@@ -68,19 +68,26 @@ public final class WeekScreen {
     private static let letters = ["M", "T", "W", "T", "F", "S", "S"]
 
     public private(set) var week: Week
+    public private(set) var previousWeek: Week?
+    public private(set) var nextWeek: Week?
 
     public init(
         asOf today: CalendarDate,
         keepingRecordAt recordPlace: URL = DayScreen.recordPlace,
         keepingRosterAt rosterPlace: URL = DayScreen.rosterPlace
     ) {
-        let monday = WeekQuota.monday(of: today)
-        let dates = (0..<7).map { monday.adding(days: $0)! }
-        week = Week(
-            inWords: LookBackWords.week(from: dates.first!, through: dates.last!),
-            days: zip(Self.letters, dates).map {
-                Day(letter: $0, date: $1, isToday: $1 == today)
-            },
+        week = Self.week(holding: today, today: today)
+    }
+
+    /// The week holding `date`, each of its seven days by letter and — `nil` past either end of
+    /// the calendar — by date.
+    private static func week(holding date: CalendarDate, today: CalendarDate) -> Week {
+        let place = date.weekday.placeFromMonday
+        let dates = (0..<7).map { date.adding(days: $0 - place) }
+        let held = dates.compactMap { $0 }
+        return Week(
+            inWords: LookBackWords.week(from: held.first!, through: held.last!),
+            days: zip(letters, dates).map { Day(letter: $0, date: $1, isToday: $1 == today) },
             groups: [])
     }
 }
