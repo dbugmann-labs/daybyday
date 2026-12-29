@@ -143,3 +143,38 @@ func aMealAddedThroughAMealsScreenStandsLastAndNotSelectedAndIsThereWhenItIsOpen
     #expect(reopened.others.map(\.name) == ["Lasagne", "Risotto", "Pizza"])
     #expect(try meal("Risotto", in: reopened).link == "example.com/risotto")
 }
+
+/// A Meals screen at a fresh place holding `names`, added in that order, then `selecting` in theirs.
+@MainActor
+private func screenHolding(
+    _ names: [String], selecting: [String] = [], at place: URL = freshPlace()
+) throws -> MealsScreen {
+    let screen = MealsScreen(keepingMealsAt: place)
+    for name in names {
+        screen.add(name: name, link: "")
+    }
+    for name in selecting {
+        screen.select(try meal(name, in: screen))
+    }
+    return screen
+}
+
+@MainActor
+@Test("an add is refused for a name that says nothing, a name in use or a link that is not a web address, and writes nothing")
+func anAddIsRefusedForANameThatSaysNothingANameInUseOrALinkThatIsNotAWebAddressAndWritesNothing() throws {
+    let place = freshPlace()
+    let screen = try screenHolding(["Lasagne", "Risotto"], selecting: ["Risotto"], at: place)
+    let before = try Data(contentsOf: place)
+
+    #expect(screen.add(name: " \t ", link: "") == .namesNothing)
+    #expect(screen.add(name: " LASAGNE ", link: "") == .nameAlreadyInUse("Lasagne"))
+    #expect(screen.add(name: "risotto", link: "") == .nameAlreadyInUse("Risotto"))
+    for link in ["focaccia rezept", "focaccia", "ftp://example.com", "anna@example.com"] {
+        #expect(screen.add(name: "Focaccia", link: link) == .linkIsNotAWebAddress, "\(link)")
+    }
+    #expect(try Data(contentsOf: place) == before)
+    #expect(screen.others.map(\.name) == ["Lasagne"])
+    #expect(screen.selected.map(\.name) == ["Risotto"])
+
+    #expect(screen.add(name: "Lasagne verde", link: "") == nil)
+}

@@ -21,13 +21,23 @@ public final class MealsScreen {
 
     public func shown() {}
 
-    /// Adds a meal of `name` and `link`, last. `nil` where it is kept.
+    /// Adds a meal of `name` and `link`, last in the whole list and not selected. `nil` where it
+    /// is kept; otherwise why not, and nothing written. Where both are refused, the name is.
     @discardableResult
     public func add(name: String, link: String) -> MealRefusal? {
-        let meal = Meal(
-            name: Blank.trimmed(name),
-            link: Blank.saysNothing(link) ? nil : Blank.trimmed(link))
-        try? store?.add(meal)
+        let name = Blank.trimmed(name)
+        let link = Blank.saysNothing(link) ? nil : Blank.trimmed(link)
+        guard !name.isEmpty else {
+            return .namesNothing
+        }
+        if let held = (selected + others).first(where: { $0.name.lowercased() == name.lowercased() })
+        {
+            return .nameAlreadyInUse(held.name)
+        }
+        if let link, !WebAddress.readsAsAWebAddress(link) {
+            return .linkIsNotAWebAddress
+        }
+        try? store?.add(Meal(name: name, link: link))
         form()
         return nil
     }
