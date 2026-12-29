@@ -351,3 +351,30 @@ func aCommitmentHasARowOnlyInAWeekThatCountsADayOfIt() throws {
     screen.showPreviousWeek()
     #expect(Set(names(in: screen)) == ["Pool", "Sauna", "Walk", "Swim"])
 }
+
+@MainActor
+@Test("a commitment stands once in a week its rhythm changed in or it was stopped and taken up again in, under its present name")
+func aCommitmentStandsOnceInAWeekItsRhythmChangedInOrItWasStoppedAndTakenUpAgainInUnderItsPresentName()
+    throws
+{
+    let places = WeekPlaces()
+    let run = commitment("Run", gymDays)
+    let journal = commitment("Journal")
+    let newerRun = try #require(
+        Commitment(
+            era: run, schedule: .weekdays([.tuesday, .thursday]), keptFrom: date(2026, 9, 9),
+            kind: .tick))
+    let roster = try RosterStore(at: places.roster)
+    try roster.add(run)
+    try roster.add(journal)
+    #expect(try roster.put(era: newerRun, on: run, keptUntil: date(2026, 9, 8), under: nil))
+    #expect(try roster.rename(newerRun, to: "Jog"))
+    #expect(try roster.retire(journal, keptUntil: date(2026, 9, 8)))
+    #expect(try roster.keepAgain(journal, from: date(2026, 9, 11)))
+
+    let screen = places.week(asOf: date(2026, 9, 13))
+
+    #expect(names(in: screen) == ["Jog", "Journal"])
+    screen.showPreviousWeek()
+    #expect(names(in: screen) == ["Jog", "Journal"])
+}
