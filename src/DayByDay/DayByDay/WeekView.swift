@@ -77,11 +77,12 @@ struct WeekView: View {
                 .font(.headline)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .accessibilityAddTraits(.isHeader)
             arrow(.after)
         }
         .padding(.horizontal, 4)
+        // The words and the arrows beside them stop growing where the words still fit a line.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     private enum Direction {
@@ -191,7 +192,7 @@ struct WeekView: View {
         .background { band(under: days) }
         // Seven columns still stand at this size.
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        .accessibilityHidden(true)
+        .accessibilityRepresentation { EmptyView() }
     }
 
     /// Today's light band, down the column of the day that is today.
@@ -242,7 +243,12 @@ struct WeekView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background { band(under: week.days) }
+        // Down the rows alone: a week with none has no column to run down.
+        .background {
+            if !week.groups.isEmpty {
+                band(under: week.days)
+            }
+        }
     }
 
     /// One commitment's line: its name, and its seven days beside it — under it where the text is
