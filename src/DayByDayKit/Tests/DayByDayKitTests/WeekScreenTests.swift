@@ -516,20 +516,16 @@ func aPartWeeksFigureIsOutOfThePartItOwesAndARowNoWeeklyQuotaHoldsSaysNone() thr
 
     sayDaysAway(from: date(2026, 9, 12), through: sunday, over: [yuno], at: places)
     #expect(try row("Yuno", in: places.week(asOf: sunday)).quotaInWords == "2/2")
-}
 
-@MainActor
-@Test("a quota that begins after today says no figure in the week it begins in")
-func aQuotaThatBeginsAfterTodaySaysNoFigureInTheWeekItBeginsIn() throws {
-    let places = WeekPlaces()
+    // A quota that begins after today holds no counted day of its week, so the row says none.
+    let later = WeekPlaces()
     let run = commitment("Run")
-    let newer = try #require(
+    let asAQuota = try #require(
         Commitment(era: run, schedule: quota(2), keptFrom: date(2026, 9, 11), kind: .tick))
-    let roster = try RosterStore(at: places.roster)
-    try roster.add(run)
-    #expect(try roster.put(era: newer, on: run, keptUntil: date(2026, 9, 10), under: nil))
-
-    #expect(try row("Run", in: places.week(asOf: date(2026, 9, 9))).quotaInWords == nil)
+    let other = try RosterStore(at: later.roster)
+    try other.add(run)
+    #expect(try other.put(era: asAQuota, on: run, keptUntil: date(2026, 9, 10), under: nil))
+    #expect(try row("Run", in: later.week(asOf: date(2026, 9, 9))).quotaInWords == nil)
 }
 
 @MainActor
@@ -848,18 +844,6 @@ private let earliestFormRecord = """
      "date": {"year": 2026, "month": 9, "day": 12}}]}
     """
 
-@MainActor
-@Test("a roster and a record in an earlier form show their ticks")
-func aRosterAndARecordInAnEarlierFormShowTheirTicks() throws {
-    let places = WeekPlaces()
-    try write(earliestFormRoster, at: places.roster)
-    try write(earliestFormRecord, at: places.record)
-
-    let screen = places.week(asOf: date(2026, 9, 13))
-
-    #expect(try outcomes("Gym", in: screen)[5] == .kept)
-}
-
 /// Opens a week screen at `places` and asks it everything, expecting the directory to stand as
 /// it did.
 @MainActor
@@ -903,6 +887,8 @@ func aWeekScreenLeavesEveryPlaceByteForByteAsItWasOneItCannotReadAmongThem() thr
     let earlier = WeekPlaces()
     try write(earliestFormRoster, at: earlier.roster)
     try write(earliestFormRecord, at: earlier.record)
+    // Read as a day screen would settle it, the tick shown, and nothing moved up.
+    #expect(try outcomes("Gym", in: earlier.week(asOf: date(2026, 9, 13)))[5] == .kept)
     try expectNothingWritten(at: earlier)
 
     // A restore stopped after two of its writes, and a save that a day screen would undo.
