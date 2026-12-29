@@ -36,7 +36,7 @@ implementation its box names, and is listed in the PR body with it.
 
 - [x] 4.1 meals selected stand in the order they were selected, and the others in the order they were added — catches a flag on each meal, which gives one order for both
 - [x] 4.2 a meal taken back stands where it stood in the whole list, and selected again it is last — catches a meal taken back put at the end of the list, or the whole list reordered by a selecting
-- [ ] 4.3 selecting a meal twice, or taking back one that is not selected, changes nothing and writes nothing — catches one act that toggles, and a meal sent to the end by a second tap
+- [x] 4.3 selecting a meal twice, or taking back one that is not selected, changes nothing and writes nothing — catches one act that toggles, and a meal sent to the end by a second tap
 - [ ] 4.4 a selecting or a taking back that cannot be kept is refused as not kept, and the meal stays where it was — catches a row moved before the write
 - [ ] 4.5 what a Meals screen tells ends when a field is edited, the sheet closes, the next ask is kept or the screen is shown again — catches a refusal left under a sheet opened again
 

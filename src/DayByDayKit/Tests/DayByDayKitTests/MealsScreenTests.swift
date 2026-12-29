@@ -238,3 +238,28 @@ func aMealTakenBackStandsWhereItStoodInTheWholeListAndSelectedAgainItIsLast() th
     #expect(reopened.selected == screen.selected)
     #expect(reopened.others == screen.others)
 }
+
+@MainActor
+@Test("selecting a meal twice, or taking back one that is not selected, changes nothing and writes nothing")
+func selectingAMealTwiceOrTakingBackOneThatIsNotSelectedChangesNothingAndWritesNothing() throws {
+    let place = freshPlace()
+    let screen = try screenHolding(
+        ["Lasagne", "Risotto", "Pizza"], selecting: ["Lasagne", "Risotto"], at: place)
+    #expect(screen.add(name: " ", link: "") == .namesNothing)
+    let before = try Data(contentsOf: place)
+
+    #expect(screen.select(try meal("Lasagne", in: screen)) == nil)
+    #expect(screen.selected.map(\.name) == ["Lasagne", "Risotto"])
+
+    #expect(screen.takeBack(try meal("Pizza", in: screen)) == nil)
+    #expect(screen.others.map(\.name) == ["Pizza"])
+
+    let another = try screenHolding(["Lasagne", "Pizza"], selecting: ["Lasagne"])
+    #expect(screen.select(try meal("Pizza", in: another)) == nil)
+    #expect(screen.takeBack(try meal("Lasagne", in: another)) == nil)
+    #expect(screen.selected.map(\.name) == ["Lasagne", "Risotto"])
+    #expect(screen.others.map(\.name) == ["Pizza"])
+
+    #expect(try Data(contentsOf: place) == before)
+    #expect(screen.refusal == .namesNothing)
+}

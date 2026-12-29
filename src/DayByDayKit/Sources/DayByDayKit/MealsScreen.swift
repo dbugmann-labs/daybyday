@@ -12,6 +12,7 @@ public final class MealsScreen {
     public private(set) var selected: [Meal] = []
     public private(set) var others: [Meal] = []
     public private(set) var mealState: RosterState = .kept
+    public private(set) var refusal: MealRefusal?
 
     public init(keepingMealsAt mealPlace: URL) {
         self.place = mealPlace
@@ -28,17 +29,17 @@ public final class MealsScreen {
         let name = Blank.trimmed(name)
         let link = Blank.saysNothing(link) ? nil : Blank.trimmed(link)
         guard !name.isEmpty else {
-            return .namesNothing
+            return refuse(.namesNothing)
         }
         if let held = (selected + others).first(where: { $0.name.lowercased() == name.lowercased() })
         {
-            return .nameAlreadyInUse(held.name)
+            return refuse(.nameAlreadyInUse(held.name))
         }
         if let link, !WebAddress.readsAsAWebAddress(link) {
-            return .linkIsNotAWebAddress
+            return refuse(.linkIsNotAWebAddress)
         }
         guard let store, (try? store.add(Meal(name: name, link: link))) != nil else {
-            return .notKept
+            return refuse(.notKept)
         }
         form()
         return nil
@@ -47,6 +48,9 @@ public final class MealsScreen {
     /// Puts `meal` last among the selected ones.
     @discardableResult
     public func select(_ meal: Meal) -> MealRefusal? {
+        guard others.contains(where: { $0.identity == meal.identity }) else {
+            return nil
+        }
         try? store?.select(meal.identity)
         form()
         return nil
@@ -55,9 +59,17 @@ public final class MealsScreen {
     /// Takes `meal` out of the selected ones.
     @discardableResult
     public func takeBack(_ meal: Meal) -> MealRefusal? {
+        guard selected.contains(where: { $0.identity == meal.identity }) else {
+            return nil
+        }
         try? store?.takeBack(meal.identity)
         form()
         return nil
+    }
+
+    private func refuse(_ refusal: MealRefusal) -> MealRefusal {
+        self.refusal = refusal
+        return refusal
     }
 
     /// The two groups, from what the store holds.
