@@ -630,3 +630,40 @@ func theWeekOnEitherSideIsAnsweredWholeAndPagingThereShowsThatSameWeek() throws 
     screen.showNextWeek()
     #expect(screen.week == after)
 }
+
+@MainActor
+@Test("a week screen returned to keeps its week and says what has been kept since")
+func aWeekScreenReturnedToKeepsItsWeekAndSaysWhatHasBeenKeptSince() throws {
+    let places = WeekPlaces()
+    let gym = commitment("Gym")
+    let run = commitment("Run")
+    let pool = commitment("Pool")
+    let roster = try RosterStore(at: places.roster)
+    for held in [gym, run, pool] {
+        try roster.add(held)
+    }
+    let sunday = date(2026, 9, 13)
+    let saturdayBefore = date(2026, 9, 5)
+    let screen = places.week(asOf: sunday)
+    screen.showPreviousWeek()
+
+    let day = DayScreen(
+        startingFrom: [], asOf: sunday, keepingRecordAt: places.record,
+        keepingRosterAt: places.roster, keepingOneOffsAt: places.oneOffs)
+    day.showDay(saturdayBefore)
+    try day.tick(try #require(day.dayView.rows.first { $0.name == "Gym" }))
+    let changing = try RosterStore(at: places.roster)
+    #expect(try changing.delete(run))
+    #expect(try changing.rename(pool, to: "Swim"))
+
+    screen.showNextWeek()
+    screen.showPreviousWeek()
+    #expect(try outcomes("Gym", in: screen)[5] == .missed)
+    #expect(names(in: screen) == ["Gym", "Run", "Pool"])
+
+    screen.returnedTo()
+
+    #expect(screen.week.inWords == "31 Aug – 6 Sep 2026")
+    #expect(names(in: screen) == ["Gym", "Swim"])
+    #expect(try outcomes("Gym", in: screen)[5] == .kept)
+}

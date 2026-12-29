@@ -71,6 +71,8 @@ public final class WeekScreen {
     public private(set) var previousWeek: Week?
     public private(set) var nextWeek: Week?
 
+    private let recordPlace: URL
+    private let rosterPlace: URL
     private var today: CalendarDate
     /// The first day of the week shown: its Monday, or the calendar's first day.
     private var shown: CalendarDate
@@ -82,14 +84,20 @@ public final class WeekScreen {
         keepingRecordAt recordPlace: URL = DayScreen.recordPlace,
         keepingRosterAt rosterPlace: URL = DayScreen.rosterPlace
     ) {
+        self.recordPlace = recordPlace
+        self.rosterPlace = rosterPlace
         self.today = today
         shown = WeekQuota.monday(of: today)
-        let roster = (try? RosterStore(at: rosterPlace))?.roster ?? Roster()
-        let history = (try? RecordStore(at: recordPlace))?.history ?? History()
-        self.roster = roster
-        self.history = history
-        week = Self.week(holding: today, today: today, roster: roster, history: history)
-        previousWeek = previousStart.map(week(from:))
+        let read = Self.read(recordAt: recordPlace, rosterAt: rosterPlace)
+        roster = read.roster
+        history = read.history
+        week = Self.week(holding: today, today: today, roster: read.roster, history: read.history)
+        formNeighbours()
+    }
+
+    /// Reads both places again and goes on showing the week shown, with what they now hold.
+    public func returnedTo() {
+        readAgain()
     }
 
     /// Shows the week before the one shown, where this screen offers it. Reads neither place.
@@ -131,6 +139,28 @@ public final class WeekScreen {
             return nil
         }
         return shown.adding(days: 7 - shown.weekday.placeFromMonday)
+    }
+
+    private func readAgain() {
+        let read = Self.read(recordAt: recordPlace, rosterAt: rosterPlace)
+        roster = read.roster
+        history = read.history
+        week = week(from: shown)
+        formNeighbours()
+    }
+
+    private func formNeighbours() {
+        previousWeek = previousStart.map(week(from:))
+        nextWeek = nextStart.map(week(from:))
+    }
+
+    /// What stands at the two places, read without writing either.
+    private static func read(recordAt recordPlace: URL, rosterAt rosterPlace: URL) -> (
+        roster: Roster, history: History
+    ) {
+        let roster = (try? RosterStore(at: rosterPlace))?.roster ?? Roster()
+        let history = (try? RecordStore(at: recordPlace))?.history ?? History()
+        return (roster, history)
     }
 
     private func week(from start: CalendarDate) -> Week {
