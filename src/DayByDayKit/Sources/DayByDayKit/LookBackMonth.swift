@@ -84,7 +84,12 @@ extension LookBack {
         /// What the day was or held, read off the record when asked — `nil` on a day the
         /// look-back does not count.
         public var readOut: ReadOut? {
-            nil
+            guard case .outcome(let outcome) = reading else {
+                return nil
+            }
+            return ReadOut(
+                headline: LookBackWords.outcome(outcome), reason: nil, note: nil, cameFrom: nil,
+                dayInWords: LookBackWords.day(date))
         }
 
         /// The day said to be read aloud.

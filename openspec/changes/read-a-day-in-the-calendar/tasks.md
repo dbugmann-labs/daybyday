@@ -12,12 +12,12 @@ another agent reads it: a copy is `pnpm run kit -- --copy <name>`. Every test re
 
 ## 1. Before a rule is written
 
-- [ ] 1.1 From the repo root, `pnpm run check:scenarios` reports exactly this change's 18 new scenarios uncovered and no other, and `openspec validate read-a-day-in-the-calendar --strict` exits 0 on a branch rebased onto current `main`
-- [ ] 1.2 `ReadOut`, `readOut`, `readAloud`, `Source` and `dueDayMove(on:)` exist with the signatures in `design.md` § *The seam*, `readOut` answering nil and `readAloud` the day's `inWords` for now; `DayView.Row` takes its move and its words from `dueDayMove(on:)` alone; and every carried test passes unedited, *a look-back at a commitment with days away ahead is the same as one taken before they were said* among them, which a synthesised `==` on `Source` turns red
+- [x] 1.1 From the repo root, `pnpm run check:scenarios` reports exactly this change's 18 new scenarios uncovered and no other, and `openspec validate read-a-day-in-the-calendar --strict` exits 0 on a branch rebased onto current `main`
+- [x] 1.2 `ReadOut`, `readOut`, `readAloud`, `Source` and `dueDayMove(on:)` exist with the signatures in `design.md` § *The seam*, `readOut` answering nil and `readAloud` the day's `inWords` for now; `DayView.Row` takes its move and its words from `dueDayMove(on:)` alone; and every carried test passes unedited, *a look-back at a commitment with days away ahead is the same as one taken before they were said* among them, which a synthesised `==` on `Source` turns red
 
 ## 2. What a day was or held
 
-- [ ] 2.1 a month calendar reads out a tick's day as what it was, with its date — catches a quota's unkept day said as missed, or the date left to the shell
+- [x] 2.1 a month calendar reads out a tick's day as what it was, with its date — catches a quota's unkept day said as missed, or the date left to the shell
 - [ ] 2.2 a month calendar reads out a number's day as the number it holds, whatever its range is now — catches the number judged by, or looked up under, the newest era
 - [ ] 2.3 a month calendar reads out a total's day as its sum of its own era's target, reached or not — catches the newest target, a short day said as "missed", or "0 of 120"
 - [ ] 2.4 a month calendar reads out a note's day as the whole note, every line break kept — catches a note cut in the Kit, or "kept" said over it

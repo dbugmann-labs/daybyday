@@ -1,0 +1,127 @@
+import Foundation
+import Testing
+
+@testable import DayByDayKit
+
+private func date(_ year: Int, _ month: Int, _ day: Int) -> CalendarDate {
+    CalendarDate(year: year, month: month, day: day)!
+}
+
+private let gymDays: Schedule = .weekdays([.monday, .wednesday, .saturday])
+private let everyDay: Schedule = .weekdays([
+    .monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday,
+])
+
+private func times(_ count: Int) -> Schedule {
+    .weeklyQuota(WeeklyQuota(timesPerWeek: count)!)
+}
+
+private func commitment(
+    _ name: String = "Gym", _ schedule: Schedule = gymDays,
+    keptFrom: CalendarDate = date(2026, 1, 1), kind: Commitment.Kind = .tick
+) -> Commitment {
+    Commitment(name: name, schedule: schedule, keptFrom: keptFrom, kind: kind)!
+}
+
+/// A roster file and a record file under one fresh temporary directory.
+private struct Places {
+    let roster: URL
+    let record: URL
+    let oneOffs: URL
+
+    init() {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        roster = directory.appendingPathComponent("roster.json")
+        record = directory.appendingPathComponent("record.json")
+        oneOffs = directory.appendingPathComponent("oneoffs.json")
+    }
+
+    /// A commitments screen opened at these places as of `today`.
+    @MainActor
+    func screen(asOf today: CalendarDate) -> CommitmentsScreen {
+        CommitmentsScreen(
+            asOf: today, keepingRosterAt: roster, keepingRecordAt: record,
+            keepingOneOffsAt: oneOffs)
+    }
+}
+
+/// The look-back at `held`, kept until `keptUntil` where it is stopped, as of `today`, over what
+/// `record` keeps.
+@MainActor
+private func lookBack(
+    at held: Commitment, keptUntil: CalendarDate? = nil, asOf today: CalendarDate,
+    record: (RecordStore) throws -> Void = { _ in }
+) throws -> LookBack {
+    let places = Places()
+    let roster = try RosterStore(at: places.roster)
+    try roster.add(held)
+    if let keptUntil {
+        try roster.retire(held, keptUntil: keptUntil)
+    }
+    try record(try RecordStore(at: places.record))
+    return try #require(places.screen(asOf: today).lookBack(at: held))
+}
+
+/// The look-back at the newest of a chain of two eras, the older kept until `until`.
+@MainActor
+private func lookBack(
+    older: Commitment, until: CalendarDate, newer: Commitment, asOf today: CalendarDate,
+    record: (RecordStore) throws -> Void = { _ in }
+) throws -> LookBack {
+    let places = Places()
+    let roster = try RosterStore(at: places.roster)
+    try roster.add(older)
+    try roster.put(era: newer, on: older, keptUntil: until, under: nil)
+    try record(try RecordStore(at: places.record))
+    return try #require(places.screen(asOf: today).lookBack(at: newer))
+}
+
+/// The day of `number` in the month said `inWords`.
+private func day(_ lookBack: LookBack, _ inWords: String, _ number: Int) throws -> LookBack.Day {
+    let month = try #require(lookBack.months.first { $0.inWords == inWords })
+    return try #require(month.rows.joined().compactMap { $0 }.first { $0.number == number })
+}
+
+/// The read-out of that day, `nil` where the month calendar reads nothing out on it.
+private func readOut(_ lookBack: LookBack, _ inWords: String, _ number: Int) throws
+    -> LookBack.ReadOut?
+{
+    try day(lookBack, inWords, number).readOut
+}
+
+private func tick(_ held: Commitment, _ day: CalendarDate, in record: RecordStore) throws {
+    try record.add(try #require(Tick(held, on: day)))
+}
+
+private func decline(
+    _ held: Commitment, _ day: CalendarDate, _ reason: String? = nil, in record: RecordStore
+) throws {
+    try record.add(try #require(Decline(for: held, on: day, reason: reason)))
+}
+
+@MainActor
+@Test("a month calendar reads out a tick's day as what it was, with its date")
+func aMonthCalendarReadsOutATicksDayAsWhatItWas() throws {
+    let gym = commitment()
+    let held = try lookBack(at: gym, asOf: date(2026, 3, 15)) { record in
+        try tick(gym, date(2026, 3, 2), in: record)
+    }
+
+    for (number, said) in [(2, "kept"), (11, "missed"), (3, "not due")] {
+        let readOut = try #require(try readOut(held, "March 2026", number))
+        #expect(readOut.headline == said)
+        #expect(readOut.dayInWords == "\(number) March 2026")
+        #expect(readOut.reason == nil)
+        #expect(readOut.note == nil)
+        #expect(readOut.cameFrom == nil)
+    }
+
+    let quota = commitment("Gym", times(3), keptFrom: date(2026, 2, 23))
+    let counted = try lookBack(at: quota, asOf: date(2026, 3, 15)) { record in
+        try tick(quota, date(2026, 3, 9), in: record)
+    }
+
+    #expect(try readOut(counted, "March 2026", 9)?.headline == "kept")
+    #expect(try readOut(counted, "March 2026", 10)?.headline == "not due")
+}
