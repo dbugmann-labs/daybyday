@@ -333,3 +333,38 @@ func aMonthCalendarReadsOutADeclineMadeFromAWaitingRow() throws {
     #expect(waited.headline == "not due")
     #expect(waited.reason == nil)
 }
+
+/// Places holding "Gym", kept from 1 August 2026, its due day on 31 August shifted to
+/// 1 September, with a tick there where `ticked`.
+private func shiftedGym(ticked: Bool) throws -> Places {
+    let places = Places()
+    let roster = try RosterStore(at: places.roster)
+    try roster.add(commitment(keptFrom: date(2026, 8, 1)))
+    try roster.shift(roster.roster.commitments[0], from: date(2026, 8, 31), to: date(2026, 9, 1))
+    let record = try RecordStore(at: places.record)
+    if ticked {
+        try tick(roster.roster.commitments[0], date(2026, 9, 1), in: record)
+    }
+    return places
+}
+
+@MainActor
+@Test(
+    "a month calendar reads out a moved due day as where it went, and the day it landed on with where it came from"
+)
+func aMonthCalendarReadsOutAMovedDueDayAsWhereItWent() throws {
+    let today = date(2026, 9, 6)
+    let held = try lookBack(at: shiftedGym(ticked: true), asOf: today)
+
+    let left = try #require(try readOut(held, "August 2026", 31))
+    #expect(left.headline == "to Tue 1 Sep")
+    #expect(left.cameFrom == nil)
+    let landed = try #require(try readOut(held, "September 2026", 1))
+    #expect(landed.headline == "kept")
+    #expect(landed.cameFrom == "from Mon 31 Aug")
+
+    let unticked = try lookBack(at: shiftedGym(ticked: false), asOf: today)
+    let missed = try #require(try readOut(unticked, "September 2026", 1))
+    #expect(missed.headline == "missed")
+    #expect(missed.cameFrom == "from Mon 31 Aug")
+}

@@ -90,6 +90,14 @@ extension LookBack {
                 return nil
             }
             var headline: String? = outcome.map(LookBackWords.outcome) ?? LookBackWords.dueToday
+            var cameFrom: String?
+            // Where a due day went stands in the word's place, where it came from beside it.
+            if let move = held.dueDayMove(on: date) {
+                switch move {
+                case .wentTo: headline = move.inWords
+                case .cameFrom: cameFrom = move.inWords
+                }
+            }
             let note = source.history.note(for: held, on: date)
             if note != nil {
                 headline = nil
@@ -104,7 +112,8 @@ extension LookBack {
             let reason =
                 outcome == .declined ? source.history.decline(for: held, on: date)?.reason : nil
             return ReadOut(
-                headline: headline, reason: reason, note: note, cameFrom: nil, dayInWords: LookBackWords.day(date))
+                headline: headline, reason: reason, note: note, cameFrom: cameFrom,
+                dayInWords: LookBackWords.day(date))
         }
 
         /// The day said to be read aloud.
