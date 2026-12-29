@@ -158,9 +158,9 @@ public final class WeekScreen {
             let chain = WeekQuota.chain(of: commitment, in: roster)
             // A row is for a commitment a day of the week counts for, today at the latest. Its
             // chain stands in the order of its places.
-            let counted = dates.compactMap { $0 }.filter { $0.days(until: today) >= 0 }
+            let throughToday = dates.compactMap { $0 }.filter { $0.days(until: today) >= 0 }
             guard
-                let era = counted.reversed().lazy.compactMap({ day in
+                let era = throughToday.reversed().lazy.compactMap({ day in
                     chain.firstIndex { $0.holds(day, in: history) }
                 }).first
             else {
@@ -169,9 +169,36 @@ public final class WeekScreen {
             let marks = dates.map { date in
                 mark(on: date, chain: chain, today: today, history: history)
             }
-            rows[places[era]] = Row(name: commitment.name, quotaInWords: nil, marks: marks)
+            rows[places[era]] = Row(
+                name: commitment.name,
+                quotaInWords: figure(of: chain, on: throughToday, today: today, history: history),
+                marks: marks)
         }
         return rows
+    }
+
+    /// The figure a weekly quota's row says of the week whose days through today are `throughToday`:
+    /// the days kept out of what the week owes, as a week line counts them — `nil` where no
+    /// weekly quota holds one of those days.
+    private static func figure(
+        of chain: [WeekQuota.Link], on throughToday: [CalendarDate], today: CalendarDate, history: History
+    ) -> String? {
+        let heldByAQuota = throughToday.contains { day in
+            if case .weeklyQuota = WeekQuota.link(holding: day, in: chain, history: history)?
+                .commitment.schedule
+            {
+                true
+            } else {
+                false
+            }
+        }
+        guard heldByAQuota,
+            let standing = WeekQuota.standing(
+                monday: throughToday[0], links: chain, history: history, keptThrough: today)
+        else {
+            return nil
+        }
+        return LookBackWords.fraction(kept: standing.kept, due: standing.owed)
     }
 
     /// What one day of a row says: nothing past the calendar's end; after today its date alone;

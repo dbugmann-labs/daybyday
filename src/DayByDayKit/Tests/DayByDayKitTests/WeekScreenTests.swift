@@ -454,3 +454,30 @@ func aCommitmentStandsInTheGroupTheDayScreenShowsItInOnTheLastDayOfTheWeekItWasK
     screen.showPreviousWeek()
     #expect(categories(in: screen) == ["Sport": ["Gym", "Run"], "Body": ["Yoga"]])
 }
+
+@MainActor
+@Test("a weekly quota's row says the days kept out of what the week owes")
+func aWeeklyQuotasRowSaysTheDaysKeptOutOfWhatTheWeekOwes() throws {
+    let places = WeekPlaces()
+    let yuno = commitment("Yuno", quota(5))
+    let weight = commitment("Weight", quota(3), kind: .number(range: nil))
+    let roster = try RosterStore(at: places.roster)
+    try roster.add(yuno)
+    try roster.add(weight)
+    let record = try RecordStore(at: places.record)
+    let ticked =
+        (24...31).map { date(2026, 8, $0) } + [1, 3, 4, 7, 10].map { date(2026, 9, $0) }
+    for day in ticked {
+        try record.add(try #require(Tick(yuno, on: day)))
+    }
+    try record.add(try #require(Number(72.5, for: weight, on: date(2026, 9, 7))))
+
+    let screen = places.week(asOf: date(2026, 9, 8))
+
+    #expect(try row("Yuno", in: screen).quotaInWords == "1/5")
+    #expect(try row("Weight", in: screen).quotaInWords == "1/3")
+    screen.showPreviousWeek()
+    #expect(try row("Yuno", in: screen).quotaInWords == "4/5")
+    screen.showPreviousWeek()
+    #expect(try row("Yuno", in: screen).quotaInWords == "7/5")
+}
