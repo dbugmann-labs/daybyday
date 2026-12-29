@@ -1,3 +1,9 @@
+## Purpose
+
+Describes the Week screen, where a person sees how a whole week went: every commitment against the seven
+days of one week, each day kept, missed, declined, not due or still to come. It is a screen for looking and
+enters nothing.
+
 ## ADDED Requirements
 
 ### Requirement: A week screen shows one week, its seven days by letter and date
