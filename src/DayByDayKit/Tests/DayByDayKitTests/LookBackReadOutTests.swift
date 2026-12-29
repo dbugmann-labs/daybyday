@@ -454,3 +454,38 @@ func aMonthCalendarReadsOutAMovedDueDaysOtherDayWithNoYear() throws {
     let ahead = try lookBack(at: shiftedGym(ticked: false), asOf: date(2026, 8, 31))
     #expect(try readOut(ahead, "August 2026", 31)?.headline == "to Tue 1 Sep")
 }
+
+@MainActor
+@Test("a month calendar says a day read out aloud as its own words and then what they leave out")
+func aMonthCalendarSaysADayReadOutAloudAsItsOwnWordsAndThenWhatTheyLeaveOut() throws {
+    let gym = commitment()
+    let today = date(2026, 3, 14)
+    let held = try lookBack(at: gym, asOf: today) { record in
+        try tick(gym, date(2026, 3, 2), in: record)
+        try decline(gym, date(2026, 3, 4), "Sore knee", in: record)
+    }
+
+    #expect(try day(held, "March 2026", 2).readAloud == "2 March 2026, kept")
+    #expect(try day(held, "March 2026", 4).readAloud == "4 March 2026, declined, Sore knee")
+    #expect(try day(held, "March 2026", 14).readAloud == "14 March 2026, today, due today")
+    #expect(try day(held, "March 2026", 16).readAloud == "16 March 2026")
+
+    let weight = commitment("Weight", everyDay, kind: .number(range: nil))
+    let weighed = try lookBack(at: weight, asOf: today) { record in
+        try record.add(try #require(Number(72, for: weight, on: date(2026, 3, 5))))
+    }
+    #expect(try day(weighed, "March 2026", 5).readAloud == "5 March 2026, kept, 72")
+
+    let protein = commitment("Protein", everyDay, kind: total(120))
+    let added = try lookBack(at: protein, asOf: today) { record in
+        try add(60, protein, date(2026, 3, 2), in: record)
+        try add(35, protein, date(2026, 3, 2), in: record)
+    }
+    #expect(try day(added, "March 2026", 2).readAloud == "2 March 2026, missed, 95 of 120")
+
+    let journal = commitment("Journal", everyDay, kind: .note)
+    let written = try lookBack(at: journal, asOf: today) { record in
+        try record.add(try #require(Note("Quiet day.", for: journal, on: date(2026, 3, 2))))
+    }
+    #expect(try day(written, "March 2026", 2).readAloud == "2 March 2026, kept, Quiet day.")
+}

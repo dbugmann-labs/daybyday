@@ -116,9 +116,17 @@ extension LookBack {
                 dayInWords: LookBackWords.day(date))
         }
 
-        /// The day said to be read aloud.
+        /// The day said to be read aloud: `inWords`, then what the read-out says and those words
+        /// do not.
         public var readAloud: String {
-            inWords
+            guard let readOut else {
+                return inWords
+            }
+            // The outcome's own word is in `inWords` already.
+            let headline = readOut.headline == outcome.map(LookBackWords.outcome)
+                ? nil : readOut.headline
+            let more = [headline, readOut.reason ?? readOut.note, readOut.cameFrom]
+            return ([inWords] + more.compactMap { $0 }).joined(separator: ", ")
         }
     }
 
