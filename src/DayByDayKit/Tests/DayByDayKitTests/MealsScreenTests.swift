@@ -178,3 +178,12 @@ func anAddIsRefusedForANameThatSaysNothingANameInUseOrALinkThatIsNotAWebAddressA
 
     #expect(screen.add(name: "Lasagne verde", link: "") == nil)
 }
+
+@MainActor
+@Test("an add whose name and link are both refused is refused for its name")
+func anAddWhoseNameAndLinkAreBothRefusedIsRefusedForItsName() throws {
+    let screen = try screenHolding(["Lasagne"])
+
+    #expect(screen.add(name: "", link: "focaccia rezept") == .namesNothing)
+    #expect(screen.add(name: "lasagne", link: "focaccia rezept") == .nameAlreadyInUse("Lasagne"))
+}
