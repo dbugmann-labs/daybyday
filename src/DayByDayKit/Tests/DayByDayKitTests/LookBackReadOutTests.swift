@@ -418,3 +418,16 @@ func aMonthCalendarReadsOutADayADueDayLandedOnAndLeftAgain() throws {
     #expect(kept.headline == "kept")
     #expect(kept.cameFrom == "from Sat 5 Sep")
 }
+
+@MainActor
+@Test("a month calendar reads out a due day that came back with where it came back from")
+func aMonthCalendarReadsOutADueDayThatCameBack() throws {
+    let places = try lensesShiftedBackAndKept(asOf: date(2026, 9, 8))
+
+    let held = try lookBack(at: places, asOf: date(2026, 9, 30))
+
+    let back = try #require(try readOut(held, "September 2026", 8))
+    #expect(back.headline == "kept")
+    #expect(back.cameFrom == "from Sat 5 Sep")
+    #expect(try readOut(held, "September 2026", 5)?.headline == "to Tue 8 Sep")
+}
