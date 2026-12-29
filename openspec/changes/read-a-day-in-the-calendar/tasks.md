@@ -50,20 +50,20 @@ another agent reads it: a copy is `pnpm run kit -- --copy <name>`. Every test re
 
 ## 7. The shell (ADR-1019: no rule the Kit does not state)
 
-- [ ] 7.1 A day read out is tapped and marked, its bubble stands and is drawn, and every tap does, as `design.md` § *The bubble*, § *The taps* and § *The tapped day* have it; a day with no read-out takes no tap
-- [ ] 7.2 A tap on a day, opening a page and scrolling it evaluate neither `LookBackView.body` nor a month's card again, and form no read-out but the tapped day's, read off a `Self._logChanges()` and a print that are not committed
-- [ ] 7.3 The graph's points, its picker and "Trend", the month lines, the note cards and the back button each take one tap as before, a bubble open or not, by a UI test that is not committed
-- [ ] 7.4 At the largest accessibility text size on a 375 pt phone the pill holds both digits, the bubble keeps inside the cards' edges, and its date and reason wrap centred; read off a run on this worktree's own simulator, its text size put back after
-- [ ] 7.5 The tapped day's label is `readAloud`, it is said to be selected, and the bubble is no element of its own, read off the page by a UI test that is not committed
-- [ ] 7.6 `git diff --stat origin/main... -- src/DayByDay/` lists `LookBackMonths.swift` and `LookBackView.swift` alone; the app target builds for the simulator, and `WalkthroughUITests` passes unedited
+- [x] 7.1 A day read out is tapped and marked, its bubble stands and is drawn, and every tap does, as `design.md` § *The bubble*, § *The taps* and § *The tapped day* have it; a day with no read-out takes no tap
+- [x] 7.2 A tap on a day, opening a page and scrolling it evaluate neither `LookBackView.body` nor a month's card again, and form no read-out but the tapped day's, read off a `Self._logChanges()` and a print that are not committed
+- [x] 7.3 The graph's points, its picker and "Trend", the month lines, the note cards and the back button each take one tap as before, a bubble open or not, by a UI test that is not committed
+- [x] 7.4 At the largest accessibility text size on a 375 pt phone the pill holds both digits, the bubble keeps inside the cards' edges, and its date and reason wrap centred; read off a run on this worktree's own simulator, its text size put back after
+- [x] 7.5 The tapped day's label is `readAloud`, it is said to be selected, and the bubble is no element of its own, read off the page by a UI test that is not committed
+- [x] 7.6 `git diff --stat origin/main... -- src/DayByDay/` lists `LookBackMonths.swift` and `LookBackView.swift` alone; the app target builds for the simulator, and `WalkthroughUITests` passes unedited
 
 ## 8. The records
 
-- [ ] 8.1 `git diff --stat origin/main... -- openspec/specs/` reports nothing (rule 2), and `CONTEXT.md` is as this folder's PR left it and has not been edited since G4
+- [x] 8.1 `git diff --stat origin/main... -- openspec/specs/` reports nothing (rule 2), and `CONTEXT.md` is as this folder's PR left it and has not been edited since G4
 
 ## 9. The gates and the archive handover
 
-- [ ] 9.1 `openspec validate read-a-day-in-the-calendar --strict` exits 0, and `pnpm run checks` is clean
+- [x] 9.1 `openspec validate read-a-day-in-the-calendar --strict` exits 0, and `pnpm run checks` is clean
 - [ ] 9.2 `pnpm run verify` is green, and `pnpm run kit -- --all` passes with 18 more tests than `origin/main` reports, both counts read off runs
 - [ ] 9.3 **G7** — the reviewer's findings are answered, and the PR is rebased onto current `main`
 - [ ] 9.4 **The archive handover — `implementer` ticks this in its last commit before the archive**, once every other box is ticked and the walk comment's URL is in W.9. The janitor runs `/opsx:archive` itself, never a hand-applied version of the sync it prints, then reads the spec diff: `look-back` alone moves, gaining five requirements and 18 scenarios and changing one sentence in each of four requirements. **Any other drift is a stop and a report, never a hand-edit**: the archive path is denied to every edit, so a box left unticked here cannot be reached afterwards.
@@ -82,12 +82,12 @@ through the row's long press, reason "Sore knee"; move Gym's Monday to the Tuesd
 and tick it on that Tuesday. Add 60 and 35 to Protein, clear Weight's field and type 72.5, and write eight
 short lines in Journal, each on one day of that week.
 
-- [ ] W.1 Gym's page, the declined Wednesday tapped: "declined", "Sore knee" and the date in a bubble above the day, the number and its dash on a dark pill, and the month's other marks as they were.
-- [ ] W.2 The same visit, the Monday tapped: "to Tue …" and the date, one bubble and one pill on the page.
-- [ ] W.3 The same visit, the Tuesday tapped: "kept", "from Mon …" and the date, over a green circle on the pill.
-- [ ] W.4 The same visit, the 1st of the month tapped: what it was and its date in a bubble under the day, inside the card's edges.
-- [ ] W.5 Protein's page, the day typed on tapped: "95 of 120" over a ring on the pill.
-- [ ] W.6 Weight's page, the day typed on tapped: "72.5", with the graph above it as it was.
-- [ ] W.7 Journal's page, the day written on tapped: six lines of the note, the sixth ending in "…", and the date, with no word "kept".
+- [x] W.1 Gym's page, the declined Wednesday tapped: "declined", "Sore knee" and the date in a bubble above the day, the number and its dash on a dark pill, and the month's other marks as they were.
+- [x] W.2 The same visit, the Monday tapped: "to Tue …" and the date, one bubble and one pill on the page.
+- [x] W.3 The same visit, the Tuesday tapped: "kept", "from Mon …" and the date, over a green circle on the pill.
+- [x] W.4 The same visit, the 1st of the month tapped: what it was and its date in a bubble under the day, inside the card's edges.
+- [x] W.5 Protein's page, the day typed on tapped: "95 of 120" over a ring on the pill.
+- [x] W.6 Weight's page, the day typed on tapped: "72.5", with the graph above it as it was.
+- [x] W.7 Journal's page, the day written on tapped: six lines of the note, the sixth ending in "…", and the date, with no word "kept".
 - [ ] W.8 `phone:` On Gym's page, tap quickly from day to day with the thumb, the first and last columns too, then scroll with a bubble open: each tap meets the day it means, and the bubble goes with the page.
 - [ ] W.9 **The handover**: W.1 to W.7 on the final build are posted to the PR with `pnpm run walk -- --post-only <pr>` before hand-back, never with `gh pr comment --attach`, and this box is ticked on that comment's URL.
