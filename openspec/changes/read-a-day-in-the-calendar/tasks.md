@@ -64,7 +64,7 @@ another agent reads it: a copy is `pnpm run kit -- --copy <name>`. Every test re
 ## 9. The gates and the archive handover
 
 - [x] 9.1 `openspec validate read-a-day-in-the-calendar --strict` exits 0, and `pnpm run checks` is clean
-- [ ] 9.2 `pnpm run verify` is green, and `pnpm run kit -- --all` passes with 18 more tests than `origin/main` reports, both counts read off runs
+- [x] 9.2 `pnpm run verify` is green, and `pnpm run kit -- --all` passes with 18 more tests than `origin/main` reports, both counts read off runs
 - [ ] 9.3 **G7** — the reviewer's findings are answered, and the PR is rebased onto current `main`
 - [ ] 9.4 **The archive handover — `implementer` ticks this in its last commit before the archive**, once every other box is ticked and the walk comment's URL is in W.9. The janitor runs `/opsx:archive` itself, never a hand-applied version of the sync it prints, then reads the spec diff: `look-back` alone moves, gaining five requirements and 18 scenarios and changing one sentence in each of four requirements. **Any other drift is a stop and a report, never a hand-edit**: the archive path is denied to every edit, so a box left unticked here cannot be reached afterwards.
 
@@ -90,4 +90,4 @@ short lines in Journal, each on one day of that week.
 - [x] W.6 Weight's page, the day typed on tapped: "72.5", with the graph above it as it was.
 - [x] W.7 Journal's page, the day written on tapped: six lines of the note, the sixth ending in "…", and the date, with no word "kept".
 - [ ] W.8 `phone:` On Gym's page, tap quickly from day to day with the thumb, the first and last columns too, then scroll with a bubble open: each tap meets the day it means, and the bubble goes with the page.
-- [ ] W.9 **The handover**: W.1 to W.7 on the final build are posted to the PR with `pnpm run walk -- --post-only <pr>` before hand-back, never with `gh pr comment --attach`, and this box is ticked on that comment's URL.
+- [x] W.9 **The handover**: W.1 to W.7 on the final build are posted to the PR with `pnpm run walk -- --post-only <pr>` before hand-back, never with `gh pr comment --attach`, and this box is ticked on that comment's URL. https://github.com/dbugmann-labs/daybyday/pull/474#issuecomment-8181076276
