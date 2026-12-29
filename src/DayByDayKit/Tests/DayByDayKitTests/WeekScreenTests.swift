@@ -268,3 +268,53 @@ func theWeekSaysWhatTheMonthCalendarSaysOfAWeeklyQuotasPartWeekAndOfDaysAwayWith
             == [.kept, nil, .kept, nil, .missed, .missed, nil])
     try expectTheMonthCalendar(of: ["Yuno", "Creatine"], in: screen, at: places, asOf: sunday)
 }
+
+@MainActor
+@Test("a week screen says no outcome on a due today until it is kept or declined, and none on a day to come")
+func aWeekScreenSaysNoOutcomeOnADueTodayUntilItIsKeptOrDeclinedAndNoneOnADayToCome() throws {
+    let wednesday = date(2026, 9, 9)
+    let gym = commitment("Gym", gymDays)
+    let protein = commitment("Protein", kind: .total(target: Commitment.Target(120)!))
+
+    /// The places holding both, Gym ticked on the Saturday to come, and whatever `today` adds.
+    func places(_ today: (RecordStore) throws -> Void = { _ in }) throws -> WeekPlaces {
+        let places = WeekPlaces()
+        let roster = try RosterStore(at: places.roster)
+        try roster.add(gym)
+        try roster.add(protein)
+        let record = try RecordStore(at: places.record)
+        try record.add(try #require(Tick(gym, on: date(2026, 9, 12))))
+        try record.add(try #require(Addition(50, for: protein, on: wednesday)))
+        try today(record)
+        return places
+    }
+
+    let screen = try places().week(asOf: wednesday)
+    #expect(try outcomes("Gym", in: screen) == [.missed, .notDue, nil, nil, nil, nil, nil])
+    #expect(try outcomes("Protein", in: screen)[2] == nil)
+
+    let kept = try places { try $0.add(try #require(Tick(gym, on: wednesday))) }
+    #expect(try outcomes("Gym", in: kept.week(asOf: wednesday))[2] == .kept)
+
+    let declined = try places {
+        try $0.add(try #require(Decline(for: gym, on: wednesday, reason: nil)))
+    }
+    #expect(try outcomes("Gym", in: declined.week(asOf: wednesday))[2] == .declined)
+}
+
+@MainActor
+@Test("a week screen says a day in the words the month calendar says it in")
+func aWeekScreenSaysADayInTheWordsTheMonthCalendarSaysItIn() throws {
+    let places = WeekPlaces()
+    let gym = commitment("Gym", gymDays)
+    try RosterStore(at: places.roster).add(gym)
+    try RecordStore(at: places.record).add(try #require(Tick(gym, on: date(2026, 9, 7))))
+
+    let screen = places.week(asOf: date(2026, 9, 9))
+
+    #expect(
+        try row("Gym", in: screen).marks.prefix(4).map(\.inWords) == [
+            "7 September 2026, kept", "8 September 2026, not due", "9 September 2026, today",
+            "10 September 2026",
+        ])
+}
