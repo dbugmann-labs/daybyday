@@ -41,7 +41,7 @@ another agent reads it: a copy is `pnpm run kit -- --copy <name>`. Every test re
 ## 5. Read aloud
 
 - [x] 5.1 a month calendar says a day read out aloud as its own words and then what they leave out — catches the outcome or the date said twice, or "today" lost
-- [ ] 5.2 a month calendar says a moved due day aloud with where it went, and the day it landed on with where it came from — catches "not due" dropped from the day's own words
+- [x] 5.2 a month calendar says a moved due day aloud with where it went, and the day it landed on with where it came from — catches "not due" dropped from the day's own words
 
 ## 6. What a look-back is
 

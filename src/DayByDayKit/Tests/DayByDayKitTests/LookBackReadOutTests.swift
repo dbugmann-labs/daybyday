@@ -489,3 +489,15 @@ func aMonthCalendarSaysADayReadOutAloudAsItsOwnWordsAndThenWhatTheyLeaveOut() th
     }
     #expect(try day(written, "March 2026", 2).readAloud == "2 March 2026, kept, Quiet day.")
 }
+
+@MainActor
+@Test(
+    "a month calendar says a moved due day aloud with where it went, and the day it landed on with where it came from"
+)
+func aMonthCalendarSaysAMovedDueDayAloudWithWhereItWent() throws {
+    let held = try lookBack(at: shiftedGym(ticked: true), asOf: date(2026, 9, 6))
+
+    #expect(try day(held, "August 2026", 31).readAloud == "31 August 2026, not due, to Tue 1 Sep")
+    #expect(
+        try day(held, "September 2026", 1).readAloud == "1 September 2026, kept, from Mon 31 Aug")
+}
