@@ -1,0 +1,452 @@
+import Foundation
+import Testing
+
+@testable import DayByDayKit
+
+@MainActor
+@Test("the meal place is a file of the app's own under Application Support, the same every time")
+func theMealPlaceIsAFileOfTheAppsOwnUnderApplicationSupportTheSameEveryTime() {
+    let first = MealsScreen.mealPlace
+    let second = MealsScreen.mealPlace
+    #expect(first == second)
+
+    let applicationSupport = FileManager.default.urls(
+        for: .applicationSupportDirectory, in: .userDomainMask)[0]
+    #expect(first.path.hasPrefix(applicationSupport.path))
+    let containingDirectory = first.deletingLastPathComponent()
+    #expect(containingDirectory != applicationSupport)
+    #expect(containingDirectory.path.hasPrefix(applicationSupport.path))
+
+    let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+    #expect(!first.path.hasPrefix(caches.path))
+    #expect(!first.path.hasPrefix(FileManager.default.temporaryDirectory.path))
+
+    let others: Set<URL> = [
+        DayScreen.recordPlace, DayScreen.rosterPlace, DayScreen.oneOffPlace,
+        DayScreen.birthdayPlace, DayScreen.happeningPlace, BirthdaysScreen.presentIdeaPlace,
+    ]
+    #expect(others.count == 6)
+    #expect(!others.contains(first))
+}
+
+/// A meal place where nothing has been kept, in a directory of its own.
+private func freshPlace() -> URL {
+    FileManager.default.temporaryDirectory
+        .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        .appendingPathComponent("meals.json")
+}
+
+@MainActor
+@Test("a Meals screen opened where no meal has been kept lists none and writes nothing")
+func aMealsScreenOpenedWhereNoMealHasBeenKeptListsNoneAndWritesNothing() {
+    let place = freshPlace()
+    let screen = MealsScreen(keepingMealsAt: place)
+    screen.shown()
+
+    #expect(screen.selected.isEmpty)
+    #expect(screen.others.isEmpty)
+    #expect(screen.mealState == .kept)
+    #expect(!FileManager.default.fileExists(atPath: place.path))
+    #expect(!FileManager.default.fileExists(atPath: place.deletingLastPathComponent().path))
+}
+
+/// The meal `screen` lists under `name`, in either group.
+@MainActor
+private func meal(_ name: String, in screen: MealsScreen) throws -> Meal {
+    try #require((screen.selected + screen.others).first { $0.name == name })
+}
+
+@MainActor
+@Test("a meal added from a name and a link holds both as typed, with the blank space around them trimmed")
+func aMealAddedFromANameAndALinkHoldsBothAsTypedWithTheBlankSpaceAroundThemTrimmed() throws {
+    let screen = MealsScreen(keepingMealsAt: freshPlace())
+    screen.add(name: " Chili sin Carne ", link: " Example.com/chili ")
+
+    #expect(screen.others.count == 1)
+    let chili = try #require(screen.others.first)
+    #expect(chili.name == "Chili sin Carne")
+    #expect(chili.link == "Example.com/chili")
+
+    screen.add(name: "Ofengemüse", link: "")
+    screen.add(name: "Pizza", link: " \t ")
+    #expect(try meal("Ofengemüse", in: screen).link == nil)
+    #expect(try meal("Pizza", in: screen).link == nil)
+
+    let long = String(repeating: "a", count: 1000)
+    screen.add(name: long, link: "")
+    #expect(try meal(long, in: screen).name.count == 1000)
+}
+
+@MainActor
+@Test("a meal's link opens with https:// in front where it names neither http nor https, and stays as typed")
+func aMealsLinkOpensWithHttpsInFrontWhereItNamesNeitherHttpNorHttpsAndStaysAsTyped() throws {
+    let screen = MealsScreen(keepingMealsAt: freshPlace())
+    screen.add(name: "Risotto", link: "example.com/risotto")
+    let risotto = try meal("Risotto", in: screen)
+    #expect(risotto.link == "example.com/risotto")
+    #expect(risotto.opens?.absoluteString == "https://example.com/risotto")
+
+    screen.add(name: "Chili", link: "HTTP://Example.com/chili?for=4#top")
+    let chili = try meal("Chili", in: screen)
+    #expect(chili.link == "HTTP://Example.com/chili?for=4#top")
+    #expect(chili.opens?.absoluteString == "HTTP://Example.com/chili?for=4#top")
+
+    screen.add(name: "Lasagne", link: "https://example.com/lasagne")
+    #expect(try meal("Lasagne", in: screen).opens?.absoluteString == "https://example.com/lasagne")
+
+    screen.add(name: "Pizza", link: "")
+    #expect(try meal("Pizza", in: screen).opens == nil)
+}
+
+@MainActor
+@Test("a meal keeps its identity when it is selected, taken back and read again")
+func aMealKeepsItsIdentityWhenItIsSelectedTakenBackAndReadAgain() throws {
+    let place = freshPlace()
+    let screen = MealsScreen(keepingMealsAt: place)
+    screen.add(name: "Lasagne", link: "")
+    screen.add(name: "Risotto", link: "")
+    let lasagne = try meal("Lasagne", in: screen).identity
+    let risotto = try meal("Risotto", in: screen).identity
+
+    screen.select(try meal("Risotto", in: screen))
+    #expect(screen.selected.map(\.name) == ["Risotto"])
+    #expect(lasagne != risotto)
+    #expect(try meal("Risotto", in: screen).identity == risotto)
+
+    screen.takeBack(try meal("Risotto", in: screen))
+    #expect(screen.selected.isEmpty)
+    #expect(try meal("Risotto", in: screen).identity == risotto)
+
+    let reopened = MealsScreen(keepingMealsAt: place)
+    #expect(try meal("Lasagne", in: reopened).identity == lasagne)
+    #expect(try meal("Risotto", in: reopened).identity == risotto)
+}
+
+@MainActor
+@Test("a meal added through a Meals screen stands last and not selected, and is there when it is opened again")
+func aMealAddedThroughAMealsScreenStandsLastAndNotSelectedAndIsThereWhenItIsOpenedAgain() throws {
+    let place = freshPlace()
+    let screen = MealsScreen(keepingMealsAt: place)
+    #expect(screen.add(name: "Lasagne", link: "") == nil)
+    #expect(screen.add(name: "Risotto", link: "example.com/risotto") == nil)
+    screen.select(try meal("Risotto", in: screen))
+    #expect(screen.add(name: "Pizza", link: "") == nil)
+
+    #expect(screen.others.map(\.name) == ["Lasagne", "Pizza"])
+    #expect(screen.selected.map(\.name) == ["Risotto"])
+
+    screen.takeBack(try meal("Risotto", in: screen))
+    #expect(screen.others.map(\.name) == ["Lasagne", "Risotto", "Pizza"])
+
+    let reopened = MealsScreen(keepingMealsAt: place)
+    #expect(reopened.selected.isEmpty)
+    #expect(reopened.others.map(\.name) == ["Lasagne", "Risotto", "Pizza"])
+    #expect(try meal("Risotto", in: reopened).link == "example.com/risotto")
+}
+
+/// A Meals screen at a fresh place holding `names`, added in that order, then `selecting` in theirs.
+@MainActor
+private func screenHolding(
+    _ names: [String], selecting: [String] = [], at place: URL = freshPlace()
+) throws -> MealsScreen {
+    let screen = MealsScreen(keepingMealsAt: place)
+    for name in names {
+        screen.add(name: name, link: "")
+    }
+    for name in selecting {
+        screen.select(try meal(name, in: screen))
+    }
+    return screen
+}
+
+@MainActor
+@Test("an add is refused for a name that says nothing, a name in use or a link that is not a web address, and writes nothing")
+func anAddIsRefusedForANameThatSaysNothingANameInUseOrALinkThatIsNotAWebAddressAndWritesNothing() throws {
+    let place = freshPlace()
+    let screen = try screenHolding(["Lasagne", "Risotto"], selecting: ["Risotto"], at: place)
+    let before = try Data(contentsOf: place)
+
+    #expect(screen.add(name: " \t ", link: "") == .namesNothing)
+    #expect(screen.add(name: " LASAGNE ", link: "") == .nameAlreadyInUse("Lasagne"))
+    #expect(screen.add(name: "risotto", link: "") == .nameAlreadyInUse("Risotto"))
+    for link in ["focaccia rezept", "focaccia", "ftp://example.com", "anna@example.com"] {
+        #expect(screen.add(name: "Focaccia", link: link) == .linkIsNotAWebAddress, "\(link)")
+    }
+    #expect(try Data(contentsOf: place) == before)
+    #expect(screen.others.map(\.name) == ["Lasagne"])
+    #expect(screen.selected.map(\.name) == ["Risotto"])
+
+    #expect(screen.add(name: "Lasagne verde", link: "") == nil)
+}
+
+@MainActor
+@Test("an add whose name and link are both refused is refused for its name")
+func anAddWhoseNameAndLinkAreBothRefusedIsRefusedForItsName() throws {
+    let screen = try screenHolding(["Lasagne"])
+
+    #expect(screen.add(name: "", link: "focaccia rezept") == .namesNothing)
+    #expect(screen.add(name: "lasagne", link: "focaccia rezept") == .nameAlreadyInUse("Lasagne"))
+}
+
+@MainActor
+@Test("a meal its place cannot take is refused as not kept and is not listed")
+func aMealItsPlaceCannotTakeIsRefusedAsNotKeptAndIsNotListed() throws {
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try Data("not a directory".utf8).write(to: file)
+    let screen = MealsScreen(keepingMealsAt: file.appendingPathComponent("meals.json"))
+
+    #expect(screen.add(name: "Lasagne", link: "") == .notKept)
+    #expect(screen.selected.isEmpty)
+    #expect(screen.others.isEmpty)
+}
+
+@MainActor
+@Test("meals selected stand in the order they were selected, and the others in the order they were added")
+func mealsSelectedStandInTheOrderTheyWereSelectedAndTheOthersInTheOrderTheyWereAdded() throws {
+    let place = freshPlace()
+    let screen = try screenHolding(["Lasagne", "Risotto", "Ofengemüse", "Pizza"], at: place)
+
+    #expect(screen.select(try meal("Ofengemüse", in: screen)) == nil)
+    #expect(screen.select(try meal("Lasagne", in: screen)) == nil)
+    #expect(screen.selected.map(\.name) == ["Ofengemüse", "Lasagne"])
+    #expect(screen.others.map(\.name) == ["Risotto", "Pizza"])
+
+    let reopened = MealsScreen(keepingMealsAt: place)
+    #expect(reopened.selected == screen.selected)
+    #expect(reopened.others == screen.others)
+}
+
+@MainActor
+@Test("a meal taken back stands where it stood in the whole list, and selected again it is last")
+func aMealTakenBackStandsWhereItStoodInTheWholeListAndSelectedAgainItIsLast() throws {
+    let place = freshPlace()
+    let screen = try screenHolding(
+        ["Lasagne", "Risotto", "Ofengemüse", "Pizza"],
+        selecting: ["Pizza", "Risotto", "Lasagne"], at: place)
+
+    #expect(screen.takeBack(try meal("Risotto", in: screen)) == nil)
+    #expect(screen.selected.map(\.name) == ["Pizza", "Lasagne"])
+    #expect(screen.others.map(\.name) == ["Risotto", "Ofengemüse"])
+
+    screen.takeBack(try meal("Pizza", in: screen))
+    #expect(screen.others.map(\.name) == ["Risotto", "Ofengemüse", "Pizza"])
+
+    screen.select(try meal("Risotto", in: screen))
+    #expect(screen.selected.map(\.name) == ["Lasagne", "Risotto"])
+
+    let reopened = MealsScreen(keepingMealsAt: place)
+    #expect(reopened.selected == screen.selected)
+    #expect(reopened.others == screen.others)
+}
+
+@MainActor
+@Test("selecting a meal twice, or taking back one that is not selected, changes nothing and writes nothing")
+func selectingAMealTwiceOrTakingBackOneThatIsNotSelectedChangesNothingAndWritesNothing() throws {
+    let place = freshPlace()
+    let screen = try screenHolding(
+        ["Lasagne", "Risotto", "Pizza"], selecting: ["Lasagne", "Risotto"], at: place)
+    #expect(screen.add(name: " ", link: "") == .namesNothing)
+    let before = try Data(contentsOf: place)
+
+    #expect(screen.select(try meal("Lasagne", in: screen)) == nil)
+    #expect(screen.selected.map(\.name) == ["Lasagne", "Risotto"])
+
+    #expect(screen.takeBack(try meal("Pizza", in: screen)) == nil)
+    #expect(screen.others.map(\.name) == ["Pizza"])
+
+    let another = try screenHolding(["Lasagne", "Pizza"], selecting: ["Lasagne"])
+    #expect(screen.select(try meal("Pizza", in: another)) == nil)
+    #expect(screen.takeBack(try meal("Lasagne", in: another)) == nil)
+    #expect(screen.selected.map(\.name) == ["Lasagne", "Risotto"])
+    #expect(screen.others.map(\.name) == ["Pizza"])
+
+    #expect(try Data(contentsOf: place) == before)
+    #expect(screen.refusal == .namesNothing)
+}
+
+@MainActor
+@Test("a selecting or a taking back that cannot be kept is refused as not kept, and the meal stays where it was")
+func aSelectingOrATakingBackThatCannotBeKeptIsRefusedAsNotKeptAndTheMealStaysWhereItWas() throws {
+    let place = freshPlace()
+    let screen = try screenHolding(
+        ["Lasagne", "Risotto", "Pizza"], selecting: ["Pizza", "Lasagne"], at: place)
+    let restore = try makeKeepingPlaceUnwritable(place)
+    defer { restore() }
+
+    #expect(screen.select(try meal("Risotto", in: screen)) == .notKept)
+    #expect(screen.others.map(\.name) == ["Risotto"])
+
+    #expect(screen.takeBack(try meal("Pizza", in: screen)) == .notKept)
+    #expect(screen.selected.map(\.name) == ["Pizza", "Lasagne"])
+
+    let reopened = MealsScreen(keepingMealsAt: place)
+    #expect(reopened.selected.map(\.name) == ["Pizza", "Lasagne"])
+    #expect(reopened.others.map(\.name) == ["Risotto"])
+}
+
+@MainActor
+@Test("a meal or a selecting refused as not kept does not come back with the next one kept")
+func aMealOrASelectingRefusedAsNotKeptDoesNotComeBackWithTheNextOneKept() throws {
+    let place = freshPlace()
+    let screen = try screenHolding(["Lasagne", "Risotto"], at: place)
+    let restore = try makeKeepingPlaceUnwritable(place)
+    defer { restore() }
+
+    #expect(screen.add(name: "Pizza", link: "") == .notKept)
+    #expect(screen.select(try meal("Risotto", in: screen)) == .notKept)
+    restore()
+    #expect(screen.add(name: "Focaccia", link: "") == nil)
+    #expect(screen.select(try meal("Lasagne", in: screen)) == nil)
+
+    let reopened = MealsScreen(keepingMealsAt: place)
+    for held in [screen, reopened] {
+        #expect(held.selected.map(\.name) == ["Lasagne"])
+        #expect(held.others.map(\.name) == ["Risotto", "Focaccia"])
+    }
+}
+
+@MainActor
+@Test("what a Meals screen tells ends when a field is edited, the sheet closes, the next ask is kept or the screen is shown again")
+func whatAMealsScreenTellsEndsWhenAFieldIsEditedTheSheetClosesTheNextAskIsKeptOrTheScreenIsShownAgain() throws {
+    let screen = try screenHolding(["Lasagne"])
+
+    screen.add(name: "", link: "")
+    #expect(screen.refusal == .namesNothing)
+    screen.fieldEdited()
+    #expect(screen.refusal == nil)
+
+    screen.add(name: "", link: "")
+    screen.sheetClosed()
+    #expect(screen.refusal == nil)
+
+    screen.add(name: "", link: "")
+    screen.shown()
+    #expect(screen.refusal == nil)
+
+    screen.add(name: "", link: "")
+    screen.add(name: "Focaccia", link: "focaccia rezept")
+    #expect(screen.refusal == .linkIsNotAWebAddress)
+
+    screen.add(name: "", link: "")
+    screen.add(name: "Pizza", link: "")
+    #expect(screen.refusal == nil)
+
+    screen.add(name: "", link: "")
+    screen.select(try meal("Lasagne", in: screen))
+    #expect(screen.refusal == nil)
+
+    screen.add(name: "", link: "")
+    screen.takeBack(try meal("Lasagne", in: screen))
+    #expect(screen.refusal == nil)
+}
+
+/// Bytes that are not what meals are written as.
+private let unreadableBytes = Data("not meals".utf8)
+
+/// Writes `data` at `place`, making its directory.
+private func write(_ data: Data, at place: URL) throws {
+    try FileManager.default.createDirectory(
+        at: place.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try data.write(to: place)
+}
+
+@MainActor
+@Test("a Meals screen that cannot read its meal place lists no meal and leaves the place as it was")
+func aMealsScreenThatCannotReadItsMealPlaceListsNoMealAndLeavesThePlaceAsItWas() throws {
+    let place = freshPlace()
+    try write(unreadableBytes, at: place)
+    let screen = MealsScreen(keepingMealsAt: place)
+    let refusal = screen.add(name: "Lasagne", link: "")
+
+    #expect(screen.selected.isEmpty)
+    #expect(screen.others.isEmpty)
+    #expect(screen.mealState == .notKept)
+    #expect(refusal == .notKept)
+    #expect(try Data(contentsOf: place) == unreadableBytes)
+}
+
+@MainActor
+@Test("a meal place written by a later version makes a Meals screen that says so")
+func aMealPlaceWrittenByALaterVersionMakesAMealsScreenThatSaysSo() throws {
+    let place = freshPlace()
+    let later = Data(#"{"version":2,"meals":"a shape this app does not know"}"#.utf8)
+    try write(later, at: place)
+    let screen = MealsScreen(keepingMealsAt: place)
+
+    #expect(screen.selected.isEmpty)
+    #expect(screen.others.isEmpty)
+    #expect(screen.mealState == .writtenByALaterVersion)
+    #expect(screen.add(name: "Lasagne", link: "") == .notKept)
+    #expect(try Data(contentsOf: place) == later)
+}
+
+@MainActor
+@Test("a Meals screen that could not read its meal place reads it again when it is shown")
+func aMealsScreenThatCouldNotReadItsMealPlaceReadsItAgainWhenItIsShown() throws {
+    let place = freshPlace()
+    try write(unreadableBytes, at: place)
+    let screen = MealsScreen(keepingMealsAt: place)
+
+    let another = freshPlace()
+    _ = try screenHolding(["Lasagne", "Risotto"], selecting: ["Risotto"], at: another)
+    try write(Data(contentsOf: another), at: place)
+    screen.shown()
+    #expect(screen.selected.map(\.name) == ["Risotto"])
+    #expect(screen.others.map(\.name) == ["Lasagne"])
+    #expect(screen.mealState == .kept)
+
+    try write(unreadableBytes, at: place)
+    screen.shown()
+    #expect(screen.selected.isEmpty)
+    #expect(screen.others.isEmpty)
+    #expect(screen.mealState == .notKept)
+}
+
+private let firstIdentity = "11111111-1111-1111-1111-111111111111"
+private let secondIdentity = "22222222-2222-2222-2222-222222222222"
+private let thirdIdentity = "33333333-3333-3333-3333-333333333333"
+
+/// Two meals in the form this app writes, "Lasagne" and "Risotto" unless said otherwise.
+private func written(
+    selected: [String] = [], secondIdentity second: String = secondIdentity,
+    secondName: String = "Risotto", secondLink: String? = nil
+) -> Data {
+    let link = secondLink.map { #","link":"\#($0)""# } ?? ""
+    let selected = selected.map { #""\#($0)""# }.joined(separator: ",")
+    return Data(
+        #"""
+        {"meals":[{"identity":"\#(firstIdentity)","name":"Lasagne"},
+        {"identity":"\#(second)","name":"\#(secondName)"\#(link)}],
+        "selected":[\#(selected)],"version":1}
+        """#.utf8)
+}
+
+@MainActor
+@Test("meals that contradict themselves are refused whole and left as they were")
+func mealsThatContradictThemselvesAreRefusedWholeAndLeftAsTheyWere() throws {
+    // What the cases below are each one change away from is read.
+    let sound = freshPlace()
+    try write(written(selected: [secondIdentity]), at: sound)
+    #expect(MealsScreen(keepingMealsAt: sound).selected.map(\.name) == ["Risotto"])
+
+    let contradictions: [(String, Data)] = [
+        ("an unknown selected meal", written(selected: [thirdIdentity])),
+        ("a meal selected twice", written(selected: [secondIdentity, secondIdentity])),
+        ("a name twice", written(secondName: "LASAGNE")),
+        ("an identity twice", written(secondIdentity: firstIdentity)),
+        ("an identity that is none", written(secondIdentity: "two")),
+        ("a name of blank space", written(secondName: "  ")),
+        ("a name with space at its ends", written(secondName: " Risotto ")),
+        ("a link that is none", written(secondLink: "focaccia rezept")),
+    ]
+    for (what, data) in contradictions {
+        let place = freshPlace()
+        try write(data, at: place)
+        let screen = MealsScreen(keepingMealsAt: place)
+
+        #expect(screen.selected.isEmpty, "\(what)")
+        #expect(screen.others.isEmpty, "\(what)")
+        #expect(screen.mealState == .notKept, "\(what)")
+        #expect(try Data(contentsOf: place) == data, "\(what)")
+    }
+}

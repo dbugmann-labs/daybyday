@@ -1136,6 +1136,12 @@ Things that are built, or deliberately not built, in a state someone will trip o
   exactly a worktree's directory for a leftover, so "DayByDay walk daybyday-x 2" goes while the worktree
   `daybyday-x` stands. It happened to two devices in #445's walk on 2026-12-28. Until it is changed, a
   second device for a worktree gets a name without that prefix.
+- **A few links the app takes open nothing, or the wrong page.** What counts as a web address is judged by the app's own
+  rule, and the address it opens is formed by the platform, which refuses some that pass: a name mixing two writing
+  directions ("aא.de"), Arabic digits, an invisible joiner, a part of 60 letters "ü". Such a link is drawn as plain words
+  and opens nothing. One that holds both a "%" code and a letter such as "ä" after it opens with the code
+  encoded twice. Meals and present ideas share the rule and the gap. "müller.ch/rösti", "straße.de", an emoji, "100%" and long
+  recipe addresses all opened rightly. Found at the review of `add-meal` (#456), 2026-12-29, on iOS 27.0.
 
 - **An open look-back takes longer to come back to as the record grows.** Each month of a look-back compares the
   whole record to know whether it has to be drawn again, so a page left open under **Lists** pays once for every

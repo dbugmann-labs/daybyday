@@ -1953,6 +1953,13 @@ later version; a person's page does not. The **copy place** reads it beside the 
 a torn restore is undone there; it is named last of the six wherever stores are named, and read on
 its own merits where a torn save or restore cannot be undone. Added while writing the delta.
 
+**Meal place** — the one place the **meals** are kept at, the **meal store**'s file, a file of its own
+beside the other six, so a meal file that will not open takes nothing else down with it. The **Meals
+screen** reads it when it is opened and when the app is shown again, and is all that writes it. A Meals
+screen that cannot read it lists no meal, adds none, leaves what is there untouched, and says why in one
+line, naming a file written by a later version as the others do. Agreed 2026-12-29 while writing the
+delta of `add-meal` (#456).
+
 **Copy** — one file holding what the **record store**, the **roster store** and the one-off store
 hold at one moment, written for a person to keep somewhere the phone is not: their own files,
 another device, a folder they chose. It is the whole of a history and never part of one — a record
@@ -2111,6 +2118,9 @@ screen** is reached from it. It keeps the page it was left on while a person is 
 again it goes back to the menu. Not a list of anything: the word names the place where the lists
 are. Agreed 2026-12-27 at the Feature grill of B-095 and drawn on 2026-12-28 at the grill of
 `move-to-tabs` (#448), where Happenings and Days away became pages of their own.
+
+**Amended 2026-12-29**, at the grill of `add-meal` (#456). The menu's first card ends with a further
+row, Meals, after Days away: the way to the **Meals screen**, and the only one.
 
 **Settings** — the screen where the app keeps its settings: the things it holds for itself and changes
 only when the person does. The **copy place** is the first and the **birthday** switch the second.
@@ -2348,12 +2358,27 @@ cooked and keeps no date for it. It holds no ingredients and no steps. It stands
 and nowhere else, can be changed and deleted, and is put in order by hand. Agreed 2026-12-27 at the
 Feature grill of B-096, thinner than the one drawn on 2026-10-18; the capability is `meal`.
 
+**Amended 2026-12-29**, at the grill of `add-meal` (#456). Its link is kept as it was typed and opens
+with https:// in front where it names neither http nor https; what counts as a link is what counts for
+a **present idea**. No two meals have one name, whatever the capitals. It carries an identity from its
+first form, as a **happening** does (ADR-1065), given once and never shown.
+
 **Selected** — of a **meal**: moved to the top of the Meals screen because a person means to buy for it
 and cook it in the next days. Selecting is one act and taking it back is another; neither keeps a date.
 Agreed 2026-10-18, confirmed 2026-12-27.
 
+**Amended 2026-12-29**, at the grill of `add-meal` (#456). The selected meals have an order of their
+own: a meal newly selected goes to its end. That order never moves a meal in the whole list, so one
+taken back stands where it stood there.
+
 **Meals screen** — the screen listing the **meals** in two groups, the **selected** ones first, each in
 the order the person put them. Agreed 2026-12-27 at the Feature grill of B-096.
+
+**Meal store** — the store that keeps the **meals**: each one's identity, name and link, in the order of
+the whole list, and beside them the **selected** ones in theirs. It is the seventh store, at a place of
+its own, and it is in no **copy** until `carry-meals-in-a-copy` (#459); a **restore** made before that
+leaves it as it is. It refuses whole what it cannot read, as the other six do, and meals that contradict
+each other are such. Agreed 2026-12-29 while writing the delta of `add-meal` (#456).
 
 **Happening store** — the store that keeps the **happenings**: each one's identity and name, in the
 order they were made, and nothing another store holds. It is the fifth store, at a place of its own,
