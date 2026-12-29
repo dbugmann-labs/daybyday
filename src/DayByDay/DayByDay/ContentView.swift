@@ -468,6 +468,7 @@ private enum ListsPage: Hashable {
     case birthdays
     case happenings
     case daysAway
+    case meals
 }
 
 struct ContentView: View {
@@ -514,6 +515,9 @@ struct ContentView: View {
     // The Birthdays screen the menu's row opened: made by `screen.birthdaysScreen()` at the tap,
     // shown again when the app is shown and dropped as the path empties.
     @State private var birthdaysScreen: BirthdaysScreen?
+    // The screen behind the Meals page, formed as the page is pushed, shown again when the app is
+    // shown and dropped as the path empties.
+    @State private var mealsScreen: MealsScreen?
     // Settings builds a Kit screen of its own each time it opens, `add-settings-screen/design.md`
     // § *Settings builds a Kit screen of its own each time it opens*, and drops it on dismissal.
     // `settingsScreen` is what the sheet is open to and is `nil` once it is dismissed;
@@ -985,6 +989,7 @@ struct ContentView: View {
                 }
                 menuRow("Happenings", systemImage: "bolt", page: .happenings)
                 menuRow("Days away", systemImage: "suitcase", page: .daysAway)
+                menuRow("Meals", systemImage: "fork.knife", page: .meals)
             }
             Section {
                 Button {
@@ -1029,6 +1034,10 @@ struct ContentView: View {
             commitmentsPage(.happenings)
         case .daysAway:
             commitmentsPage(.daysAway)
+        case .meals:
+            if let mealsScreen {
+                MealsView(screen: mealsScreen)
+            }
         }
     }
 
@@ -1050,6 +1059,8 @@ struct ContentView: View {
             case .commitments, .happenings, .daysAway:
                 commitmentsScreen = CommitmentsScreen(
                     asOf: today(), whileOn: birthdaySwitch, copyingTo: copyPlace)
+            case .meals:
+                mealsScreen = MealsScreen(keepingMealsAt: MealsScreen.mealPlace)
             }
         }
         listsPath = path
@@ -1120,6 +1131,7 @@ struct ContentView: View {
             if path.isEmpty {
                 commitmentsScreen = nil
                 birthdaysScreen = nil
+                mealsScreen = nil
             }
         }
         .onChange(of: scenePhase) { _, phase in
@@ -1139,6 +1151,7 @@ struct ContentView: View {
                 }
                 commitmentsScreen?.shown(asOf: today())
                 birthdaysScreen?.shown(asOf: today())
+                mealsScreen?.shown()
                 settingsScreen?.screen.shown(asOf: today())
             }
         }
