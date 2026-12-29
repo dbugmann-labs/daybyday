@@ -226,12 +226,13 @@ struct WeekView: View {
                     Divider()
                 }
                 if let category = group.category {
-                    Text(category)
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                        .padding(.horizontal)
-                        .padding(.top, 8)
+                    heading(category)
                         .accessibilityAddTraits(.isHeader)
+                } else if index > 0 {
+                    // The room of a heading's line, so that the rows under no category do not
+                    // read as part of the group before them.
+                    heading(" ")
+                        .hidden()
                 }
                 ForEach(Array(group.rows.enumerated()), id: \.offset) { index, row in
                     if index > 0 {
@@ -249,6 +250,14 @@ struct WeekView: View {
                 band(under: week.days)
             }
         }
+    }
+
+    private func heading(_ words: String) -> some View {
+        Text(words)
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal)
+            .padding(.top, 8)
     }
 
     /// One commitment's line: its name, and its seven days beside it — under it where the text is
