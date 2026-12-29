@@ -123,12 +123,7 @@ public struct DayView: Hashable, Sendable {
         /// the row's due day came from, or the day a shift took its due day to. Part of the row,
         /// since a commitment's equality is its identity alone and a row before and after a shift
         /// would otherwise be equal. `design.md` § *The row stores its shift*.
-        enum Shift: Hashable, Sendable {
-            case cameFrom(CalendarDate)
-            case wentTo(CalendarDate)
-        }
-
-        let shift: Shift?
+        let shift: Commitment.DueDayMove?
 
         /// The day a waiting row waits since, or `nil` on every other row. Its commitment already
         /// carries the shift keeping it would make, so what it offers is offered as of its date.
@@ -179,13 +174,8 @@ public struct DayView: Hashable, Sendable {
             if let waitsSince {
                 return "since \(DayTitle.shiftedDayInWords(waitsSince))"
             }
-            switch shift {
-            case .cameFrom(let day):
-                return "from \(DayTitle.shiftedDayInWords(day))"
-            case .wentTo(let day):
-                return "to \(DayTitle.shiftedDayInWords(day))"
-            case nil:
-                break
+            if let shift {
+                return shift.inWords
             }
             guard let weekStanding else {
                 return commitment.rhythmInWords
@@ -595,15 +585,7 @@ public struct DayView: Hashable, Sendable {
                     } else {
                         weekStanding = nil
                     }
-                    let shift: Row.Shift?
                     let tookDueDay = commitment.tookDueDay(from: date)
-                    if tookDueDay {
-                        shift = .wentTo(commitment.shifts[date]!)
-                    } else if let from = commitment.shifts.first(where: { $0.value == date })?.key {
-                        shift = .cameFrom(from)
-                    } else {
-                        shift = nil
-                    }
                     let number = history.number(for: commitment, on: date)
                     let decline = tookDueDay ? nil : history.decline(for: commitment, on: date)
                     return Row(
@@ -619,7 +601,7 @@ public struct DayView: Hashable, Sendable {
                         usualAmounts: (roster?.usualAmounts(of: commitment) ?? []).map {
                             UsualAmount(amount: "\($0.amount)", name: $0.name)
                         },
-                        weekStanding: weekStanding, shift: shift,
+                        weekStanding: weekStanding, shift: commitment.dueDayMove(on: date),
                         waitsSince: waiting[commitment.identity])
                 }
             guard !rows.isEmpty else {
