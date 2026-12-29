@@ -106,11 +106,13 @@ public final class MealsScreen {
 
     @discardableResult
     public func confirmDeleting() -> MealRefusal? {
-        guard let meal = mealAwaitingDeletion, let store else {
+        guard let meal = mealAwaitingDeletion else {
             return nil
         }
         mealAwaitingDeletion = nil
-        try? store.delete(meal.identity)
+        guard let store, (try? store.delete(meal.identity)) != nil else {
+            return refuse(.notKept)
+        }
         return kept()
     }
 

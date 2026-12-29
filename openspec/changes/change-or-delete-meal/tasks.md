@@ -30,7 +30,7 @@ implementation its box names, and is listed in the PR body with it.
 
 - [x] 3.1 asking to delete a meal changes nothing until it is confirmed, and a cancel changes nothing — catches a question that stands on when the screen is shown again, or an ask about a meal not listed that leaves the last one awaiting
 - [x] 3.2 a confirmed deletion takes a meal out of both orders, and every other meal stays where it stood — catches the identity left among the selected ones, after which the file is refused whole
-- [ ] 3.3 a deletion its place cannot keep is refused as not kept, and the meal stays where it was — catches a row gone before the write
+- [x] 3.3 a deletion its place cannot keep is refused as not kept, and the meal stays where it was — catches a row gone before the write
 
 ## 4. What the screen tells
 

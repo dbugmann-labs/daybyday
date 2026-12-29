@@ -694,3 +694,23 @@ func aConfirmedDeletionTakesAMealOutOfBothOrdersAndEveryOtherMealStaysWhereItSto
     #expect(emptied.others.isEmpty)
     #expect(emptied.mealState == .kept)
 }
+
+@MainActor
+@Test("a deletion its place cannot keep is refused as not kept, and the meal stays where it was")
+func aDeletionItsPlaceCannotKeepIsRefusedAsNotKeptAndTheMealStaysWhereItWas() throws {
+    let place = freshPlace()
+    let screen = try screenHolding(
+        ["Lasagne", "Risotto", "Pizza"], selecting: ["Pizza", "Lasagne"], at: place)
+    let restore = try makeKeepingPlaceUnwritable(place)
+    defer { restore() }
+
+    screen.askToDelete(try meal("Pizza", in: screen))
+    #expect(screen.confirmDeleting() == .notKept)
+    #expect(screen.mealAwaitingDeletion == nil)
+    #expect(screen.selected.map(\.name) == ["Pizza", "Lasagne"])
+    #expect(screen.others.map(\.name) == ["Risotto"])
+
+    let reopened = MealsScreen(keepingMealsAt: place)
+    #expect(reopened.selected == screen.selected)
+    #expect(reopened.others == screen.others)
+}
