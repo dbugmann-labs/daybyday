@@ -121,3 +121,25 @@ func aMealKeepsItsIdentityWhenItIsSelectedTakenBackAndReadAgain() throws {
     #expect(try meal("Lasagne", in: reopened).identity == lasagne)
     #expect(try meal("Risotto", in: reopened).identity == risotto)
 }
+
+@MainActor
+@Test("a meal added through a Meals screen stands last and not selected, and is there when it is opened again")
+func aMealAddedThroughAMealsScreenStandsLastAndNotSelectedAndIsThereWhenItIsOpenedAgain() throws {
+    let place = freshPlace()
+    let screen = MealsScreen(keepingMealsAt: place)
+    #expect(screen.add(name: "Lasagne", link: "") == nil)
+    #expect(screen.add(name: "Risotto", link: "example.com/risotto") == nil)
+    screen.select(try meal("Risotto", in: screen))
+    #expect(screen.add(name: "Pizza", link: "") == nil)
+
+    #expect(screen.others.map(\.name) == ["Lasagne", "Pizza"])
+    #expect(screen.selected.map(\.name) == ["Risotto"])
+
+    screen.takeBack(try meal("Risotto", in: screen))
+    #expect(screen.others.map(\.name) == ["Lasagne", "Risotto", "Pizza"])
+
+    let reopened = MealsScreen(keepingMealsAt: place)
+    #expect(reopened.selected.isEmpty)
+    #expect(reopened.others.map(\.name) == ["Lasagne", "Risotto", "Pizza"])
+    #expect(try meal("Risotto", in: reopened).link == "example.com/risotto")
+}
