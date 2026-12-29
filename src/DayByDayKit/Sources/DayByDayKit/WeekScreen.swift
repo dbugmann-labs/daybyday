@@ -230,7 +230,13 @@ public final class WeekScreen {
         guard let rosterStore, let recordStore else {
             return (Roster(), rosterState, History(), recordState)
         }
-        return (rosterStore.roster, rosterState, recordStore.history, recordState)
+        // What a day screen would settle in the places, settled in memory alone.
+        var roster = rosterStore.roster
+        var history = recordStore.history
+        _ = history.settle(rosterStore.fold)
+        _ = history.erase(rosterStore.erased)
+        _ = roster.takeBackUnkeptKeepings(recordedIn: history)
+        return (roster, rosterState, history, recordState)
     }
 
     private func week(from start: CalendarDate) -> Week {

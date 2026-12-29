@@ -819,3 +819,43 @@ func aWeekScreenShowsNoRowWhileARestoreOrASaveLeftUnfinishedStandsBesideItsRecor
         #expect(day.rosterState == week.rosterState)
     }
 }
+
+/// Every file and directory at and below `directory`, each file with its bytes; nothing where
+/// there is no such directory.
+private func contents(of directory: URL) throws -> [String: Data?] {
+    let manager = FileManager.default
+    guard manager.fileExists(atPath: directory.path) else {
+        return [:]
+    }
+    var held: [String: Data?] = ["": nil]
+    for path in try manager.subpathsOfDirectory(atPath: directory.path) {
+        held[path] = try? Data(contentsOf: directory.appendingPathComponent(path))
+    }
+    return held
+}
+
+/// A roster and a record in the earliest form each was written in: "Gym" every day, ticked on
+/// 12 September 2026.
+private let earliestFormGym = """
+    {"name": "Gym", "keptFrom": {"year": 2026, "month": 8, "day": 1},
+     "schedule": {"weekdays": ["monday", "tuesday", "wednesday", "thursday", "friday",
+     "saturday", "sunday"]}}
+    """
+private let earliestFormRoster =
+    #"{"version": 1, "commitments": [{"commitment": \#(earliestFormGym)}]}"#
+private let earliestFormRecord = """
+    {"version": 1, "ticks": [{"commitment": \(earliestFormGym),
+     "date": {"year": 2026, "month": 9, "day": 12}}]}
+    """
+
+@MainActor
+@Test("a roster and a record in an earlier form show their ticks")
+func aRosterAndARecordInAnEarlierFormShowTheirTicks() throws {
+    let places = WeekPlaces()
+    try write(earliestFormRoster, at: places.roster)
+    try write(earliestFormRecord, at: places.record)
+
+    let screen = places.week(asOf: date(2026, 9, 13))
+
+    #expect(try outcomes("Gym", in: screen)[5] == .kept)
+}
