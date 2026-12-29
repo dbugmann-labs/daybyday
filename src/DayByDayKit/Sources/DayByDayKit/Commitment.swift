@@ -210,6 +210,29 @@ public struct Commitment: Sendable {
             .map { (key: $0.key, value: $0.value) }
     }
 
+    /// Where a shift moved a due day that `date` is one end of: the day a shift took that due day
+    /// to, or the day the due day on `date` came from. A day landed on and left again says where
+    /// it went alone. The one rule a day view's row and a look-back's read-out both ask.
+    enum DueDayMove: Hashable, Sendable {
+        case cameFrom(CalendarDate)
+        case wentTo(CalendarDate)
+
+        /// The move in words: "to Wed 16 Dec", "from Tue 15 Dec".
+        var inWords: String {
+            switch self {
+            case .cameFrom(let day): "from \(DayTitle.shiftedDayInWords(day))"
+            case .wentTo(let day): "to \(DayTitle.shiftedDayInWords(day))"
+            }
+        }
+    }
+
+    func dueDayMove(on date: CalendarDate) -> DueDayMove? {
+        if tookDueDay(from: date) {
+            return .wentTo(shifts[date]!)
+        }
+        return shifts.first { $0.value == date }.map { .cameFrom($0.key) }
+    }
+
     public func isDue(on date: CalendarDate) -> Bool {
         guard keptFrom.days(until: date) >= 0 else {
             return false

@@ -521,6 +521,10 @@ day comes back to it: today is due and says "from", and the day it had been shif
 something stands on a keeping's shift — a later era, and on every N days a later shift or record — unticking
 leaves it and it is a person's from then on.
 
+**Amended 2026-12-28**, while writing the delta of `read-a-day-in-the-calendar` (#451). A **look-back** says a
+shift in one place: the **read-out** of the day it left, "to Wed 16 Dec", and of the day it landed on,
+"from Tue 15 Dec". Its lines, counts, outcomes and graphs still say none.
+
 **Free day** — a day a **shift** may put a due day on. For a weekday set or a day of the month, a
 day held by the same **era**, that the era's rhythm is not due on and that no other shift has put a
 due day on, lying in that due day's Monday-to-Sunday week or between the days its rhythm is due on
@@ -796,6 +800,9 @@ reason is said on the row at rest. ADR-1068.
 **Amended 2026-10-16**, at the grill of `count-declined-days` (#403): every kind's **look-back** says
 how many days were declined, apart from its fractions — which still count a declined day owed and
 not kept — and says nothing where none was. It says how many, never the reasons.
+
+**Amended 2026-12-28**, while writing the delta of `read-a-day-in-the-calendar` (#451). A look-back says a
+decline's reason too, whole, in the **read-out** of the declined day and nowhere else.
 
 **History** — every tick there is, across all commitments and all days, held together so that
 one question can be asked of it: was this commitment *kept* on this date? It answers from the ticks
@@ -2527,6 +2534,9 @@ the app a month's name is short, three letters where everything else says the mo
 two dates on one line is what the room buys. What a week *is* has not moved: Monday through Sunday,
 whatever the phone's calendar setting says.
 
+**Amended 2026-12-28**, while writing the delta of `read-a-day-in-the-calendar` (#451). A month is short in one
+more place on a look-back: the other day of a moved due day, "to Wed 16 Dec", in the day screen's words.
+
 **Part week** — a **week** a **weekly quota** holds on only some of its days: the week it is kept
 from, the week it was kept until, a week a **gap** begins or ends in, and a week its rhythm changes
 in. A part week owes the quota in proportion to the days held — the quota times those days, over
@@ -2755,6 +2765,10 @@ from the Happenings page under **Lists**. A look-back can now stay open while th
 shifts something on the day screen, so it reads the commitment as the roster holds it when it is
 drawn, not as it was when the page was opened.
 
+**Amended 2026-12-28**, at the grill of `read-a-day-in-the-calendar` (#451). A day of a month calendar can
+be tapped on every commitment's page and says what it was or held, its **read-out**. The page still enters
+nothing, and nothing on it leads to the day.
+
 **Graph** — what a number commitment's **look-back** draws: one unbroken trace through its
 **points**, a point for each day that holds a number, over a dates axis running from the day it is
 **kept from** through today or through the day it was **kept until**. The days between two points
@@ -2850,6 +2864,10 @@ too but only reaches a day and marks none, and not the **week strip**, which rea
 how one went. Agreed 2026-12-27 at the Feature grill of B-094, and settled 2026-12-28 at the grill of
 `add-month-calendar` (#450).
 
+**Amended 2026-12-28**, at the grill of `read-a-day-in-the-calendar` (#451). "Nothing in one takes a tap but
+its month's line" no longer holds: each day the look-back counts takes one too, and is then **read out** at
+the day itself. A faded day takes none.
+
 **Outcome** — what a day was for a commitment, in one of four words. **Kept**: its record keeps it.
 **Declined**: it holds a **decline**. **Missed**: it was **due**, is over, and is neither, a total short of
 its target and a due day of a number or a note holding nothing included. **Not due**: anything else the
@@ -2860,6 +2878,15 @@ declined or over, and a day nothing counts, which is one before the day kept fro
 ring, a dash, and no mark. Outcomes agree with the look-back's fractions on every day but a today still
 due, which a fraction counts. Named 2026-12-28 while writing the delta of `add-month-calendar` (#450); the
 **week screen** says the same four.
+
+**Read-out** — what a **month calendar** says of one day a person taps: the day's **outcome** or what its
+record holds, and its date. A number says its value, a total its sum of its target, short of it or not, a
+note its words, a declined day its reason, and a day a **shift** touched where the due day went or came from;
+a today still due says "due today". Only a day the look-back counts has one. It stands in a bubble at the
+day, one on a page at a time, put away by a second tap or a tap on an empty place, and nothing is remembered
+between visits. A note is cut there after six lines, being whole below the calendar; a reason never is. Not
+the bubble of a **graph**'s point, which it looks like and leaves alone. Named 2026-12-28 while writing the
+delta of `read-a-day-in-the-calendar` (#451).
 
 **Week screen** — every **commitment** against the seven days of one **week**, Monday to Sunday, each
 day kept, missed, declined or not due. It is paged a week at a time and shows no more than one, and a
