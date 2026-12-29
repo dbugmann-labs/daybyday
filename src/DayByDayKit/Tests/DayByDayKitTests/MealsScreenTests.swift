@@ -199,3 +199,19 @@ func aMealItsPlaceCannotTakeIsRefusedAsNotKeptAndIsNotListed() throws {
     #expect(screen.selected.isEmpty)
     #expect(screen.others.isEmpty)
 }
+
+@MainActor
+@Test("meals selected stand in the order they were selected, and the others in the order they were added")
+func mealsSelectedStandInTheOrderTheyWereSelectedAndTheOthersInTheOrderTheyWereAdded() throws {
+    let place = freshPlace()
+    let screen = try screenHolding(["Lasagne", "Risotto", "Ofengemüse", "Pizza"], at: place)
+
+    #expect(screen.select(try meal("Ofengemüse", in: screen)) == nil)
+    #expect(screen.select(try meal("Lasagne", in: screen)) == nil)
+    #expect(screen.selected.map(\.name) == ["Ofengemüse", "Lasagne"])
+    #expect(screen.others.map(\.name) == ["Risotto", "Pizza"])
+
+    let reopened = MealsScreen(keepingMealsAt: place)
+    #expect(reopened.selected == screen.selected)
+    #expect(reopened.others == screen.others)
+}
