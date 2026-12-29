@@ -1642,6 +1642,10 @@ unless something is open over it, when it stays on its day so that what is typed
 that day. ADR-1026. What it keeps is always kept on what its places then hold, a page under Lists
 being able to write there while this screen is open. ADR-1071.
 
+**Amended 2026-12-29**, at the grill of `add-week-screen` (#454). The **Week** tab stands between **Day** and
+**Lists**, and coming back from it is the same choosing of a tab. The **week screen** writes nothing, so
+nothing on this screen has to reckon with it.
+
 **Commitments screen** — where a person manages what they keep, rather than what a day asks of
 them: the list of the commitments the roster is keeping, the form that defines a new one from a
 name, a rhythm and the day it is kept from, and the way to stop keeping one. Beside that list it
@@ -2121,6 +2125,9 @@ are. Agreed 2026-12-27 at the Feature grill of B-095 and drawn on 2026-12-28 at 
 
 **Amended 2026-12-29**, at the grill of `add-meal` (#456). The menu's first card ends with a further
 row, Meals, after Days away: the way to the **Meals screen**, and the only one.
+
+**Amended 2026-12-29**, at the grill of `add-week-screen` (#454). It is the last of three tabs, after
+**Day** and **Week**. The **week screen** is a tab of its own and is not reached from it.
 
 **Settings** — the screen where the app keeps its settings: the things it holds for itself and changes
 only when the person does. The **copy place** is the first and the **birthday** switch the second.
@@ -2919,6 +2926,15 @@ day on it is a way to that day. A screen for looking: it enters nothing, and say
 or run. It differs from a **look-back**, which is one commitment over everything, and from the **week
 strip**, which marks no day kept or missed. Agreed 2026-12-27 at the Feature grill of B-093; the
 capability is `week`.
+
+**Amended 2026-12-29**, at the grill of `add-week-screen` (#454). It is the **Week** tab, between
+**Day** and **Lists**. A day on it has the **outcome** the **month calendar** says, or none, for the
+same reasons and never by a rule of its own; only a day **not due** looks different, a small faint dot,
+since no number stands in its place. A commitment has a **row** in a week that counts a day of it, under
+the group the day screen shows it in on the last such day, and a **weekly quota** says its figure of that
+week, "4/5". Its pages run from the week the earliest commitment began in to the **present week**, the one
+today lies in, and to none after it. It keeps the week shown while a person is on another tab. A day on it
+becomes a way to that day with `open-a-day-from-the-week` (#455), and until then nothing on it takes a tap.
 
 **Era** — one commitment's span of being kept on one rhythm: from the day it is kept from through
 the day it was kept until, or through today while it is still kept. A **rhythm change** ends
