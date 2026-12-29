@@ -121,12 +121,8 @@ struct MealsView: View {
             .foregroundStyle(.primary)
         }
         .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
         .accessibilityLabel(meal.name)
-        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-        .accessibilityAction {
-            tap(meal, inSelected: inSelected)
-        }
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityActions {
             if let opens = meal.opens {
                 Button("Open link") {
