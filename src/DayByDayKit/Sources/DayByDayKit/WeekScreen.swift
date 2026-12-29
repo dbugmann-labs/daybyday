@@ -196,6 +196,15 @@ public final class WeekScreen {
         roster: Roster, rosterState: RosterState, history: History,
         recordState: DayScreen.RecordState
     ) {
+        // Left as they stand, for a day screen to undo: a restore in progress leaves neither
+        // place to be read, a save in progress not the record.
+        let manager = FileManager.default
+        if manager.fileExists(atPath: RestoreInProgress.place(besideRecordAt: recordPlace).path) {
+            return (Roster(), .notKept, History(), .unreadable)
+        }
+        let saveStands = manager.fileExists(
+            atPath: SaveInProgress.place(besideRecordAt: recordPlace).path)
+
         var rosterStore: RosterStore?
         var rosterState = RosterState.kept
         do {
@@ -207,13 +216,15 @@ public final class WeekScreen {
         }
 
         var recordStore: RecordStore?
-        var recordState = DayScreen.RecordState.kept
-        do {
-            recordStore = try RecordStore(at: recordPlace)
-        } catch RecordStoreError.laterForm {
-            recordState = .writtenByALaterVersion
-        } catch {
-            recordState = .unreadable
+        var recordState = saveStands ? DayScreen.RecordState.unreadable : .kept
+        if !saveStands {
+            do {
+                recordStore = try RecordStore(at: recordPlace)
+            } catch RecordStoreError.laterForm {
+                recordState = .writtenByALaterVersion
+            } catch {
+                recordState = .unreadable
+            }
         }
 
         guard let rosterStore, let recordStore else {

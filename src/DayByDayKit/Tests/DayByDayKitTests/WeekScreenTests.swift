@@ -790,3 +790,32 @@ func aWeekScreenThatCannotReadItsRecordOrItsRosterSaysWhichAsTheDayScreenDoesAnd
     #expect(names(in: screen) == ["Gym"])
     #expect(screen.previousWeek != nil)
 }
+
+@MainActor
+@Test("a week screen shows no row while a restore or a save left unfinished stands beside its record")
+func aWeekScreenShowsNoRowWhileARestoreOrASaveLeftUnfinishedStandsBesideItsRecord() throws {
+    let sunday = date(2026, 9, 13)
+    let gym = commitment("Gym")
+
+    let restoring = WeekPlaces()
+    try RosterStore(at: restoring.roster).add(gym)
+    try write("not a restore", at: RestoreInProgress.place(besideRecordAt: restoring.record))
+    let midRestore = restoring.week(asOf: sunday)
+    #expect(midRestore.recordState == .unreadable)
+    #expect(midRestore.rosterState == .notKept)
+    #expect(midRestore.week.groups.isEmpty)
+
+    let saving = WeekPlaces()
+    try RosterStore(at: saving.roster).add(gym)
+    try write("not a save", at: SaveInProgress.place(besideRecordAt: saving.record))
+    let midSave = saving.week(asOf: sunday)
+    #expect(midSave.recordState == .unreadable)
+    #expect(midSave.rosterState == .kept)
+    #expect(midSave.week.groups.isEmpty)
+
+    for (places, week) in [(restoring, midRestore), (saving, midSave)] {
+        let day = dayScreen(at: places, asOf: sunday)
+        #expect(day.recordState == week.recordState)
+        #expect(day.rosterState == week.rosterState)
+    }
+}
