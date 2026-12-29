@@ -368,3 +368,21 @@ func aMonthCalendarReadsOutAMovedDueDayAsWhereItWent() throws {
     #expect(missed.headline == "missed")
     #expect(missed.cameFrom == "from Mon 31 Aug")
 }
+
+@MainActor
+@Test("a month calendar reads out a waiting row kept later on the day it was due and on the day it was kept")
+func aMonthCalendarReadsOutAWaitingRowKeptLater() throws {
+    let places = Places()
+    try RosterStore(at: places.roster).add(lenses)
+    _ = try RecordStore(at: places.record)
+    let today = date(2026, 9, 10)
+    let screen = dayScreen(at: places, asOf: today)
+    try screen.tick(try #require(screen.dayView.rows.first))
+
+    let held = try lookBack(at: places, asOf: today)
+
+    #expect(try readOut(held, "September 2026", 8)?.headline == "to Thu 10 Sep")
+    let kept = try #require(try readOut(held, "September 2026", 10))
+    #expect(kept.headline == "kept")
+    #expect(kept.cameFrom == "from Tue 8 Sep")
+}
