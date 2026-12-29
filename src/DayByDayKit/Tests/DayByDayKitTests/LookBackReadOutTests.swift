@@ -147,3 +147,40 @@ func aMonthCalendarReadsOutANumbersDayAsTheNumberItHolds() throws {
     #expect(try readOut(held, "March 2026", 5)?.headline == "72")
     #expect(try readOut(held, "March 2026", 6)?.headline == "missed")
 }
+
+private func total(_ target: Decimal) -> Commitment.Kind {
+    .total(target: Commitment.Target(target)!)
+}
+
+private func add(
+    _ amount: Decimal, _ held: Commitment, _ day: CalendarDate, in record: RecordStore
+) throws {
+    try record.add(try #require(Addition(amount, for: held, on: day)))
+}
+
+@MainActor
+@Test("a month calendar reads out a total's day as its sum of its own era's target, reached or not")
+func aMonthCalendarReadsOutATotalsDayAsItsSumOfItsOwnErasTarget() throws {
+    let older = commitment("Protein", everyDay, keptFrom: date(2026, 3, 1), kind: total(120))
+    let newer = Commitment(
+        era: older, schedule: everyDay, keptFrom: date(2026, 3, 4), kind: total(100))!
+    let held = try lookBack(
+        older: older, until: date(2026, 3, 3), newer: newer, asOf: date(2026, 3, 8)
+    ) { record in
+        try add(60, older, date(2026, 3, 2), in: record)
+        try add(35, older, date(2026, 3, 2), in: record)
+        try add(110, newer, date(2026, 3, 5), in: record)
+    }
+
+    #expect(try readOut(held, "March 2026", 2)?.headline == "95 of 120")
+    #expect(try readOut(held, "March 2026", 5)?.headline == "110 of 100")
+    #expect(try readOut(held, "March 2026", 3)?.headline == "missed")
+
+    let quota = commitment("Protein", times(3), keptFrom: date(2026, 2, 23), kind: total(120))
+    let counted = try lookBack(at: quota, asOf: date(2026, 3, 15)) { record in
+        try add(50, quota, date(2026, 3, 9), in: record)
+    }
+
+    #expect(try readOut(counted, "March 2026", 9)?.headline == "50 of 120")
+    #expect(try readOut(counted, "March 2026", 10)?.headline == "not due")
+}

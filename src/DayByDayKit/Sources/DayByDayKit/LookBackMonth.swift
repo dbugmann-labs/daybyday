@@ -90,9 +90,17 @@ extension LookBack {
             else {
                 return nil
             }
-            let number = source.history.number(for: held, on: date)
+            var headline = LookBackWords.outcome(outcome)
+            if let number = source.history.number(for: held, on: date) {
+                headline = LookBackWords.number(number)
+            } else if case .total(let target) = held.kind {
+                let sum = source.history.total(for: held, on: date)
+                if sum > 0 {
+                    headline = LookBackWords.sum(sum, of: target.amount)
+                }
+            }
             return ReadOut(
-                headline: number.map(LookBackWords.number) ?? LookBackWords.outcome(outcome),
+                headline: headline,
                 reason: nil, note: nil, cameFrom: nil, dayInWords: LookBackWords.day(date))
         }
 
