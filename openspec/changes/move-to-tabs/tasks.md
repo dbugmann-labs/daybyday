@@ -68,41 +68,41 @@ has gone will be, is shown red with the wrong implementation its box names and i
 
 ## 7. The shell
 
-- [ ] 7.1 `ContentView` draws the two tabs, the menu and the four pages as `design.md` §§ *The shell* and *What the shell draws* say; the trailing icons, their two destinations and what drove them are gone, and `Today` stays
-- [ ] 7.2 Choosing and tapping again do what § *The shell* says, and tell the screens what § *Returned to, under tabs* says; both are read off the selection's setter
-- [ ] 7.3 On being shown, what is open is read first; every living screen is still told of the day; the tab goes to Day exactly where the day screen answers so, and Lists keeps its page
-- [ ] 7.4 `CommitmentsView` draws one page of three, each with its own refusals, questions, sheets and footers and with no section header repeating the page's title; "New happening" and "New days away" are its plus; reorder mode ends on leaving by the bar
-- [ ] 7.5 `PageSlide`, the head, the week strip, the rows, every sheet, `BirthdaysView.swift`, `SettingsView.swift` and `LookBackView.swift` are untouched, and so is `DayByDayUITests/` once the walk is done
+- [x] 7.1 `ContentView` draws the two tabs, the menu and the four pages as `design.md` §§ *The shell* and *What the shell draws* say; the trailing icons, their two destinations and what drove them are gone, and `Today` stays
+- [x] 7.2 Choosing and tapping again do what § *The shell* says, and tell the screens what § *Returned to, under tabs* says; both are read off the selection's setter
+- [x] 7.3 On being shown, what is open is read first; every living screen is still told of the day; the tab goes to Day exactly where the day screen answers so, and Lists keeps its page
+- [x] 7.4 `CommitmentsView` draws one page of three, each with its own refusals, questions, sheets and footers and with no section header repeating the page's title; "New happening" and "New days away" are its plus; reorder mode ends on leaving by the bar
+- [x] 7.5 `PageSlide`, the head, the week strip, the rows, every sheet, `BirthdaysView.swift`, `SettingsView.swift` and `LookBackView.swift` are untouched, and so is `DayByDayUITests/` once the walk is done
 - [x] 7.6 The comments that stop being true are put right where the code moves: in `ContentView.swift` on the copy place ("the toolbar button below pushes"), the Birthdays screen ("the gift on the day screen opened"), the Settings button, the trailing group and the callers of `commitFocusedOneOffField`; in `CommitmentsView.swift` its own header and those on the days away and happenings sections
 - [x] 7.7 The app target builds for the simulator with no new warning
 
 ## 8. The records
 
-- [ ] 8.1 `git diff --stat origin/main...` names nothing under `openspec/specs/` (rule 2); ADR-1071, ADR-1026 and `CONTEXT.md` are as this folder's PR left them and say what shipped
-- [ ] 8.2 `docs/open-questions.md` no longer holds the two entries this Story closes, *A commitments screen writes the record place from the copy it read* and *A commitment's look-back is built from the value handed in*: the conductor's commit, and a stop where it is missing
+- [x] 8.1 `git diff --stat origin/main...` names nothing under `openspec/specs/` (rule 2); ADR-1071, ADR-1026 and `CONTEXT.md` are as this folder's PR left them and say what shipped
+- [x] 8.2 `docs/open-questions.md` no longer holds the two entries this Story closes, *A commitments screen writes the record place from the copy it read* and *A commitment's look-back is built from the value handed in*: the conductor's commit, and a stop where it is missing
 
 ## The walk
 
 A fresh install, light, on the real date, birthdays off, nothing swiped away. The bar's two buttons are the tab
 bar's own: "Day" is also the spoken name of the date line.
 
-- [ ] W.1 Day as installed, on today — the bar with Day chosen and Lists beside it, "New one-off" above it, no icon at the top right.
-- [ ] W.2 Lists chosen — "Lists" over Commitments, Happenings and Days away, each with a symbol and a chevron, no Birthdays, and Settings in a card of its own with no chevron.
-- [ ] W.3 Commitments, scrolled to its end — the reorder and plus buttons at the top, nothing below the Stopped list, the bar over the foot.
-- [ ] W.4 Happenings as installed — "No happenings yet.", a plus at the top right, no "New happening" row.
-- [ ] W.5 Happenings after "Kopfweh" was made with the plus — its one row.
-- [ ] W.6 Days away as installed — "No days away yet.", a plus at the top right, no "New days away" row.
-- [ ] W.7 Days away after "Mallorca" was said with the plus, from tomorrow for three days over "Nails" — its one row.
-- [ ] W.8 Day, "Buy milk" typed in "New one-off" and not yet sent — the field and its green check above the keyboard, the bar covered.
-- [ ] W.9 Commitments' "Magnesium" opened under Lists, then Day chosen and "Magnesium" ticked there, then Lists chosen — its look-back still open, the whole and this month each counting one kept.
+- [x] W.1 Day as installed, on today — the bar with Day chosen and Lists beside it, "New one-off" above it, no icon at the top right.
+- [x] W.2 Lists chosen — "Lists" over Commitments, Happenings and Days away, each with a symbol and a chevron, no Birthdays, and Settings in a card of its own with no chevron.
+- [x] W.3 Commitments, scrolled to its end — the reorder and plus buttons at the top, nothing below the Stopped list, the bar over the foot.
+- [x] W.4 Happenings as installed — "No happenings yet.", a plus at the top right, no "New happening" row.
+- [x] W.5 Happenings after "Kopfweh" was made with the plus — its one row.
+- [x] W.6 Days away as installed — "No days away yet.", a plus at the top right, no "New days away" row.
+- [x] W.7 Days away after "Mallorca" was said with the plus, from tomorrow for three days over "Nails" — its one row.
+- [x] W.8 Day, "Buy milk" typed in "New one-off" and not yet sent — the field and its green check above the keyboard, the bar covered.
+- [x] W.9 Commitments' "Magnesium" opened under Lists, then Day chosen and "Magnesium" ticked there, then Lists chosen — its look-back still open, the whole and this month each counting one kept.
 - [ ] W.10 phone: swiping from day to day, slowly and fast, and going between the two tabs — no list jumps up or down as it lands, and each tab stands as it was left.
 - [ ] W.11 phone: birthdays on — the Birthdays row between Commitments and Happenings, its page with the bar and its search, and Lists tapped again from someone's page back to the menu.
 - [ ] W.12 phone: the app left on a page under Lists in the evening and opened the next morning — Day, on today; the page still stands under Lists.
-- [ ] W.13 **The handover** — W.1–W.9, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and the implementer ticks this on that comment's URL.
+- [x] W.13 **The handover** — W.1–W.9, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and the implementer ticks this on that comment's URL.
 
 ## 9. The gates and the archive handover
 
-- [ ] 9.1 `openspec validate move-to-tabs --strict` exits 0, and `pnpm run checks` is clean but for `check:budgets`' warning on *A day screen re-reads its day…*, carried over budget from `main`
-- [ ] 9.2 `pnpm run verify` green, and `pnpm run kit -- --all` passing with thirty-one more tests than a run on `origin/main` reports, both read off runs: twenty-nine of them scenarios of this delta, one for a take-back that the roster place refuses, which put a deleted commitment's record back, and one for a page being told to draw again when its screen is returned to
+- [x] 9.1 `openspec validate move-to-tabs --strict` exits 0, and `pnpm run checks` is clean but for `check:budgets`' warning on *A day screen re-reads its day…*, carried over budget from `main`
+- [x] 9.2 `pnpm run verify` green, and `pnpm run kit -- --all` passing with thirty-one more tests than a run on `origin/main` reports, both read off runs: twenty-nine of them scenarios of this delta, one for a take-back that the roster place refuses, which put a deleted commitment's record back, and one for a page being told to draw again when its screen is returned to
 - [ ] 9.3 **G7** — the reviewer's findings answered, and the PR rebased onto current `main`
 - [ ] 9.4 **The archive handover — `implementer` ticks this in its last commit before the archive**, on the evidence that every other box is ticked, the `phone:` lines by the conductor on the owner's word, and the walk comment's URL is in W.13. The janitor runs `/opsx:archive` itself, never a hand-applied version of the sync it prints, then reads the spec diff: `day-screen`, `commitment`, `look-back`, `record` and `happening` move, one requirement of `day-screen` goes and comes back at its foot under its new name, and no other spec file moves. **Any other drift is a stop and a report, never a hand-edit** — the archive path is denied to every edit, so a box left unticked here cannot be reached afterwards.
