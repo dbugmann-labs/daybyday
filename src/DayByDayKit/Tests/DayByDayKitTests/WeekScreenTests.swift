@@ -423,3 +423,34 @@ func aWeekScreensGroupsAndRowsStandInTheDayScreensOrderThoseUnderNoCategoryLast(
     #expect(
         day.dayView.groups.map { Roster.Group.Named($0.category, $0.rows.map(\.name)) } == expected)
 }
+
+/// The names of the rows under each category of `screen`'s week, whatever order they stand in.
+@MainActor
+private func categories(in screen: WeekScreen) -> [String?: Set<String>] {
+    Dictionary(
+        uniqueKeysWithValues: screen.week.groups.map { ($0.category, Set($0.rows.map(\.name))) })
+}
+
+@MainActor
+@Test("a commitment stands in the group the day screen shows it in on the last day of the week it was kept on")
+func aCommitmentStandsInTheGroupTheDayScreenShowsItInOnTheLastDayOfTheWeekItWasKeptOn() throws {
+    let places = WeekPlaces()
+    let gym = commitment("Gym")
+    let run = commitment("Run")
+    let yoga = commitment("Yoga")
+    let newerGym = try #require(
+        Commitment(era: gym, schedule: gymDays, keptFrom: date(2026, 9, 9), kind: .tick))
+    let roster = try RosterStore(at: places.roster)
+    for held in [gym, run, yoga] {
+        try roster.add(held, under: "Sport")
+    }
+    #expect(try roster.put(era: newerGym, on: gym, keptUntil: date(2026, 9, 8), under: "Body"))
+    #expect(try roster.retire(run, keptUntil: date(2026, 9, 8)))
+    #expect(try roster.put(yoga, under: "Body"))
+
+    let screen = places.week(asOf: date(2026, 9, 13))
+
+    #expect(categories(in: screen) == ["Body": ["Gym", "Yoga"], "Sport": ["Run"]])
+    screen.showPreviousWeek()
+    #expect(categories(in: screen) == ["Sport": ["Gym", "Run"], "Body": ["Yoga"]])
+}
