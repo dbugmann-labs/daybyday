@@ -535,6 +535,59 @@ func twoLookBacksThatReadOutADayDifferentlyAreNotTheSame() throws {
 }
 
 @MainActor
+@Test("two look-backs over one record that differ in a target, a schedule or a shift alone are not the same")
+func twoLookBacksOverOneRecordThatDifferInTheirErasAreNotTheSame() throws {
+    func month(_ lookBack: LookBack, _ inWords: String) throws -> LookBack.Month {
+        try #require(lookBack.months.first { $0.inWords == inWords })
+    }
+
+    // A target alone: the day is short of either, so its mark and every count stay.
+    let protein = commitment("Protein", everyDay, keptFrom: date(2026, 3, 1), kind: total(120))
+    let lower = Commitment(
+        era: protein, schedule: everyDay, keptFrom: date(2026, 3, 1), kind: total(100))!
+    func added(_ held: Commitment) throws -> LookBack {
+        try lookBack(at: held, asOf: date(2026, 3, 8)) { record in
+            try add(95, held, date(2026, 3, 2), in: record)
+        }
+    }
+    let of120 = try added(protein)
+    let of100 = try added(lower)
+    #expect(try readOut(of120, "March 2026", 2)?.headline == "95 of 120")
+    #expect(try readOut(of100, "March 2026", 2)?.headline == "95 of 100")
+    #expect(of120 != of100)
+    #expect(try month(of120, "March 2026") != month(of100, "March 2026"))
+
+    // A schedule alone: a read-out turns on it only through the day's mark, so here the marks
+    // and lines differ as well.
+    let gym = commitment()
+    let fridays = Commitment(
+        era: gym, schedule: .weekdays([.monday, .wednesday, .friday]), keptFrom: gym.keptFrom,
+        kind: .tick)!
+    let saturdays = try lookBack(at: gym, asOf: date(2026, 3, 15))
+    let onFridays = try lookBack(at: fridays, asOf: date(2026, 3, 15))
+    #expect(try readOut(saturdays, "March 2026", 6)?.headline == "not due")
+    #expect(try readOut(onFridays, "March 2026", 6)?.headline == "missed")
+    #expect(saturdays != onFridays)
+    #expect(try month(saturdays, "March 2026") != month(onFridays, "March 2026"))
+
+    // A shift alone: the day it went to is still to come, so every mark and count stays.
+    let moving = commitment(keptFrom: date(2026, 8, 1))
+    func movedFrom31August(to other: CalendarDate) throws -> LookBack {
+        let places = Places()
+        let roster = try RosterStore(at: places.roster)
+        try roster.add(moving)
+        try roster.shift(roster.roster.commitments[0], from: date(2026, 8, 31), to: other)
+        return try lookBack(at: places, asOf: date(2026, 8, 31))
+    }
+    let toTuesday = try movedFrom31August(to: date(2026, 9, 1))
+    let toThursday = try movedFrom31August(to: date(2026, 9, 3))
+    #expect(try readOut(toTuesday, "August 2026", 31)?.headline == "to Tue 1 Sep")
+    #expect(try readOut(toThursday, "August 2026", 31)?.headline == "to Thu 3 Sep")
+    #expect(toTuesday != toThursday)
+    #expect(try month(toTuesday, "August 2026") != month(toThursday, "August 2026"))
+}
+
+@MainActor
 @Test("a look-back goes on reading its days out as they stood when it was asked for")
 func aLookBackGoesOnReadingItsDaysOutAsTheyStood() throws {
     let places = Places()
