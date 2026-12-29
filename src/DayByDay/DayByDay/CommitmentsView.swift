@@ -399,16 +399,17 @@ struct CommitmentsView: View {
                             screen.askToStopKeeping(commitment)
                         } label: {
                             Image(systemName: "stop.circle")
+                                .accessibilityLabel("Stop")
                         }
                         .tint(.orange)
-                        .accessibilityLabel("Stop")
-                        Button(role: .destructive) {
+                        // No destructive role on a bin that asks: the role takes the row away at once.
+                        Button {
                             screen.askToDelete(commitment)
                         } label: {
                             Image(systemName: "trash")
+                                .accessibilityLabel("Delete")
                         }
                         .tint(.red)
-                        .accessibilityLabel("Delete")
                     }
                 }
                 // The rows are reorderable in reorder mode only. The container's `isEnabled:`
@@ -558,16 +559,16 @@ struct CommitmentsView: View {
                         screen.keepAgain(commitment)
                     } label: {
                         Image(systemName: "play.circle")
+                            .accessibilityLabel("Resume")
                     }
                     .tint(.accentColor)
-                    .accessibilityLabel("Resume")
-                    Button(role: .destructive) {
+                    Button {
                         screen.askToDelete(commitment)
                     } label: {
                         Image(systemName: "trash")
+                            .accessibilityLabel("Delete")
                     }
                     .tint(.red)
-                    .accessibilityLabel("Delete")
                 }
             }
         } header: {
@@ -607,13 +608,13 @@ struct CommitmentsView: View {
         }
         .swipeActions(edge: .trailing) {
             if screen.offersRemoving(daysAway) {
-                Button(role: .destructive) {
+                Button {
                     screen.askToRemove(daysAway)
                 } label: {
                     Image(systemName: "trash")
+                        .accessibilityLabel("Remove")
                 }
                 .tint(.red)
-                .accessibilityLabel("Remove")
             }
         }
     }
@@ -709,25 +710,25 @@ struct CommitmentsView: View {
                                 screen.resume(happening)
                             } label: {
                                 Image(systemName: "play.circle")
+                                    .accessibilityLabel("Resume")
                             }
                             .tint(.accentColor)
-                            .accessibilityLabel("Resume")
                         } else {
                             Button {
                                 screen.askToStop(happening)
                             } label: {
                                 Image(systemName: "stop.circle")
+                                    .accessibilityLabel("Stop")
                             }
                             .tint(.orange)
-                            .accessibilityLabel("Stop")
                         }
-                        Button(role: .destructive) {
+                        Button {
                             screen.askToDelete(happening)
                         } label: {
                             Image(systemName: "trash")
+                                .accessibilityLabel("Delete")
                         }
                         .tint(.red)
-                        .accessibilityLabel("Delete")
                     }
                 }
             case .notKept:

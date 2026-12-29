@@ -50,22 +50,23 @@ struct PresentIdeasView: View {
                                 .accessibilityLabel("Edit")
                             }
                             .swipeActions(edge: .trailing) {
-                                Button(role: .destructive) {
+                                // No destructive role on a bin that asks: the role takes the row away at once.
+                                Button {
                                     screen.askToDeleteIdea(position, of: line)
                                     redrawn += 1
                                 } label: {
                                     Image(systemName: "trash")
+                                        .accessibilityLabel("Delete")
                                 }
                                 .tint(.red)
-                                .accessibilityLabel("Delete")
                                 Button {
                                     screen.markIdea(position, of: line, given: !idea.isGiven)
                                     redrawn += 1
                                 } label: {
                                     Image(systemName: idea.isGiven ? "arrow.uturn.backward" : "gift")
+                                        .accessibilityLabel(idea.isGiven ? "Take back" : "Mark given")
                                 }
                                 .tint(.accentColor)
-                                .accessibilityLabel(idea.isGiven ? "Take back" : "Mark given")
                             }
                     }
                 }
