@@ -531,3 +531,43 @@ func aQuotaThatBeginsAfterTodaySaysNoFigureInTheWeekItBeginsIn() throws {
 
     #expect(try row("Run", in: places.week(asOf: date(2026, 9, 9))).quotaInWords == nil)
 }
+
+@MainActor
+@Test("a week screen opens on the present week and pages back to the week its earliest commitment began in, and no further")
+func aWeekScreenOpensOnThePresentWeekAndPagesBackToTheWeekItsEarliestCommitmentBeganInAndNoFurther()
+    throws
+{
+    let places = WeekPlaces()
+    let pool = commitment("Pool", keptFrom: date(2026, 8, 20))
+    let roster = try RosterStore(at: places.roster)
+    try roster.add(pool)
+    try roster.add(commitment("Gym", keptFrom: date(2026, 9, 1)))
+    #expect(try roster.retire(pool, keptUntil: date(2026, 8, 23)))
+
+    let screen = places.week(asOf: date(2026, 9, 13))
+
+    #expect(screen.week.inWords == "7–13 Sep 2026")
+    #expect(screen.previousWeek != nil)
+    #expect(screen.nextWeek == nil)
+    screen.showNextWeek()
+    #expect(screen.week.inWords == "7–13 Sep 2026")
+
+    screen.showPreviousWeek()
+    #expect(screen.week.inWords == "31 Aug – 6 Sep 2026")
+    screen.showPreviousWeek()
+    #expect(screen.week.inWords == "24–30 Aug 2026")
+    #expect(screen.week.groups.isEmpty)
+    screen.showPreviousWeek()
+    #expect(screen.week.inWords == "17–23 Aug 2026")
+    #expect(names(in: screen) == ["Pool"])
+
+    #expect(screen.nextWeek != nil)
+    #expect(screen.previousWeek == nil)
+    screen.showPreviousWeek()
+    #expect(screen.week.inWords == "17–23 Aug 2026")
+
+    screen.showNextWeek()
+    screen.showNextWeek()
+    screen.showNextWeek()
+    #expect(screen.week.inWords == "7–13 Sep 2026")
+}

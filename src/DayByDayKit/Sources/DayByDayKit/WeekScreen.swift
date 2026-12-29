@@ -92,18 +92,45 @@ public final class WeekScreen {
         previousWeek = previousStart.map(week(from:))
     }
 
+    /// Shows the week before the one shown, where this screen offers it. Reads neither place.
     public func showPreviousWeek() {
         guard let previousWeek, let start = previousStart else {
             return
         }
+        nextWeek = week
         shown = start
         week = previousWeek
         self.previousWeek = previousStart.map(week(from:))
     }
 
-    /// The first day of the week before the one shown.
+    /// Shows the week after the one shown, where this screen offers it. Reads neither place.
+    public func showNextWeek() {
+        guard let nextWeek, let start = nextStart else {
+            return
+        }
+        let left = week
+        shown = start
+        week = nextWeek
+        previousWeek = previousStart == nil ? nil : left
+        self.nextWeek = nextStart.map(week(from:))
+    }
+
+    /// The first day of the week before the one shown, where it is offered: exactly while a
+    /// commitment on the roster, kept or stopped, is kept from a day before the one shown begins.
     private var previousStart: CalendarDate? {
-        shown.adding(days: -1).map(WeekQuota.monday(of:))
+        guard let earliest = roster.earliestKeptFrom, earliest.days(until: shown) > 0 else {
+            return nil
+        }
+        return shown.adding(days: -1).map(WeekQuota.monday(of:))
+    }
+
+    /// The first day of the week after the one shown, where it is offered: exactly while the one
+    /// shown is before the present week.
+    private var nextStart: CalendarDate? {
+        guard shown.days(until: WeekQuota.monday(of: today)) > 0 else {
+            return nil
+        }
+        return shown.adding(days: 7 - shown.weekday.placeFromMonday)
     }
 
     private func week(from start: CalendarDate) -> Week {
