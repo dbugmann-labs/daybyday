@@ -137,42 +137,52 @@ public struct Roster: Hashable, Sendable {
             .map { (category: $0.category, places: $0.items.map(\.place)) }
     }
 
+    /// One entry as it is grouped: its place, its category, and its commitment where it was read.
+    private struct Read {
+        let place: Int
+        let category: String?
+        let commitment: Commitment?
+    }
+
     /// `entryGroups`, each place beside its commitment as read on `date`, so that nothing is read
     /// a second time: `nil` for one of `others`, which is taken in without being read.
     private func readGroups(
         on date: CalendarDate, takingIn others: Set<Int>, recordedIn history: History?
-    ) -> [(category: String?, items: [(place: Int, commitment: Commitment?)])] {
-        let read = entries.indices.compactMap { place -> (place: Int, commitment: Commitment?)? in
+    ) -> [(category: String?, items: [Read])] {
+        let read = entries.indices.compactMap { place -> Read? in
             if others.contains(place) {
-                return (place, nil)
+                return Read(place: place, category: entries[place].category, commitment: nil)
             }
             let entry = entries[place]
             if let keptUntil = entry.keptUntil, date.days(until: keptUntil) < 0 {
                 return nil
             }
-            return self.read(entry, on: date, recordedIn: history).map { (place, $0) }
+            return self.read(entry, on: date, recordedIn: history).map {
+                Read(place: place, category: entry.category, commitment: $0)
+            }
         }
-        return Self.byCategory(read) { entries[$0.place].category }
+        return Self.byCategory(read)
     }
 
     /// Groups `entries`, in the order they are given, by category.
     private static func grouped(_ entries: [Entry]) -> [Group] {
-        byCategory(entries) { $0.category }.map {
-            Group(category: $0.category, commitments: $0.items.map(\.commitment))
+        let items = entries.indices.map {
+            Read(place: $0, category: entries[$0].category, commitment: entries[$0].commitment)
+        }
+        return byCategory(items).map {
+            Group(category: $0.category, commitments: $0.items.compactMap(\.commitment))
         }
     }
 
     /// Groups `items`, in the order they are given, by category — a group sits where its first
     /// item sits, and the group of those under no category comes last.
-    private static func byCategory<Item>(
-        _ items: [Item], _ categoryOf: (Item) -> String?
-    ) -> [(category: String?, items: [Item])] {
+    private static func byCategory(_ items: [Read]) -> [(category: String?, items: [Read])] {
         var categorisedOrder: [String] = []
-        var categorised: [String: [Item]] = [:]
-        var uncategorised: [Item] = []
+        var categorised: [String: [Read]] = [:]
+        var uncategorised: [Read] = []
 
         for item in items {
-            guard let category = categoryOf(item) else {
+            guard let category = item.category else {
                 uncategorised.append(item)
                 continue
             }
