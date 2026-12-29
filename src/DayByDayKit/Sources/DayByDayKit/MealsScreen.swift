@@ -39,40 +39,53 @@ public final class MealsScreen {
     /// is kept; otherwise why not, and nothing written. Where both are refused, the name is.
     @discardableResult
     public func add(name: String, link: String) -> MealRefusal? {
+        switch judge(name: name, link: link) {
+        case .failure(let why):
+            return refuse(why)
+        case .success(let (name, link)):
+            guard let store, (try? store.add(Meal(name: name, link: link))) != nil else {
+                return refuse(.notKept)
+            }
+            return kept()
+        }
+    }
+
+    /// Changes `meal` to `name` and `link` where it stands, judged as a new meal's are, save that
+    /// its own name is not one in use.
+    @discardableResult
+    public func change(_ meal: Meal, name: String, link: String) -> MealRefusal? {
+        switch judge(name: name, link: link, besides: meal.identity) {
+        case .failure(let why):
+            return refuse(why)
+        case .success(let (name, link)):
+            guard let held = listed(meal), let store,
+                (try? store.change(Meal(identity: held.identity, name: name, link: link))) != nil
+            else {
+                return nil
+            }
+            return kept()
+        }
+    }
+
+    /// What a meal would hold of a typed name and link, or why it can hold neither. `own` is the
+    /// meal whose name does not count as one in use.
+    private func judge(
+        name: String, link: String, besides own: Meal.Identity? = nil
+    ) -> Result<(String, String?), MealRefusal> {
         let name = Blank.trimmed(name)
         let link = Blank.saysNothing(link) ? nil : Blank.trimmed(link)
         guard !name.isEmpty else {
-            return refuse(.namesNothing)
+            return .failure(.namesNothing)
         }
-        if let held = (selected + others).first(where: { $0.name.lowercased() == name.lowercased() })
-        {
-            return refuse(.nameAlreadyInUse(held.name))
+        if let held = (selected + others).first(where: {
+            $0.identity != own && $0.name.lowercased() == name.lowercased()
+        }) {
+            return .failure(.nameAlreadyInUse(held.name))
         }
         if let link, !WebAddress.readsAsAWebAddress(link) {
-            return refuse(.linkIsNotAWebAddress)
+            return .failure(.linkIsNotAWebAddress)
         }
-        guard let store, (try? store.add(Meal(name: name, link: link))) != nil else {
-            return refuse(.notKept)
-        }
-        return kept()
-    }
-
-    /// Changes `meal` to `name` and `link` where it stands.
-    @discardableResult
-    public func change(_ meal: Meal, name: String, link: String) -> MealRefusal? {
-        let name = Blank.trimmed(name)
-        let link = Blank.saysNothing(link) ? nil : Blank.trimmed(link)
-        if let other = (selected + others).first(where: {
-            $0.identity != meal.identity && $0.name.lowercased() == name.lowercased()
-        }) {
-            return refuse(.nameAlreadyInUse(other.name))
-        }
-        guard let held = listed(meal), let store,
-            (try? store.change(Meal(identity: held.identity, name: name, link: link))) != nil
-        else {
-            return nil
-        }
-        return kept()
+        return .success((name, link))
     }
 
     /// Puts `meal` last among the selected ones.

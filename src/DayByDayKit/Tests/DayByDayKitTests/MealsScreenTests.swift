@@ -524,3 +524,30 @@ func aChangeOfTheCapitalsOfAMealsOwnNameIsKeptAndAnotherMealsNameIsRefused() thr
     #expect(reopened.selected.map(\.name) == ["Risotto"])
     #expect(reopened.others.map(\.name) == ["LASAGNE"])
 }
+
+@MainActor
+@Test("a change is refused for its name first and then for its link, and leaves the meal as it was")
+func aChangeIsRefusedForItsNameFirstAndThenForItsLinkAndLeavesTheMealAsItWas() throws {
+    let place = freshPlace()
+    let screen = MealsScreen(keepingMealsAt: place)
+    screen.add(name: "Lasagne", link: "example.com/lasagne")
+    screen.add(name: "Risotto", link: "")
+    let lasagne = try meal("Lasagne", in: screen)
+    let before = try Data(contentsOf: place)
+
+    #expect(screen.change(lasagne, name: " \t ", link: "focaccia rezept") == .namesNothing)
+    #expect(
+        screen.change(lasagne, name: "risotto", link: "focaccia rezept")
+            == .nameAlreadyInUse("Risotto"))
+    #expect(
+        screen.change(lasagne, name: "Lasagne verde", link: "focaccia rezept")
+            == .linkIsNotAWebAddress)
+    #expect(
+        screen.change(lasagne, name: "Lasagne", link: "focaccia rezept")
+            == .linkIsNotAWebAddress)
+
+    #expect(try Data(contentsOf: place) == before)
+    #expect(screen.selected.isEmpty)
+    #expect(screen.others.map(\.name) == ["Lasagne", "Risotto"])
+    #expect(screen.others.first?.link == "example.com/lasagne")
+}
