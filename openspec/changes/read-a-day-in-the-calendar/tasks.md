@@ -89,5 +89,5 @@ short lines in Journal, each on one day of that week.
 - [x] W.5 Protein's page, the day typed on tapped: "95 of 120" over a ring on the pill.
 - [x] W.6 Weight's page, the day typed on tapped: "72.5", with the graph above it as it was.
 - [x] W.7 Journal's page, the day written on tapped: six lines of the note, the sixth ending in "…", and the date, with no word "kept".
-- [ ] W.8 `phone:` On Gym's page, tap quickly from day to day with the thumb, the first and last columns too, then scroll with a bubble open: each tap meets the day it means, and the bubble goes with the page.
+- [x] W.8 `phone:` On Gym's page, tap quickly from day to day with the thumb, the first and last columns too, then scroll with a bubble open: each tap meets the day it means, and the bubble goes with the page.
 - [x] W.9 **The handover**: W.1 to W.7 on the final build are posted to the PR with `pnpm run walk -- --post-only <pr>` before hand-back, never with `gh pr comment --attach`, and this box is ticked on that comment's URL. https://github.com/dbugmann-labs/daybyday/pull/474#issuecomment-8181076276
