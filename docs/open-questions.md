@@ -1137,6 +1137,23 @@ Things that are built, or deliberately not built, in a state someone will trip o
   `daybyday-x` stands. It happened to two devices in #445's walk on 2026-12-28. Until it is changed, a
   second device for a worktree gets a name without that prefix.
 
+- **An open look-back takes longer to come back to as the record grows.** Each month of a look-back compares the
+  whole record to know whether it has to be drawn again, so a page left open under **Lists** pays once for every
+  month when a number, a decline or a note was changed on Day in between. Measured in a release build on a Mac at
+  the review of `read-a-day-in-the-calendar` (#451), 2026-12-29, with ten commitments: about 4 ms after one year
+  of record, 73 to 86 after five, and up to 266 for all of it in the worst case. An unchanged record costs
+  nothing. What would take it away: let a month compare the eras and its own days' records alone, tried there
+  at under 1 ms with the look-back's tests green. It changes what #451's `design.md` says, so it was left.
+- **The bubble of a day in a month's first row can stand behind the tab bar.** It opens under the day, since
+  nothing above it is left inside the page, and where that row stands less than some 55 points above the
+  tab bar, the bar covers the date or all of it until the page is scrolled. Nothing approved is broken: the design
+  measures to the end of the screen, and was written before the bar (#448). The smallest mend stands the bubble above the
+  day there, over the month's line. Found at #451's review, 2026-12-29.
+- **A very long reason can lose its beginning in the bubble of its day.** 800 characters, on a commitment one month
+  old, at the largest text on an iPhone SE: the bubble runs past the top of the page, where scrolling does not
+  reach. `design.md` of #451 says it is whole. At the size the app has by default the same reason fits. Found at #451's review,
+  2026-12-29.
+
 ## Settled
 
 - 2026-12-28 — **`CalendarDate.adding(days:)`'s comment names two callers and has eleven.** Closed
