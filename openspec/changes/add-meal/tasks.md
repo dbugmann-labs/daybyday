@@ -14,12 +14,12 @@ implementation its box names, and is listed in the PR body with it.
 ## 1. Before a line is written
 
 - [x] 1.1 From the repo root, `pnpm run check:scenarios` reports 0 of the eighteen scenarios boxed in §§ 2–5 covered
-- [ ] 1.2 The new tests go in one new file, `src/DayByDayKit/Tests/DayByDayKitTests/MealsScreenTests.swift`; every place a test opens is a fresh temporary one, never `MealsScreen.mealPlace`; the Kit's new files build on Linux too, where GitHub runs the tests
+- [x] 1.2 The new tests go in one new file, `src/DayByDayKit/Tests/DayByDayKitTests/MealsScreenTests.swift`; every place a test opens is a fresh temporary one, never `MealsScreen.mealPlace`; the Kit's new files build on Linux too, where GitHub runs the tests
 - [x] 1.3 The rule for a web address is moved out of `PresentIdea.swift` into `WebAddress.swift`, both functions as they are: every carried test of the present ideas passes, and no test file is edited
 
 ## 2. A meal and its place
 
-- [ ] 2.1 the meal place is a file of the app's own under Application Support, the same every time — catches the place of another store reused
+- [x] 2.1 the meal place is a file of the app's own under Application Support, the same every time — catches the place of another store reused
 - [ ] 2.2 a Meals screen opened where no meal has been kept lists none and writes nothing — catches an empty file written by opening
 - [ ] 2.3 a meal added from a name and a link holds both as typed, with the blank space around them trimmed — catches the link kept with https:// in front, as a present idea's is
 - [ ] 2.4 a meal's link opens with https:// in front where it names neither http nor https, and stays as typed — catches https:// put in front of "HTTP://"
