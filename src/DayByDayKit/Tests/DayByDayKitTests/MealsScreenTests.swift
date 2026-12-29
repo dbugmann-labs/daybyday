@@ -215,3 +215,26 @@ func mealsSelectedStandInTheOrderTheyWereSelectedAndTheOthersInTheOrderTheyWereA
     #expect(reopened.selected == screen.selected)
     #expect(reopened.others == screen.others)
 }
+
+@MainActor
+@Test("a meal taken back stands where it stood in the whole list, and selected again it is last")
+func aMealTakenBackStandsWhereItStoodInTheWholeListAndSelectedAgainItIsLast() throws {
+    let place = freshPlace()
+    let screen = try screenHolding(
+        ["Lasagne", "Risotto", "Ofengemüse", "Pizza"],
+        selecting: ["Pizza", "Risotto", "Lasagne"], at: place)
+
+    #expect(screen.takeBack(try meal("Risotto", in: screen)) == nil)
+    #expect(screen.selected.map(\.name) == ["Pizza", "Lasagne"])
+    #expect(screen.others.map(\.name) == ["Risotto", "Ofengemüse"])
+
+    screen.takeBack(try meal("Pizza", in: screen))
+    #expect(screen.others.map(\.name) == ["Risotto", "Ofengemüse", "Pizza"])
+
+    screen.select(try meal("Risotto", in: screen))
+    #expect(screen.selected.map(\.name) == ["Lasagne", "Risotto"])
+
+    let reopened = MealsScreen(keepingMealsAt: place)
+    #expect(reopened.selected == screen.selected)
+    #expect(reopened.others == screen.others)
+}
