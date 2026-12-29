@@ -65,8 +65,8 @@ another agent reads it: a copy is `pnpm run kit -- --copy <name>`. Every test re
 
 - [x] 9.1 `openspec validate read-a-day-in-the-calendar --strict` exits 0, and `pnpm run checks` is clean
 - [x] 9.2 `pnpm run verify` is green, and `pnpm run kit -- --all` passes with 19 more tests than `origin/main` reports, eighteen of them scenarios and one for the reviewer's finding, both counts read off runs
-- [ ] 9.3 **G7** — the reviewer's findings are answered, and the PR is rebased onto current `main`
-- [ ] 9.4 **The archive handover — `implementer` ticks this in its last commit before the archive**, once every other box is ticked and the walk comment's URL is in W.9. The janitor runs `/opsx:archive` itself, never a hand-applied version of the sync it prints, then reads the spec diff: `look-back` alone moves, gaining five requirements and 18 scenarios and changing one sentence in each of four requirements. **Any other drift is a stop and a report, never a hand-edit**: the archive path is denied to every edit, so a box left unticked here cannot be reached afterwards.
+- [x] 9.3 **G7** — the reviewer's findings are answered, and the PR is rebased onto current `main`
+- [x] 9.4 **The archive handover — `implementer` ticks this in its last commit before the archive**, once every other box is ticked and the walk comment's URL is in W.9. The janitor runs `/opsx:archive` itself, never a hand-applied version of the sync it prints, then reads the spec diff: `look-back` alone moves, gaining five requirements and 18 scenarios and changing one sentence in each of four requirements. **Any other drift is a stop and a report, never a hand-edit**: the archive path is denied to every edit, so a box left unticked here cannot be reached afterwards.
 
 ## The walk
 
