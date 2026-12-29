@@ -219,3 +219,39 @@ func aMonthCalendarReadsOutADueTodayAsDueTodayUntilItHoldsSomething() throws {
     let short = try lookBack(at: protein, asOf: today) { try add(50, protein, today, in: $0) }
     #expect(try readOut(short, "March 2026", 14)?.headline == "50 of 120")
 }
+
+@MainActor
+@Test("a month calendar reads out no day the look-back does not count, a record there included")
+func aMonthCalendarReadsOutNoDayTheLookBackDoesNotCount() throws {
+    let later = try lookBack(at: commitment(keptFrom: date(2026, 3, 4)), asOf: date(2026, 3, 12))
+    #expect(try readOut(later, "March 2026", 3) == nil)
+    #expect(try readOut(later, "March 2026", 13) == nil)
+    #expect(try readOut(later, "March 2026", 4)?.headline == "missed")
+
+    let gym = commitment()
+    let stopped = try lookBack(at: gym, keptUntil: date(2026, 2, 10), asOf: date(2026, 2, 15)) {
+        record in
+        try tick(gym, date(2026, 2, 14), in: record)
+    }
+    #expect(try readOut(stopped, "February 2026", 14) == nil)
+
+    let newer = Commitment(
+        era: gym, schedule: gymDays, keptFrom: date(2026, 3, 16), kind: .tick)!
+    let gapped = try lookBack(
+        older: gym, until: date(2026, 1, 31), newer: newer, asOf: date(2026, 3, 20)
+    ) { record in
+        try tick(gym, date(2026, 2, 4), in: record)
+    }
+    #expect(try readOut(gapped, "February 2026", 4) == nil)
+
+    let places = Places()
+    let daily = commitment("Gym", everyDay, keptFrom: date(2026, 10, 1))
+    try RosterStore(at: places.roster).add(daily)
+    try tick(daily, date(2026, 10, 12), in: try RecordStore(at: places.record))
+    #expect(
+        places.screen(asOf: date(2026, 10, 12)).sayDaysAway(
+            named: "", from: date(2026, 10, 12), through: date(2026, 10, 14), over: [daily]) == nil)
+    let away = try #require(places.screen(asOf: date(2026, 10, 15)).lookBack(at: daily))
+    #expect(try readOut(away, "October 2026", 12)?.headline == "kept")
+    #expect(try readOut(away, "October 2026", 13) == nil)
+}

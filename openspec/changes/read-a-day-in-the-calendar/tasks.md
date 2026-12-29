@@ -22,7 +22,7 @@ another agent reads it: a copy is `pnpm run kit -- --copy <name>`. Every test re
 - [x] 2.3 a month calendar reads out a total's day as its sum of its own era's target, reached or not — catches the newest target, a short day said as "missed", or "0 of 120"
 - [x] 2.4 a month calendar reads out a note's day as the whole note, every line break kept — catches a note cut in the Kit, or "kept" said over it
 - [x] 2.5 a month calendar reads out a due today as due today until it holds something — catches a today said as missed, or with no word at all
-- [ ] 2.6 a month calendar reads out no day the look-back does not count, a record there included — catches a record read off a stop, a gap or a day away
+- [x] 2.6 a month calendar reads out no day the look-back does not count, a record there included — catches a record read off a stop, a gap or a day away
 
 ## 3. A declined day
 
