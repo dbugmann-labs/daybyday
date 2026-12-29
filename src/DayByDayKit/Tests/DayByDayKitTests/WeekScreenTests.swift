@@ -571,3 +571,62 @@ func aWeekScreenOpensOnThePresentWeekAndPagesBackToTheWeekItsEarliestCommitmentB
     screen.showNextWeek()
     #expect(screen.week.inWords == "7–13 Sep 2026")
 }
+
+@MainActor
+@Test("a week screen whose commitments all begin after its week, or that has none, offers no other week")
+func aWeekScreenWhoseCommitmentsAllBeginAfterItsWeekOrThatHasNoneOffersNoOtherWeek() throws {
+    let places = WeekPlaces()
+    try RosterStore(at: places.roster).add(commitment("Gym", keptFrom: date(2026, 10, 1)))
+
+    for screen in [places.week(asOf: date(2026, 9, 13)), WeekPlaces().week(asOf: date(2026, 9, 13))] {
+        #expect(screen.week.inWords == "7–13 Sep 2026")
+        #expect(screen.week.groups.isEmpty)
+        #expect(screen.previousWeek == nil)
+        #expect(screen.nextWeek == nil)
+    }
+}
+
+/// Each row of `week` under its name: its outcomes and its figure.
+private func row(_ name: String, of week: WeekScreen.Week?) throws -> WeekScreen.Row {
+    try #require(week?.groups.flatMap(\.rows).first { $0.name == name })
+}
+
+@MainActor
+@Test("the week on either side is answered whole, and paging there shows that same week")
+func theWeekOnEitherSideIsAnsweredWholeAndPagingThereShowsThatSameWeek() throws {
+    let places = WeekPlaces()
+    let gym = commitment("Gym", gymDays)
+    let yuno = commitment("Yuno", quota(5))
+    let roster = try RosterStore(at: places.roster)
+    try roster.add(gym)
+    try roster.add(yuno)
+    let record = try RecordStore(at: places.record)
+    for day in [date(2026, 8, 24), date(2026, 9, 7)] {
+        try record.add(try #require(Tick(gym, on: day)))
+    }
+    for day in [date(2026, 8, 25), date(2026, 9, 8)] {
+        try record.add(try #require(Tick(yuno, on: day)))
+    }
+    let screen = places.week(asOf: date(2026, 9, 13))
+    screen.showPreviousWeek()
+
+    let before = try #require(screen.previousWeek)
+    let after = try #require(screen.nextWeek)
+
+    #expect(before.inWords == "24–30 Aug 2026")
+    let gymBefore = try row("Gym", of: before).marks.map(\.outcome)
+    #expect(gymBefore[0] == .kept)
+    #expect(gymBefore[2] == .missed)
+    #expect(gymBefore[5] == .missed)
+    #expect(try row("Yuno", of: before).quotaInWords == "1/5")
+    #expect(after.inWords == "7–13 Sep 2026")
+    #expect(try row("Gym", of: after).marks[0].outcome == .kept)
+    #expect(try row("Yuno", of: after).quotaInWords == "1/5")
+    #expect(screen.week.inWords == "31 Aug – 6 Sep 2026")
+
+    screen.showPreviousWeek()
+    #expect(screen.week == before)
+    screen.showNextWeek()
+    screen.showNextWeek()
+    #expect(screen.week == after)
+}
