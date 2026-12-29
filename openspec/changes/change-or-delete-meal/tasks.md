@@ -19,7 +19,7 @@ implementation its box names, and is listed in the PR body with it.
 ## 2. Changing
 
 - [x] 2.1 a meal changed through a Meals screen keeps its identity, its group and its place in both orders — catches a change made as a deletion and an add, which sends the meal to the end
-- [ ] 2.2 a change of a meal's link alone adds it, changes it or takes it away — catches an empty link read as no change of it
+- [x] 2.2 a change of a meal's link alone adds it, changes it or takes it away — catches an empty link read as no change of it
 - [ ] 2.3 a change of the capitals of a meal's own name is kept, and another meal's name is refused — catches a meal's own name counted as one in use, or the others alone compared
 - [ ] 2.4 a change is refused for its name first and then for its link, and leaves the meal as it was — catches rules of its own beside those of an add
 - [ ] 2.5 a change to the name and the link a meal has writes nothing and is not refused — catches a write of the same again, which the place would refuse

@@ -476,3 +476,30 @@ func aMealChangedThroughAMealsScreenKeepsItsIdentityItsGroupAndItsPlaceInBothOrd
     #expect(reopened.selected == screen.selected)
     #expect(reopened.others == screen.others)
 }
+
+@MainActor
+@Test("a change of a meal's link alone adds it, changes it or takes it away")
+func aChangeOfAMealsLinkAloneAddsItChangesItOrTakesItAway() throws {
+    let place = freshPlace()
+    let screen = MealsScreen(keepingMealsAt: place)
+    screen.add(name: "Lasagne", link: "")
+    screen.add(name: "Risotto", link: "example.com/risotto")
+
+    #expect(
+        screen.change(
+            try meal("Lasagne", in: screen), name: "Lasagne", link: "example.com/lasagne") == nil)
+    let lasagne = try meal("Lasagne", in: screen)
+    #expect(lasagne.link == "example.com/lasagne")
+    #expect(lasagne.opens?.absoluteString == "https://example.com/lasagne")
+
+    screen.change(try meal("Risotto", in: screen), name: "Risotto", link: "example.org/risotto")
+    #expect(try meal("Risotto", in: screen).link == "example.org/risotto")
+
+    screen.change(try meal("Risotto", in: screen), name: "Risotto", link: " \t ")
+    #expect(try meal("Risotto", in: screen).link == nil)
+    #expect(try meal("Risotto", in: screen).opens == nil)
+
+    let reopened = MealsScreen(keepingMealsAt: place)
+    #expect(reopened.selected == screen.selected)
+    #expect(reopened.others == screen.others)
+}
