@@ -18,6 +18,41 @@ struct MealDocument: Codable {
         }
         self.selected = selected.map(\.uuidString)
     }
+
+    /// Re-forms the meals and the selected ones, keeping each part exactly as written: `nil`, and
+    /// nothing mended, where the app could not have kept what is here.
+    func formMeals() -> (meals: [Meal], selected: [Meal.Identity])? {
+        guard version >= 1 else {
+            return nil
+        }
+        var formed: [Meal] = []
+        var identities: Set<Meal.Identity> = []
+        var names: Set<String> = []
+        for record in meals {
+            guard let identity = Meal.Identity(record.identity),
+                !Blank.saysNothing(record.name), Blank.trimmed(record.name) == record.name,
+                record.link.map(Self.couldBeKept) ?? true,
+                identities.insert(identity).inserted,
+                names.insert(record.name.lowercased()).inserted
+            else {
+                return nil
+            }
+            formed.append(Meal(identity: identity, name: record.name, link: record.link))
+        }
+        var chosen: [Meal.Identity] = []
+        var unchosen = identities
+        for record in selected {
+            guard let identity = Meal.Identity(record), unchosen.remove(identity) != nil else {
+                return nil
+            }
+            chosen.append(identity)
+        }
+        return (formed, chosen)
+    }
+
+    private static func couldBeKept(_ link: String) -> Bool {
+        Blank.trimmed(link) == link && WebAddress.readsAsAWebAddress(link)
+    }
 }
 
 /// Reads only `version`, so a later form is told apart from a body this app cannot parse.

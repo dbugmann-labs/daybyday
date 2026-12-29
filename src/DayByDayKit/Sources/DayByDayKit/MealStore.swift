@@ -26,12 +26,11 @@ final class MealStore {
             throw MealStoreError.laterForm(at: place, version: version)
         }
         let document = try JSONDecoder().decode(MealDocument.self, from: data)
-        meals = document.meals.compactMap { record in
-            Meal.Identity(record.identity).map {
-                Meal(identity: $0, name: record.name, link: record.link)
-            }
+        guard let formed = document.formMeals() else {
+            throw MealStoreError.notAStore(at: place)
         }
-        selected = document.selected.compactMap(Meal.Identity.init)
+        meals = formed.meals
+        selected = formed.selected
     }
 
     func add(_ meal: Meal) throws {
@@ -61,6 +60,8 @@ final class MealStore {
 }
 
 enum MealStoreError: Error, Equatable {
+    /// What is at `place` holds what the app could not have kept.
+    case notAStore(at: URL)
     /// A store in a form later than this app writes; `version` is the form found.
     case laterForm(at: URL, version: Int)
 }

@@ -380,3 +380,52 @@ func aMealsScreenThatCouldNotReadItsMealPlaceReadsItAgainWhenItIsShown() throws 
     #expect(screen.others.isEmpty)
     #expect(screen.mealState == .notKept)
 }
+
+private let firstIdentity = "11111111-1111-1111-1111-111111111111"
+private let secondIdentity = "22222222-2222-2222-2222-222222222222"
+private let thirdIdentity = "33333333-3333-3333-3333-333333333333"
+
+/// Two meals in the form this app writes, "Lasagne" and "Risotto" unless said otherwise.
+private func written(
+    selected: [String] = [], secondIdentity second: String = secondIdentity,
+    secondName: String = "Risotto", secondLink: String? = nil
+) -> Data {
+    let link = secondLink.map { #","link":"\#($0)""# } ?? ""
+    let selected = selected.map { #""\#($0)""# }.joined(separator: ",")
+    return Data(
+        #"""
+        {"meals":[{"identity":"\#(firstIdentity)","name":"Lasagne"},
+        {"identity":"\#(second)","name":"\#(secondName)"\#(link)}],
+        "selected":[\#(selected)],"version":1}
+        """#.utf8)
+}
+
+@MainActor
+@Test("meals that contradict themselves are refused whole and left as they were")
+func mealsThatContradictThemselvesAreRefusedWholeAndLeftAsTheyWere() throws {
+    // What the cases below are each one change away from is read.
+    let sound = freshPlace()
+    try write(written(selected: [secondIdentity]), at: sound)
+    #expect(MealsScreen(keepingMealsAt: sound).selected.map(\.name) == ["Risotto"])
+
+    let contradictions: [(String, Data)] = [
+        ("an unknown selected meal", written(selected: [thirdIdentity])),
+        ("a meal selected twice", written(selected: [secondIdentity, secondIdentity])),
+        ("a name twice", written(secondName: "LASAGNE")),
+        ("an identity twice", written(secondIdentity: firstIdentity)),
+        ("an identity that is none", written(secondIdentity: "two")),
+        ("a name of blank space", written(secondName: "  ")),
+        ("a name with space at its ends", written(secondName: " Risotto ")),
+        ("a link that is none", written(secondLink: "focaccia rezept")),
+    ]
+    for (what, data) in contradictions {
+        let place = freshPlace()
+        try write(data, at: place)
+        let screen = MealsScreen(keepingMealsAt: place)
+
+        #expect(screen.selected.isEmpty, "\(what)")
+        #expect(screen.others.isEmpty, "\(what)")
+        #expect(screen.mealState == .notKept, "\(what)")
+        #expect(try Data(contentsOf: place) == data, "\(what)")
+    }
+}
