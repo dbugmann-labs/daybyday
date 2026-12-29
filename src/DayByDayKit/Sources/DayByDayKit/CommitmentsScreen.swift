@@ -2492,8 +2492,8 @@ public final class CommitmentsScreen {
         // The roster's own commitment, not the one handed in: that may have been read before a
         // shift made on the day screen.
         return LookBack.form(
-            for: entry.commitment, keptUntil: entry.keptUntil, entries: rosterStore.roster.entries,
-            daysAway: rosterStore.roster.mask(over: commitment.identity), today: dayToKeepFrom,
+            for: entry.commitment, keptUntil: entry.keptUntil, in: rosterStore.roster,
+            today: dayToKeepFrom,
             history: recordStore.history)
     }
 

@@ -12,9 +12,9 @@ implementation its box names, and is listed in the PR body with it.
 
 ## 1. Before a line is written
 
-- [ ] 1.1 The branch is rebased onto current `main`, and again whenever `read-a-day-in-the-calendar` (#451, PR #474) merges; a conflict in `CONTEXT.md` keeps both texts, any in `LookBack.swift` or `LookBackMonth.swift` keeps #451's and does 1.3 again on it
-- [ ] 1.2 From the repo root, `pnpm run check:scenarios` reports exactly the twenty-three titles boxed in §§ 2–6 uncovered and no other
-- [ ] 1.3 `LookBack` gives up its private chain and lookup for `WeekQuota`'s, a day's spoken words come from one function, and `Roster.groups(on:recordedIn:)` is formed from `entryGroups`, as `design.md` §§ *One path for what a day was* and *The day screen's groups* say: every carried test passes unedited, before the week screen exists
+- [x] 1.1 The branch is rebased onto current `main`, and again whenever `read-a-day-in-the-calendar` (#451, PR #474) merges; a conflict in `CONTEXT.md` keeps both texts, any in `LookBack.swift` or `LookBackMonth.swift` keeps #451's and does 1.3 again on it
+- [x] 1.2 From the repo root, `pnpm run check:scenarios` reports exactly the twenty-three titles boxed in §§ 2–6 uncovered and no other
+- [x] 1.3 `LookBack` gives up its private chain and lookup for `WeekQuota`'s, a day's spoken words come from one function, and `Roster.groups(on:recordedIn:)` is formed from `entryGroups`, as `design.md` §§ *One path for what a day was* and *The day screen's groups* say: every carried test passes unedited, before the week screen exists
 - [ ] 1.4 The new tests go in new files under `src/DayByDayKit/Tests/DayByDayKitTests/`; every place a test opens is a fresh temporary one, never a default. What the month calendar says is asked through `CommitmentsScreen.lookBack(at:)`, never through what the two share
 
 ## 2. The week and what a day was

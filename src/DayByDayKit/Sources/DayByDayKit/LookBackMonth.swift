@@ -71,14 +71,7 @@ extension LookBack {
             if case .outcome(let outcome) = reading { outcome } else { nil }
         }
         public var inWords: String {
-            var words = LookBackWords.day(date)
-            if isToday {
-                words += ", today"
-            }
-            if let outcome {
-                words += ", " + LookBackWords.outcome(outcome)
-            }
-            return words
+            LookBackWords.day(date, isToday: isToday, outcome: outcome)
         }
 
         /// What the day was or held, read off the record when asked — `nil` on a day the
