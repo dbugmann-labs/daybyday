@@ -27,7 +27,7 @@ another agent reads it: a copy is `pnpm run kit -- --copy <name>`. Every test re
 ## 3. A declined day
 
 - [x] 3.1 a month calendar reads out a declined day with its whole reason, and with none where none was given — catches a reason cut to one line, as the day screen's row cuts it
-- [ ] 3.2 a month calendar reads out neither a decline nor its reason on a day it says not due — catches a decline read off the record whatever the calendar says
+- [x] 3.2 a month calendar reads out neither a decline nor its reason on a day it says not due — catches a decline read off the record whatever the calendar says
 - [ ] 3.3 a month calendar reads out a decline made from a waiting row on the due day it declined — catches the reason said on the day it was typed
 
 ## 4. A moved due day

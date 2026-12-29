@@ -274,3 +274,19 @@ func aMonthCalendarReadsOutADeclinedDayWithItsWholeReason() throws {
         #expect(readOut.reason == reason)
     }
 }
+
+@MainActor
+@Test("a month calendar reads out neither a decline nor its reason on a day it says not due")
+func aMonthCalendarReadsOutNeitherADeclineNorItsReasonOnADayItSaysNotDue() throws {
+    let older = commitment()
+    let newer = Commitment(era: older, schedule: times(3), keptFrom: date(2026, 3, 4), kind: .tick)!
+    let held = try lookBack(
+        older: older, until: date(2026, 3, 3), newer: newer, asOf: date(2026, 3, 15)
+    ) { record in
+        try decline(older, date(2026, 3, 7), "Ill", in: record)
+    }
+
+    let readOut = try #require(try readOut(held, "March 2026", 7))
+    #expect(readOut.headline == "not due")
+    #expect(readOut.reason == nil)
+}
