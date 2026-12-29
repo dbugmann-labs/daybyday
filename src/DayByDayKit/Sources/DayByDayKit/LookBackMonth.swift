@@ -86,11 +86,10 @@ extension LookBack {
         public var readOut: ReadOut? {
             // The era holding the day, so that its target is the one said: a day the look-back
             // counts has one.
-            guard case .outcome(let outcome) = reading, let held = source.commitment(on: date)
-            else {
+            guard isCounted, let held = source.commitment(on: date) else {
                 return nil
             }
-            var headline: String? = LookBackWords.outcome(outcome)
+            var headline: String? = outcome.map(LookBackWords.outcome) ?? LookBackWords.dueToday
             let note = source.history.note(for: held, on: date)
             if note != nil {
                 headline = nil

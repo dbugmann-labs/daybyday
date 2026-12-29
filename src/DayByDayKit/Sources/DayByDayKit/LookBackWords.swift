@@ -115,6 +115,9 @@ enum LookBackWords {
         }
     }
 
+    /// What a read-out says in an outcome's place on a today still to be kept.
+    static let dueToday = "due today"
+
     /// A month's count of declined days as the number, a single space and "declined" — "3
     /// declined" — which takes no plural.
     static func declined(_ count: Int) -> String {

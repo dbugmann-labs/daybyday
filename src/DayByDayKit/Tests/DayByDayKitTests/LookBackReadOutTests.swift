@@ -199,3 +199,23 @@ func aMonthCalendarReadsOutANotesDayAsTheWholeNote() throws {
     #expect(written.headline == nil)
     #expect(try readOut(held, "March 2026", 3)?.headline == "missed")
 }
+
+@MainActor
+@Test("a month calendar reads out a due today as due today until it holds something")
+func aMonthCalendarReadsOutADueTodayAsDueTodayUntilItHoldsSomething() throws {
+    let gym = commitment()
+    let today = date(2026, 3, 14)
+
+    let still = try lookBack(at: gym, asOf: today)
+    #expect(try readOut(still, "March 2026", 14)?.headline == "due today")
+    let kept = try lookBack(at: gym, asOf: today) { try tick(gym, today, in: $0) }
+    #expect(try readOut(kept, "March 2026", 14)?.headline == "kept")
+    let declined = try lookBack(at: gym, asOf: today) { try decline(gym, today, in: $0) }
+    #expect(try readOut(declined, "March 2026", 14)?.headline == "declined")
+    let sunday = try lookBack(at: gym, asOf: date(2026, 3, 15))
+    #expect(try readOut(sunday, "March 2026", 15)?.headline == "not due")
+
+    let protein = commitment("Protein", everyDay, keptFrom: date(2026, 3, 1), kind: total(120))
+    let short = try lookBack(at: protein, asOf: today) { try add(50, protein, today, in: $0) }
+    #expect(try readOut(short, "March 2026", 14)?.headline == "50 of 120")
+}
