@@ -81,7 +81,7 @@ stands in the present one, and that is right.
 - [x] W.3 The first week, "31 Aug – 6 Sep 2026", reached by the arrow — the arrow before faded, nothing under Monday to Thursday, and "Yuno 0/2".
 - [x] W.4 The week before at the largest text — each name above its seven marks, all seven days on the screen under their numbers.
 - [ ] W.5 phone: swiping from week to week, slowly and fast, and going between the three tabs — the days and the list slide together under words that stand still, no empty list shows, and each tab stands as it was left.
-- [x] W.6 **The handover** — W.1 to W.4, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and the implementer ticks this on that comment's URL https://github.com/dbugmann-labs/daybyday/pull/476#issuecomment-8183902479
+- [x] W.6 **The handover** — W.1 to W.4, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and the implementer ticks this on that comment's URL https://github.com/dbugmann-labs/daybyday/pull/476#issuecomment-8187191248
 
 ## 9. The gates and the archive handover
 
