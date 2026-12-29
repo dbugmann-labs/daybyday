@@ -184,3 +184,18 @@ func aMonthCalendarReadsOutATotalsDayAsItsSumOfItsOwnErasTarget() throws {
     #expect(try readOut(counted, "March 2026", 9)?.headline == "50 of 120")
     #expect(try readOut(counted, "March 2026", 10)?.headline == "not due")
 }
+
+@MainActor
+@Test("a month calendar reads out a note's day as the whole note, every line break kept")
+func aMonthCalendarReadsOutANotesDayAsTheWholeNote() throws {
+    let journal = commitment("Journal", everyDay, keptFrom: date(2026, 3, 1), kind: .note)
+    let text = "One.\nTwo.\nThree.\nFour.\nFive.\nSix.\nSeven.\nEight."
+    let held = try lookBack(at: journal, asOf: date(2026, 3, 5)) { record in
+        try record.add(try #require(Note(text, for: journal, on: date(2026, 3, 2))))
+    }
+
+    let written = try #require(try readOut(held, "March 2026", 2))
+    #expect(written.note == text)
+    #expect(written.headline == nil)
+    #expect(try readOut(held, "March 2026", 3)?.headline == "missed")
+}

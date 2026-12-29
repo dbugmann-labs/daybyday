@@ -90,8 +90,11 @@ extension LookBack {
             else {
                 return nil
             }
-            var headline = LookBackWords.outcome(outcome)
-            if let number = source.history.number(for: held, on: date) {
+            var headline: String? = LookBackWords.outcome(outcome)
+            let note = source.history.note(for: held, on: date)
+            if note != nil {
+                headline = nil
+            } else if let number = source.history.number(for: held, on: date) {
                 headline = LookBackWords.number(number)
             } else if case .total(let target) = held.kind {
                 let sum = source.history.total(for: held, on: date)
@@ -101,7 +104,7 @@ extension LookBack {
             }
             return ReadOut(
                 headline: headline,
-                reason: nil, note: nil, cameFrom: nil, dayInWords: LookBackWords.day(date))
+                reason: nil, note: note, cameFrom: nil, dayInWords: LookBackWords.day(date))
         }
 
         /// The day said to be read aloud.
