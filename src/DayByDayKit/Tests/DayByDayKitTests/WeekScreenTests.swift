@@ -46,6 +46,22 @@ private let lenses = commitment(
     "Contact lenses", .everyNDays(DayInterval(days: 14)!, from: date(2026, 8, 25)),
     keptFrom: date(2026, 8, 25))
 
+private func quota(_ times: Int) -> Schedule {
+    .weeklyQuota(WeeklyQuota(timesPerWeek: times)!)
+}
+
+/// Says days away from `first` through `last` over `commitments`, through a commitments screen.
+@MainActor
+private func sayDaysAway(
+    from first: CalendarDate, through last: CalendarDate, over commitments: [Commitment],
+    at places: WeekPlaces
+) {
+    let screen = CommitmentsScreen(
+        asOf: first, keepingRosterAt: places.roster, keepingRecordAt: places.record,
+        keepingOneOffsAt: places.oneOffs)
+    #expect(screen.sayDaysAway(named: "", from: first, through: last, over: commitments) == nil)
+}
+
 @MainActor
 private func row(_ name: String, in screen: WeekScreen) throws -> WeekScreen.Row {
     try #require(screen.week.groups.flatMap(\.rows).first { $0.name == name })
@@ -218,4 +234,37 @@ func theWeekSaysWhatTheMonthCalendarSaysOfAWeekTwoRhythmsShareOneAGapCutsAndOneW
             == [.missed, .missed, .kept, .missed, .missed, .missed, nil])
     try expectTheMonthCalendar(
         of: ["Run", "Journal", "Protein"], in: screen, at: places, asOf: sunday)
+}
+
+@MainActor
+@Test("the week says what the month calendar says of a weekly quota's part week, and of days away with and without a record")
+func theWeekSaysWhatTheMonthCalendarSaysOfAWeeklyQuotasPartWeekAndOfDaysAwayWithAndWithoutARecord()
+    throws
+{
+    let places = WeekPlaces()
+    let yuno = commitment("Yuno", quota(5), keptFrom: date(2026, 9, 9))
+    let creatine = commitment("Creatine")
+    let roster = try RosterStore(at: places.roster)
+    try roster.add(yuno)
+    try roster.add(creatine)
+    sayDaysAway(
+        from: date(2026, 9, 8), through: date(2026, 9, 10), over: [creatine], at: places)
+    let record = try RecordStore(at: places.record)
+    for day in [7, 9] {
+        try record.add(try #require(Tick(creatine, on: date(2026, 9, day))))
+    }
+    for day in [9, 11] {
+        try record.add(try #require(Tick(yuno, on: date(2026, 9, day))))
+    }
+
+    let sunday = date(2026, 9, 13)
+    let screen = places.week(asOf: sunday)
+
+    #expect(
+        try outcomes("Yuno", in: screen)
+            == [nil, nil, .kept, .notDue, .kept, .notDue, .notDue])
+    #expect(
+        try outcomes("Creatine", in: screen)
+            == [.kept, nil, .kept, nil, .missed, .missed, nil])
+    try expectTheMonthCalendar(of: ["Yuno", "Creatine"], in: screen, at: places, asOf: sunday)
 }
