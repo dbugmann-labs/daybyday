@@ -19,9 +19,10 @@ public final class MealsScreen {
         read()
     }
 
-    /// The app has come back to the page.
+    /// The app has come back to the page: reads the meal place again.
     public func shown() {
         refusal = nil
+        read()
     }
 
     /// A field of the meal sheet has been edited.

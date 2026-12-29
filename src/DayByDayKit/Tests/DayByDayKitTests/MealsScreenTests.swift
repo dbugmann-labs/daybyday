@@ -358,3 +358,25 @@ func aMealPlaceWrittenByALaterVersionMakesAMealsScreenThatSaysSo() throws {
     #expect(screen.add(name: "Lasagne", link: "") == .notKept)
     #expect(try Data(contentsOf: place) == later)
 }
+
+@MainActor
+@Test("a Meals screen that could not read its meal place reads it again when it is shown")
+func aMealsScreenThatCouldNotReadItsMealPlaceReadsItAgainWhenItIsShown() throws {
+    let place = freshPlace()
+    try write(unreadableBytes, at: place)
+    let screen = MealsScreen(keepingMealsAt: place)
+
+    let another = freshPlace()
+    _ = try screenHolding(["Lasagne", "Risotto"], selecting: ["Risotto"], at: another)
+    try write(Data(contentsOf: another), at: place)
+    screen.shown()
+    #expect(screen.selected.map(\.name) == ["Risotto"])
+    #expect(screen.others.map(\.name) == ["Lasagne"])
+    #expect(screen.mealState == .kept)
+
+    try write(unreadableBytes, at: place)
+    screen.shown()
+    #expect(screen.selected.isEmpty)
+    #expect(screen.others.isEmpty)
+    #expect(screen.mealState == .notKept)
+}
