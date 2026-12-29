@@ -386,3 +386,35 @@ func aMonthCalendarReadsOutAWaitingRowKeptLater() throws {
     #expect(kept.headline == "kept")
     #expect(kept.cameFrom == "from Tue 8 Sep")
 }
+
+/// Places holding "Contact lenses", its due day on 8 September shifted to 5 September, and its
+/// waiting row then ticked on a day screen opened as of `kept`.
+@MainActor
+private func lensesShiftedBackAndKept(asOf kept: CalendarDate) throws -> Places {
+    let places = Places()
+    let roster = try RosterStore(at: places.roster)
+    try roster.add(lenses)
+    try roster.shift(roster.roster.commitments[0], from: date(2026, 9, 8), to: date(2026, 9, 5))
+    _ = try RecordStore(at: places.record)
+    let screen = dayScreen(at: places, asOf: kept)
+    let row = try #require(screen.dayView.rows.first)
+    #expect(row.isWaiting)
+    try screen.tick(row)
+    return places
+}
+
+@MainActor
+@Test("a month calendar reads out a day a due day landed on and left again as where it went alone")
+func aMonthCalendarReadsOutADayADueDayLandedOnAndLeftAgain() throws {
+    let places = try lensesShiftedBackAndKept(asOf: date(2026, 9, 9))
+
+    let held = try lookBack(at: places, asOf: date(2026, 9, 30))
+
+    let left = try #require(try readOut(held, "September 2026", 5))
+    #expect(left.headline == "to Wed 9 Sep")
+    #expect(left.cameFrom == nil)
+    #expect(try readOut(held, "September 2026", 8)?.headline == "to Sat 5 Sep")
+    let kept = try #require(try readOut(held, "September 2026", 9))
+    #expect(kept.headline == "kept")
+    #expect(kept.cameFrom == "from Sat 5 Sep")
+}
