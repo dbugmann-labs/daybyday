@@ -667,3 +667,28 @@ func aWeekScreenReturnedToKeepsItsWeekAndSaysWhatHasBeenKeptSince() throws {
     #expect(names(in: screen) == ["Gym", "Swim"])
     #expect(try outcomes("Gym", in: screen)[5] == .kept)
 }
+
+@MainActor
+@Test("a week screen returned to after its earliest commitment was deleted keeps its week and offers only the one after")
+func aWeekScreenReturnedToAfterItsEarliestCommitmentWasDeletedKeepsItsWeekAndOffersOnlyTheOneAfter()
+    throws
+{
+    let places = WeekPlaces()
+    let pool = commitment("Pool", keptFrom: date(2026, 8, 3))
+    let roster = try RosterStore(at: places.roster)
+    try roster.add(pool)
+    try roster.add(commitment("Gym", keptFrom: date(2026, 9, 1)))
+    let screen = places.week(asOf: date(2026, 9, 13))
+    for _ in 0..<5 {
+        screen.showPreviousWeek()
+    }
+    #expect(screen.week.inWords == "3–9 Aug 2026")
+    #expect(try RosterStore(at: places.roster).delete(pool))
+
+    screen.returnedTo()
+
+    #expect(screen.week.inWords == "3–9 Aug 2026")
+    #expect(screen.week.groups.isEmpty)
+    #expect(screen.previousWeek == nil)
+    #expect(screen.nextWeek != nil)
+}
