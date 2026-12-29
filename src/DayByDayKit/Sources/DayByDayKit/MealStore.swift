@@ -37,6 +37,11 @@ final class MealStore {
         try write(meals + [meal], selected)
     }
 
+    /// Puts `meal` where the one of its identity stands.
+    func change(_ meal: Meal) throws {
+        try write(meals.map { $0.identity == meal.identity ? meal : $0 }, selected)
+    }
+
     func select(_ meal: Meal.Identity) throws {
         try write(meals, selected + [meal])
     }

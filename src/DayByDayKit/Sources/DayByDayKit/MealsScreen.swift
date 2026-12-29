@@ -60,7 +60,14 @@ public final class MealsScreen {
     /// Changes `meal` to `name` and `link` where it stands.
     @discardableResult
     public func change(_ meal: Meal, name: String, link: String) -> MealRefusal? {
-        nil
+        let name = Blank.trimmed(name)
+        let link = Blank.saysNothing(link) ? nil : Blank.trimmed(link)
+        guard let held = listed(meal), let store,
+            (try? store.change(Meal(identity: held.identity, name: name, link: link))) != nil
+        else {
+            return nil
+        }
+        return kept()
     }
 
     /// Puts `meal` last among the selected ones.
@@ -85,6 +92,11 @@ public final class MealsScreen {
             return refuse(.notKept)
         }
         return kept()
+    }
+
+    /// The meal this screen lists under `meal`'s identity, in either group.
+    private func listed(_ meal: Meal) -> Meal? {
+        (selected + others).first { $0.identity == meal.identity }
     }
 
     /// What a kept ask leaves behind: no refusal, and the groups as the place now holds them.
