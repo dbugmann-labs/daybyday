@@ -71,14 +71,43 @@ public final class WeekScreen {
     public private(set) var previousWeek: Week?
     public private(set) var nextWeek: Week?
 
+    private var today: CalendarDate
+    /// The first day of the week shown: its Monday, or the calendar's first day.
+    private var shown: CalendarDate
+    private var roster: Roster
+    private var history: History
+
     public init(
         asOf today: CalendarDate,
         keepingRecordAt recordPlace: URL = DayScreen.recordPlace,
         keepingRosterAt rosterPlace: URL = DayScreen.rosterPlace
     ) {
+        self.today = today
+        shown = WeekQuota.monday(of: today)
         let roster = (try? RosterStore(at: rosterPlace))?.roster ?? Roster()
         let history = (try? RecordStore(at: recordPlace))?.history ?? History()
+        self.roster = roster
+        self.history = history
         week = Self.week(holding: today, today: today, roster: roster, history: history)
+        previousWeek = previousStart.map(week(from:))
+    }
+
+    public func showPreviousWeek() {
+        guard let previousWeek, let start = previousStart else {
+            return
+        }
+        shown = start
+        week = previousWeek
+        self.previousWeek = previousStart.map(week(from:))
+    }
+
+    /// The first day of the week before the one shown.
+    private var previousStart: CalendarDate? {
+        shown.adding(days: -1).map(WeekQuota.monday(of:))
+    }
+
+    private func week(from start: CalendarDate) -> Week {
+        Self.week(holding: start, today: today, roster: roster, history: history)
     }
 
     /// The week holding `date`, each of its seven days by letter and — `nil` past either end of
@@ -102,8 +131,17 @@ public final class WeekScreen {
         on dates: [CalendarDate?], today: CalendarDate, roster: Roster, history: History
     ) -> [Row] {
         var seen: Set<Commitment.Identity> = []
-        return roster.entries.filter { seen.insert($0.commitment.identity).inserted }.map { entry in
+        let newest = roster.entries.filter { seen.insert($0.commitment.identity).inserted }
+        return newest.compactMap { entry in
             let chain = WeekQuota.chain(of: entry.commitment, in: roster)
+            // A row is for a commitment a day of the week counts for, today at the latest.
+            let counted = dates.compactMap { $0 }.filter {
+                $0.days(until: today) >= 0
+                    && WeekQuota.link(holding: $0, in: chain, history: history) != nil
+            }
+            guard !counted.isEmpty else {
+                return nil
+            }
             let marks = dates.map { date in
                 mark(on: date, chain: chain, today: today, history: history)
             }

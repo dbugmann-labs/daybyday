@@ -318,3 +318,36 @@ func aWeekScreenSaysADayInTheWordsTheMonthCalendarSaysItIn() throws {
             "10 September 2026",
         ])
 }
+
+@MainActor
+private func names(in screen: WeekScreen) -> [String] {
+    screen.week.groups.flatMap(\.rows).map(\.name)
+}
+
+@MainActor
+@Test("a commitment has a row only in a week that counts a day of it")
+func aCommitmentHasARowOnlyInAWeekThatCountsADayOfIt() throws {
+    let places = WeekPlaces()
+    let gym = commitment("Gym", keptFrom: date(2026, 9, 14))
+    let run = commitment("Run", keptFrom: date(2026, 9, 13))
+    let pool = commitment("Pool")
+    let sauna = commitment("Sauna")
+    let walk = commitment("Walk")
+    let swim = commitment("Swim")
+    let bike = commitment("Bike")
+    let roster = try RosterStore(at: places.roster)
+    for held in [gym, run, pool, sauna, walk, swim, bike] {
+        try roster.add(held)
+    }
+    #expect(try roster.retire(pool, keptUntil: date(2026, 9, 6)))
+    #expect(try roster.retire(sauna, keptUntil: date(2026, 9, 7)))
+    #expect(try roster.delete(bike))
+    sayDaysAway(from: date(2026, 9, 7), through: date(2026, 9, 13), over: [walk], at: places)
+    sayDaysAway(from: date(2026, 9, 7), through: date(2026, 9, 12), over: [swim], at: places)
+
+    let screen = places.week(asOf: date(2026, 9, 13))
+
+    #expect(Set(names(in: screen)) == ["Run", "Sauna", "Swim"])
+    screen.showPreviousWeek()
+    #expect(Set(names(in: screen)) == ["Pool", "Sauna", "Walk", "Swim"])
+}
