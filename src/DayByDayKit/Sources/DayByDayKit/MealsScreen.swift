@@ -13,6 +13,7 @@ public final class MealsScreen {
     public private(set) var others: [Meal] = []
     public private(set) var mealState: RosterState = .kept
     public private(set) var refusal: MealRefusal?
+    public private(set) var mealAwaitingDeletion: Meal?
 
     public init(keepingMealsAt mealPlace: URL) {
         self.place = mealPlace
@@ -22,6 +23,7 @@ public final class MealsScreen {
     /// The app has come back to the page: reads the meal place again.
     public func shown() {
         refusal = nil
+        mealAwaitingDeletion = nil
         read()
     }
 
@@ -92,6 +94,18 @@ public final class MealsScreen {
         }
         return .success((name, link))
     }
+
+    /// Holds `meal` awaiting deletion, in place of any other: none where the screen does not list it.
+    public func askToDelete(_ meal: Meal) {
+        mealAwaitingDeletion = listed(meal)
+    }
+
+    public func cancelDeleting() {
+        mealAwaitingDeletion = nil
+    }
+
+    @discardableResult
+    public func confirmDeleting() -> MealRefusal? { nil }
 
     /// Puts `meal` last among the selected ones.
     @discardableResult

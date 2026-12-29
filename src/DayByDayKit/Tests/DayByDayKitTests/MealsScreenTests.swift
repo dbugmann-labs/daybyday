@@ -617,3 +617,40 @@ func aChangeOfAMealAMealsScreenDoesNotListIsRefusedAsNotKeptAndWritesNothing() t
     #expect(screen.change(lasagne, name: "Lasagne verde", link: "") == .notKept)
     #expect(try Data(contentsOf: place) == unreadableBytes)
 }
+
+@MainActor
+@Test("asking to delete a meal changes nothing until it is confirmed, and a cancel changes nothing")
+func askingToDeleteAMealChangesNothingUntilItIsConfirmedAndACancelChangesNothing() throws {
+    let place = freshPlace()
+    let screen = try screenHolding(["Lasagne", "Risotto"], selecting: ["Risotto"], at: place)
+    let lasagne = try meal("Lasagne", in: screen)
+    let risotto = try meal("Risotto", in: screen)
+    let before = try Data(contentsOf: place)
+
+    screen.askToDelete(risotto)
+    #expect(screen.mealAwaitingDeletion == risotto)
+    #expect(screen.selected == [risotto])
+    #expect(screen.others == [lasagne])
+
+    screen.askToDelete(lasagne)
+    #expect(screen.mealAwaitingDeletion == lasagne)
+
+    screen.cancelDeleting()
+    #expect(screen.mealAwaitingDeletion == nil)
+    #expect(screen.confirmDeleting() == nil)
+
+    screen.askToDelete(risotto)
+    screen.shown()
+    #expect(screen.mealAwaitingDeletion == nil)
+    #expect(screen.confirmDeleting() == nil)
+
+    let another = try screenHolding(["Pizza"])
+    screen.askToDelete(risotto)
+    screen.askToDelete(try meal("Pizza", in: another))
+    #expect(screen.mealAwaitingDeletion == nil)
+    #expect(screen.confirmDeleting() == nil)
+
+    #expect(screen.selected == [risotto])
+    #expect(screen.others == [lasagne])
+    #expect(try Data(contentsOf: place) == before)
+}
