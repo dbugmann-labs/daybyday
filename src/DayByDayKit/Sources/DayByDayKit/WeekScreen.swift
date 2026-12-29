@@ -100,6 +100,18 @@ public final class WeekScreen {
         readAgain()
     }
 
+    /// Takes `today` as this screen's today and reads both places again. Shows the present week
+    /// where `today` is later than the last one, or where the week shown would be after the
+    /// present one; otherwise the week it showed.
+    public func shown(asOf today: CalendarDate) {
+        let present = WeekQuota.monday(of: today)
+        if self.today.days(until: today) > 0 || present.days(until: shown) > 0 {
+            shown = present
+        }
+        self.today = today
+        readAgain()
+    }
+
     /// Shows the week before the one shown, where this screen offers it. Reads neither place.
     public func showPreviousWeek() {
         guard let previousWeek, let start = previousStart else {

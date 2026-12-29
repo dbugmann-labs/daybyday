@@ -692,3 +692,25 @@ func aWeekScreenReturnedToAfterItsEarliestCommitmentWasDeletedKeepsItsWeekAndOff
     #expect(screen.previousWeek == nil)
     #expect(screen.nextWeek != nil)
 }
+
+@MainActor
+@Test("a week screen shown again on the same day keeps its week, and on a later day stands on the present one")
+func aWeekScreenShownAgainOnTheSameDayKeepsItsWeekAndOnALaterDayStandsOnThePresentOne() throws {
+    let places = WeekPlaces()
+    try RosterStore(at: places.roster).add(commitment("Gym"))
+    let sunday = date(2026, 9, 13)
+    let screen = places.week(asOf: sunday)
+    screen.showPreviousWeek()
+
+    screen.shown(asOf: sunday)
+    #expect(screen.week.inWords == "31 Aug – 6 Sep 2026")
+
+    screen.shown(asOf: date(2026, 9, 14))
+    #expect(screen.week.inWords == "14–20 Sep 2026")
+    #expect(screen.week.days.first { $0.isToday }?.date == date(2026, 9, 14))
+    #expect(screen.nextWeek == nil)
+
+    screen.shown(asOf: sunday)
+    #expect(screen.week.inWords == "7–13 Sep 2026")
+    #expect(screen.nextWeek == nil)
+}
