@@ -23,4 +23,15 @@ public struct Meal: Hashable, Sendable {
     public let identity: Identity
     public let name: String
     public let link: String?
+
+    /// A new meal of `name` and `link`, both already trimmed, with an identity of its own.
+    init(name: String, link: String?) {
+        self.identity = Identity()
+        self.name = name
+        self.link = link
+    }
+}
+
+public enum MealRefusal: Error, Equatable, Sendable {
+    case namesNothing, nameAlreadyInUse(String), linkIsNotAWebAddress, notKept
 }

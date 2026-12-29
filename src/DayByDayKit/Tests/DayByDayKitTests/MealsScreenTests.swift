@@ -49,3 +49,30 @@ func aMealsScreenOpenedWhereNoMealHasBeenKeptListsNoneAndWritesNothing() {
     #expect(!FileManager.default.fileExists(atPath: place.path))
     #expect(!FileManager.default.fileExists(atPath: place.deletingLastPathComponent().path))
 }
+
+/// The meal `screen` lists under `name`, in either group.
+@MainActor
+private func meal(_ name: String, in screen: MealsScreen) throws -> Meal {
+    try #require((screen.selected + screen.others).first { $0.name == name })
+}
+
+@MainActor
+@Test("a meal added from a name and a link holds both as typed, with the blank space around them trimmed")
+func aMealAddedFromANameAndALinkHoldsBothAsTypedWithTheBlankSpaceAroundThemTrimmed() throws {
+    let screen = MealsScreen(keepingMealsAt: freshPlace())
+    screen.add(name: " Chili sin Carne ", link: " Example.com/chili ")
+
+    #expect(screen.others.count == 1)
+    let chili = try #require(screen.others.first)
+    #expect(chili.name == "Chili sin Carne")
+    #expect(chili.link == "Example.com/chili")
+
+    screen.add(name: "Ofengemüse", link: "")
+    screen.add(name: "Pizza", link: " \t ")
+    #expect(try meal("Ofengemüse", in: screen).link == nil)
+    #expect(try meal("Pizza", in: screen).link == nil)
+
+    let long = String(repeating: "a", count: 1000)
+    screen.add(name: long, link: "")
+    #expect(try meal(long, in: screen).name.count == 1000)
+}
