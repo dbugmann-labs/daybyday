@@ -42,8 +42,21 @@ jobs:
           # restarting an older one would cancel the run that replaced it. The runs are compared
           # and not the commits: `main` gains a graph commit, which starts no run, seconds after
           # a Story merges, and a pull request leaving draft starts a second run on one commit.
-          newest=$(gh api "repos/$GH_REPO/actions/workflows/ci.yml/runs?branch=$(jq -rn --arg b "$BRANCH" '$b|@uri')&event=$EVENT&per_page=1" \
-            --jq '.workflow_runs[0].id')
+          #
+          # A run cancelled before it had any job replaces nothing. Marking a pull request ready
+          # on a push starts two runs in one second, and the one cancelled can be listed as the
+          # newer. One cancelled with jobs, queued or running, still counts.
+          runs=$(gh api "repos/$GH_REPO/actions/workflows/ci.yml/runs?branch=$(jq -rn --arg b "$BRANCH" '$b|@uri')&event=$EVENT&per_page=20" \
+            --jq '.workflow_runs[] | "\(.id) \(.conclusion)"')
+          newest=
+          while read -r id conclusion; do
+            if [ "$id" != "$RUN" ] && [ "$conclusion" = cancelled ]; then
+              jobs=$(gh api "repos/$GH_REPO/actions/runs/$id/jobs?filter=all&per_page=1" --jq '.total_count')
+              if [ "$jobs" = 0 ]; then continue; fi
+            fi
+            newest=$id
+            break
+          done <<<"$runs"
           if [ "$newest" != "$RUN" ]; then
             echo "Run $newest has replaced this one. Nothing to restart."
             exit 0
