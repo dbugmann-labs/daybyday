@@ -1,7 +1,8 @@
 import Foundation
 
 /// The package's own fixed English a look-back is said in — the same shape `DayTitle.swift` and
-/// `ScheduleWords.swift` hold. Nothing here is public: `LookBack.form(...)` is the only caller,
+/// `ScheduleWords.swift` hold. Nothing here is public: `LookBack.form(...)` and `WeekScreen`
+/// are the callers,
 /// and it exposes no member of this table. See
 /// `docs/adr/1022-the-day-is-said-in-the-apps-own-words.md` and
 /// `docs/adr/1034-a-schedule-says-its-rhythm-in-words.md`, the two ADRs this table follows the
@@ -49,6 +50,19 @@ enum LookBackWords {
     /// single space.
     static func day(_ date: CalendarDate) -> String {
         "\(date.day) \(monthNames[date.month]!) \(date.year)"
+    }
+
+    /// A day as a month calendar and a week screen say it: the day, "today" where it is today,
+    /// and what it was where it was anything.
+    static func day(_ date: CalendarDate, isToday: Bool, outcome: DayOutcome?) -> String {
+        var words = day(date)
+        if isToday {
+            words += ", today"
+        }
+        if let outcome {
+            words += ", " + Self.outcome(outcome)
+        }
+        return words
     }
 
     /// A week as the span of its seven days, `start` through `end` — inside one calendar month,

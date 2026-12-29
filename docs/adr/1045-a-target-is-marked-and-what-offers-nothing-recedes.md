@@ -4,6 +4,11 @@
   2026-09-09, where that Story dissolved; this record is written by `chore/mark-the-offered-row`,
   which that grill named in its place
 - Date: 2026-09-09
+- Amended: 2026-12-29 — **a day not due has a mark where no number stands.** On the week screen a day
+  is a cell with nothing in it but its mark, so a day not due is a small faint dot there, and an empty cell
+  says that nothing counts the day or that it is not over. The month calendar has a number in every place
+  and draws none. A light band of the accent runs down today's column: it says today, as the accent on a
+  number does, and never that something can be tapped. Written by `add-week-screen` (#454).
 - Amended: 2026-12-28 — **a missed day is marked, and a day nothing counts fades.** The month calendar
   (B-094) is the first thing to draw a day missed: a hollow ring in the secondary colour, beside the
   green circle of a kept day and the secondary dash of a declined one. It is a shape and never a

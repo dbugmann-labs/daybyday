@@ -121,43 +121,82 @@ public struct Roster: Hashable, Sendable {
     /// day from being hidden; with none, every day days away cover is hidden. `design.md` §
     /// *The model: days away are a mask*.
     public func groups(on date: CalendarDate, recordedIn history: History? = nil) -> [Group] {
-        Self.grouped(
-            entries.compactMap { entry in
-                if let keptUntil = entry.keptUntil, date.days(until: keptUntil) < 0 {
-                    return nil
-                }
-                guard let read = read(entry, on: date, recordedIn: history) else {
-                    return nil
-                }
-                return Entry(
-                    commitment: read, keptUntil: entry.keptUntil, category: entry.category,
-                    usualAmounts: entry.usualAmounts)
-            })
+        readGroups(on: date, takingIn: [], recordedIn: history).map { group in
+            Group(category: group.category, commitments: group.items.compactMap(\.commitment))
+        }
     }
 
-    /// Groups `entries`, in the order they are given, by category — a group sits where its
-    /// first entry sits, and the group of the commitments under no category comes last.
-    private static func grouped(_ entries: [Entry]) -> [Group] {
-        var categorisedOrder: [String] = []
-        var byCategory: [String: [Commitment]] = [:]
-        var uncategorised: [Commitment] = []
+    /// The order `groups(on:recordedIn:)` answers in, as places in this roster's entries, with the
+    /// entries at `others` taken in at the places they are held whether or not this roster keeps
+    /// them on `date` — a week screen's rows. `openspec/changes/add-week-screen/design.md` §
+    /// *The day screen's groups, with the week's other rows taken in*.
+    func entryGroups(
+        on date: CalendarDate, takingIn others: Set<Int>, recordedIn history: History?
+    ) -> [(category: String?, places: [Int])] {
+        readGroups(on: date, takingIn: others, recordedIn: history)
+            .map { (category: $0.category, places: $0.items.map(\.place)) }
+    }
 
-        for entry in entries {
-            guard let category = entry.category else {
-                uncategorised.append(entry.commitment)
+    /// One entry as it is grouped: its place, its category, and its commitment where it was read.
+    private struct Read {
+        let place: Int
+        let category: String?
+        let commitment: Commitment?
+    }
+
+    /// `entryGroups`, each place beside its commitment as read on `date`, so that nothing is read
+    /// a second time: `nil` for one of `others`, which is taken in without being read.
+    private func readGroups(
+        on date: CalendarDate, takingIn others: Set<Int>, recordedIn history: History?
+    ) -> [(category: String?, items: [Read])] {
+        let read = entries.indices.compactMap { place -> Read? in
+            if others.contains(place) {
+                return Read(place: place, category: entries[place].category, commitment: nil)
+            }
+            let entry = entries[place]
+            if let keptUntil = entry.keptUntil, date.days(until: keptUntil) < 0 {
+                return nil
+            }
+            return self.read(entry, on: date, recordedIn: history).map {
+                Read(place: place, category: entry.category, commitment: $0)
+            }
+        }
+        return Self.byCategory(read)
+    }
+
+    /// Groups `entries`, in the order they are given, by category.
+    private static func grouped(_ entries: [Entry]) -> [Group] {
+        let items = entries.indices.map {
+            Read(place: $0, category: entries[$0].category, commitment: entries[$0].commitment)
+        }
+        return byCategory(items).map {
+            Group(category: $0.category, commitments: $0.items.compactMap(\.commitment))
+        }
+    }
+
+    /// Groups `items`, in the order they are given, by category — a group sits where its first
+    /// item sits, and the group of those under no category comes last.
+    private static func byCategory(_ items: [Read]) -> [(category: String?, items: [Read])] {
+        var categorisedOrder: [String] = []
+        var categorised: [String: [Read]] = [:]
+        var uncategorised: [Read] = []
+
+        for item in items {
+            guard let category = item.category else {
+                uncategorised.append(item)
                 continue
             }
 
-            if byCategory[category] == nil {
-                byCategory[category] = []
+            if categorised[category] == nil {
+                categorised[category] = []
                 categorisedOrder.append(category)
             }
-            byCategory[category]!.append(entry.commitment)
+            categorised[category]!.append(item)
         }
 
-        var groups = categorisedOrder.map { Group(category: $0, commitments: byCategory[$0]!) }
+        var groups = categorisedOrder.map { (category: String?.some($0), items: categorised[$0]!) }
         if !uncategorised.isEmpty {
-            groups.append(Group(category: nil, commitments: uncategorised))
+            groups.append((category: nil, items: uncategorised))
         }
         return groups
     }
