@@ -268,3 +268,21 @@ func changesMadeInTurnOnTheThreeScreensAllStandNoneReturnedTo() throws {
     let strength = try #require(roster.commitments.first { $0.name == "Strength" })
     #expect(try RecordStore(at: places.record).history.isKept(strength, on: monday))
 }
+
+@MainActor
+@Test("a look-back opened from a row stands for a commitment stopped on a commitments screen, and says the day it was kept until")
+func aLookBackOpenedFromARowStandsForACommitmentStoppedOnACommitmentsScreen() throws {
+    let places = KeepingPlaces()
+    let gym = Commitment(name: "Gym", schedule: .weekdays([.monday]), keptFrom: start)!
+    let screen = keepingScreen(of: [gym], asOf: monday, at: places)
+    let lists = commitmentsScreen(at: places)
+    let page = try #require(screen.lookBackPage(for: try row("Gym", of: screen)))
+    #expect(try #require(page.screen.lookBack(at: page.commitment)).keptUntilInWords == nil)
+
+    lists.askToStopKeeping(gym)
+    #expect(lists.confirmStopKeeping() == nil)
+    page.screen.returnedTo()
+
+    let said = try #require(page.screen.lookBack(at: page.commitment))
+    #expect(said.keptUntilInWords == "30 August 2026")
+}
