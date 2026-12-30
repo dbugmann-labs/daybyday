@@ -183,13 +183,17 @@ private struct ReorderingRowElement<Actions: View>: ViewModifier {
     @ViewBuilder let actions: () -> Actions
 
     func body(content: Content) -> some View {
-        if isReordering {
-            content
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(label)
-                .accessibilityActions { actions() }
-        } else {
-            content
+        // The stack stays: with the `if` as a row's outermost view, iOS never hands a drop to
+        // the list's reorder container, and the dragged order is drawn but not kept.
+        ZStack {
+            if isReordering {
+                content
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(label)
+                    .accessibilityActions { actions() }
+            } else {
+                content
+            }
         }
     }
 }
