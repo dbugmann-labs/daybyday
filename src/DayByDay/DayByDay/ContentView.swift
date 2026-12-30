@@ -224,14 +224,30 @@ private final class HeadScroll {
 /// take to open their menus, it cancels the touch, so letting go presses nothing. UIKit's, not
 /// SwiftUI's `LongPressGesture`, which also stops a drag made after the hold from scrolling.
 private struct HoldSwallow: UIGestureRecognizerRepresentable {
+    /// Whether the touch's own gesture must wait for this one to fail. A row's tap is its cell's,
+    /// which recognising cancels; a button of SwiftUI's own, as on a heading, is not cancelled and
+    /// has to wait. Never a scroll's pan.
+    var goesFirst = false
+
     final class Delegate: NSObject, UIGestureRecognizerDelegate {
+        let goesFirst: Bool
+
+        init(goesFirst: Bool) { self.goesFirst = goesFirst }
+
         func gestureRecognizer(
             _ recognizer: UIGestureRecognizer,
             shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer
-        ) -> Bool { true }
+        ) -> Bool { !goesFirst || other is UIPanGestureRecognizer }
+
+        func gestureRecognizer(
+            _ recognizer: UIGestureRecognizer,
+            shouldBeRequiredToFailBy other: UIGestureRecognizer
+        ) -> Bool { goesFirst && !(other is UIPanGestureRecognizer) }
     }
 
-    func makeCoordinator(converter: CoordinateSpaceConverter) -> Delegate { Delegate() }
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Delegate {
+        Delegate(goesFirst: goesFirst)
+    }
 
     func makeUIGestureRecognizer(context: Context) -> UILongPressGestureRecognizer {
         let recognizer = UILongPressGestureRecognizer()
@@ -244,11 +260,14 @@ private struct HoldSwallow: UIGestureRecognizerRepresentable {
 /// gesture hears only touches on its own view, so that view is widened to the row and its shape
 /// reaches past it into the row's insets; the cell clips the rest. Nothing drawn moves.
 private struct OnlyATap: ViewModifier {
+    /// Set where the tap is a button's own rather than a cell's.
+    var ofAButton = false
+
     func body(content: Content) -> some View {
         content
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle().inset(by: -40))
-            .gesture(HoldSwallow())
+            .gesture(HoldSwallow(goesFirst: ofAButton))
     }
 }
 
@@ -2620,6 +2639,8 @@ struct ContentView: View {
                 folding == .folded ? "Nothing left to do, collapsed" : "Expanded"
             )
             .accessibilityAddTraits(.isHeader)
+            // A hold on the heading does nothing, as on a birthday row.
+            .modifier(OnlyATap(ofAButton: true))
         }
     }
 
