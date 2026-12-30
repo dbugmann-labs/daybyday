@@ -1532,6 +1532,12 @@ struct ContentView: View {
                 finishDaySettleNow()
                 snapBackIfNotSettling()
             }
+            // Left is the background and nothing before it: the Control Centre and a notification
+            // make the app inactive alone. Folded here, the lines stand from the first picture of
+            // the next opening.
+            if phase == .background {
+                screen.left(with: whatIsOpen())
+            }
             if phase == .active {
                 // Read before any screen is told, because being shown closes a question.
                 let open = whatIsOpen()
@@ -2335,13 +2341,16 @@ struct ContentView: View {
     }
 
     /// Scrolls the list of `dayView` to its first row. The rows carry no ids of their own: each
-    /// group counts them from 0 and the one-offs go by key. Anchored at the foot, which the list
-    /// cannot reach for its first row, so it stops at its own top, headings and margin included.
+    /// group counts them from 0 and the one-offs go by key. A folded group has no row, so the
+    /// first one-off is aimed at where every group is folded, as where there is none; a heading
+    /// takes no id the list scrolls to. Anchored at the foot, which the list cannot reach for its
+    /// first row, so it stops at its own top, headings and margin included.
     private func scrollToTop(
         of dayView: DayView, with reader: ScrollViewProxy, animated: Bool = true
     ) {
         let firstOneOff =
-            dayView.daysAwayInWords.isEmpty && dayView.birthdayGroup == nil && dayView.groups.isEmpty
+            dayView.daysAwayInWords.isEmpty && dayView.birthdayGroup == nil
+                && dayView.groups.allSatisfy({ screen.folding(of: $0) == .folded })
             ? dayView.oneOffGroup?.rows.first : nil
         withAnimation(animated ? .default : nil) {
             if let firstOneOff {
@@ -2407,8 +2416,10 @@ struct ContentView: View {
                         // another inserted. The offset within this group's own `ForEach` is
                         // stable across a tap, exactly as the flat offset was, so it stands in
                         // as the identity instead.
-                        ForEach(Array(group.rows.enumerated()), id: \.offset) { _, row in
-                            rowView(row)
+                        if screen.folding(of: group) != .folded {
+                            ForEach(Array(group.rows.enumerated()), id: \.offset) { _, row in
+                                rowView(row)
+                            }
                         }
                     } header: {
                         if let category = group.category {
@@ -2427,8 +2438,19 @@ struct ContentView: View {
                             // left is that 28 plus the 12 below. Anything tighter has to come
                             // out of `.listSectionSpacing`, and that is the gap before the
                             // ungrouped rows, which is the one the owner asked to keep.
-                            Text(category)
-                                .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 6, trailing: 16))
+                            //
+                            // A folded group draws no card, so the heading under it stands that
+                            // 40pt down and the ungrouped card, which has none, would stand
+                            // against the line: only there is the bottom inset 18, which leaves
+                            // 24pt from line to card. `.listSectionSpacing` on the one section
+                            // would not do it: the list takes the mean of two neighbours', and
+                            // the heading above would move too.
+                            groupHeading(category, of: group)
+                                .listRowInsets(
+                                    EdgeInsets(
+                                        top: 0, leading: 16,
+                                        bottom: isFoldedOverUngrouped(group, in: dayView) ? 18 : 6,
+                                        trailing: 16))
                         }
                     }
                 }
@@ -2509,6 +2531,62 @@ struct ContentView: View {
         // `pagedDayContent` nor `pagedDayContent`'s own clipping carries a background of its own
         // to fix; this is the one line that was doing it.
         .scrollEdgeEffectStyle(.soft, for: .bottom)
+    }
+
+    /// A category's heading. Where the Kit offers folding it is one button the width of the
+    /// list, its arrow where a number's row has its own, with a check while folded; elsewhere the
+    /// name alone.
+    @ViewBuilder
+    private func groupHeading(_ category: String, of group: DayView.Group) -> some View {
+        let folding = screen.folding(of: group)
+        if folding == .notOffered {
+            Text(category)
+        } else {
+            Button {
+                // A day swipe that started on the heading is the swipe's, not the fold's.
+                guard Date() >= swipeClaimsTicksUntil else {
+                    return
+                }
+                withAnimation(reduceMotion ? nil : .default) {
+                    screen.toggleFold(of: group)
+                }
+            } label: {
+                HStack {
+                    Text(category)
+                    if folding == .folded {
+                        Image(systemName: "checkmark")
+                            .foregroundStyle(Color.green)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.caption)
+                        .foregroundStyle(.tint.secondary)
+                        .rotationEffect(.degrees(folding == .open ? 90 : 0))
+                }
+                // As tall as the heading's 28pt row less the 6 under it, so that the name stands
+                // where it did whether the bottom inset is 6 or 18, and 24pt is left to a card.
+                .frame(minHeight: 22)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            // The check's symbol would make a folded line "selected" as well.
+            .accessibilityRemoveTraits(.isSelected)
+            .accessibilityLabel(category)
+            .accessibilityValue(
+                folding == .folded ? "Nothing left to do, collapsed" : "Expanded"
+            )
+            .accessibilityAddTraits(.isHeader)
+        }
+    }
+
+    /// Whether `group` is a line with the card of the rows without a heading next under it.
+    private func isFoldedOverUngrouped(_ group: DayView.Group, in dayView: DayView) -> Bool {
+        guard screen.folding(of: group) == .folded,
+            let next = dayView.groups.drop(while: { $0 != group }).dropFirst().first
+        else {
+            return false
+        }
+        return next.category == nil
     }
 
     /// One row's content and the tap that acts on it — pulled out of `dayList(for:)` so the same
