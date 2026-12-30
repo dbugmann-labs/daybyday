@@ -978,3 +978,129 @@ func aTakeOutHandsOutTheFileAtTheMealPlace() throws {
     let handed = try #require(urls.first { $0.lastPathComponent == "meals.json" })
     #expect(try Data(contentsOf: handed) == Data(contentsOf: places.meals))
 }
+
+private func notRead(
+    _ store: Copy.Store, _ cause: CommitmentsScreen.StoreNotRead.Cause = .couldNotBeRead
+) -> CommitmentsScreen.StoreNotRead {
+    CommitmentsScreen.StoreNotRead(store: store, cause: cause)
+}
+
+@MainActor
+@Test(
+    "a commitments screen offers a take-out over meals that cannot be read, naming them after the present ideas"
+)
+func aCommitmentsScreenOffersATakeOutOverMealsThatCannotBeRead() throws {
+    let places = Places()
+    try write(notMeals, to: places.meals)
+    let screen = places.commitmentsScreen()
+    #expect(screen.offersATakeOut)
+    #expect(screen.storesNotRead == [notRead(.meals)])
+
+    try write(notAPresentIdeaStore, to: places.presentIdeas)
+    #expect(
+        places.commitmentsScreen().storesNotRead == [notRead(.presentIdeas), notRead(.meals)])
+
+    let later = Places()
+    try write(laterMealBytes(), to: later.meals)
+    #expect(
+        later.commitmentsScreen().storesNotRead == [notRead(.meals, .writtenByALaterVersion)])
+
+    let torn = Places()
+    try write(Data("not a restore in progress".utf8), to: torn.restoreInProgress)
+    torn.mealsScreen().add(name: "Lasagne", link: "")
+    let three = [notRead(.record), notRead(.roster), notRead(.oneOffs)]
+    #expect(torn.commitmentsScreen().storesNotRead == three)
+    try write(notMeals, to: torn.meals)
+    #expect(torn.commitmentsScreen().storesNotRead == three + [notRead(.meals)])
+}
+
+@MainActor
+@Test(
+    "a commitments screen that restored a copy saying nothing of meals still offers a take-out over meals that cannot be read"
+)
+func aCommitmentsScreenThatRestoredACopySayingNothingOfMealsStillOffersATakeOut() throws {
+    let places = Places()
+    try write(notMeals, to: places.meals)
+    let screen = places.commitmentsScreen()
+
+    #expect(screen.askToRestore(from: try pickedFile(holding: earlierFormCopyBytes(gymCopy()))) == nil)
+    #expect(screen.confirmRestoring() == nil)
+
+    #expect(screen.offersATakeOut)
+    #expect(screen.storesNotRead == [notRead(.meals)])
+    let urls = try screen.takeOut(writingInto: freshDirectory()).get()
+    let handed = try #require(urls.first { $0.lastPathComponent == "meals.json" })
+    #expect(try Data(contentsOf: handed) == notMeals)
+}
+
+@MainActor
+@Test(
+    "a commitments screen that restored a copy holding no meals over meals that cannot be read offers no take-out"
+)
+func aCommitmentsScreenThatRestoredACopyHoldingNoMealsOffersNoTakeOut() throws {
+    let places = Places()
+    let screen = places.commitmentsScreen()
+    let file = try copyMade(by: screen, asOf: moment(14, 32))
+    try write(notMeals, to: places.meals)
+    screen.shown(asOf: wednesday)
+    #expect(screen.askToRestore(from: file) == nil)
+    #expect(screen.offersATakeOut)
+    #expect(screen.storesNotRead == [notRead(.meals)])
+
+    #expect(screen.confirmRestoring() == nil)
+
+    #expect(!screen.offersATakeOut)
+    #expect(screen.storesNotRead.isEmpty)
+}
+
+@MainActor
+@Test(
+    "a commitments screen asked for a take-out answers the meals' file after the present ideas' and before a save in progress"
+)
+func aCommitmentsScreenAskedForATakeOutAnswersTheMealsFileAfterThePresentIdeas() throws {
+    let places = Places()
+    try RosterStore(at: places.roster).add(gym)
+    try PresentIdeaStore(at: places.presentIdeas).add(idea("Book voucher"), to: "kate")
+    places.mealsScreen().add(name: "Lasagne", link: "")
+    try write(
+        Data("not a save in progress".utf8),
+        to: SaveInProgress.place(besideRecordAt: places.record))
+    let screen = places.commitmentsScreen()
+    let directory = freshDirectory()
+
+    let urls = try screen.takeOut(writingInto: directory).get()
+
+    let expected = [
+        places.roster, places.presentIdeas, places.meals,
+        SaveInProgress.place(besideRecordAt: places.record),
+    ].map(\.lastPathComponent)
+    #expect(urls.map(\.lastPathComponent) == expected)
+    let taken = try #require(urls.first?.deletingLastPathComponent())
+    #expect(
+        try FileManager.default.contentsOfDirectory(atPath: taken.path).sorted()
+            == expected.sorted())
+}
+
+@MainActor
+@Test("a take-out refused over the meal place names the meals and hands out none of the others")
+func aTakeOutRefusedOverTheMealPlaceNamesTheMeals() throws {
+    let places = Places()
+    let notARoster = Data("not a roster".utf8)
+    try write(notARoster, to: places.roster)
+    try FileManager.default.createDirectory(at: places.meals, withIntermediateDirectories: true)
+    let screen = places.commitmentsScreen()
+    let directory = freshDirectory()
+
+    let result = screen.takeOut(writingInto: directory)
+
+    guard case .failure(let refusal) = result else {
+        Issue.record("expected a take-out to be refused")
+        return
+    }
+    #expect(refusal == .storeCouldNotBeRead)
+    #expect(screen.refusedChange == .takingOut(.meals, .storeCouldNotBeRead))
+    #expect(
+        ((try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []).isEmpty)
+    #expect(try Data(contentsOf: places.roster) == notARoster)
+    #expect(try FileManager.default.contentsOfDirectory(atPath: places.meals.path).isEmpty)
+}
