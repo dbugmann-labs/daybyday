@@ -257,3 +257,20 @@ func theAppShownAgainWithoutHavingBeenLeftFoldsNoGroup() throws {
 
     #expect(foldings(of: day) == ["Supplements": .open])
 }
+
+@MainActor
+@Test("a day screen opened folds a finished group that the one before it held open")
+func aDayScreenOpenedFoldsAFinishedGroupThatTheOneBeforeItHeldOpen() throws {
+    let monday = keepingDate(2026, 8, 31)
+    let places = KeepingPlaces()
+    let creatine = commitment("Creatine")
+    try put(creatine, under: "Supplements", at: places)
+    try RecordStore(at: places.record).add(Tick(creatine, on: monday)!)
+    let first = keepingScreen(asOf: monday, at: places)
+    first.toggleFold(of: try group("Supplements", of: first.dayView))
+
+    let second = keepingScreen(asOf: monday, at: places)
+
+    #expect(foldings(of: first) == ["Supplements": .open])
+    #expect(foldings(of: second) == ["Supplements": .folded])
+}

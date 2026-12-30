@@ -280,6 +280,13 @@ public final class DayScreen {
         return group.category
     }
 
+    /// Unfolds `group`.
+    public func toggleFold(of group: DayView.Group) {
+        if let category = finishedCategory(of: group) {
+            foldedCategories.remove(category)
+        }
+    }
+
     /// The categories of the today's finished groups, whichever day is shown.
     private var finishedCategories: Set<String> {
         let groups = shownDay == today ? dayView.groups : dayView(on: today).groups
