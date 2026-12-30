@@ -197,3 +197,49 @@ func onlyTheTodaysGroupsAreFoldedAndTheTodaysAreSaidAlikeFromTheDayBesideIt() th
     day.showNextDay()
     #expect(foldings(of: day) == ["Supplements": .folded])
 }
+
+/// Keeps "Creatine" and "Magnesium" under "Supplements" at `places`, neither ticked.
+private func putSupplements(at places: KeepingPlaces) throws {
+    try put(commitment("Creatine"), under: "Supplements", at: places)
+    try put(commitment("Magnesium"), under: "Supplements", at: places)
+}
+
+/// Ticks the row of `screen`'s day view named `name`.
+@MainActor
+private func tick(_ name: String, on screen: DayScreen) throws {
+    try screen.tick(try #require(screen.dayView.rows.first { $0.name == name }))
+}
+
+@MainActor
+@Test("a group whose last row is done stands open until the app is left, and is folded once it is shown again")
+func aGroupWhoseLastRowIsDoneStandsOpenUntilTheAppIsLeftAndIsFoldedOnceItIsShownAgain() throws {
+    let monday = keepingDate(2026, 8, 31)
+    let places = KeepingPlaces()
+    try putSupplements(at: places)
+    let day = keepingScreen(asOf: monday, at: places)
+
+    try tick("Creatine", on: day)
+
+    #expect(foldings(of: day) == ["Supplements": .notOffered])
+
+    try tick("Magnesium", on: day)
+
+    #expect(foldings(of: day) == ["Supplements": .open])
+
+    day.left()
+    day.shown(asOf: monday)
+
+    #expect(foldings(of: day) == ["Supplements": .folded])
+
+    let elsewhere = KeepingPlaces()
+    try putSupplements(at: elsewhere)
+    let other = keepingScreen(asOf: monday, at: elsewhere)
+    try tick("Creatine", on: other)
+    try tick("Magnesium", on: other)
+    other.showPreviousDay()
+    other.left()
+    other.shown(asOf: monday)
+
+    let after = try group("Supplements", of: try #require(other.nextDayView))
+    #expect(other.folding(of: after) == .folded)
+}

@@ -25,7 +25,7 @@ names, and is listed in the PR body with it.
 
 ## 3. When finished groups fold unasked
 
-- [ ] 3.1 a group whose last row is done stands open until the app is left, and is folded once it is shown again — catches a group folded under the finger, and one folded only while today is shown
+- [x] 3.1 a group whose last row is done stands open until the app is left, and is folded once it is shown again — catches a group folded under the finger, and one folded only while today is shown
 - [ ] 3.2 the app shown again without having been left folds no group — catches folding in `shown`, which the Control Centre reaches too
 - [ ] 3.3 a day screen opened folds a finished group that the one before it held open — catches a launch that shows every row, and what was unfolded kept somewhere
 - [ ] 3.4 an app left with something open folds no group, nor once that is closed — catches a leaving remembered and made good later

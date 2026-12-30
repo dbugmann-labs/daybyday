@@ -104,6 +104,9 @@ public final class DayScreen {
     private var happeningStore: HappeningStore?
     private var birthdayTicksState: BirthdayTicksState
     private var lastBirthdayReading: CalendarReading
+    /// The categories of the finished groups that stand folded. Kept nowhere but here, beside the
+    /// day view, so that forming it again forgets nothing.
+    private var foldedCategories: Set<String> = []
 
     /// The copy place this screen writes to after every change it keeps — `nil` where none was
     /// handed in, which is the whole of "no copying": every call site that reaches a place
@@ -256,12 +259,36 @@ public final class DayScreen {
             birthdayGroup: Self.birthdayGroup(
                 on: today, from: reading, calendar: calendar, ticks: openedBirthdays.store?.ticks)
         ).withHappenings(openedHappenings.store?.happenings ?? Happenings())
+        foldFinishedGroups()
     }
 
     /// Whether `group` stands folded, stands open and can be folded, or offers no folding.
     public func folding(of group: DayView.Group) -> Folding {
-        group.category != nil && group.rows.first?.date == today
-            && group.rows.allSatisfy(\.leavesNothingToDo) ? .folded : .notOffered
+        guard let category = finishedCategory(of: group) else {
+            return .notOffered
+        }
+        return foldedCategories.contains(category) ? .folded : .open
+    }
+
+    /// `group`'s category where folding is offered for it — a finished group of the today, under a
+    /// category — and `nil` otherwise. Reads the group's own date, so the today drawn beside the
+    /// day shown answers for itself.
+    private func finishedCategory(of group: DayView.Group) -> String? {
+        guard group.rows.first?.date == today, group.rows.allSatisfy(\.leavesNothingToDo) else {
+            return nil
+        }
+        return group.category
+    }
+
+    /// The categories of the today's finished groups, whichever day is shown.
+    private var finishedCategories: Set<String> {
+        let groups = shownDay == today ? dayView.groups : dayView(on: today).groups
+        return Set(groups.compactMap(finishedCategory(of:)))
+    }
+
+    /// Folds every finished group of the today, and no other.
+    private func foldFinishedGroups() {
+        foldedCategories = finishedCategories
     }
 
     /// Whether this screen offers the way to the Birthdays screen: exactly while birthdays are on
@@ -2005,6 +2032,11 @@ public final class DayScreen {
             birthdayGroup: birthdayGroup(on: shownDay)
         ).withHappenings(heldHappenings)
         return later && open == .nothing
+    }
+
+    /// The app has been left.
+    public func left(with open: Open = .nothing) {
+        foldFinishedGroups()
     }
 
     /// The person has come back to this screen from somewhere else in the app: the roster, and
