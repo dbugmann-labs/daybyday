@@ -2,9 +2,11 @@ import SwiftUI
 import DayByDayKit
 
 /// The meals a person cooks, pushed from the menu under Lists: those selected under "Selected",
-/// then the others, each with a circle in front and its link under its name, and a plus for a new
-/// one. `add-meal` `design.md` §§ *The shell* and *What the shell draws*. Decides nothing
-/// (ADR-1019): the Kit hands the two groups, `mealState` and `refusal`.
+/// then the others, each with a circle in front and its link under its name, a plus for a new one,
+/// and on each row a swipe to change it (the pencil) or to delete it (the bin, which asks first).
+/// `add-meal` and `change-or-delete-meal` `design.md` §§ *The shell* and *What the shell draws*.
+/// Decides nothing (ADR-1019): the Kit hands the two groups, `mealState`, `refusal` and the meal
+/// awaiting deletion, and judges every change.
 struct MealsView: View {
     let screen: MealsScreen
 
@@ -13,9 +15,9 @@ struct MealsView: View {
     @State private var drawn: Groups
     /// The move waiting for its moment, while one is.
     @State private var moving: Task<Void, Never>?
-    @State private var addingMeal = false
-    /// True from the plus until the sheet's `onDismiss`, which runs after it has slid away:
-    /// `addingMeal` goes false as the dismissal starts, so the foot of the page waits on this
+    @State private var sheetTarget: MealSheetTarget?
+    /// True from the plus or the pencil until the sheet's `onDismiss`, which runs after it has slid
+    /// away: `sheetTarget` goes nil as the dismissal starts, so the foot of the page waits on this
     /// and never draws a refusal the sheet raised.
     @State private var sheetStillShown = false
     /// The widths of a row's label and of its circle, the same in every row, from which the point an
@@ -53,9 +55,7 @@ struct MealsView: View {
             if screen.mealState == .kept {
                 ToolbarItem(placement: .primaryAction) {
                     Button {
-                        screen.fieldEdited()
-                        sheetStillShown = true
-                        addingMeal = true
+                        open(.adding)
                     } label: {
                         Image(systemName: "plus")
                     }
@@ -64,14 +64,27 @@ struct MealsView: View {
             }
         }
         .sheet(
-            isPresented: $addingMeal,
+            item: $sheetTarget,
             onDismiss: {
                 // The sheet's own refusal ends with it, before the footer may draw again.
                 screen.sheetClosed()
                 sheetStillShown = false
             }
+        ) { target in
+            MealSheet(screen: screen, changing: target.meal)
+        }
+        .alert(
+            Text(verbatim: "Delete \"\(screen.mealAwaitingDeletion?.name ?? "")\"?"),
+            isPresented: Binding(
+                get: { screen.mealAwaitingDeletion != nil },
+                set: { if !$0 { screen.cancelDeleting() } })
         ) {
-            NewMealSheet(screen: screen)
+            Button("Delete", role: .destructive) {
+                screen.confirmDeleting()
+            }
+            Button("Cancel", role: .cancel) {
+                screen.cancelDeleting()
+            }
         }
         .onChange(of: Groups(screen)) { _, groups in
             if moving == nil {
@@ -153,6 +166,33 @@ struct MealsView: View {
                 }
             }
         }
+        // The labels stand on the images, which is what VoiceOver's two actions are named by.
+        .swipeActions(edge: .leading) {
+            Button {
+                open(.changing(meal))
+            } label: {
+                Image(systemName: "pencil")
+                    .accessibilityLabel("Edit")
+            }
+            .tint(.accentColor)
+        }
+        // Red by its tint and without the destructive role, which would close the list up behind
+        // the question before it is answered.
+        .swipeActions(edge: .trailing) {
+            Button {
+                screen.askToDelete(meal)
+            } label: {
+                Image(systemName: "trash")
+                    .accessibilityLabel("Delete")
+            }
+            .tint(.red)
+        }
+    }
+
+    private func open(_ target: MealSheetTarget) {
+        screen.fieldEdited()
+        sheetStillShown = true
+        sheetTarget = target
     }
 
     /// The link as one run of text carrying its address, so only its characters open it; plain
@@ -205,12 +245,47 @@ private struct Groups: Equatable {
     }
 }
 
-private struct NewMealSheet: View {
-    let screen: MealsScreen
+/// What the meal sheet is open for: a new meal, or the one it changes.
+private enum MealSheetTarget: Identifiable {
+    case adding
+    case changing(Meal)
 
-    @State private var name = ""
-    @State private var link = ""
+    enum ID: Hashable {
+        case adding
+        case changing(Meal.Identity)
+    }
+
+    var id: ID {
+        switch self {
+        case .adding: .adding
+        case .changing(let meal): .changing(meal.identity)
+        }
+    }
+
+    var meal: Meal? {
+        if case .changing(let meal) = self { meal } else { nil }
+    }
+}
+
+private struct MealSheet: View {
+    let screen: MealsScreen
+    /// The meal this sheet changes; nil to add one.
+    let changing: Meal?
+
+    @State private var name: String
+    @State private var link: String
     @Environment(\.dismiss) private var dismiss
+
+    init(screen: MealsScreen, changing: Meal?) {
+        self.screen = screen
+        self.changing = changing
+        _name = State(initialValue: changing?.name ?? "")
+        _link = State(initialValue: changing?.link ?? "")
+    }
+
+    private var title: String {
+        if let changing { "Change \(changing.name)" } else { "New meal" }
+    }
 
     var body: some View {
         NavigationStack {
@@ -228,15 +303,21 @@ private struct NewMealSheet: View {
                     }
                 }
             }
-            .navigationTitle("New meal")
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Add") {
-                        if screen.add(name: name, link: link) == nil {
+                    Button(changing == nil ? "Add" : "Save") {
+                        let refusal =
+                            if let changing {
+                                screen.change(changing, name: name, link: link)
+                            } else {
+                                screen.add(name: name, link: link)
+                            }
+                        if refusal == nil {
                             dismiss()
                         }
                     }

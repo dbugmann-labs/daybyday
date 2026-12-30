@@ -13,6 +13,7 @@ public final class MealsScreen {
     public private(set) var others: [Meal] = []
     public private(set) var mealState: RosterState = .kept
     public private(set) var refusal: MealRefusal?
+    public private(set) var mealAwaitingDeletion: Meal?
 
     public init(keepingMealsAt mealPlace: URL) {
         self.place = mealPlace
@@ -22,6 +23,7 @@ public final class MealsScreen {
     /// The app has come back to the page: reads the meal place again.
     public func shown() {
         refusal = nil
+        mealAwaitingDeletion = nil
         read()
     }
 
@@ -39,19 +41,76 @@ public final class MealsScreen {
     /// is kept; otherwise why not, and nothing written. Where both are refused, the name is.
     @discardableResult
     public func add(name: String, link: String) -> MealRefusal? {
+        switch judge(name: name, link: link) {
+        case .failure(let why):
+            return refuse(why)
+        case .success(let (name, link)):
+            guard let store, (try? store.add(Meal(name: name, link: link))) != nil else {
+                return refuse(.notKept)
+            }
+            return kept()
+        }
+    }
+
+    /// Changes `meal` to `name` and `link` where it stands, judged as a new meal's are, save that
+    /// its own name is not one in use.
+    @discardableResult
+    public func change(_ meal: Meal, name: String, link: String) -> MealRefusal? {
+        switch judge(name: name, link: link, besides: meal.identity) {
+        case .failure(let why):
+            return refuse(why)
+        case .success(let (name, link)):
+            let held = listed(meal)
+            // The same again asks for no change, so there is nothing a place could refuse.
+            if let held, held.name == name, held.link == link {
+                return nil
+            }
+            guard let held, let store,
+                (try? store.change(Meal(identity: held.identity, name: name, link: link))) != nil
+            else {
+                return refuse(.notKept)
+            }
+            return kept()
+        }
+    }
+
+    /// What a meal would hold of a typed name and link, or why it can hold neither. `own` is the
+    /// meal whose name does not count as one in use.
+    private func judge(
+        name: String, link: String, besides own: Meal.Identity? = nil
+    ) -> Result<(String, String?), MealRefusal> {
         let name = Blank.trimmed(name)
         let link = Blank.saysNothing(link) ? nil : Blank.trimmed(link)
         guard !name.isEmpty else {
-            return refuse(.namesNothing)
+            return .failure(.namesNothing)
         }
-        if let held = (selected + others).first(where: { $0.name.lowercased() == name.lowercased() })
-        {
-            return refuse(.nameAlreadyInUse(held.name))
+        if let held = (selected + others).first(where: {
+            $0.identity != own && $0.name.lowercased() == name.lowercased()
+        }) {
+            return .failure(.nameAlreadyInUse(held.name))
         }
         if let link, !WebAddress.readsAsAWebAddress(link) {
-            return refuse(.linkIsNotAWebAddress)
+            return .failure(.linkIsNotAWebAddress)
         }
-        guard let store, (try? store.add(Meal(name: name, link: link))) != nil else {
+        return .success((name, link))
+    }
+
+    /// Holds `meal` awaiting deletion, in place of any other: none where the screen does not list it.
+    public func askToDelete(_ meal: Meal) {
+        mealAwaitingDeletion = listed(meal)
+    }
+
+    public func cancelDeleting() {
+        mealAwaitingDeletion = nil
+    }
+
+    @discardableResult
+    public func confirmDeleting() -> MealRefusal? {
+        guard let meal = mealAwaitingDeletion else {
+            return nil
+        }
+        mealAwaitingDeletion = nil
+        guard let store, (try? store.delete(meal.identity)) != nil else {
             return refuse(.notKept)
         }
         return kept()
@@ -79,6 +138,11 @@ public final class MealsScreen {
             return refuse(.notKept)
         }
         return kept()
+    }
+
+    /// The meal this screen lists under `meal`'s identity, in either group.
+    private func listed(_ meal: Meal) -> Meal? {
+        (selected + others).first { $0.identity == meal.identity }
     }
 
     /// What a kept ask leaves behind: no refusal, and the groups as the place now holds them.

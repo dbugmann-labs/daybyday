@@ -450,3 +450,305 @@ func mealsThatContradictThemselvesAreRefusedWholeAndLeftAsTheyWere() throws {
         #expect(try Data(contentsOf: place) == data, "\(what)")
     }
 }
+
+@MainActor
+@Test("a meal changed through a Meals screen keeps its identity, its group and its place in both orders")
+func aMealChangedThroughAMealsScreenKeepsItsIdentityItsGroupAndItsPlaceInBothOrders() throws {
+    let place = freshPlace()
+    let screen = try screenHolding(
+        ["Lasagne", "Risotto", "Ofengemüse", "Pizza"], selecting: ["Pizza", "Risotto"], at: place)
+    let pizza = try meal("Pizza", in: screen)
+
+    #expect(
+        screen.change(pizza, name: " Pizza Margherita ", link: " example.com/pizza ") == nil)
+    #expect(screen.selected.map(\.name) == ["Pizza Margherita", "Risotto"])
+    #expect(screen.selected.first?.link == "example.com/pizza")
+    #expect(screen.others.map(\.name) == ["Lasagne", "Ofengemüse"])
+    #expect(try meal("Pizza Margherita", in: screen).identity == pizza.identity)
+
+    screen.change(try meal("Lasagne", in: screen), name: "Lasagne verde", link: "")
+    #expect(screen.others.map(\.name) == ["Lasagne verde", "Ofengemüse"])
+
+    screen.takeBack(try meal("Pizza Margherita", in: screen))
+    #expect(screen.others.map(\.name) == ["Lasagne verde", "Ofengemüse", "Pizza Margherita"])
+
+    let reopened = MealsScreen(keepingMealsAt: place)
+    #expect(reopened.selected == screen.selected)
+    #expect(reopened.others == screen.others)
+}
+
+@MainActor
+@Test("a change of a meal's link alone adds it, changes it or takes it away")
+func aChangeOfAMealsLinkAloneAddsItChangesItOrTakesItAway() throws {
+    let place = freshPlace()
+    let screen = MealsScreen(keepingMealsAt: place)
+    screen.add(name: "Lasagne", link: "")
+    screen.add(name: "Risotto", link: "example.com/risotto")
+
+    #expect(
+        screen.change(
+            try meal("Lasagne", in: screen), name: "Lasagne", link: "example.com/lasagne") == nil)
+    let lasagne = try meal("Lasagne", in: screen)
+    #expect(lasagne.link == "example.com/lasagne")
+    #expect(lasagne.opens?.absoluteString == "https://example.com/lasagne")
+
+    screen.change(try meal("Risotto", in: screen), name: "Risotto", link: "example.org/risotto")
+    #expect(try meal("Risotto", in: screen).link == "example.org/risotto")
+
+    screen.change(try meal("Risotto", in: screen), name: "Risotto", link: " \t ")
+    #expect(try meal("Risotto", in: screen).link == nil)
+    #expect(try meal("Risotto", in: screen).opens == nil)
+
+    let reopened = MealsScreen(keepingMealsAt: place)
+    #expect(reopened.selected == screen.selected)
+    #expect(reopened.others == screen.others)
+}
+
+@MainActor
+@Test("a change of the capitals of a meal's own name is kept, and another meal's name is refused")
+func aChangeOfTheCapitalsOfAMealsOwnNameIsKeptAndAnotherMealsNameIsRefused() throws {
+    let place = freshPlace()
+    let screen = try screenHolding(["Lasagne", "Risotto"], selecting: ["Risotto"], at: place)
+
+    #expect(screen.change(try meal("Lasagne", in: screen), name: "LASAGNE", link: "") == nil)
+    #expect(screen.others.map(\.name) == ["LASAGNE"])
+
+    #expect(
+        screen.change(try meal("LASAGNE", in: screen), name: " risotto ", link: "")
+            == .nameAlreadyInUse("Risotto"))
+    #expect(screen.refusal == .nameAlreadyInUse("Risotto"))
+    #expect(
+        screen.change(try meal("Risotto", in: screen), name: "lasagne", link: "")
+            == .nameAlreadyInUse("LASAGNE"))
+    #expect(screen.refusal == .nameAlreadyInUse("LASAGNE"))
+
+    let reopened = MealsScreen(keepingMealsAt: place)
+    #expect(reopened.selected.map(\.name) == ["Risotto"])
+    #expect(reopened.others.map(\.name) == ["LASAGNE"])
+}
+
+@MainActor
+@Test("a change is refused for its name first and then for its link, and leaves the meal as it was")
+func aChangeIsRefusedForItsNameFirstAndThenForItsLinkAndLeavesTheMealAsItWas() throws {
+    let place = freshPlace()
+    let screen = MealsScreen(keepingMealsAt: place)
+    screen.add(name: "Lasagne", link: "example.com/lasagne")
+    screen.add(name: "Risotto", link: "")
+    let lasagne = try meal("Lasagne", in: screen)
+    let before = try Data(contentsOf: place)
+
+    #expect(screen.change(lasagne, name: " \t ", link: "focaccia rezept") == .namesNothing)
+    #expect(screen.refusal == .namesNothing)
+    #expect(
+        screen.change(lasagne, name: "risotto", link: "focaccia rezept")
+            == .nameAlreadyInUse("Risotto"))
+    #expect(screen.refusal == .nameAlreadyInUse("Risotto"))
+    #expect(
+        screen.change(lasagne, name: "Lasagne verde", link: "focaccia rezept")
+            == .linkIsNotAWebAddress)
+    #expect(screen.refusal == .linkIsNotAWebAddress)
+    #expect(
+        screen.change(lasagne, name: "Lasagne", link: "focaccia rezept")
+            == .linkIsNotAWebAddress)
+    #expect(screen.refusal == .linkIsNotAWebAddress)
+
+    #expect(try Data(contentsOf: place) == before)
+    #expect(screen.selected.isEmpty)
+    #expect(screen.others.map(\.name) == ["Lasagne", "Risotto"])
+    #expect(screen.others.first?.link == "example.com/lasagne")
+}
+
+@MainActor
+@Test("a change to the name and the link a meal has writes nothing and is not refused")
+func aChangeToTheNameAndTheLinkAMealHasWritesNothingAndIsNotRefused() throws {
+    let place = freshPlace()
+    let screen = MealsScreen(keepingMealsAt: place)
+    screen.add(name: "Lasagne", link: "example.com/lasagne")
+    screen.add(name: "Risotto", link: "")
+    #expect(screen.add(name: "", link: "") == .namesNothing)
+    let restore = try makeKeepingPlaceUnwritable(place)
+    defer { restore() }
+
+    #expect(
+        screen.change(
+            try meal("Lasagne", in: screen), name: " Lasagne ", link: " example.com/lasagne ")
+            == nil)
+    #expect(
+        screen.change(try meal("Risotto", in: screen), name: "Risotto", link: " \t ") == nil)
+    #expect(screen.selected.isEmpty)
+    #expect(screen.others.map(\.name) == ["Lasagne", "Risotto"])
+    #expect(screen.others.map(\.link) == ["example.com/lasagne", nil])
+    #expect(screen.refusal == .namesNothing)
+}
+
+@MainActor
+@Test("a change its place cannot take is refused as not kept, and the meal stays as it was")
+func aChangeItsPlaceCannotTakeIsRefusedAsNotKeptAndTheMealStaysAsItWas() throws {
+    let place = freshPlace()
+    let screen = try screenHolding(["Lasagne", "Risotto"], selecting: ["Risotto"], at: place)
+    let restore = try makeKeepingPlaceUnwritable(place)
+    defer { restore() }
+
+    #expect(
+        screen.change(
+            try meal("Risotto", in: screen), name: "Risotto verde", link: "example.com/risotto")
+            == .notKept)
+    #expect(screen.refusal == .notKept)
+    #expect(screen.selected.map(\.name) == ["Risotto"])
+    #expect(screen.selected.first?.link == nil)
+    #expect(screen.others.map(\.name) == ["Lasagne"])
+
+    let reopened = MealsScreen(keepingMealsAt: place)
+    #expect(reopened.selected == screen.selected)
+    #expect(reopened.others == screen.others)
+}
+
+@MainActor
+@Test("a change of a meal a Meals screen does not list is refused as not kept and writes nothing")
+func aChangeOfAMealAMealsScreenDoesNotListIsRefusedAsNotKeptAndWritesNothing() throws {
+    let place = freshPlace()
+    let screen = try screenHolding(["Lasagne"], at: place)
+    let lasagne = try meal("Lasagne", in: screen)
+    let before = try Data(contentsOf: place)
+    let another = try screenHolding(["Risotto"])
+
+    #expect(
+        screen.change(try meal("Risotto", in: another), name: "Risotto verde", link: "")
+            == .notKept)
+    #expect(screen.refusal == .notKept)
+    #expect(screen.selected.isEmpty)
+    #expect(screen.others.map(\.name) == ["Lasagne"])
+    #expect(try Data(contentsOf: place) == before)
+
+    try write(unreadableBytes, at: place)
+    screen.shown()
+    #expect(screen.change(lasagne, name: "Lasagne verde", link: "") == .notKept)
+    #expect(screen.refusal == .notKept)
+    #expect(try Data(contentsOf: place) == unreadableBytes)
+}
+
+@MainActor
+@Test("asking to delete a meal changes nothing until it is confirmed, and a cancel changes nothing")
+func askingToDeleteAMealChangesNothingUntilItIsConfirmedAndACancelChangesNothing() throws {
+    let place = freshPlace()
+    let screen = try screenHolding(["Lasagne", "Risotto"], selecting: ["Risotto"], at: place)
+    let lasagne = try meal("Lasagne", in: screen)
+    let risotto = try meal("Risotto", in: screen)
+    let before = try Data(contentsOf: place)
+
+    screen.askToDelete(risotto)
+    #expect(screen.mealAwaitingDeletion == risotto)
+    #expect(screen.selected == [risotto])
+    #expect(screen.others == [lasagne])
+
+    screen.askToDelete(lasagne)
+    #expect(screen.mealAwaitingDeletion == lasagne)
+
+    screen.cancelDeleting()
+    #expect(screen.mealAwaitingDeletion == nil)
+    #expect(screen.confirmDeleting() == nil)
+
+    screen.askToDelete(risotto)
+    screen.shown()
+    #expect(screen.mealAwaitingDeletion == nil)
+    #expect(screen.confirmDeleting() == nil)
+
+    let another = try screenHolding(["Pizza"])
+    screen.askToDelete(risotto)
+    screen.askToDelete(try meal("Pizza", in: another))
+    #expect(screen.mealAwaitingDeletion == nil)
+    #expect(screen.confirmDeleting() == nil)
+
+    #expect(screen.selected == [risotto])
+    #expect(screen.others == [lasagne])
+    #expect(try Data(contentsOf: place) == before)
+}
+
+@MainActor
+@Test("a confirmed deletion takes a meal out of both orders, and every other meal stays where it stood")
+func aConfirmedDeletionTakesAMealOutOfBothOrdersAndEveryOtherMealStaysWhereItStood() throws {
+    let place = freshPlace()
+    let screen = try screenHolding(
+        ["Lasagne", "Risotto", "Ofengemüse", "Pizza"],
+        selecting: ["Pizza", "Lasagne", "Risotto"], at: place)
+    let lasagne = try meal("Lasagne", in: screen)
+
+    screen.askToDelete(lasagne)
+    #expect(screen.confirmDeleting() == nil)
+    #expect(screen.mealAwaitingDeletion == nil)
+    #expect(screen.selected.map(\.name) == ["Pizza", "Risotto"])
+    #expect(screen.others.map(\.name) == ["Ofengemüse"])
+
+    let reopened = MealsScreen(keepingMealsAt: place)
+    #expect(reopened.selected == screen.selected)
+    #expect(reopened.others == screen.others)
+
+    screen.takeBack(try meal("Pizza", in: screen))
+    screen.takeBack(try meal("Risotto", in: screen))
+    #expect(screen.others.map(\.name) == ["Risotto", "Ofengemüse", "Pizza"])
+
+    #expect(screen.add(name: "Lasagne", link: "") == nil)
+    #expect(screen.others.map(\.name) == ["Risotto", "Ofengemüse", "Pizza", "Lasagne"])
+    #expect(try meal("Lasagne", in: screen).identity != lasagne.identity)
+
+    for name in ["Risotto", "Ofengemüse", "Pizza", "Lasagne"] {
+        screen.askToDelete(try meal(name, in: screen))
+        #expect(screen.confirmDeleting() == nil)
+    }
+    #expect(screen.selected.isEmpty)
+    #expect(screen.others.isEmpty)
+
+    let emptied = MealsScreen(keepingMealsAt: place)
+    #expect(emptied.selected.isEmpty)
+    #expect(emptied.others.isEmpty)
+    #expect(emptied.mealState == .kept)
+}
+
+@MainActor
+@Test("a deletion its place cannot keep is refused as not kept, and the meal stays where it was")
+func aDeletionItsPlaceCannotKeepIsRefusedAsNotKeptAndTheMealStaysWhereItWas() throws {
+    let place = freshPlace()
+    let screen = try screenHolding(
+        ["Lasagne", "Risotto", "Pizza"], selecting: ["Pizza", "Lasagne"], at: place)
+    let restore = try makeKeepingPlaceUnwritable(place)
+    defer { restore() }
+
+    screen.askToDelete(try meal("Pizza", in: screen))
+    #expect(screen.confirmDeleting() == .notKept)
+    #expect(screen.refusal == .notKept)
+    #expect(screen.mealAwaitingDeletion == nil)
+    #expect(screen.selected.map(\.name) == ["Pizza", "Lasagne"])
+    #expect(screen.others.map(\.name) == ["Risotto"])
+
+    let reopened = MealsScreen(keepingMealsAt: place)
+    #expect(reopened.selected == screen.selected)
+    #expect(reopened.others == screen.others)
+}
+
+@MainActor
+@Test("what a Meals screen tells of a change or a deletion ends with the next one that is kept, and not with a question")
+func whatAMealsScreenTellsOfAChangeOrADeletionEndsWithTheNextOneThatIsKeptAndNotWithAQuestion() throws {
+    let place = freshPlace()
+    let screen = try screenHolding(["Lasagne", "Risotto"], at: place)
+
+    screen.change(try meal("Lasagne", in: screen), name: "", link: "")
+    screen.askToDelete(try meal("Risotto", in: screen))
+    screen.cancelDeleting()
+    #expect(screen.refusal == .namesNothing)
+
+    screen.change(try meal("Lasagne", in: screen), name: "Lasagne verde", link: "")
+    #expect(screen.refusal == nil)
+
+    screen.change(try meal("Lasagne verde", in: screen), name: "", link: "")
+    screen.askToDelete(try meal("Risotto", in: screen))
+    #expect(screen.confirmDeleting() == nil)
+    #expect(screen.refusal == nil)
+
+    let restore = try makeKeepingPlaceUnwritable(place)
+    defer { restore() }
+    screen.askToDelete(try meal("Lasagne verde", in: screen))
+    screen.confirmDeleting()
+    #expect(screen.refusal == .notKept)
+    screen.fieldEdited()
+    #expect(screen.refusal == nil)
+}

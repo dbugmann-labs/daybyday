@@ -37,6 +37,17 @@ final class MealStore {
         try write(meals + [meal], selected)
     }
 
+    /// Puts `meal` where the one of its identity stands.
+    func change(_ meal: Meal) throws {
+        try write(meals.map { $0.identity == meal.identity ? meal : $0 }, selected)
+    }
+
+    /// Takes the meal out of the list and out of the selected ones, in the one write: an identity
+    /// left selected would make the place one that cannot be read.
+    func delete(_ meal: Meal.Identity) throws {
+        try write(meals.filter { $0.identity != meal }, selected.filter { $0 != meal })
+    }
+
     func select(_ meal: Meal.Identity) throws {
         try write(meals, selected + [meal])
     }
