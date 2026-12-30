@@ -252,6 +252,31 @@ private struct OnlyATap: ViewModifier {
     }
 }
 
+/// An empty section before a list's first heading, for `scrollToTop` to aim at: a `List` follows
+/// no `ScrollPosition`, and the folded groups under that heading have no row to be aimed at. It
+/// takes no room: its row is as tall as the list's smallest, and the margin under it gives that
+/// back. Only before a heading: a card or a line without one would lose the air above it.
+private struct ListTop: View {
+    static let id = "list top"
+
+    @Environment(\.defaultMinListRowHeight) private var rowHeight
+
+    var body: some View {
+        Section {
+            Color.clear
+                .frame(height: 0)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+                .accessibilityHidden(true)
+                .id(Self.id)
+        }
+        .listSectionSpacing(0)
+        .listSectionMargins(.top, 0)
+        .listSectionMargins(.bottom, -rowHeight)
+    }
+}
+
 /// Raises the head over the lists as far as it is pushed up.
 private struct HeadLift: ViewModifier {
     let head: HeadScroll
@@ -2340,21 +2365,31 @@ struct ContentView: View {
         }
     }
 
-    /// Scrolls the list of `dayView` to its first row. The rows carry no ids of their own: each
-    /// group counts them from 0 and the one-offs go by key. A folded group has no row, so the
-    /// first one-off is aimed at where every group is folded, as where there is none; a heading
-    /// takes no id the list scrolls to. Anchored at the foot, which the list cannot reach for its
-    /// first row, so it stops at its own top, headings and margin included.
+    /// Whether the list of `dayView` begins with a heading: not with a days away line, nor with
+    /// the card of the rows without a category or the line that says nothing is due.
+    private func beginsWithAHeading(_ dayView: DayView) -> Bool {
+        guard dayView.daysAwayInWords.isEmpty else {
+            return false
+        }
+        if dayView.birthdayGroup != nil {
+            return true
+        }
+        if let first = dayView.groups.first {
+            return first.category != nil
+        }
+        return !(dayView.oneOffGroup?.rows.isEmpty ?? true) || !dayView.happeningRows.isEmpty
+    }
+
+    /// Scrolls the list of `dayView` to its very top, whatever is folded: to `ListTop` where it
+    /// begins with a heading, else to its first row, which carries no id of its own and is counted
+    /// from 0. Anchored at the foot, which the list cannot reach for what stands first, so it stops
+    /// at its own top, headings and margin included.
     private func scrollToTop(
         of dayView: DayView, with reader: ScrollViewProxy, animated: Bool = true
     ) {
-        let firstOneOff =
-            dayView.daysAwayInWords.isEmpty && dayView.birthdayGroup == nil
-                && dayView.groups.allSatisfy({ screen.folding(of: $0) == .folded })
-            ? dayView.oneOffGroup?.rows.first : nil
         withAnimation(animated ? .default : nil) {
-            if let firstOneOff {
-                reader.scrollTo(firstOneOff.key, anchor: .bottom)
+            if beginsWithAHeading(dayView) {
+                reader.scrollTo(ListTop.id, anchor: .bottom)
             } else {
                 reader.scrollTo(0, anchor: .bottom)
             }
@@ -2378,6 +2413,9 @@ struct ContentView: View {
     private func dayList(for dayView: DayView?) -> some View {
         List {
             if let dayView {
+                if beginsWithAHeading(dayView) {
+                    ListTop()
+                }
                 // Each days away the day falls in, first of all: a bare line, said by the Kit.
                 ForEach(Array(dayView.daysAwayInWords.enumerated()), id: \.offset) { _, line in
                     Text(line)
