@@ -11,7 +11,7 @@ struct CopyDocument: Codable {
     /// moves on its own schedule, so a later Story can version the copy without touching a store.
     /// 2 as of this Story: a copy now nests the birthday ticks beside the other three.
     /// `design.md` § *The copy's form moves to 2, and form 1 holds no ticks*.
-    static let currentVersion = 4
+    static let currentVersion = 5
 
     var version: Int
     var moment: MomentRecord
@@ -27,8 +27,11 @@ struct CopyDocument: Codable {
     /// `nil` where this document was read below form 4, before a copy held present ideas at all —
     /// told apart from a form-4 document whose present ideas fail to form, which is a damaged copy.
     var presentIdeas: PresentIdeaDocument?
+    /// `nil` where this document was read below form 5, before a copy held meals at all, and in
+    /// one written for a copy that says nothing of them.
+    var meals: MealDocument?
 
-    /// Builds the document that exactly represents `copy`, each of the six stores written in
+    /// Builds the document that exactly represents `copy`, each of the seven stores written in
     /// the form that store writes now.
     init(_ copy: Copy) {
         version = Self.currentVersion
@@ -43,11 +46,12 @@ struct CopyDocument: Codable {
         birthdayTicks = BirthdayDocument(copy.birthdayTicks)
         happenings = HappeningDocument(copy.happenings)
         presentIdeas = PresentIdeaDocument(copy.presentIdeas)
+        meals = copy.meals.map(MealDocument.init)
     }
 
     /// Re-forms `moment`, and the record, the roster, the one-offs, the birthday ticks and the
     /// happenings this document holds, through the same re-forming each of their own documents
-    /// already does. `nil` if the moment or any one of the six could not be formed. A document at
+    /// already does. `nil` if the moment or any one of the seven could not be formed. A document at
     /// form 1, from before a copy held birthday ticks, forms as holding none — `design.md` §
     /// *The copy's form moves to 2, and form 1 holds no ticks*; a document at form 2 or later
     /// with no birthday ticks, or ticks that do not form, forms as `nil`.
@@ -98,6 +102,16 @@ struct CopyDocument: Codable {
             formedPresentIdeas = [:]
         }
 
+        let formedMeals: Meals?
+        if version >= 5 {
+            guard let formed = meals?.formMeals() else {
+                return nil
+            }
+            formedMeals = formed
+        } else {
+            formedMeals = nil
+        }
+
         var formedHistory = History()
         for tick in ticks {
             formedHistory.add(tick)
@@ -118,16 +132,16 @@ struct CopyDocument: Codable {
         return Copy(
             moment: formedMoment, history: formedHistory, roster: formedRoster,
             oneOffs: formedOneOffs, birthdayTicks: formedBirthdayTicks,
-            happenings: formedHappenings, presentIdeas: formedPresentIdeas)
+            happenings: formedHappenings, presentIdeas: formedPresentIdeas, meals: formedMeals)
     }
 
     /// Reads `data` as a copy — `openspec/changes/restore-from-a-copy/design.md` § *Reading a
     /// copy: the envelope decides, and a later version outranks damage*. Reads an envelope of
     /// this document's own `version` and `moment` first: where that does not read, or its form is
     /// below 1, `data` is not a copy; where it is above `currentVersion`, it is from a later
-    /// version. Next come the envelopes of the six nested stores, read independently of one
+    /// version. Next come the envelopes of the seven nested stores, read independently of one
     /// another and of the rest of the document — any one of them holding a later form than that
-    /// store reads makes the whole copy one from a later version, whatever state the other five
+    /// store reads makes the whole copy one from a later version, whatever state the other six
     /// are in. Only then is the whole document decoded and each store's own shape checked against its
     /// declared form, exactly as that store's `init(at:)` checks its own place; any failure there
     /// is a damaged copy.
@@ -175,6 +189,12 @@ struct CopyDocument: Codable {
 
         if let presentIdeasVersion = storeEnvelopes?.presentIdeas?.version,
             presentIdeasVersion > PresentIdeaDocument.currentVersion
+        {
+            return .failure(.copyFromALaterVersion)
+        }
+
+        if let mealsVersion = storeEnvelopes?.meals?.version,
+            mealsVersion > MealDocument.currentVersion
         {
             return .failure(.copyFromALaterVersion)
         }
@@ -230,6 +250,18 @@ struct CopyDocument: Codable {
             formedPresentIdeas = [:]
         }
 
+        // Below form 5 a copy says nothing of meals, which is not the same as holding none; at
+        // form 5 or later a missing or unformable one is damaged.
+        let formedMeals: Meals?
+        if envelope.version >= 5 {
+            guard let formed = document.meals?.formMeals() else {
+                return .failure(.damagedCopy)
+            }
+            formedMeals = formed
+        } else {
+            formedMeals = nil
+        }
+
         // A commitment the nested roster held removed, in a form written before a commitment
         // could be deleted, is read as deleted — its records go with it, exactly as they would
         // reading that roster at its own place. `design.md` § *Migration*.
@@ -240,10 +272,10 @@ struct CopyDocument: Codable {
             Copy(
                 moment: moment, history: history, roster: formedRoster.roster,
                 oneOffs: formedOneOffs, birthdayTicks: formedBirthdayTicks,
-                happenings: formedHappenings, presentIdeas: formedPresentIdeas))
+                happenings: formedHappenings, presentIdeas: formedPresentIdeas, meals: formedMeals))
     }
 
-    /// The six nested stores' own envelopes, each read independently — a store whose object is
+    /// The seven nested stores' own envelopes, each read independently — a store whose object is
     /// missing, or is not an object at all, answers `nil` for that store alone rather than failing
     /// the whole decode, so a broken record does not hide a roster written in a later form.
     private struct StoreEnvelopes: Decodable {
@@ -253,9 +285,10 @@ struct CopyDocument: Codable {
         var birthdayTicks: BirthdayDocumentEnvelope?
         var happenings: HappeningDocumentEnvelope?
         var presentIdeas: PresentIdeaDocumentEnvelope?
+        var meals: MealDocumentEnvelope?
 
         private enum CodingKeys: String, CodingKey {
-            case record, roster, oneOffs, birthdayTicks, happenings, presentIdeas
+            case record, roster, oneOffs, birthdayTicks, happenings, presentIdeas, meals
         }
 
         init(from decoder: Decoder) throws {
@@ -269,6 +302,7 @@ struct CopyDocument: Codable {
                 HappeningDocumentEnvelope.self, forKey: .happenings)
             presentIdeas = try? container.decode(
                 PresentIdeaDocumentEnvelope.self, forKey: .presentIdeas)
+            meals = try? container.decode(MealDocumentEnvelope.self, forKey: .meals)
         }
     }
 }

@@ -160,6 +160,13 @@ public final class DayScreen {
         recordPlace.deletingLastPathComponent().appendingPathComponent("present-ideas.json")
     }
 
+    /// The place a screen given no meal place of its own keeps its meals at: one file,
+    /// `meals.json`, beside `recordPlace`. Where `recordPlace` is itself `DayScreen.recordPlace`,
+    /// this equals `MealsScreen.mealPlace`.
+    nonisolated static func mealPlace(besideRecordAt recordPlace: URL) -> URL {
+        recordPlace.deletingLastPathComponent().appendingPathComponent("meals.json")
+    }
+
     /// The place a screen given no birthday place of its own keeps its birthday ticks at: one
     /// file, `birthday-ticks.json`, beside `recordPlace` — whatever `recordPlace` is, real or a
     /// test's own temporary one. `design.md` § *A birthday place not given is the one beside the

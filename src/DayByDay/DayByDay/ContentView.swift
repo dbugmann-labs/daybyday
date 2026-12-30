@@ -1432,7 +1432,8 @@ struct ContentView: View {
                 commitmentsScreen = CommitmentsScreen(
                     asOf: today(), whileOn: birthdaySwitch, copyingTo: copyPlace)
             case .meals:
-                mealsScreen = MealsScreen(keepingMealsAt: MealsScreen.mealPlace)
+                mealsScreen = MealsScreen(
+                    keepingMealsAt: MealsScreen.mealPlace, copyingTo: copyPlace)
             }
         }
         listsPath = path

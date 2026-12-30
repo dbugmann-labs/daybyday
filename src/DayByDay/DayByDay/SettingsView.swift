@@ -28,6 +28,8 @@ private func copySectionRefusalText(_ store: Copy.Store?, _ refusal: Commitments
             Text("Your happenings were written by a newer version of DayByDay.")
         case (.presentIdeas, .storeWrittenByALaterVersion):
             Text("Your present ideas were written by a newer version of DayByDay.")
+        case (.meals, .storeWrittenByALaterVersion):
+            Text("Your meals were written by a newer version of DayByDay.")
         case (.record, _):
             Text("Your record could not be read.")
         case (.roster, _):
@@ -40,6 +42,8 @@ private func copySectionRefusalText(_ store: Copy.Store?, _ refusal: Commitments
             Text("Your happenings could not be read.")
         case (.presentIdeas, _):
             Text("Your present ideas could not be read.")
+        case (.meals, _):
+            Text("Your meals could not be read.")
         case (nil, _):
             refusalText(refusal)
         }
@@ -82,6 +86,10 @@ private func takeOutCausesText(_ storesNotRead: [CommitmentsScreen.StoreNotRead]
                 Text("Your present ideas could not be read.")
             case (.presentIdeas, .writtenByALaterVersion):
                 Text("Your present ideas were written by a newer version of DayByDay.")
+            case (.meals, .couldNotBeRead):
+                Text("Your meals could not be read.")
+            case (.meals, .writtenByALaterVersion):
+                Text("Your meals were written by a newer version of DayByDay.")
             }
         }
     }
@@ -109,6 +117,8 @@ private func takeOutRefusalText(_ store: Copy.Store?) -> some View {
             Text("The happenings could not be taken out.")
         case .presentIdeas:
             Text("The present ideas could not be taken out.")
+        case .meals:
+            Text("The meals could not be taken out.")
         case nil:
             Text("That folder could not be written.")
         }
@@ -120,12 +130,13 @@ private func takeOutRefusalText(_ store: Copy.Store?) -> some View {
 /// The words a person reads for one side of a restore's counts — a copy's own, or the phone's —
 /// naming what each of `unreadable`'s stores says in place of the count it would otherwise give:
 /// the roster's kept and stopped counts together, the one-offs' count on its own, the happenings'
-/// two counts together, and the record and the birthday ticks named on their own though they give
-/// no count at all. `design.md` § *The shell*: "a line of counts
-/// for each side (a store that cannot be read is said in place of its counts)."
+/// two counts together, the meals' count last, and the record and the birthday ticks named on their
+/// own though they give no count at all. `design.md` § *The shell*: "a line of counts
+/// for each side (a store that cannot be read is said in place of its counts)." A copy that says
+/// nothing of meals gives no count of them, and `mealsStay` chooses what is said instead.
 @ViewBuilder
 private func restoreCountsText(
-    _ counts: CommitmentsScreen.Counts, unreadable: [Copy.Store]
+    _ counts: CommitmentsScreen.Counts, unreadable: [Copy.Store], mealsStay: Bool = false
 ) -> some View {
     VStack(alignment: .leading, spacing: 2) {
         if unreadable.contains(.record) {
@@ -155,6 +166,15 @@ private func restoreCountsText(
             Text("Your present ideas could not be read.")
         } else {
             Text("\(counts.presentIdeas ?? 0) present idea(s)")
+        }
+        if unreadable.contains(.meals) {
+            Text("Your meals could not be read.")
+        } else if let meals = counts.meals {
+            Text("\(meals) meal(s)")
+        } else if mealsStay {
+            Text("No meals in this copy, yours stay.")
+        } else {
+            Text("No meals in this copy.")
         }
     }
     .font(.caption)
@@ -261,6 +281,8 @@ private func copyPlaceStopText(_ stop: CopyPlace.Stop) -> String {
         "your happenings could not be read"
     case .storeCouldNotBeRead(.presentIdeas):
         "your present ideas could not be read"
+    case .storeCouldNotBeRead(.meals):
+        "your meals could not be read"
     case .storeWrittenByALaterVersion(.record):
         "your record was written by a newer version of DayByDay"
     case .storeWrittenByALaterVersion(.roster):
@@ -273,6 +295,8 @@ private func copyPlaceStopText(_ stop: CopyPlace.Stop) -> String {
         "your happenings were written by a newer version of DayByDay"
     case .storeWrittenByALaterVersion(.presentIdeas):
         "your present ideas were written by a newer version of DayByDay"
+    case .storeWrittenByALaterVersion(.meals):
+        "your meals were written by a newer version of DayByDay"
     }
 }
 
@@ -558,7 +582,9 @@ struct SettingsView: View {
                                 Text(momentText(awaitingRestore.moment))
                             }
                             Section("The copy") {
-                                restoreCountsText(awaitingRestore.copy, unreadable: [])
+                                restoreCountsText(
+                                    awaitingRestore.copy, unreadable: [],
+                                    mealsStay: awaitingRestore.mealsStay)
                             }
                             Section("Your phone") {
                                 restoreCountsText(

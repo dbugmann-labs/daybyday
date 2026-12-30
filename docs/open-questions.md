@@ -156,6 +156,9 @@ want the app to *do*, it was in the wrong file: capture it with `/atlas idea` an
   add a sixth place. At G2 for `FEAT: present-idea` (#405) the owner left the fold to one type
   undone again: the threading is mechanical and shows in the diff, and nothing after this Feature
   adds a store. Recorded 2026-10-12, at #405's G2.
+  **A seventh came with meals.** The sixth place is in, and `carry-meals-in-a-copy` (#459) threads
+  `mealsAt:` beside it the same way, so the ground of 2026-10-12, that no further store comes, is gone.
+  The fold is not part of that Story either. Recorded 2026-12-30, at #459's proposal.
 
 - **A copy can be formed two ways, and only one of them checks.** `CopyDocument.formCopy()`
   (`CopyDocument.swift:37-70`) forms the three stores through `formTicks()`, `formRoster()` and
@@ -1168,6 +1171,15 @@ Things that are built, or deliberately not built, in a state someone will trip o
 - **The line under a meal that goes back can be missing.** After a drag towards the other group the row returns and the
   divider below it is sometimes not drawn, until the next move that is kept or the end of reorder mode. A bare list of two
   sections loses it too. Seen in picture W.4 of `reorder-meals` (#458), 2026-12-30, on iOS 27.0.
+- **A restore that failed and could not be undone at once can still take a later change with it.** Two ways, both met only
+  when writing fails twice in a row, both run at the review of `carry-meals-in-a-copy` (#459), 2026-12-30. (1) A restore's
+  write and its rollback both fail, the places can be written again, and a meal is added before the app is reopened: the add
+  is answered as kept, the copy it writes undoes the restore over it (`CopyPlace.readStores`), and the meal is gone once the
+  page is closed. By reading, a present idea is lost the same way; ADR-1071 counts one writer beside a restore and does not
+  see this. (2) A restore in progress that cannot be undone when a restore is asked for, and can be by the time it is
+  confirmed, is written over by the second one (`RestoreInProgress.restore`): what the phone held before the first is lost,
+  and from an older copy the sheet has said that the meals stay. To undo a standing restore before anything is written, and
+  to refuse where that fails, would close both.
 
 ## Settled
 

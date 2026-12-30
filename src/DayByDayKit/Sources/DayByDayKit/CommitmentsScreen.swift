@@ -33,6 +33,8 @@ public final class CommitmentsScreen {
     /// The place the present ideas are kept at, the sixth place a copy holds. This screen keeps no
     /// present-idea store of its own.
     private let presentIdeaPlace: URL
+    /// The meal place, the seventh place a copy holds. This screen keeps no meal store of its own.
+    private let mealPlace: URL
     /// The birthday switch a Commitments tap hands in, shown again with the screen; `nil` where
     /// none was handed in.
     private let birthdaySwitch: BirthdaySwitch?
@@ -62,6 +64,7 @@ public final class CommitmentsScreen {
         keepingBirthdayTicksAt birthdayPlace: URL? = nil,
         keepingHappeningsAt happeningPlace: URL? = nil,
         keepingPresentIdeasAt presentIdeaPlace: URL? = nil,
+        keepingMealsAt mealPlace: URL? = nil,
         whileOn birthdaySwitch: BirthdaySwitch? = nil,
         copyingTo copyPlace: CopyPlace? = nil
     ) {
@@ -74,13 +77,14 @@ public final class CommitmentsScreen {
             happeningPlace ?? DayScreen.happeningPlace(besideRecordAt: recordPlace)
         self.presentIdeaPlace =
             presentIdeaPlace ?? DayScreen.presentIdeaPlace(besideRecordAt: recordPlace)
+        self.mealPlace = mealPlace ?? DayScreen.mealPlace(besideRecordAt: recordPlace)
         self.dayToKeepFrom = today
         self.copyPlace = copyPlace
 
         let opened = Self.readPlaces(
             place: place, recordPlace: recordPlace, oneOffPlace: oneOffPlace,
             birthdayPlace: self.birthdayPlace, happeningPlace: self.happeningPlace,
-            presentIdeaPlace: self.presentIdeaPlace)
+            presentIdeaPlace: self.presentIdeaPlace, mealPlace: self.mealPlace)
         self.rosterStore = opened.rosterStore
         self.rosterState = opened.rosterState
         self.recordStore = opened.recordStore
@@ -642,7 +646,7 @@ public final class CommitmentsScreen {
     /// torn save as it was, before anything is drawn from them* — then the roster, the record and
     /// the one-offs opened, and any orphaned record carried back to its one possible source
     /// before this screen says whether any
-    /// remain. Shared by `init`, `shown(asOf:)` and `confirmRestoring`, which all read all six
+    /// remain. Shared by `init`, `shown(asOf:)` and `confirmRestoring`, which all read all seven
     /// places afresh. Runs through `CopyPlace.readStores`, the one place the cause per store is
     /// told apart, so the offer, a refused copy and the copy place's own stop all read off the
     /// same answer — `design.md` § *One reading of the three places, carrying the cause*. Where
@@ -652,7 +656,7 @@ public final class CommitmentsScreen {
     /// reuses two existing states*.
     private static func readPlaces(
         place: URL, recordPlace: URL, oneOffPlace: URL, birthdayPlace: URL, happeningPlace: URL,
-        presentIdeaPlace: URL
+        presentIdeaPlace: URL, mealPlace: URL
     ) -> (
         rosterStore: RosterStore?, rosterState: RosterState, recordStore: RecordStore?,
         recordsBelongToNoCommitment: Bool, storesNotRead: [StoreNotRead]
@@ -660,7 +664,7 @@ public final class CommitmentsScreen {
         let read = CopyPlace.readStores(
             recordAt: recordPlace, rosterAt: place, oneOffsAt: oneOffPlace,
             birthdayTicksAt: birthdayPlace, happeningsAt: happeningPlace,
-            presentIdeasAt: presentIdeaPlace)
+            presentIdeasAt: presentIdeaPlace, mealsAt: mealPlace)
 
         let rosterState: RosterState
         switch read.notRead.first(where: { $0.store == .roster })?.cause {
@@ -699,11 +703,12 @@ public final class CommitmentsScreen {
                 let birthdayTicksNotRead = read.notRead.filter { $0.store == .birthdayTicks }
                 let happeningsNotRead = read.notRead.filter { $0.store == .happenings }
                 let presentIdeasNotRead = read.notRead.filter { $0.store == .presentIdeas }
+                let mealsNotRead = read.notRead.filter { $0.store == .meals }
                 return (
                     nil, .notKept, nil, false,
                     recordNotRead + [StoreNotRead(store: .roster, cause: .couldNotBeRead)]
                         + oneOffsNotRead + birthdayTicksNotRead + happeningsNotRead
-                        + presentIdeasNotRead)
+                        + presentIdeasNotRead + mealsNotRead)
             }
         }
 
@@ -847,10 +852,13 @@ public final class CommitmentsScreen {
         /// The present ideas held, given or not together, against whatever contact — `nil` where
         /// the present-idea place cannot be read.
         public let presentIdeas: Int?
+        /// Every meal held, selected or not — `nil` for a copy that says nothing of meals and for
+        /// a phone whose meals cannot be read.
+        public let meals: Int?
 
         init(
             kept: Int?, stopped: Int?, oneOffs: Int?, happenings: Int? = 0,
-            stoppedHappenings: Int? = 0, presentIdeas: Int? = 0
+            stoppedHappenings: Int? = 0, presentIdeas: Int? = 0, meals: Int? = 0
         ) {
             self.kept = kept
             self.stopped = stopped
@@ -858,10 +866,11 @@ public final class CommitmentsScreen {
             self.happenings = happenings
             self.stoppedHappenings = stoppedHappenings
             self.presentIdeas = presentIdeas
+            self.meals = meals
         }
     }
 
-    /// Which of the six places cannot be read, and which of the two things is so — `design.md`
+    /// Which of the seven places cannot be read, and which of the two things is so — `design.md`
     /// § *One reading of the three places, carrying the cause*: the one answer the offer, a
     /// refused copy and the copy place's own stop all read off.
     public struct StoreNotRead: Hashable, Sendable {
@@ -881,13 +890,15 @@ public final class CommitmentsScreen {
 
     /// A restore asked for and not yet confirmed, cancelled or replaced by another ask: the
     /// moment the copy was made, what it and the phone each keep, have stopped and hold as
-    /// one-offs, and which of the phone's six places, if any, could not be read.
+    /// one-offs, and which of the phone's seven places, if any, could not be read.
     /// `openspec/changes/restore-from-a-copy/design.md` § *The seam*.
     public struct AwaitingRestore: Hashable, Sendable {
         public let moment: Moment
         public let copy: Counts
         public let phone: Counts
         public let unreadable: [Copy.Store]
+        /// Whether the meals on the phone stay, the copy saying nothing of them.
+        public let mealsStay: Bool
     }
 
     /// A restore asked for and not yet confirmed, cancelled or replaced by another ask. `nil`
@@ -2166,7 +2177,7 @@ public final class CommitmentsScreen {
         let formed = CopyPlace.form(
             recordAt: recordPlace, rosterAt: place, oneOffsAt: oneOffPlace,
             birthdayTicksAt: birthdayPlace, happeningsAt: happeningPlace,
-            presentIdeasAt: presentIdeaPlace, asOf: moment)
+            presentIdeasAt: presentIdeaPlace, mealsAt: mealPlace, asOf: moment)
         switch formed.result {
         case .failure(let refusal):
             refusedChange = .makingACopy(formed.notRead.first?.store, refusal)
@@ -2201,10 +2212,11 @@ public final class CommitmentsScreen {
         let namedAs: Copy.Store?
     }
 
-    /// The eight files a take-out reaches for, in the fixed order this screen answers a take-out
+    /// The nine files a take-out reaches for, in the fixed order this screen answers a take-out
     /// in: the record, the roster, the one-offs, the birthday ticks, the happenings, the present
-    /// ideas, a save in progress and a restore in progress, the last two each named as the record.
-    /// `openspec/specs/restore/spec.md` § *A take-out is the files at the six places exactly as
+    /// ideas, the meals, a save in progress and a restore in progress, the last two each named as
+    /// the record.
+    /// `openspec/specs/restore/spec.md` § *A take-out is the files at the seven places exactly as
     /// they lie*.
     private var takeOutCandidates: [TakeOutCandidate] {
         [
@@ -2214,6 +2226,7 @@ public final class CommitmentsScreen {
             TakeOutCandidate(source: birthdayPlace, namedAs: .birthdayTicks),
             TakeOutCandidate(source: happeningPlace, namedAs: .happenings),
             TakeOutCandidate(source: presentIdeaPlace, namedAs: .presentIdeas),
+            TakeOutCandidate(source: mealPlace, namedAs: .meals),
             TakeOutCandidate(
                 source: Self.saveInProgressPlace(besideRecordAt: recordPlace), namedAs: .record),
             TakeOutCandidate(
@@ -2288,13 +2301,13 @@ public final class CommitmentsScreen {
     /// `stopped(in:)` and `Roster.commitments` above.
     private static func counts(
         roster: Roster, oneOffs: OneOffs, happenings: Happenings,
-        presentIdeas: [String: [PresentIdea]]
+        presentIdeas: [String: [PresentIdea]], meals: Meals?
     ) -> Counts {
         let (notStopped, stopped) = Self.happeningCounts(happenings)
         return Counts(
             kept: roster.commitments.count, stopped: Self.stopped(in: roster).count,
             oneOffs: oneOffs.entries.count, happenings: notStopped, stoppedHappenings: stopped,
-            presentIdeas: Self.presentIdeaCount(presentIdeas))
+            presentIdeas: Self.presentIdeaCount(presentIdeas), meals: meals?.all.count)
     }
 
     /// Every present idea held, given or not, against whatever contact.
@@ -2350,20 +2363,22 @@ public final class CommitmentsScreen {
         let phoneRead = CopyPlace.readStores(
             recordAt: recordPlace, rosterAt: place, oneOffsAt: oneOffPlace,
             birthdayTicksAt: birthdayPlace, happeningsAt: happeningPlace,
-            presentIdeasAt: presentIdeaPlace)
+            presentIdeasAt: presentIdeaPlace, mealsAt: mealPlace)
         let phoneCounts = Counts(
             kept: phoneRead.roster.map { $0.roster.commitments.count },
             stopped: phoneRead.roster.map { Self.stopped(in: $0.roster).count },
             oneOffs: phoneRead.oneOffs.map { $0.oneOffs.entries.count },
             happenings: phoneRead.happenings.map { Self.happeningCounts($0.happenings).0 },
             stoppedHappenings: phoneRead.happenings.map { Self.happeningCounts($0.happenings).1 },
-            presentIdeas: phoneRead.presentIdeas.map { Self.presentIdeaCount($0.all) })
+            presentIdeas: phoneRead.presentIdeas.map { Self.presentIdeaCount($0.all) },
+            meals: phoneRead.meals.map { $0.all.all.count })
 
         return AwaitingRestore(
             moment: copy.moment, copy: Self.counts(
                 roster: copy.roster, oneOffs: copy.oneOffs, happenings: copy.happenings,
-                presentIdeas: copy.presentIdeas),
-            phone: phoneCounts, unreadable: phoneRead.unreadable)
+                presentIdeas: copy.presentIdeas, meals: copy.meals),
+            phone: phoneCounts, unreadable: phoneRead.unreadable,
+            mealsStay: copy.meals == nil && phoneCounts.meals != 0)
     }
 
     /// Gives `folder` to this screen as its copy place — `openspec/specs/restore/spec.md` §§ *A
@@ -2457,7 +2472,7 @@ public final class CommitmentsScreen {
             try RestoreInProgress.restore(
                 copy, recordAt: recordPlace, rosterAt: place, oneOffsAt: oneOffPlace,
                 birthdayTicksAt: birthdayPlace, happeningsAt: happeningPlace,
-                presentIdeasAt: presentIdeaPlace)
+                presentIdeasAt: presentIdeaPlace, mealsAt: mealPlace)
         } catch {
             refusedChange = .restoring(.notKept)
             copyRestored = nil
@@ -2606,7 +2621,7 @@ public final class CommitmentsScreen {
         }
     }
 
-    /// The six places, read as `readPlaces` reads them.
+    /// The seven places, read as `readPlaces` reads them.
     private func readThePlaces() -> (
         rosterStore: RosterStore?, rosterState: RosterState, recordStore: RecordStore?,
         recordsBelongToNoCommitment: Bool, storesNotRead: [StoreNotRead]
@@ -2614,7 +2629,7 @@ public final class CommitmentsScreen {
         Self.readPlaces(
             place: place, recordPlace: recordPlace, oneOffPlace: oneOffPlace,
             birthdayPlace: birthdayPlace, happeningPlace: happeningPlace,
-            presentIdeaPlace: presentIdeaPlace)
+            presentIdeaPlace: presentIdeaPlace, mealPlace: mealPlace)
     }
 
     /// Takes on what reading the places produced, and lists it.

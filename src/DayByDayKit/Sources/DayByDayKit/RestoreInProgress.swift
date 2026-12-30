@@ -1,7 +1,7 @@
 import Foundation
 
 /// The state a restore keeps beside the record place before it writes anything, and undoes if it
-/// stops before it is whole — mirroring `SaveInProgress`'s own place, but spanning all six
+/// stops before it is whole — mirroring `SaveInProgress`'s own place, but spanning all seven
 /// places rather than two. `openspec/changes/restore-from-a-copy/design.md` § *Whole or nothing,
 /// across a stop* (ADR-1056): "Before it writes anything, a restore keeps a restore in progress
 /// beside the record place, in one atomic file. It holds the bytes that stood at the three places
@@ -27,6 +27,10 @@ struct RestoreInProgress: Codable {
     /// before restores wrote the present-idea place at all, told apart from a snapshot of a place
     /// that held nothing. `design.md` § *Migration*.
     var presentIdeas: PlaceSnapshot?
+    /// The meal place's own snapshot — `nil` where this restore never wrote the meal place: its
+    /// copy said nothing of meals, or it was kept before restores wrote that place. Nothing is
+    /// put back there then, neither bytes nor "nothing stood there".
+    var meals: PlaceSnapshot?
 
     /// Wraps a place's bytes, or that nothing stood there, so the outer `Data?` on
     /// `birthdayTicks` and `happenings` can carry a third meaning — "this restore in progress
@@ -64,31 +68,34 @@ struct RestoreInProgress: Codable {
     }
 
     /// Restores `copy` at `recordPlace`, `rosterPlace`, `oneOffPlace`, `birthdayPlace`,
-    /// `happeningPlace` and `presentIdeaPlace`, whole or nothing: keeps a restore in progress
-    /// beside `recordPlace` holding what stood at the six places and at a save in progress, takes
-    /// the save in progress away, writes the six places in the forms they write now, and takes
-    /// the restore in progress away. Throws where any write fails; the six places and the save
-    /// in progress are then put back as they were, and the restore in progress taken away —
+    /// `happeningPlace`, `presentIdeaPlace` and `mealPlace`, whole or nothing: keeps a restore in
+    /// progress beside `recordPlace` holding what stood at the seven places and at a save in
+    /// progress, takes the save in progress away, writes the seven places in the forms they write
+    /// now, and takes the restore in progress away. A copy that says nothing of meals has nothing
+    /// to do with the meal place, which is neither written nor held. Throws where any write fails;
+    /// the places and the save in progress are then put back as they were, and the restore in
+    /// progress taken away —
     /// unless that itself fails, in which case the restore in progress stands, for
     /// `undoTornRestore` to put right when the places are next opened.
     ///
-    /// `stoppingAfter` a number of the six writes — record first, then roster, then one-offs,
-    /// then the birthday ticks, then the happenings, then the present ideas — stops after that
+    /// `stoppingAfter` a number of the seven writes — record first, then roster, then one-offs,
+    /// then the birthday ticks, then the happenings, then the present ideas, then the meals — stops after that
     /// many have happened, leaving the restore in progress standing and attempting no rollback:
     /// the test seam for a restore stopped before it was whole, on the same footing
-    /// `SaveInProgress.keep` is for a save torn mid-change. `stoppingAfter: 6` stops with all six
+    /// `SaveInProgress.keep` is for a save torn mid-change. `stoppingAfter: 7` stops with all seven
     /// written, the restore in progress still standing — the crash lands between the last write
     /// and the file being taken away.
     static func restore(
         _ copy: Copy, recordAt recordPlace: URL, rosterAt rosterPlace: URL,
         oneOffsAt oneOffPlace: URL, birthdayTicksAt birthdayPlace: URL,
-        happeningsAt happeningPlace: URL? = nil, presentIdeasAt presentIdeaPlace: URL? = nil,
+        happeningsAt happeningPlace: URL? = nil, presentIdeasAt presentIdeaPlace: URL? = nil, mealsAt mealPlace: URL? = nil,
         stoppingAfter writes: Int? = nil
     ) throws {
         let happeningPlace =
             happeningPlace ?? DayScreen.happeningPlace(besideRecordAt: recordPlace)
         let presentIdeaPlace =
             presentIdeaPlace ?? DayScreen.presentIdeaPlace(besideRecordAt: recordPlace)
+        let mealPlace = mealPlace ?? DayScreen.mealPlace(besideRecordAt: recordPlace)
         let saveInProgressPlace = SaveInProgress.place(besideRecordAt: recordPlace)
         let restoreInProgressPlace = Self.place(besideRecordAt: recordPlace)
 
@@ -97,7 +104,8 @@ struct RestoreInProgress: Codable {
             oneOffs: bytes(at: oneOffPlace), saveInProgress: bytes(at: saveInProgressPlace),
             birthdayTicks: PlaceSnapshot(bytes: bytes(at: birthdayPlace)),
             happenings: PlaceSnapshot(bytes: bytes(at: happeningPlace)),
-            presentIdeas: PlaceSnapshot(bytes: bytes(at: presentIdeaPlace)))
+            presentIdeas: PlaceSnapshot(bytes: bytes(at: presentIdeaPlace)),
+            meals: copy.meals.map { _ in PlaceSnapshot(bytes: bytes(at: mealPlace)) })
 
         do {
             let encoder = JSONEncoder()
@@ -137,6 +145,11 @@ struct RestoreInProgress: Codable {
             try Self.put(try encoder.encode(document.presentIdeas), at: presentIdeaPlace)
 
             guard writes != 6 else { return }
+            if let meals = document.meals {
+                try Self.put(try encoder.encode(meals), at: mealPlace)
+            }
+
+            guard writes != 7 else { return }
             try Self.put(nil, at: restoreInProgressPlace)
         } catch {
             do {
@@ -147,6 +160,9 @@ struct RestoreInProgress: Codable {
                 try Self.put(snapshot.birthdayTicks?.bytes, at: birthdayPlace)
                 try Self.put(snapshot.happenings?.bytes, at: happeningPlace)
                 try Self.put(snapshot.presentIdeas?.bytes, at: presentIdeaPlace)
+                if let mealSnapshot = snapshot.meals {
+                    try Self.put(mealSnapshot.bytes, at: mealPlace)
+                }
                 try Self.put(nil, at: restoreInProgressPlace)
             } catch {
                 // The restore in progress stands; `undoTornRestore` puts it right when the
@@ -164,16 +180,19 @@ struct RestoreInProgress: Codable {
     /// file away, failed. Never partly undoes one: every place it holds is put back before the
     /// file itself is taken away. A restore in progress kept before restores wrote the birthday
     /// place holds no snapshot of it (`birthdayTicks == nil`) and leaves the birthday place as it
-    /// stands. `design.md` § *Migration*.
+    /// stands. `design.md` § *Migration*. One that holds no snapshot of the meal place — kept
+    /// before restores wrote it, or by a restore of a copy that says nothing of meals — leaves that
+    /// place as it stands too.
     static func undoTornRestore(
         recordAt recordPlace: URL, rosterAt rosterPlace: URL, oneOffsAt oneOffPlace: URL,
         birthdayTicksAt birthdayPlace: URL, happeningsAt happeningPlace: URL? = nil,
-        presentIdeasAt presentIdeaPlace: URL? = nil
+        presentIdeasAt presentIdeaPlace: URL? = nil, mealsAt mealPlace: URL? = nil
     ) -> Bool {
         let happeningPlace =
             happeningPlace ?? DayScreen.happeningPlace(besideRecordAt: recordPlace)
         let presentIdeaPlace =
             presentIdeaPlace ?? DayScreen.presentIdeaPlace(besideRecordAt: recordPlace)
+        let mealPlace = mealPlace ?? DayScreen.mealPlace(besideRecordAt: recordPlace)
         let place = Self.place(besideRecordAt: recordPlace)
 
         guard FileManager.default.fileExists(atPath: place.path) else {
@@ -202,6 +221,9 @@ struct RestoreInProgress: Codable {
             }
             if let presentIdeaSnapshot = snapshot.presentIdeas {
                 try Self.put(presentIdeaSnapshot.bytes, at: presentIdeaPlace)
+            }
+            if let mealSnapshot = snapshot.meals {
+                try Self.put(mealSnapshot.bytes, at: mealPlace)
             }
             try Self.put(nil, at: place)
         } catch {

@@ -51,7 +51,14 @@ struct MealsView: View {
                 meals
             case .notKept:
                 Section {
-                    Text(notKeptSentence)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(notKeptSentence)
+                        if screen.saysACopyCanBeRestored {
+                            Text("A copy can be restored from Settings")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
                 }
             case .writtenByALaterVersion:
                 Section {

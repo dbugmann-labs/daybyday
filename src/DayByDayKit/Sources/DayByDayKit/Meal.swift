@@ -41,6 +41,23 @@ public struct Meal: Hashable, Sendable {
     }
 }
 
+/// Every meal held: the whole list in its order, and the identities of the selected ones in theirs.
+/// `openspec/changes/carry-meals-in-a-copy/design.md` § *The seam*.
+public struct Meals: Hashable, Sendable {
+    public let all: [Meal]
+    public let selected: [Meal.Identity]
+
+    public init() {
+        self.all = []
+        self.selected = []
+    }
+
+    init(all: [Meal], selected: [Meal.Identity]) {
+        self.all = all
+        self.selected = selected
+    }
+}
+
 public enum MealRefusal: Error, Equatable, Sendable {
     case namesNothing, nameAlreadyInUse(String), linkIsNotAWebAddress, notKept
 }

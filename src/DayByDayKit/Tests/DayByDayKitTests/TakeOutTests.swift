@@ -62,6 +62,9 @@ private func laterFormBytes(for store: Copy.Store) -> Data {
         return Data(#"{"version":\#(HappeningDocument.currentVersion + 1),"happenings":[]}"#.utf8)
     case .presentIdeas:
         return Data(#"{"version":\#(PresentIdeaDocument.currentVersion + 1),"contacts":[]}"#.utf8)
+    case .meals:
+        return Data(
+            "{\"version\":\(MealDocument.currentVersion + 1),\"meals\":[],\"selected\":[]}".utf8)
     }
 }
 

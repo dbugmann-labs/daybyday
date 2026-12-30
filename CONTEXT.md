@@ -1970,6 +1970,12 @@ screen that cannot read it lists no meal, adds none, leaves what is there untouc
 line, naming a file written by a later version as the others do. Agreed 2026-12-29 while writing the
 delta of `add-meal` (#456).
 
+**Amended 2026-12-30**, while writing the delta of `carry-meals-in-a-copy` (#459). A **restore** writes it
+as well, and leaves it alone where the **copy** says nothing of meals. The **copy place** reads it beside
+the **record place**, a torn restore is undone there, and a **take-out** carries its file; it is named last of
+the seven wherever stores are named. A Meals screen that cannot read it says that a copy can be restored,
+except where the file was written by a later version.
+
 **Copy** — one file holding what the **record store**, the **roster store** and the one-off store
 hold at one moment, written for a person to keep somewhere the phone is not: their own files,
 another device, a folder they chose. It is the whole of a history and never part of one — a record
@@ -2016,6 +2022,12 @@ refuse the copy, even while birthdays are off, and are named as the person's **b
 tick made or taken back is a change kept, so the copy at the **copy place** follows it. A copy made
 before copies carried ticks holds none, and restoring it takes the phone's ticks away, like
 everything else it does not hold.
+
+**Amended 2026-12-30**, while writing the delta of `carry-meals-in-a-copy` (#459). A copy also holds the
+**meals**, in the order of the whole list, and the **selected** ones in theirs, and is refused whole where they
+cannot be read. A copy made before copies held meals **says nothing of them**, which is not the same as holding
+none: it is the one store an older copy is not read as holding empty. Meals that contradict each other make a
+damaged copy.
 
 **Moment** — when something happened, said to the minute: a **calendar date**, an hour of that day
 and a minute of that hour, in the reckoning of the phone it was formed on. It is the only thing here
@@ -2103,6 +2115,12 @@ be read.
 lands, not the commitments screen, and a **day screen** whose store cannot be read names Settings as
 where. That sentence is the one thing the move changes in what the app says.
 
+**Amended 2026-12-30**, while writing the delta of `carry-meals-in-a-copy` (#459). A restore puts back the
+**meals** too, and counts them, selected or not, for the copy and for the phone. It has one exception to *what
+was there goes*, the owner's decision of 2026-12-29: a copy that says nothing of meals leaves the phone's as
+they are, readable or not, and the restore says so before it is made. A new copy that holds no meals leaves
+none.
+
 **Take-out** — the files of the three places leaving the phone exactly as they lie, bytes and
 names untouched, through the same share sheet a **copy** leaves by. It is offered on the
 **commitments screen** only while a store cannot be read — or was written by a later version of the
@@ -2121,6 +2139,10 @@ three stores do.
 
 **Amended 2026-09-29**, at the grooming pass for B-067. The take-out is offered on **Settings** once
 that lands, still only while a store cannot be read.
+
+**Amended 2026-12-30**, while writing the delta of `carry-meals-in-a-copy` (#459). It is the files of all
+seven places, the **meal place**'s the last of them. Meals that cannot be read offer it as the other stores
+do, and still do after a restore of a copy that says nothing of meals.
 
 **Lists** — the tab beside **Day**, and the menu it opens on: Commitments, Birthdays while they are
 on, Happenings, Days away, and **Settings** in a card of its own. Every screen but the **day
@@ -2413,6 +2435,10 @@ the whole list, and beside them the **selected** ones in theirs. It is the seven
 its own, and it is in no **copy** until `carry-meals-in-a-copy` (#459); a **restore** made before that
 leaves it as it is. It refuses whole what it cannot read, as the other six do, and meals that contradict
 each other are such. Agreed 2026-12-29 while writing the delta of `add-meal` (#456).
+
+**Amended 2026-12-30**, while writing the delta of `carry-meals-in-a-copy` (#459). A **copy** now holds what it
+holds, and refuses a copy's meals for whatever would make the store refuse its own file. Every change a person
+keeps to a meal writes a copy at the **copy place**.
 
 **Happening store** — the store that keeps the **happenings**: each one's identity and name, in the
 order they were made, and nothing another store holds. It is the fifth store, at a place of its own,

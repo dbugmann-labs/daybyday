@@ -30,9 +30,12 @@ final class MealStore {
         guard let formed = document.formMeals() else {
             throw MealStoreError.notAStore(at: place)
         }
-        meals = formed.meals
+        meals = formed.all
         selected = formed.selected
     }
+
+    /// Everything held, as a copy holds it.
+    var all: Meals { Meals(all: meals, selected: selected) }
 
     func add(_ meal: Meal) throws {
         try write(meals + [meal], selected)
@@ -86,7 +89,7 @@ final class MealStore {
     private func write(_ meals: [Meal], _ selected: [Meal.Identity]) throws {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
-        let data = try encoder.encode(MealDocument(meals: meals, selected: selected))
+        let data = try encoder.encode(MealDocument(Meals(all: meals, selected: selected)))
         try FileManager.default.createDirectory(
             at: place.deletingLastPathComponent(), withIntermediateDirectories: true)
         try data.write(to: place, options: .atomic)
