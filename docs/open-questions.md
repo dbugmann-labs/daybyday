@@ -1180,6 +1180,11 @@ Things that are built, or deliberately not built, in a state someone will trip o
   confirmed, is written over by the second one (`RestoreInProgress.restore`): what the phone held before the first is lost,
   and from an older copy the sheet has said that the meals stay. To undo a standing restore before anything is written, and
   to refuse where that fails, would close both.
+- **A folded line on the day screen takes a tap on 28 pt of height only.** A finished group drawn
+  as one line is a heading's cell, 28 pt high over the full width, and the list hands touches to that
+  cell alone: nothing between two lines takes a tap. That is under the 44 pt the platform asks of a
+  control, at the usual text size; larger text makes the cell taller. Found at #453's review,
+  2026-12-30, on an iOS 27.0 simulator, and left as it is.
 
 ## Settled
 
