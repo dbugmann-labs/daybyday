@@ -1,7 +1,7 @@
 import Foundation
 
 /// The state a restore keeps beside the record place before it writes anything, and undoes if it
-/// stops before it is whole — mirroring `SaveInProgress`'s own place, but spanning all six
+/// stops before it is whole — mirroring `SaveInProgress`'s own place, but spanning all seven
 /// places rather than two. `openspec/changes/restore-from-a-copy/design.md` § *Whole or nothing,
 /// across a stop* (ADR-1056): "Before it writes anything, a restore keeps a restore in progress
 /// beside the record place, in one atomic file. It holds the bytes that stood at the three places
@@ -68,19 +68,21 @@ struct RestoreInProgress: Codable {
     }
 
     /// Restores `copy` at `recordPlace`, `rosterPlace`, `oneOffPlace`, `birthdayPlace`,
-    /// `happeningPlace` and `presentIdeaPlace`, whole or nothing: keeps a restore in progress
-    /// beside `recordPlace` holding what stood at the six places and at a save in progress, takes
-    /// the save in progress away, writes the six places in the forms they write now, and takes
-    /// the restore in progress away. Throws where any write fails; the six places and the save
-    /// in progress are then put back as they were, and the restore in progress taken away —
+    /// `happeningPlace`, `presentIdeaPlace` and `mealPlace`, whole or nothing: keeps a restore in
+    /// progress beside `recordPlace` holding what stood at the seven places and at a save in
+    /// progress, takes the save in progress away, writes the seven places in the forms they write
+    /// now, and takes the restore in progress away. A copy that says nothing of meals has nothing
+    /// to do with the meal place, which is neither written nor held. Throws where any write fails;
+    /// the places and the save in progress are then put back as they were, and the restore in
+    /// progress taken away —
     /// unless that itself fails, in which case the restore in progress stands, for
     /// `undoTornRestore` to put right when the places are next opened.
     ///
-    /// `stoppingAfter` a number of the six writes — record first, then roster, then one-offs,
-    /// then the birthday ticks, then the happenings, then the present ideas — stops after that
+    /// `stoppingAfter` a number of the seven writes — record first, then roster, then one-offs,
+    /// then the birthday ticks, then the happenings, then the present ideas, then the meals — stops after that
     /// many have happened, leaving the restore in progress standing and attempting no rollback:
     /// the test seam for a restore stopped before it was whole, on the same footing
-    /// `SaveInProgress.keep` is for a save torn mid-change. `stoppingAfter: 6` stops with all six
+    /// `SaveInProgress.keep` is for a save torn mid-change. `stoppingAfter: 7` stops with all seven
     /// written, the restore in progress still standing — the crash lands between the last write
     /// and the file being taken away.
     static func restore(

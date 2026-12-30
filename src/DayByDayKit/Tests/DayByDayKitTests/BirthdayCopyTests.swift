@@ -545,7 +545,9 @@ func aCopyMadeBeforeCopiesHeldBirthdayTicksIsReadAsHoldingNoneAndRestoringItLeav
 
     let askRefusal = screen.askToRestore(from: file)
     #expect(askRefusal == nil)
-    #expect(screen.awaitingRestore?.copy == CommitmentsScreen.Counts(kept: 1, stopped: 0, oneOffs: 0))
+    #expect(
+        screen.awaitingRestore?.copy
+            == CommitmentsScreen.Counts(kept: 1, stopped: 0, oneOffs: 0, meals: nil))
 
     let confirmRefusal = screen.confirmRestoring()
     #expect(confirmRefusal == nil)

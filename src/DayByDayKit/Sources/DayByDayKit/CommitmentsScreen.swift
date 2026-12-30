@@ -646,7 +646,7 @@ public final class CommitmentsScreen {
     /// torn save as it was, before anything is drawn from them* — then the roster, the record and
     /// the one-offs opened, and any orphaned record carried back to its one possible source
     /// before this screen says whether any
-    /// remain. Shared by `init`, `shown(asOf:)` and `confirmRestoring`, which all read all six
+    /// remain. Shared by `init`, `shown(asOf:)` and `confirmRestoring`, which all read all seven
     /// places afresh. Runs through `CopyPlace.readStores`, the one place the cause per store is
     /// told apart, so the offer, a refused copy and the copy place's own stop all read off the
     /// same answer — `design.md` § *One reading of the three places, carrying the cause*. Where
@@ -870,7 +870,7 @@ public final class CommitmentsScreen {
         }
     }
 
-    /// Which of the six places cannot be read, and which of the two things is so — `design.md`
+    /// Which of the seven places cannot be read, and which of the two things is so — `design.md`
     /// § *One reading of the three places, carrying the cause*: the one answer the offer, a
     /// refused copy and the copy place's own stop all read off.
     public struct StoreNotRead: Hashable, Sendable {
@@ -890,7 +890,7 @@ public final class CommitmentsScreen {
 
     /// A restore asked for and not yet confirmed, cancelled or replaced by another ask: the
     /// moment the copy was made, what it and the phone each keep, have stopped and hold as
-    /// one-offs, and which of the phone's six places, if any, could not be read.
+    /// one-offs, and which of the phone's seven places, if any, could not be read.
     /// `openspec/changes/restore-from-a-copy/design.md` § *The seam*.
     public struct AwaitingRestore: Hashable, Sendable {
         public let moment: Moment
@@ -2621,7 +2621,7 @@ public final class CommitmentsScreen {
         }
     }
 
-    /// The six places, read as `readPlaces` reads them.
+    /// The seven places, read as `readPlaces` reads them.
     private func readThePlaces() -> (
         rosterStore: RosterStore?, rosterState: RosterState, recordStore: RecordStore?,
         recordsBelongToNoCommitment: Bool, storesNotRead: [StoreNotRead]

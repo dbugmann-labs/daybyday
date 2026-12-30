@@ -313,7 +313,7 @@ func aCopyHoldingStoresInTheEarliestFormsTheyAreReadInIsReadAsWhatThoseFormsHold
     #expect(refusal == nil)
     #expect(
         screen.awaitingRestore?.copy
-            == CommitmentsScreen.Counts(kept: 1, stopped: 0, oneOffs: 0))
+            == CommitmentsScreen.Counts(kept: 1, stopped: 0, oneOffs: 0, meals: nil))
 }
 
 @MainActor
