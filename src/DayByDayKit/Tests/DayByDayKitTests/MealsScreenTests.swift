@@ -842,3 +842,30 @@ func aSelectedMealPassedUnseenByAMoveStandsOnceTakenBackWhereItStoodAmongTheOnes
     }
     #expect(alike.others.map(\.name) == ["Risotto", "Ofengemüse", "Pizza", "Lasagne", "Focaccia"])
 }
+
+@MainActor
+@Test("a move to where a meal already stands changes nothing and writes nothing")
+func aMoveToWhereAMealAlreadyStandsChangesNothingAndWritesNothing() throws {
+    let place = freshPlace()
+    let screen = try screenHolding(
+        ["Lasagne", "Risotto", "Ofengemüse", "Pizza", "Focaccia"],
+        selecting: ["Risotto", "Focaccia"], at: place)
+    #expect(screen.add(name: " \t ", link: "") == .namesNothing)
+    let before = try Data(contentsOf: place)
+
+    #expect(
+        screen.move(try meal("Lasagne", in: screen), before: try meal("Ofengemüse", in: screen))
+            == nil)
+    #expect(
+        screen.move(try meal("Lasagne", in: screen), before: try meal("Lasagne", in: screen))
+            == nil)
+    #expect(screen.move(try meal("Pizza", in: screen), before: nil) == nil)
+    #expect(
+        screen.move(try meal("Risotto", in: screen), before: try meal("Focaccia", in: screen))
+            == nil)
+    #expect(screen.move(try meal("Focaccia", in: screen), before: nil) == nil)
+    #expect(screen.selected.map(\.name) == ["Risotto", "Focaccia"])
+    #expect(screen.others.map(\.name) == ["Lasagne", "Ofengemüse", "Pizza"])
+    #expect(try Data(contentsOf: place) == before)
+    #expect(screen.refusal == .namesNothing)
+}
