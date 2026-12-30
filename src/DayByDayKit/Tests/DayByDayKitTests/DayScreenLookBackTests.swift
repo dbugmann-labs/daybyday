@@ -251,6 +251,9 @@ func changesMadeInTurnOnTheThreeScreensAllStandNoneReturnedTo() throws {
             under: nil) == nil)
     try screen.tick(try row("Gym", of: screen))
     try screen.shift(try row("Run", of: screen), to: tuesday)
+    // Asked here as well as at the end: the last change below says the name again, which would
+    // hide a day screen that had just written the old one back.
+    #expect(try RosterStore(at: places.roster).roster.commitments.map(\.name) == ["Strength", "Run"])
     #expect(
         lists.define(
             name: "Swim", on: Rhythm(everyWeekday), keptFrom: start, under: nil) == nil)
