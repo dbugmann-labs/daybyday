@@ -62,7 +62,7 @@ it has already left.
 - [x] W.6 "Risotto" tapped — it stands below between "Lasagne" and "Pizza", with an empty circle; "Chili sin Carne" alone under "Selected".
 - [x] W.7 The Commitments page, its second commitment dragged below its fourth and reorder mode turned off — it still stands there.
 - [x] W.8 phone: on Meals, a drag with the thumb in both groups, one towards the other group, and a press and hold outside reorder mode — the first two land, the third goes back, the last moves nothing.
-- [x] W.9 **The handover** — W.1–W.7, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and the implementer ticks this on that comment's URL.
+- [x] W.9 **The handover** — W.1–W.7, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and the implementer ticks this on that comment's URL. https://github.com/dbugmann-labs/daybyday/pull/484#issuecomment-8218247336
 
 ## 7. The gates and the archive handover
 
