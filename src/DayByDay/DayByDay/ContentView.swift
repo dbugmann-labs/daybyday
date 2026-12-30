@@ -2567,6 +2567,12 @@ struct ContentView: View {
                 // where it did whether the bottom inset is 6 or 18, and 24pt is left to a card.
                 .frame(minHeight: 22)
                 .contentShape(Rectangle())
+                // A heading animates its own arrow and check, `withAnimation(nil)` or not.
+                .transaction { transaction in
+                    if reduceMotion {
+                        transaction.animation = nil
+                    }
+                }
             }
             .buttonStyle(.plain)
             // The check's symbol would make a folded line "selected" as well.
