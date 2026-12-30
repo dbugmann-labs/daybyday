@@ -1069,15 +1069,6 @@ Things that are built, or deliberately not built, in a state someone will trip o
   the month, estimated from #393's figures at about 0.2 ms and 1.1 ms a row per redraw — scaled, not
   measured. The same cure covers them.
 
-- **A long press on a row with nothing in its menu ticks it when the finger lifts.** A row with no
-  shift to offer is a plain button, so a hold that ends on the row is a tap. Seen in #393's walk on
-  2026-10-08, where the first take of a "no menu opens" picture ticked Nails; the same on `main`
-  before that Story, and not its to change under its no-shell-diff box. Whether a hold should ever
-  tick is undecided.
-  **Amended 2026-12-29 by #452:** it holds for no commitment's row any more, since each has "Look back" in its
-  menu. Two are left: a birthday's row, which a hold ticks or unticks (tried on a simulator on
-  2026-12-30), and a commitment's row while the record cannot be read, whose tick is then refused.
-
 - **A range or target change can drop a shift onto a kept-from day that is earlier than the
   interval's start.** An every-N-days count runs on from a shift only where both of its days fall
   on or after the earlier of the schedule's start date and the era's kept-from day. A commitment
@@ -1179,6 +1170,12 @@ Things that are built, or deliberately not built, in a state someone will trip o
   sections loses it too. Seen in picture W.4 of `reorder-meals` (#458), 2026-12-30, on iOS 27.0.
 
 ## Settled
+
+- 2026-12-30 — **A long press on a row with nothing in its menu ticks it when the finger lifts.**
+  Seen in #393's walk on 2026-10-08, and left to two rows once #452 gave every commitment's row a
+  menu: a birthday's row, and a commitment's row while the record cannot be read. Closed by the
+  owner's decision that only a tap ticks, on a chore: a press of 0.5 s or more on either row now
+  does nothing, and a shorter one ticks as before.
 
 - 2026-12-28 — **`CalendarDate.adding(days:)`'s comment names two callers and has eleven.** Closed
   on a chore that opened the file for its own reason: `CalendarDate` counts with integers rather than
