@@ -128,3 +128,26 @@ func aLookBackOpenedFromAPastOrAComingDaysRowIsTheLookBackOfToday() throws {
     let coming = try #require(screen.lookBackPage(for: try row("Gym", of: screen)))
     #expect(coming.screen.lookBack(at: coming.commitment) == todays)
 }
+
+@MainActor
+@Test("a look-back opened from a past day's row says a commitment renamed and stopped since as it now is")
+func aLookBackOpenedFromAPastDaysRowSaysACommitmentRenamedAndStoppedSinceAsItNowIs() throws {
+    let places = KeepingPlaces()
+    let gym = Commitment(name: "Gym", schedule: .weekdays([.monday]), keptFrom: start)!
+    let screen = keepingScreen(of: [gym], asOf: monday, at: places)
+    let other = commitmentsScreen(at: places)
+    #expect(
+        other.change(
+            gym, toName: "Strength", on: Rhythm(gym.schedule), keptFrom: start, under: nil) == nil)
+    other.askToStopKeeping(gym)
+    #expect(other.confirmStopKeeping() == nil)
+    screen.returnedTo()
+    screen.showDay(keepingDate(2026, 8, 24))
+
+    let page = try #require(screen.lookBackPage(for: try row("Strength", of: screen)))
+    let said = try #require(page.screen.lookBack(at: page.commitment))
+
+    #expect(said.name == "Strength")
+    #expect(said.keptFromInWords == "1 January 2026")
+    #expect(said.keptUntilInWords == "30 August 2026")
+}
