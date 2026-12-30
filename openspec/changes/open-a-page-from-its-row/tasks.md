@@ -12,7 +12,7 @@ names, and is listed in the PR body with it.
 
 ## 1. Before a line is written
 
-- [ ] 1.1 #454, #456 and `chore/shrink-the-head` have merged and this branch is rebased onto the `main` that holds them; `ContentView` has three tabs and draws its own head
+- [x] 1.1 #454, #456 and `chore/shrink-the-head` have merged and this branch is rebased onto the `main` that holds them; `ContentView` has three tabs and draws its own head
 - [x] 1.2 From the repo root, `pnpm run check:scenarios` reports exactly the fourteen titles boxed in §§ 2–3 uncovered and no other
 - [x] 1.3 The new tests go in new files under `src/DayByDayKit/Tests/DayByDayKitTests/`; every place a test opens is a fresh temporary one, never a default. No carried test is edited: none asserts what this delta changes
 
@@ -38,37 +38,37 @@ names, and is listed in the PR body with it.
 
 ## 4. The shell
 
-- [ ] 4.1 `ContentView`'s row menu is as `design.md` §§ *The shell* and *What the shell draws* say, on every row `offersLookBack` names and on no other; a tap still acts as it did, and a one-off's "Remove" is untouched
-- [ ] 4.2 The Day tab's stack holds at most the one page, opened after a one-off being typed is committed and the swipe settled, and every line of `design.md` § *When the page goes* holds, `whatIsOpen()` among them
-- [ ] 4.3 `LookBackView` has the pencil from both ways in; closing its sheet on Day tells the day screen it is returned to; `HappeningLookBackView` has none
-- [ ] 4.4 `CommitmentSheet` is one view opened from two places, moved nowhere, its title taking the name its own field starts from; `CommitmentsView.body` no longer reads `sheetTarget`, and its comment says why the other three stay
-- [ ] 4.5 The comments that stop being true are put right: `LookBackView`'s "Reached by a `NavigationLink` on `CommitmentsView`'s kept or stopped row", `CommitmentSheet`'s on how it is reached, and `rowView`'s on which rows carry a menu
-- [ ] 4.6 The head, the week strip, the day swipe, `PageSlide`, `WeekView`, `BirthdaysView.swift`, `SettingsView.swift` and the Meals page are untouched, and so is `DayByDayUITests/` once the walk is done
-- [ ] 4.7 The app target builds for the simulator with no new warning
+- [x] 4.1 `ContentView`'s row menu is as `design.md` §§ *The shell* and *What the shell draws* say, on every row `offersLookBack` names and on no other; a tap still acts as it did, and a one-off's "Remove" is untouched
+- [x] 4.2 The Day tab's stack holds at most the one page, opened after a one-off being typed is committed and the swipe settled, and every line of `design.md` § *When the page goes* holds, `whatIsOpen()` among them
+- [x] 4.3 `LookBackView` has the pencil from both ways in; closing its sheet on Day tells the day screen it is returned to; `HappeningLookBackView` has none
+- [x] 4.4 `CommitmentSheet` is one view opened from two places, moved nowhere, its title taking the name its own field starts from; `CommitmentsView.body` no longer reads `sheetTarget`, and its comment says why the other three stay
+- [x] 4.5 The comments that stop being true are put right: `LookBackView`'s "Reached by a `NavigationLink` on `CommitmentsView`'s kept or stopped row", `CommitmentSheet`'s on how it is reached, and `rowView`'s on which rows carry a menu
+- [x] 4.6 The head, the week strip, the day swipe, `PageSlide`, `WeekView`, `BirthdaysView.swift`, `SettingsView.swift` and the Meals page are untouched, and so is `DayByDayUITests/` once the walk is done
+- [x] 4.7 The app target builds for the simulator with no new warning
 
 ## 5. The records
 
-- [ ] 5.1 `git diff --stat origin/main...` names nothing under `openspec/specs/` (rule 2), and `CONTEXT.md` is as this folder's PR left it and says what shipped
-- [ ] 5.2 `docs/open-questions.md` says of *A long press on a row with nothing in its menu ticks it…* that it holds for no commitment's row any more, of the redraw *not understood* on the commitments screen what it was, and holds the look-back Purpose that no delta can change: the conductor's commit, and a stop where it is missing
+- [x] 5.1 `git diff --stat origin/main...` names nothing under `openspec/specs/` (rule 2), and `CONTEXT.md` is as this folder's PR left it and says what shipped
+- [x] 5.2 `docs/open-questions.md` says of *A long press on a row with nothing in its menu ticks it…* that it holds for no commitment's row any more, of the redraw *not understood* on the commitments screen what it was, and holds the look-back Purpose that no delta can change: the conductor's commit, and a stop where it is missing
 
 ## The walk
 
 A fresh install, light, on the real date, nothing swiped away. "The weekday's row" is the day-one commitment on named
 weekdays that is due today: Gym on Monday, Wednesday and Saturday, Run on Tuesday, Thursday and Sunday, Public Pool on Friday.
 
-- [ ] W.1 The menu on the weekday's row, open — "Shift to" and "Decline", a line, "Look back", each with its symbol.
-- [ ] W.2 The menu on "Magnesium" after a tap ticked it — "Look back" alone with no line, the row above it still struck through with its check.
-- [ ] W.3 The menu on "Yuno", a weekly quota's — "Look back" alone.
-- [ ] W.4 The menu on the weekday's row, declined with "Sore knee" — the reason in grey, "Reason" and a red "Take back", "Look back", a line between the three parts.
-- [ ] W.5 The page of "Yuno" opened from that menu — its name large, the back arrow, the pencil at the top right, the bar with Day chosen.
-- [ ] W.6 The sheet from that pencil — "Change Yuno", its fields filled.
-- [ ] W.7 The page after "Yuno walk" was saved — the new name, nothing else changed.
-- [ ] W.8 The day after a swipe from the left edge — the row says "Yuno walk", and the list stands where it stood.
-- [ ] W.9 Commitments under Lists, then its row "Yuno walk" opened — the page there with the pencil too, the bar with Lists chosen.
-- [ ] W.10 The sheet from that pencil — "Change Yuno walk".
+- [x] W.1 The menu on the weekday's row, open — "Shift to" and "Decline", a line, "Look back", each with its symbol.
+- [x] W.2 The menu on "Magnesium" after a tap ticked it — "Look back" alone with no line, the row above it still struck through with its check.
+- [x] W.3 The menu on "Yuno", a weekly quota's — "Look back" alone.
+- [x] W.4 The menu on the weekday's row, declined with "Sore knee" — the reason in grey, "Reason" and a red "Take back", "Look back", a line between the three parts.
+- [x] W.5 The page of "Yuno" opened from that menu — its name large, the back arrow, the pencil at the top right, the bar with Day chosen.
+- [x] W.6 The sheet from that pencil — "Change Yuno", its fields filled.
+- [x] W.7 The page after "Yuno walk" was saved — the new name, nothing else changed.
+- [x] W.8 The day after a swipe from the left edge — the row says "Yuno walk", and the list stands where it stood.
+- [x] W.9 Commitments under Lists, then its row "Yuno walk" opened — the page there with the pencil too, the bar with Lists chosen.
+- [x] W.10 The sheet from that pencil — "Change Yuno walk".
 - [ ] W.11 phone: long presses with the thumb on a kept row and on an open one — the menu opens, nothing is ticked or unticked, and a tap still ticks.
 - [ ] W.12 phone: the list scrolled to its end, a page opened from its last row, and back by a slow swipe from the edge — the day stands where it stood and no list jumps.
-- [ ] W.13 **The handover** — W.1–W.10, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and the implementer ticks this on that comment's URL.
+- [x] W.13 **The handover** — W.1–W.10, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and the implementer ticks this on that comment's URL. https://github.com/dbugmann-labs/daybyday/pull/478#issuecomment-8215888217
 
 ## 6. The gates and the archive handover
 
