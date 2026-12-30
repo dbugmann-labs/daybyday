@@ -529,3 +529,28 @@ func aCommitmentsScreenAskedToRestoreFromACopyThatSaysNothingOfMealsGivesItNoCou
     #expect(deleted.phone.meals == 0)
     #expect(!deleted.mealsStay)
 }
+
+@MainActor
+@Test(
+    "a commitments screen asked to restore where the meal place cannot be read says the meals cannot be read in place of their count"
+)
+func aCommitmentsScreenAskedToRestoreWhereTheMealPlaceCannotBeReadSaysSo() throws {
+    let places = Places()
+    let screen = places.commitmentsScreen()
+    let file = try copyMade(by: screen, asOf: moment(14, 32))
+
+    for bytes in [notMeals, laterMealBytes()] {
+        try write(bytes, to: places.meals)
+        #expect(screen.askToRestore(from: file) == nil)
+        let awaiting = try #require(screen.awaitingRestore)
+        #expect(awaiting.unreadable == [.meals])
+        #expect(awaiting.phone.meals == nil)
+        #expect(awaiting.phone.kept == 0)
+        #expect(awaiting.phone.stopped == 0)
+        #expect(awaiting.phone.oneOffs == 0)
+        #expect(awaiting.phone.happenings == 0)
+        #expect(awaiting.phone.stoppedHappenings == 0)
+        #expect(awaiting.phone.presentIdeas == 0)
+        #expect(awaiting.copy.meals == 0)
+    }
+}
