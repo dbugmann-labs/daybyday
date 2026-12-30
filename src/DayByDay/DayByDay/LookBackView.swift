@@ -3,8 +3,8 @@ import Charts
 import UIKit
 import DayByDayKit
 
-/// One commitment seen on its own, over everything since the day it is kept from. Reached by a
-/// `NavigationLink` on `CommitmentsView`'s kept or stopped row. Draws `lookBack`'s fields and
+/// One commitment seen on its own, over everything since the day it is kept from. Reached from a
+/// kept or stopped row on `CommitmentsView`, and on the Day tab from a row's menu. Draws `lookBack`'s fields and
 /// months in the order it says them and decides nothing — `design.md` § *The shell rides this
 /// Story*: the kit already answered every rule a page shows.
 ///
@@ -50,7 +50,10 @@ import DayByDayKit
 struct LookBackView: View {
     let screen: CommitmentsScreen
     let commitment: Commitment
+    /// Run once the sheet the pencil opens has closed, for the page's presenter to catch up.
+    var sheetClosed: () -> Void = {}
 
+    @State private var isChanging = false
     @State private var span: LookBack.Span = .month
     /// Whether a number's trend is drawn — off on every visit and untouched by a change of span,
     /// `design.md` § *The shell*. The only thing the shell decides about it.
@@ -117,6 +120,21 @@ struct LookBackView: View {
         .background(Color(.systemGroupedBackground))
         .navigationTitle(lookBack?.name ?? "")
         .navigationBarTitleDisplayMode(.large)
+        .toolbar {
+            if lookBack != nil {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        isChanging = true
+                    } label: {
+                        Image(systemName: "pencil")
+                    }
+                    .accessibilityLabel("Edit")
+                }
+            }
+        }
+        .sheet(isPresented: $isChanging, onDismiss: sheetClosed) {
+            CommitmentSheet(screen: screen, changing: commitment)
+        }
     }
 
     /// The one card at the head of the page: "Kept from", "Kept until" where the commitment is

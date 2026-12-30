@@ -1027,18 +1027,12 @@ struct CommitmentsView: View {
     }
 
     var body: some View {
-        // Closing `CommitmentSheet` is what needed this read. A change it keeps does not reach
-        // this `body` by itself: measured on an iOS 26.5 simulator, `body` never ran again between
-        // a save and the next unrelated state change, though `screen.kept` already held the new
-        // name and the rows stayed as they were. `.sheet(item: $sheetTarget)` takes a binding and
-        // reads nothing here, so nothing else re-ran `body` on that close. The other three sheets
-        // are already read elsewhere in `body`'s tree: `happeningSheetTarget == nil` at the
-        // Happenings footer, and `daysAwaySheetStillShown` at the days away footer, which both
-        // days away `onDismiss` handlers set. They stay in the tuple as the complete list; only
-        // `sheetTarget` is new, and the other three were not measured without it. Why the
-        // screen's own change does not invalidate this view across a presentation is not
-        // understood. Rebuilding the `List` with `.id` also cured it but lost the scroll position.
-        let _ = (sheetTarget, happeningSheetTarget, sayingDaysAway, changingDaysAway)
+        // A sheet that goes away does not draw this view again by itself. Closing
+        // `CommitmentSheet` needs no read here: a kept change is told to whoever read the lists,
+        // by the Kit. The other three stay, not measured without it: `happeningSheetTarget` and
+        // `daysAwaySheetStillShown` are what the two footers wait on, and `sayingDaysAway` and
+        // `changingDaysAway` complete the list of days away sheets.
+        let _ = (happeningSheetTarget, sayingDaysAway, changingDaysAway)
         presented
     }
 }
@@ -1305,15 +1299,18 @@ private struct UsualAmountRow: Identifiable {
 }
 
 /// The one sheet that both defines a new commitment and changes one already on either of
-/// `screen`'s lists — B-037. Reached by a `+` in `CommitmentsView`'s toolbar for defining and by
-/// a tap on a row for changing. Its fields start from `screen.whatItIsMadeOf(commitment)` when it
+/// `screen`'s lists — B-037. Reached by a `+` in `CommitmentsView`'s toolbar for defining, and for
+/// changing by the pencil a row's swipe shows there or the pencil on a commitment's page. Its fields start from `screen.whatItIsMadeOf(commitment)` when it
 /// is open to change one, and from `screen.dayToKeepFrom` when it is open to define; either way, a
 /// refusal leaves every field exactly as it was typed rather than closing the sheet, because a
 /// rhythm built control by control is most of the work a refusal would otherwise throw away.
-private struct CommitmentSheet: View {
+struct CommitmentSheet: View {
     let screen: CommitmentsScreen
     let changing: Commitment?
     let canChangeMoreThanNameAndCategory: Bool
+    /// The name the field started from, which the title says: the commitment handed in may have
+    /// been read before a rename.
+    @State private var startingName: String
     @State private var name: String
     @State private var category: String
     /// Whether the category control is showing the *New…* text field rather than the menu of
@@ -1352,6 +1349,7 @@ private struct CommitmentSheet: View {
         let madeOf = commitment.flatMap { screen.whatItIsMadeOf($0) }
         canChangeMoreThanNameAndCategory = madeOf?.canChangeMoreThanNameAndCategory ?? true
 
+        _startingName = State(initialValue: madeOf?.name ?? "")
         _name = State(initialValue: madeOf?.name ?? "")
         let initialCategory = madeOf?.category ?? ""
         _category = State(initialValue: initialCategory)
@@ -1714,7 +1712,7 @@ private struct CommitmentSheet: View {
                 }
             }
             .interactiveDismissDisabled(isEdited)
-            .navigationTitle(changing == nil ? "Define a commitment" : "Change \(changing!.name)")
+            .navigationTitle(changing == nil ? "Define a commitment" : "Change \(startingName)")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") {

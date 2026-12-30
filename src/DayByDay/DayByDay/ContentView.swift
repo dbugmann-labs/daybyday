@@ -435,6 +435,19 @@ private struct OpenSettings: Identifiable {
     let screen: CommitmentsScreen
 }
 
+/// A look-back opened from a row, as the Day tab's path holds it: the Kit's answer is not
+/// `Hashable`, so each opening is told apart by an identity of its own.
+private struct OpenedLookBack: Hashable {
+    let id = UUID()
+    let page: DayScreen.LookBackPage
+
+    static func == (one: Self, other: Self) -> Bool { one.id == other.id }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(id)
+    }
+}
+
 /// The happening a note sheet is open for, so `.sheet(item:)` can drive it.
 private struct NotedHappening: Identifiable {
     let happening: Happening
@@ -676,6 +689,8 @@ struct ContentView: View {
     // each tab keeps its place.
     @State private var tab = AppTab.day
     @State private var listsPath: [ListsPage] = []
+    // The Day tab's path: empty on the day, or the one page opened from a row's menu.
+    @State private var dayPath: [OpenedLookBack] = []
     // Bumped where Day is tapped again on today; the list of the day shown scrolls up on it.
     @State private var scrollsToTop = 0
     // The screen behind the Week tab, formed when the tab is first chosen and kept, and the count
@@ -1243,9 +1258,7 @@ struct ContentView: View {
         // Read off the setter, which the system also calls for the tab already chosen.
         TabView(selection: Binding(get: { tab }, set: { choose($0) })) {
             Tab("Day", systemImage: "checkmark", value: AppTab.day) {
-                NavigationStack {
-                    dayStackPresentations
-                }
+                dayStack
             }
             Tab("Week", systemImage: "calendar", value: AppTab.week) {
                 if let weekScreen {
@@ -1257,6 +1270,43 @@ struct ContentView: View {
             }
         }
         .tabBarMinimizeBehavior(.never)
+    }
+
+    private var dayStack: some View {
+        NavigationStack(path: $dayPath) {
+            dayStackPresentations
+                .navigationDestination(for: OpenedLookBack.self) { opened in
+                    // Coming back to the day is told as the sheet closes, so the day is right
+                    // before a swipe from the edge uncovers it.
+                    LookBackView(screen: opened.page.screen, commitment: opened.page.commitment) {
+                        screen.returnedTo()
+                    }
+                }
+        }
+    }
+
+    /// Opens the page of `row`'s commitment on the Day tab, after what choosing another tab does
+    /// first: a one-off being typed is committed and the day swipe settled.
+    private func openLookBack(of row: DayView.Row) {
+        commitFocusedOneOffField(forDeparture: true)
+        finishDaySettleNow()
+        snapBackIfNotSettling()
+        if let page = screen.lookBackPage(for: row) {
+            dayPath = [OpenedLookBack(page: page)]
+        }
+    }
+
+    /// The one place the app itself takes a page off the Day tab.
+    private func closeDayPage() {
+        dayPath = []
+    }
+
+    private func closeDayPageWithNoLookBack() {
+        if let opened = dayPath.first,
+            opened.page.screen.lookBack(at: opened.page.commitment) == nil
+        {
+            closeDayPage()
+        }
     }
 
     private var listsStack: some View {
@@ -1372,6 +1422,8 @@ struct ContentView: View {
             // In every case: it forms the rows again, so none of a commitment deleted under
             // Lists is left to tick.
             screen.returnedTo()
+            dayPath.first?.page.screen.returnedTo()
+            closeDayPageWithNoLookBack()
         case .week:
             if let weekScreen {
                 weekScreen.returnedTo()
@@ -1391,7 +1443,9 @@ struct ContentView: View {
         case .week:
             weekTappedAgain += 1
         case .day:
-            if screen.offersGoingBackToToday {
+            if !dayPath.isEmpty {
+                closeDayPage()
+            } else if screen.offersGoingBackToToday {
                 commitFocusedOneOffField(forDeparture: true)
                 cancelPendingDaySettle()
                 jump { screen.showToday() }
@@ -1402,14 +1456,14 @@ struct ContentView: View {
     }
 
     /// What stands open in front of the app, read off the windows: a sheet, an alert or a popover,
-    /// over the day or over another page.
+    /// over the day or over another page, one opened from a row among them.
     private func whatIsOpen() -> DayScreen.Open {
         let roots = UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .flatMap(\.windows)
             .compactMap(\.rootViewController)
         guard roots.contains(where: presentsSomething) else { return .nothing }
-        return tab == .day ? .overTheDay : .overAnotherPage
+        return tab == .day && dayPath.isEmpty ? .overTheDay : .overAnotherPage
     }
 
     /// Whether `controller` or a child of it presents anything. A search being typed in is
@@ -1453,6 +1507,12 @@ struct ContentView: View {
                 // — so this no longer asks it directly.
                 if screen.shown(asOf: today(), with: open) {
                     tab = .day
+                    closeDayPage()
+                } else {
+                    dayPath.first?.page.screen.shown(asOf: today())
+                    if open == .nothing {
+                        closeDayPageWithNoLookBack()
+                    }
                 }
                 // After the day screen, which undoes what was left unfinished.
                 weekScreen?.shown(asOf: today())
@@ -2426,22 +2486,23 @@ struct ContentView: View {
     /// on the day it is showing and none on a day either side of it*.
     @ViewBuilder
     private func rowView(_ row: DayView.Row) -> some View {
-        // The long-press menu rides only a row the Kit offers a shift for, and its words are the
-        // Kit's own — `shift-a-due-day/design.md` § *The shell*.
-        let days = screen.shiftDays(for: row)
-        let offersDecline = screen.offersDecline(for: row)
-        if days.isEmpty && !offersDecline {
-            rowContent(row)
-        } else {
+        // A long-press menu rides every row the Kit offers a look-back from. Its parts, a line
+        // between each: a decline's reason, then what can be done with the day, then "Look back".
+        // The words of a shift are the Kit's own — `shift-a-due-day/design.md` § *The shell*.
+        if screen.offersLookBack(for: row) {
+            let days = screen.shiftDays(for: row)
+            let offersDecline = screen.offersDecline(for: row)
             rowContent(row)
                 .contextMenu {
                     if !days.isEmpty {
-                        Menu("Shift to") {
+                        Menu {
                             ForEach(days, id: \.self) { day in
                                 Button(day.words) {
                                     keeping { try screen.shift(row, to: day.date) }
                                 }
                             }
+                        } label: {
+                            Label("Shift to", systemImage: "arrow.right")
                         }
                     }
                     if offersDecline {
@@ -2454,22 +2515,32 @@ struct ContentView: View {
                                 }
                             }
                             Section {
-                                Button("Reason") {
+                                Button("Reason", systemImage: "text.bubble") {
                                     decliningText = row.declineReason ?? ""
                                     decliningRow = row
                                 }
-                                Button("Take back", role: .destructive) {
+                                Button(
+                                    "Take back", systemImage: "arrow.uturn.backward",
+                                    role: .destructive
+                                ) {
                                     keeping { try screen.takeBackDecline(on: row) }
                                 }
                             }
                         } else {
-                            Button("Decline") {
+                            Button("Decline", systemImage: "minus") {
                                 decliningText = ""
                                 decliningRow = row
                             }
                         }
                     }
+                    Section {
+                        Button("Look back", systemImage: "calendar") {
+                            openLookBack(of: row)
+                        }
+                    }
                 }
+        } else {
+            rowContent(row)
         }
     }
 
