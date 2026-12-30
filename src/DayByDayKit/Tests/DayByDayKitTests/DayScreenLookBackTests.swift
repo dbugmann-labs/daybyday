@@ -286,3 +286,31 @@ func aLookBackOpenedFromARowStandsForACommitmentStoppedOnACommitmentsScreen() th
     let said = try #require(page.screen.lookBack(at: page.commitment))
     #expect(said.keptUntilInWords == "30 August 2026")
 }
+
+@MainActor
+@Test("a commitment deleted on a commitments screen has no look-back left, and a change asked of it brings nothing back")
+func aCommitmentDeletedOnACommitmentsScreenHasNoLookBackLeft() throws {
+    let places = KeepingPlaces()
+    let gym = daily("Gym")
+    let screen = keepingScreen(of: [gym, daily("Run")], asOf: monday, at: places)
+    let lists = commitmentsScreen(at: places)
+    try screen.tick(try row("Gym", of: screen))
+    let gymPage = try #require(screen.lookBackPage(for: try row("Gym", of: screen)))
+    let runPage = try #require(screen.lookBackPage(for: try row("Run", of: screen)))
+
+    lists.askToDelete(gym)
+    lists.nameTypedBack = "Gym"
+    #expect(lists.confirmDeleting() == nil)
+    _ = gymPage.screen.change(
+        gymPage.commitment, toName: "Strength", on: Rhythm(gym.schedule), keptFrom: start,
+        under: nil)
+    screen.returnedTo()
+    lists.returnedTo()
+    gymPage.screen.returnedTo()
+    runPage.screen.returnedTo()
+
+    #expect(try RosterStore(at: places.roster).roster.commitments.map(\.name) == ["Run"])
+    #expect(try RecordStore(at: places.record).history.datesRecorded(for: gym).isEmpty)
+    #expect(gymPage.screen.lookBack(at: gymPage.commitment) == nil)
+    #expect(runPage.screen.lookBack(at: runPage.commitment) != nil)
+}
