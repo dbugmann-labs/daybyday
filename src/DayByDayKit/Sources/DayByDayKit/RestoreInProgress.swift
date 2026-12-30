@@ -82,13 +82,14 @@ struct RestoreInProgress: Codable {
     static func restore(
         _ copy: Copy, recordAt recordPlace: URL, rosterAt rosterPlace: URL,
         oneOffsAt oneOffPlace: URL, birthdayTicksAt birthdayPlace: URL,
-        happeningsAt happeningPlace: URL? = nil, presentIdeasAt presentIdeaPlace: URL? = nil,
+        happeningsAt happeningPlace: URL? = nil, presentIdeasAt presentIdeaPlace: URL? = nil, mealsAt mealPlace: URL? = nil,
         stoppingAfter writes: Int? = nil
     ) throws {
         let happeningPlace =
             happeningPlace ?? DayScreen.happeningPlace(besideRecordAt: recordPlace)
         let presentIdeaPlace =
             presentIdeaPlace ?? DayScreen.presentIdeaPlace(besideRecordAt: recordPlace)
+        let mealPlace = mealPlace ?? DayScreen.mealPlace(besideRecordAt: recordPlace)
         let saveInProgressPlace = SaveInProgress.place(besideRecordAt: recordPlace)
         let restoreInProgressPlace = Self.place(besideRecordAt: recordPlace)
 
@@ -137,6 +138,11 @@ struct RestoreInProgress: Codable {
             try Self.put(try encoder.encode(document.presentIdeas), at: presentIdeaPlace)
 
             guard writes != 6 else { return }
+            if let meals = document.meals {
+                try Self.put(try encoder.encode(meals), at: mealPlace)
+            }
+
+            guard writes != 7 else { return }
             try Self.put(nil, at: restoreInProgressPlace)
         } catch {
             do {

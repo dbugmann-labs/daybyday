@@ -554,3 +554,105 @@ func aCommitmentsScreenAskedToRestoreWhereTheMealPlaceCannotBeReadSaysSo() throw
         #expect(awaiting.copy.meals == 0)
     }
 }
+
+@MainActor
+@Test("a restore confirmed makes the meal place hold the copy's meals, and the meals there are gone")
+func aRestoreConfirmedMakesTheMealPlaceHoldTheCopysMeals() throws {
+    let places = Places()
+    let meals = places.mealsScreen()
+    meals.add(name: "Lasagne", link: "")
+    meals.add(name: "Risotto", link: "example.com/risotto")
+    meals.add(name: "Pizza", link: "")
+    meals.select(try meal("Pizza", in: meals))
+    meals.select(try meal("Lasagne", in: meals))
+    let screen = places.commitmentsScreen()
+    let file = try copyMade(by: screen, asOf: moment(14, 32))
+    let bytesAtTheCopy = try Data(contentsOf: places.meals)
+    meals.askToDelete(try meal("Lasagne", in: meals))
+    meals.confirmDeleting()
+    meals.select(try meal("Risotto", in: meals))
+    meals.add(name: "Focaccia", link: "")
+
+    #expect(screen.askToRestore(from: file) == nil)
+    #expect(screen.confirmRestoring() == nil)
+
+    #expect(try Data(contentsOf: places.meals) == bytesAtTheCopy)
+    meals.shown()
+    #expect(meals.selected.map(\.name) == ["Pizza", "Lasagne"])
+    #expect(meals.others.map(\.name) == ["Risotto"])
+    #expect(meals.others.map(\.link) == ["example.com/risotto"])
+
+    try write(notMeals, to: places.meals)
+    let again = places.commitmentsScreen()
+    #expect(again.askToRestore(from: file) == nil)
+    #expect(again.confirmRestoring() == nil)
+    #expect(try Data(contentsOf: places.meals) == bytesAtTheCopy)
+}
+
+@MainActor
+@Test("a restore confirmed of a copy that holds no meals leaves the phone with none")
+func aRestoreConfirmedOfACopyThatHoldsNoMealsLeavesThePhoneWithNone() throws {
+    let places = Places()
+    let screen = places.commitmentsScreen()
+    let file = try copyMade(by: screen, asOf: moment(14, 32))
+    let meals = places.mealsScreen()
+    meals.add(name: "Lasagne", link: "")
+    meals.select(try meal("Lasagne", in: meals))
+
+    #expect(screen.askToRestore(from: file) == nil)
+    #expect(screen.confirmRestoring() == nil)
+
+    meals.shown()
+    #expect(meals.selected.isEmpty)
+    #expect(meals.others.isEmpty)
+    #expect(meals.mealState == .kept)
+}
+
+/// A path that cannot be written: `name` beneath an ordinary file, so any write through it fails.
+private func blockedPlace(named name: String) throws -> URL {
+    let directory = freshDirectory()
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    let blocker = directory.appendingPathComponent("blocker")
+    try Data().write(to: blocker)
+    return blocker.appendingPathComponent(name)
+}
+
+extension Places {
+    /// A commitments screen over these places but for the meal place and the present-idea place.
+    @MainActor
+    fileprivate func commitmentsScreen(
+        keepingMealsAt mealPlace: URL, keepingPresentIdeasAt presentIdeaPlace: URL? = nil
+    ) -> CommitmentsScreen {
+        CommitmentsScreen(
+            asOf: wednesday, keepingRosterAt: roster, keepingRecordAt: record,
+            keepingOneOffsAt: oneOffs, keepingBirthdayTicksAt: birthday,
+            keepingHappeningsAt: happenings,
+            keepingPresentIdeasAt: presentIdeaPlace ?? presentIdeas, keepingMealsAt: mealPlace)
+    }
+}
+
+@MainActor
+@Test(
+    "a restore confirmed of a copy that says nothing of meals leaves a meal place that cannot be read, or cannot be written, as it was"
+)
+func aRestoreConfirmedOfACopyThatSaysNothingOfMealsLeavesTheMealPlaceAsItWas() throws {
+    let file = try pickedFile(holding: earlierFormCopyBytes(gymCopy()))
+    func restored(_ screen: CommitmentsScreen) {
+        #expect(screen.askToRestore(from: file) == nil)
+        #expect(screen.confirmRestoring() == nil)
+        #expect(screen.kept.map(\.name) == ["Gym"])
+    }
+
+    let unreadable = Places()
+    try write(notMeals, to: unreadable.meals)
+    restored(unreadable.commitmentsScreen())
+    #expect(try Data(contentsOf: unreadable.meals) == notMeals)
+
+    let nothingKept = Places()
+    restored(nothingKept.commitmentsScreen())
+    #expect(!exists(nothingKept.meals))
+
+    let unwritable = Places()
+    let blocked = try blockedPlace(named: "meals.json")
+    restored(unwritable.commitmentsScreen(keepingMealsAt: blocked))
+}

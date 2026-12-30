@@ -2470,7 +2470,7 @@ public final class CommitmentsScreen {
             try RestoreInProgress.restore(
                 copy, recordAt: recordPlace, rosterAt: place, oneOffsAt: oneOffPlace,
                 birthdayTicksAt: birthdayPlace, happeningsAt: happeningPlace,
-                presentIdeasAt: presentIdeaPlace)
+                presentIdeasAt: presentIdeaPlace, mealsAt: mealPlace)
         } catch {
             refusedChange = .restoring(.notKept)
             copyRestored = nil
