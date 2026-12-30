@@ -1104,3 +1104,28 @@ func aTakeOutRefusedOverTheMealPlaceNamesTheMeals() throws {
     #expect(try Data(contentsOf: places.roster) == notARoster)
     #expect(try FileManager.default.contentsOfDirectory(atPath: places.meals.path).isEmpty)
 }
+
+@MainActor
+@Test(
+    "a Meals screen that cannot read its meals says a copy can be restored, and says nothing of it where they were written by a later version"
+)
+func aMealsScreenThatCannotReadItsMealsSaysACopyCanBeRestored() throws {
+    let places = Places()
+    try write(notMeals, to: places.mealsBesideRecord)
+    let screen = MealsScreen(keepingMealsAt: places.mealsBesideRecord)
+    #expect(screen.mealState != .kept)
+    #expect(screen.saysACopyCanBeRestored)
+
+    let later = Places()
+    try write(laterMealBytes(), to: later.meals)
+    #expect(!later.mealsScreen().saysACopyCanBeRestored)
+    #expect(!Places().mealsScreen().saysACopyCanBeRestored)
+
+    let dayScreen = places.dayScreen()
+    #expect(!dayScreen.saysACopyCanBeRestored)
+
+    try FileManager.default.removeItem(at: places.mealsBesideRecord)
+    MealsScreen(keepingMealsAt: places.mealsBesideRecord).add(name: "Lasagne", link: "")
+    screen.shown()
+    #expect(!screen.saysACopyCanBeRestored)
+}

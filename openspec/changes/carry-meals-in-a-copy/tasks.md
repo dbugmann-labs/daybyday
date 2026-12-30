@@ -64,7 +64,7 @@ Two passes: the Kit, §§ 1–10, then the shell with the walk, §§ 11–13 and
 
 ## 9. `restore`: the Meals page's restore line
 
-- [ ] 9.1 a Meals screen that cannot read its meals says a copy can be restored, and says nothing of it where they were written by a later version
+- [x] 9.1 a Meals screen that cannot read its meals says a copy can be restored, and says nothing of it where they were written by a later version
 
 ## 10. The carried tests
 

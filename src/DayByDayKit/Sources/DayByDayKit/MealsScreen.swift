@@ -15,6 +15,11 @@ public final class MealsScreen {
     public private(set) var refusal: MealRefusal?
     public private(set) var mealAwaitingDeletion: Meal?
 
+    /// Whether this screen says a copy can be restored from Settings: exactly while its meals
+    /// could not be read, and never where they were written by a later version of DayByDay. Words
+    /// alone; reads no place and changes nothing.
+    public var saysACopyCanBeRestored: Bool { mealState == .notKept }
+
     /// The copy place written to after every change kept here, `nil` where there is none.
     private let copyPlace: CopyPlace?
 
