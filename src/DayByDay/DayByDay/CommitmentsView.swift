@@ -201,8 +201,6 @@ struct ReorderToggle: View {
 struct ReorderingRowElement<Actions: View>: ViewModifier {
     let isReordering: Bool
     let label: Text
-    /// Called when a drag comes over the row.
-    let passed: () -> Void
     @ViewBuilder let actions: () -> Actions
 
     func body(content: Content) -> some View {
@@ -214,10 +212,24 @@ struct ReorderingRowElement<Actions: View>: ViewModifier {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(label)
                     .accessibilityActions { actions() }
-                    .onDrop(of: [.item], delegate: RowPassed(passed: passed))
             } else {
                 content
             }
+        }
+    }
+}
+
+/// In reorder mode, a commitment's row says when a drag comes over it. It is never a row's
+/// outermost view: see `ReorderingRowElement`.
+private struct SaysWhenPassed: ViewModifier {
+    let isReordering: Bool
+    let passed: () -> Void
+
+    func body(content: Content) -> some View {
+        if isReordering {
+            content.onDrop(of: [.item], delegate: RowPassed(passed: passed))
+        } else {
+            content
         }
     }
 }
@@ -446,11 +458,15 @@ struct CommitmentsView: View {
                         }
                     }
                     .modifier(
+                        SaysWhenPassed(isReordering: editMode?.wrappedValue.isEditing == true) {
+                            headingBelow = nil
+                        }
+                    )
+                    .modifier(
                         ReorderingRowElement(
                             isReordering: editMode?.wrappedValue.isEditing == true,
                             label: commitmentLine(
-                                Text(commitment.name), rhythmInWords: commitment.rhythmInWords),
-                            passed: { headingBelow = nil }
+                                Text(commitment.name), rhythmInWords: commitment.rhythmInWords)
                         ) {
                             moveActions(for: commitment, in: group)
                         })
