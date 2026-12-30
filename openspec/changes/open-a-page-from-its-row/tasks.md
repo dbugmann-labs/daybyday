@@ -31,7 +31,7 @@ names, and is listed in the PR body with it.
 - [x] 3.5 a commitment changed on a look-back opened from a row is kept at the day screen's places and in its copy — catches the default places, or the copy place not handed on
 - [x] 3.6 a commitment renamed on a look-back opened from its row is said by its new name there, on the day and on a commitments screen — catches a tick lost with the name it was made under
 - [x] 3.7 what has read a day screen's day view is told to read it again when the screen is returned to after a rename — catches a day view assigned an equal value, which tells nobody
-- [ ] 3.8 changes made in turn on a look-back opened from a row, on its day screen and on a commitments screen all stand, none of the three returned to — catches any of the three writing what it read when it was opened
+- [x] 3.8 changes made in turn on a look-back opened from a row, on its day screen and on a commitments screen all stand, none of the three returned to — catches any of the three writing what it read when it was opened
 - [ ] 3.9 a look-back opened from a row stands for a commitment stopped on a commitments screen, and says the day it was kept until — catches a look-back over the kept list alone
 - [ ] 3.10 a commitment deleted on a commitments screen has no look-back left, and a change asked of it brings nothing back — catches a change made on the roster read at opening
 - [ ] 3.11 after a restore, a look-back opened from a row is answered for a commitment the restored copy holds and for no other — catches a page's screen still on the roster from before the restore

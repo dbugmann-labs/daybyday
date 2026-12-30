@@ -234,3 +234,37 @@ func whatHasReadTheDayViewIsToldToReadItAgainWhenTheScreenIsReturnedToAfterARena
     #expect(dayViewRead.toReadAgain)
     #expect(screen.dayView == read)
 }
+
+@MainActor
+@Test("changes made in turn on a look-back opened from a row, on its day screen and on a commitments screen all stand, none of the three returned to")
+func changesMadeInTurnOnTheThreeScreensAllStandNoneReturnedTo() throws {
+    let places = KeepingPlaces()
+    let gym = Commitment(name: "Gym", schedule: .weekdays([.monday]), keptFrom: start)!
+    let run = Commitment(name: "Run", schedule: .weekdays([.monday]), keptFrom: start)!
+    let screen = keepingScreen(of: [gym, run], asOf: monday, at: places)
+    let lists = commitmentsScreen(at: places)
+    let page = try #require(screen.lookBackPage(for: try row("Gym", of: screen)))
+
+    #expect(
+        page.screen.change(
+            page.commitment, toName: "Strength", on: Rhythm(gym.schedule), keptFrom: start,
+            under: nil) == nil)
+    try screen.tick(try row("Gym", of: screen))
+    try screen.shift(try row("Run", of: screen), to: tuesday)
+    #expect(
+        lists.define(
+            name: "Swim", on: Rhythm(everyWeekday), keptFrom: start, under: nil) == nil)
+    #expect(
+        page.screen.change(
+            page.commitment, toName: "Strength", on: Rhythm(gym.schedule), keptFrom: start,
+            under: "Sport") == nil)
+
+    let roster = try RosterStore(at: places.roster).roster
+    #expect(roster.groups.flatMap(\.commitments).map(\.name) == ["Strength", "Run", "Swim"])
+    #expect(roster.groups.first { $0.category == "Sport" }?.commitments.map(\.name) == ["Strength"])
+    let heldRun = try #require(roster.commitments.first { $0.name == "Run" })
+    #expect(!heldRun.isDue(on: monday))
+    #expect(heldRun.isDue(on: tuesday))
+    let strength = try #require(roster.commitments.first { $0.name == "Strength" })
+    #expect(try RecordStore(at: places.record).history.isKept(strength, on: monday))
+}
