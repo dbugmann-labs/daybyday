@@ -271,7 +271,14 @@ public final class DayScreen {
 
     /// The look-back `row` opens, or `nil` where this screen offers none from it.
     public func lookBackPage(for row: DayView.Row) -> LookBackPage? {
-        nil
+        guard offersLookBack(for: row) else {
+            return nil
+        }
+        return LookBackPage(
+            screen: CommitmentsScreen(
+                asOf: today, keepingRosterAt: rosterPlace, keepingRecordAt: recordPlace,
+                keepingOneOffsAt: oneOffPlace),
+            commitment: row.commitment)
     }
 
     /// Opens the happening place at `place`, telling apart the one refusal a person can act on

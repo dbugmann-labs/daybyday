@@ -98,3 +98,33 @@ func aDayScreenOffersAndOpensNoLookBackWithoutARecordNorFromARowEitherSide() thr
     #expect(!other.offersLookBack(for: tomorrows))
     #expect(other.lookBackPage(for: tomorrows) == nil)
 }
+
+@MainActor
+private func commitmentsScreen(at places: KeepingPlaces) -> CommitmentsScreen {
+    CommitmentsScreen(
+        asOf: monday, keepingRosterAt: places.roster, keepingRecordAt: places.record,
+        keepingOneOffsAt: places.oneOffs)
+}
+
+@MainActor
+@Test("a look-back opened from a past day's row, and from a row of a day to come, is the look-back of today")
+func aLookBackOpenedFromAPastOrAComingDaysRowIsTheLookBackOfToday() throws {
+    let places = KeepingPlaces()
+    let screen = keepingScreen(of: [daily("Gym")], asOf: monday, at: places)
+    try screen.tick(try row("Gym", of: screen))
+    let augustThird = keepingDate(2026, 8, 3)
+    screen.showDay(augustThird)
+
+    let page = try #require(screen.lookBackPage(for: try row("Gym", of: screen)))
+
+    let asked = commitmentsScreen(at: places)
+    let kept = try #require(asked.kept.first)
+    let todays = try #require(asked.lookBack(at: kept))
+    #expect(page.screen.lookBack(at: page.commitment) == todays)
+    #expect(todays.whole == "1/243")
+    #expect(screen.weekStrip.first { $0.isShown }?.date == augustThird)
+
+    screen.showDay(keepingDate(2026, 9, 2))
+    let coming = try #require(screen.lookBackPage(for: try row("Gym", of: screen)))
+    #expect(coming.screen.lookBack(at: coming.commitment) == todays)
+}
