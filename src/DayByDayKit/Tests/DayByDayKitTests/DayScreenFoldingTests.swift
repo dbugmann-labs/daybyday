@@ -347,3 +347,24 @@ func aDayScreenShownOnALaterDayFoldsTheGroupsFinishedOnThatDayAndNoOther() throw
 
     #expect(foldings(of: day) == ["Habits": .folded, "Supplements": .open])
 }
+
+@MainActor
+@Test("a day screen shown on a later day with something open holds that day's groups open")
+func aDayScreenShownOnALaterDayWithSomethingOpenHoldsThatDaysGroupsOpen() throws {
+    let monday = keepingDate(2026, 8, 31)
+    let places = KeepingPlaces()
+    try put(commitment("Yuno", on: timesAWeek(1)), under: "Habits", at: places)
+    try keepTick("Yuno", on: monday, at: places)
+    let day = keepingScreen(asOf: monday, at: places)
+
+    day.shown(asOf: keepingDate(2026, 9, 1), with: .overTheDay)
+
+    #expect(foldings(of: day) == ["Habits": .notOffered])
+    let after = try group("Habits", of: try #require(day.nextDayView))
+    #expect(day.folding(of: after) == .open)
+
+    day.left()
+
+    let folded = try group("Habits", of: try #require(day.nextDayView))
+    #expect(day.folding(of: folded) == .folded)
+}

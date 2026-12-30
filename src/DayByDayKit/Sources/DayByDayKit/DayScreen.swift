@@ -2040,7 +2040,9 @@ public final class DayScreen {
             birthdayGroup: birthdayGroup(on: shownDay)
         ).withHappenings(heldHappenings)
         if onAnotherDay {
-            foldFinishedGroups()
+            // Nothing folded before is carried over. With something open nothing folds at all, so
+            // that no group folds behind a sheet.
+            foldedCategories = open == .nothing ? finishedCategories : []
         }
         return later && open == .nothing
     }
