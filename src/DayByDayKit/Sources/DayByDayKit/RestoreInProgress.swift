@@ -180,7 +180,9 @@ struct RestoreInProgress: Codable {
     /// file away, failed. Never partly undoes one: every place it holds is put back before the
     /// file itself is taken away. A restore in progress kept before restores wrote the birthday
     /// place holds no snapshot of it (`birthdayTicks == nil`) and leaves the birthday place as it
-    /// stands. `design.md` § *Migration*.
+    /// stands. `design.md` § *Migration*. One that holds no snapshot of the meal place — kept
+    /// before restores wrote it, or by a restore of a copy that says nothing of meals — leaves that
+    /// place as it stands too.
     static func undoTornRestore(
         recordAt recordPlace: URL, rosterAt rosterPlace: URL, oneOffsAt oneOffPlace: URL,
         birthdayTicksAt birthdayPlace: URL, happeningsAt happeningPlace: URL? = nil,

@@ -366,7 +366,7 @@ func aCopyMadeBeforeCopiesHeldMealsIsReadAsSayingNothingOfThem() throws {
         #expect(try formWritten(at: url) > 4)
         let held = try #require(try copyHeld(at: url).meals)
         #expect(held.all.map(\.name) == ["Lasagne", "Risotto"])
-        #expect(held.selected == [held.all[1].identity])
+        #expect(held.selected == Array(held.all.map(\.identity).suffix(1)))
     }
 }
 
