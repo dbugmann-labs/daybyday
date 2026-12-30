@@ -698,7 +698,9 @@ func mealsARestorePutBackTakeFurtherChanges() throws {
     let held = try #require(try copyHeld(at: copyMade(by: screen, asOf: moment(14, 32))).meals)
     #expect(held.all.map(\.name) == ["Lasagne", "Risotto", "Ofengemüse", "Pizza", "Chili"])
     #expect(held.all.map(\.link) == [nil, nil, "example.com/ofen", nil, nil])
-    #expect(held.all.map(\.identity).count == 5)
+    #expect(
+        Set(held.all.map(\.identity))
+            == Set((again.selected + again.others).map(\.identity)))
     #expect(held.selected == again.selected.map(\.identity))
 }
 
@@ -1128,4 +1130,51 @@ func aMealsScreenThatCannotReadItsMealsSaysACopyCanBeRestored() throws {
     MealsScreen(keepingMealsAt: places.mealsBesideRecord).add(name: "Lasagne", link: "")
     screen.shown()
     #expect(!screen.saysACopyCanBeRestored)
+}
+
+@MainActor
+@Test(
+    "a commitments screen that cannot erase a removed commitment's records names the meals it cannot read too"
+)
+func aCommitmentsScreenThatCannotEraseARemovedCommitmentsRecordsNamesTheMealsItCannotReadToo()
+    throws
+{
+    // `readPlaces` rebuilds `storesNotRead` by hand once the erase the migration owes at open
+    // fails; the meals must not be dropped by that rebuild, and are named last.
+    let places = Places()
+    let gymIdentity = "11111111-1111-1111-1111-111111111111"
+    let days = #"["monday","tuesday","wednesday","thursday","friday","saturday","sunday"]"#
+    try write(
+        Data(
+            """
+            {"version":5,"commitments":[{"commitment":{"name":"Gym",\
+            "keptFrom":{"year":2026,"month":1,"day":1},"schedule":{"weekdays":\(days)},\
+            "identity":"\(gymIdentity)"},"keptUntil":{"year":2026,"month":8,"day":30},\
+            "removed":true,"category":null}]}
+            """.utf8), to: places.roster)
+    let removed = Commitment(
+        identity: Commitment.Identity(gymIdentity)!, name: "Gym", schedule: allWeekdays,
+        keptFrom: date(2026, 1, 1), kind: .tick)!
+    let recordDirectory = freshDirectory()
+    let record = recordDirectory.appendingPathComponent("record.json")
+    try RecordStore(at: record).add(Tick(removed, on: date(2026, 8, 3))!)
+    try FileManager.default.setAttributes(
+        [.posixPermissions: 0o500], ofItemAtPath: recordDirectory.path)
+    defer {
+        try? FileManager.default.setAttributes(
+            [.posixPermissions: 0o700], ofItemAtPath: recordDirectory.path)
+    }
+    try write(notAPresentIdeaStore, to: places.presentIdeas)
+    try write(notMeals, to: places.meals)
+
+    let screen = CommitmentsScreen(
+        asOf: wednesday, keepingRosterAt: places.roster, keepingRecordAt: record,
+        keepingOneOffsAt: places.oneOffs, keepingBirthdayTicksAt: places.birthday,
+        keepingHappeningsAt: places.happenings, keepingPresentIdeasAt: places.presentIdeas,
+        keepingMealsAt: places.meals)
+
+    #expect(
+        screen.storesNotRead == [
+            notRead(.roster), notRead(.presentIdeas), notRead(.meals),
+        ])
 }
