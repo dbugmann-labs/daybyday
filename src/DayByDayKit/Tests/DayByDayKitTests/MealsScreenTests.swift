@@ -869,3 +869,32 @@ func aMoveToWhereAMealAlreadyStandsChangesNothingAndWritesNothing() throws {
     #expect(try Data(contentsOf: place) == before)
     #expect(screen.refusal == .namesNothing)
 }
+
+@MainActor
+@Test("a move of a meal a Meals screen does not list, or before one outside its group, changes nothing and writes nothing")
+func aMoveOfAMealAMealsScreenDoesNotListOrBeforeOneOutsideItsGroupChangesNothingAndWritesNothing() throws {
+    let place = freshPlace()
+    let screen = try screenHolding(
+        ["Lasagne", "Risotto", "Ofengemüse"], selecting: ["Risotto"], at: place)
+    let lasagne = try meal("Lasagne", in: screen)
+    let ofengemuese = try meal("Ofengemüse", in: screen)
+    let before = try Data(contentsOf: place)
+
+    #expect(screen.move(lasagne, before: try meal("Risotto", in: screen)) == nil)
+    #expect(screen.selected.map(\.name) == ["Risotto"])
+    #expect(screen.move(try meal("Risotto", in: screen), before: lasagne) == nil)
+    #expect(screen.selected.map(\.name) == ["Risotto"])
+
+    let another = try screenHolding(["Pizza"])
+    let pizza = try meal("Pizza", in: another)
+    #expect(screen.move(lasagne, before: pizza) == nil)
+    #expect(screen.move(pizza, before: ofengemuese) == nil)
+    #expect(screen.move(pizza, before: nil) == nil)
+    #expect(screen.others.map(\.name) == ["Lasagne", "Ofengemüse"])
+    #expect(try Data(contentsOf: place) == before)
+
+    try write(unreadableBytes, at: place)
+    screen.shown()
+    #expect(screen.move(ofengemuese, before: lasagne) == nil)
+    #expect(try Data(contentsOf: place) == unreadableBytes)
+}
