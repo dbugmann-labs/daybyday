@@ -368,3 +368,60 @@ func aDayScreenShownOnALaterDayWithSomethingOpenHoldsThatDaysGroupsOpen() throws
     let folded = try group("Habits", of: try #require(day.nextDayView))
     #expect(day.folding(of: folded) == .folded)
 }
+
+/// The content of every file under the directory `places` shares, by its path there.
+private func contents(of places: KeepingPlaces) throws -> [String: Data] {
+    let base = places.record.deletingLastPathComponent().deletingLastPathComponent()
+    var contents: [String: Data] = [:]
+    for path in try FileManager.default.subpathsOfDirectory(atPath: base.path) {
+        if let data = FileManager.default.contents(atPath: base.appendingPathComponent(path).path) {
+            contents[path] = data
+        }
+    }
+    return contents
+}
+
+@MainActor
+@Test("a folded group is unfolded when asked and folded when asked again, and nothing is kept of it")
+func aFoldedGroupIsUnfoldedWhenAskedAndFoldedWhenAskedAgainAndNothingIsKeptOfIt() throws {
+    let monday = keepingDate(2026, 8, 31)
+    let places = KeepingPlaces()
+    let creatine = commitment("Creatine")
+    let gym = commitment("Gym")
+    try put(creatine, under: "Supplements", at: places)
+    try put(gym, under: "Sport", at: places)
+    try keepTick("Creatine", on: monday, at: places)
+    try keepTick("Gym", on: monday, at: places)
+    let copyPlace = CopyPlace(
+        at: places.copyPlace, keepingRecordAt: places.record, keepingRosterAt: places.roster,
+        keepingOneOffsAt: places.oneOffs,
+        asking: { Moment(on: monday, hour: 14, minute: 32)! })
+    CommitmentsScreen(
+        asOf: monday, keepingRosterAt: places.roster, keepingRecordAt: places.record,
+        keepingOneOffsAt: places.oneOffs, copyingTo: copyPlace
+    ).givenAsCopyPlace(places.copyFolder)
+    // Giving the folder writes a first copy: taken away, so that any written from here on shows.
+    let copy = places.copyFolder.appendingPathComponent("DayByDay.daybyday")
+    try FileManager.default.removeItem(at: copy)
+    let day = keepingScreen(asOf: monday, at: places, copyingTo: copyPlace)
+    let view = day.dayView
+    let before = try contents(of: places)
+    #expect(before.count > 0)
+
+    day.toggleFold(of: try group("Supplements", of: day.dayView))
+
+    #expect(foldings(of: day) == ["Supplements": .open, "Sport": .folded])
+    #expect(day.dayView == view)
+    #expect(day.dayView.groups.map(\.rows.count) == [1, 1])
+
+    day.toggleFold(of: try group("Supplements", of: day.dayView))
+
+    #expect(foldings(of: day) == ["Supplements": .folded, "Sport": .folded])
+    #expect(day.dayView == view)
+    #expect(try contents(of: places) == before)
+    #expect(!FileManager.default.fileExists(atPath: copy.path))
+
+    // The copy place is a live one: a change kept does write there.
+    try tick("Gym", on: day)
+    #expect(FileManager.default.fileExists(atPath: copy.path))
+}

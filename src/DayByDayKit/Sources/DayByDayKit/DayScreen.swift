@@ -280,10 +280,10 @@ public final class DayScreen {
         return group.category
     }
 
-    /// Unfolds `group`.
+    /// Folds `group` where it stands open and unfolds it where it is folded, touching no other.
     public func toggleFold(of group: DayView.Group) {
         if let category = finishedCategory(of: group) {
-            foldedCategories.remove(category)
+            foldedCategories.formSymmetricDifference([category])
         }
     }
 
