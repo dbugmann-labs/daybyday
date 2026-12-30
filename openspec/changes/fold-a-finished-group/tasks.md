@@ -28,7 +28,7 @@ names, and is listed in the PR body with it.
 - [x] 3.1 a group whose last row is done stands open until the app is left, and is folded once it is shown again — catches a group folded under the finger, and one folded only while today is shown
 - [x] 3.2 the app shown again without having been left folds no group — catches folding in `shown`, which the Control Centre reaches too
 - [x] 3.3 a day screen opened folds a finished group that the one before it held open — catches a launch that shows every row, and what was unfolded kept somewhere
-- [ ] 3.4 an app left with something open folds no group, nor once that is closed — catches a leaving remembered and made good later
+- [x] 3.4 an app left with something open folds no group, nor once that is closed — catches a leaving remembered and made good later
 - [ ] 3.5 a day screen shown on a later day folds the groups finished on that day and no other — catches yesterday's words carried over, and a new today asked only after the app was left
 - [ ] 3.6 a day screen shown on a later day with something open holds that day's groups open — catches a group that folds behind a sheet
 

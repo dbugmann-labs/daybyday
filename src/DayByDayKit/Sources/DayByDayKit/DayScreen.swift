@@ -2043,6 +2043,9 @@ public final class DayScreen {
 
     /// The app has been left.
     public func left(with open: Open = .nothing) {
+        guard open == .nothing else {
+            return
+        }
         foldFinishedGroups()
     }
 

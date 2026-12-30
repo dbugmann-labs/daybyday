@@ -274,3 +274,31 @@ func aDayScreenOpenedFoldsAFinishedGroupThatTheOneBeforeItHeldOpen() throws {
     #expect(foldings(of: first) == ["Supplements": .open])
     #expect(foldings(of: second) == ["Supplements": .folded])
 }
+
+@MainActor
+@Test("an app left with something open folds no group, nor once that is closed")
+func anAppLeftWithSomethingOpenFoldsNoGroupNorOnceThatIsClosed() throws {
+    let monday = keepingDate(2026, 8, 31)
+    let places = KeepingPlaces()
+    try put(commitment("Creatine"), under: "Supplements", at: places)
+    let day = keepingScreen(asOf: monday, at: places)
+    try tick("Creatine", on: day)
+
+    day.left(with: .overTheDay)
+    day.shown(asOf: monday, with: .overTheDay)
+
+    #expect(foldings(of: day) == ["Supplements": .open])
+
+    day.shown(asOf: monday)
+
+    #expect(foldings(of: day) == ["Supplements": .open])
+
+    day.left(with: .overAnotherPage)
+    day.shown(asOf: monday)
+
+    #expect(foldings(of: day) == ["Supplements": .open])
+
+    day.left()
+
+    #expect(foldings(of: day) == ["Supplements": .folded])
+}
