@@ -499,3 +499,30 @@ func askedToFoldAGroupThatIsNotFinishedOneUnderNoCategoryOrOneOfAnotherDayADaySc
     let after = try group("Supplements", of: try #require(day.nextDayView))
     #expect(day.folding(of: after) == .folded)
 }
+
+@MainActor
+@Test("a folded group left short by a tick taken back on another day stands open, and still does once the tick is made again")
+func aFoldedGroupLeftShortByATickTakenBackOnAnotherDayStandsOpenAndStillDoesOnceTheTickIsMadeAgain()
+    throws
+{
+    let monday = keepingDate(2026, 8, 31)
+    let places = KeepingPlaces()
+    try put(commitment("Yuno", on: timesAWeek(1)), under: "Habits", at: places)
+    try keepTick("Yuno", on: monday, at: places)
+    let day = keepingScreen(asOf: keepingDate(2026, 9, 1), at: places)
+    #expect(foldings(of: day) == ["Habits": .folded])
+    day.showPreviousDay()
+
+    try tick("Yuno", on: day)
+
+    let short = try group("Habits", of: try #require(day.nextDayView))
+    #expect(day.folding(of: short) == .notOffered)
+    #expect(short.rows.map(\.rhythmInWords) == ["0/1x a week"])
+
+    try tick("Yuno", on: day)
+
+    let made = try group("Habits", of: try #require(day.nextDayView))
+    #expect(day.folding(of: made) == .open)
+    day.showNextDay()
+    #expect(foldings(of: day) == ["Habits": .open])
+}

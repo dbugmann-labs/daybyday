@@ -40,7 +40,7 @@ names, and is listed in the PR body with it.
 
 ## 5. Something left to do again
 
-- [ ] 5.1 a folded group left short by a tick taken back on another day stands open, and still does once the tick is made again — catches the check made only while today is shown
+- [x] 5.1 a folded group left short by a tick taken back on another day stands open, and still does once the tick is made again — catches the check made only while today is shown
 - [ ] 5.2 a commitment put into a folded group opens it where its day is open, and leaves it folded where its day is kept — catches a group told by its commitments
 - [ ] 5.3 a group whose only row left to do is deleted, stopped or put under days away is finished and stands open — catches a group folded on the way back from Lists
 - [ ] 5.4 a folded group stays folded when a commitment in it is renamed, and stands open under another word — catches a fold that follows the name or the old word

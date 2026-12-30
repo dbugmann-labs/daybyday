@@ -723,7 +723,15 @@ public final class DayScreen {
     }
 
     /// The day view the person is looking at, as the record stood when it was last read.
-    public private(set) var dayView: DayView
+    public private(set) var dayView: DayView {
+        // Every change forms the day view again, so this is where a folded group that has
+        // something left to do, on this day or another, stops being folded.
+        didSet {
+            if !foldedCategories.isEmpty {
+                foldedCategories.formIntersection(finishedCategories)
+            }
+        }
+    }
 
     /// The day this screen is showing, said in words: its day view's title. Reads no clock.
     public var title: String {
