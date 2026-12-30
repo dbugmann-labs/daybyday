@@ -193,6 +193,12 @@ struct CopyDocument: Codable {
             return .failure(.copyFromALaterVersion)
         }
 
+        if let mealsVersion = storeEnvelopes?.meals?.version,
+            mealsVersion > MealDocument.currentVersion
+        {
+            return .failure(.copyFromALaterVersion)
+        }
+
         guard let document = try? JSONDecoder().decode(CopyDocument.self, from: data),
             let formedRecord = RecordStore.formed(from: document.record),
             let formedRoster = RosterStore.formed(from: document.roster),
@@ -244,10 +250,14 @@ struct CopyDocument: Codable {
             formedPresentIdeas = [:]
         }
 
-        // Below form 5 a copy says nothing of meals, which is not the same as holding none.
+        // Below form 5 a copy says nothing of meals, which is not the same as holding none; at
+        // form 5 or later a missing or unformable one is damaged.
         let formedMeals: Meals?
         if envelope.version >= 5 {
-            formedMeals = document.meals?.formMeals() ?? Meals()
+            guard let formed = document.meals?.formMeals() else {
+                return .failure(.damagedCopy)
+            }
+            formedMeals = formed
         } else {
             formedMeals = nil
         }
@@ -275,9 +285,10 @@ struct CopyDocument: Codable {
         var birthdayTicks: BirthdayDocumentEnvelope?
         var happenings: HappeningDocumentEnvelope?
         var presentIdeas: PresentIdeaDocumentEnvelope?
+        var meals: MealDocumentEnvelope?
 
         private enum CodingKeys: String, CodingKey {
-            case record, roster, oneOffs, birthdayTicks, happenings, presentIdeas
+            case record, roster, oneOffs, birthdayTicks, happenings, presentIdeas, meals
         }
 
         init(from decoder: Decoder) throws {
@@ -291,6 +302,7 @@ struct CopyDocument: Codable {
                 HappeningDocumentEnvelope.self, forKey: .happenings)
             presentIdeas = try? container.decode(
                 PresentIdeaDocumentEnvelope.self, forKey: .presentIdeas)
+            meals = try? container.decode(MealDocumentEnvelope.self, forKey: .meals)
         }
     }
 }

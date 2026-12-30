@@ -369,3 +369,75 @@ func aCopyMadeBeforeCopiesHeldMealsIsReadAsSayingNothingOfThem() throws {
         #expect(held.selected == [held.all[1].identity])
     }
 }
+
+/// A copy made through a screen over seven empty places, its meals then changed by `change`.
+/// `change` is handed the whole written copy.
+@MainActor
+private func alteredCopy(_ change: (inout [String: Any]) -> Void) throws -> URL {
+    let url = try copyMade(by: Places().commitmentsScreen(), asOf: moment(14, 32))
+    var object =
+        try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! [String: Any]
+    change(&object)
+    return try pickedFile(
+        holding: JSONSerialization.data(withJSONObject: object, options: [.sortedKeys]))
+}
+
+private let lasagneIdentity = "0A2F4E1C-1111-4222-8333-944445555666"
+private let otherIdentity = "0A2F4E1C-7777-4222-8333-944445555666"
+
+/// The wire shape of a copy's meals: each of `meals` an identity, a name and a link if any.
+private func written(
+    _ meals: [(String, String, String?)], selected: [String] = [], version: Int = 1
+) -> [String: Any] {
+    [
+        "version": version,
+        "meals": meals.map { identity, name, link -> [String: Any] in
+            var record: [String: Any] = ["identity": identity, "name": name]
+            record["link"] = link
+            return record
+        },
+        "selected": selected,
+    ]
+}
+
+@MainActor
+@Test(
+    "a copy whose meals contradict each other is refused as a damaged copy, and one whose meals are of a later form as a copy from a later version"
+)
+func aCopyWhoseMealsContradictEachOtherIsRefusedAsADamagedCopy() throws {
+    let screen = Places().commitmentsScreen()
+
+    func refusal(_ change: (inout [String: Any]) -> Void) throws -> CommitmentsScreen.Refusal? {
+        let refusal = screen.askToRestore(from: try alteredCopy(change))
+        #expect(screen.awaitingRestore == nil)
+        return refusal
+    }
+
+    #expect(
+        try refusal {
+            $0["meals"] = written(
+                [(lasagneIdentity, "Lasagne", nil)], selected: [otherIdentity])
+        } == .damagedCopy)
+
+    let contradictions: [[String: Any]] = [
+        written([(lasagneIdentity, "Lasagne", nil), (lasagneIdentity, "Risotto", nil)]),
+        written([(lasagneIdentity, "Lasagne", nil), (otherIdentity, "LASAGNE", nil)]),
+        written([(lasagneIdentity, "Lasagne", "focaccia rezept")]),
+        written(
+            [(lasagneIdentity, "Lasagne", nil)], selected: [lasagneIdentity, lasagneIdentity]),
+    ]
+    for meals in contradictions {
+        #expect(try refusal { $0["meals"] = meals } == .damagedCopy)
+    }
+    #expect(try refusal { $0["meals"] = nil } == .damagedCopy)
+
+    let later = written([], version: MealDocument.currentVersion + 1)
+    #expect(try refusal { $0["meals"] = later } == .copyFromALaterVersion)
+    #expect(
+        try refusal {
+            $0["meals"] = later
+            var roster = $0["roster"] as! [String: Any]
+            roster.removeValue(forKey: "commitments")
+            $0["roster"] = roster
+        } == .copyFromALaterVersion)
+}
