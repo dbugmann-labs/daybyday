@@ -22,7 +22,7 @@ Two passes: the Kit, §§ 1–10, then the shell with the walk, §§ 11–13 and
 
 - [x] 3.1 a copy holds every meal the meal place holds and the selected ones in their order, and none where nothing has been kept there — catches the selected ones written in the whole list's order
 - [x] 3.2 a copy is refused whole where the meals cannot be read, naming them only where the other six stores read — catches the meals named before the present ideas
-- [ ] 3.3 a change kept where the meals cannot be read is kept, and the stop names the meals — catches `StopRecord` reading `meals` back as the record
+- [x] 3.3 a change kept where the meals cannot be read is kept, and the stop names the meals — catches `StopRecord` reading `meals` back as the record
 - [ ] 3.4 a copy place given no meal place copies the meals kept beside its record place — catches a copy place defaulting to the app's real file
 
 ## 4. `restore`: reading a copy

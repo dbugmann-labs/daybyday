@@ -185,3 +185,101 @@ func aCopyIsRefusedWholeWhereTheMealsCannotBeRead() throws {
     #expect(screen.refusedChange == .makingACopy(.presentIdeas, .storeCouldNotBeRead))
     #expect(!exists(directory))
 }
+
+private let allWeekdays: Schedule = .weekdays([
+    .monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday,
+])
+
+private let gym = Commitment(
+    name: "Gym", schedule: allWeekdays, keptFrom: date(2026, 1, 1))!
+
+/// A clock that answers a later minute each time it is asked, starting from `first`.
+private func laterMinuteEachTime(from first: Moment) -> @Sendable () -> Moment? {
+    final class Counter: @unchecked Sendable {
+        var minutesAsked = 0
+    }
+    let counter = Counter()
+    return {
+        let asked = Moment(
+            on: first.day, hour: first.hour, minute: first.minute + counter.minutesAsked)!
+        counter.minutesAsked += 1
+        return asked
+    }
+}
+
+/// A fresh place of its own for a copy place to keep its own state at.
+private func freshCopyPlaceState() -> URL {
+    freshDirectory().appendingPathComponent("copy-place.json")
+}
+
+extension Places {
+    /// The meal place a screen given none reads: the file beside the record place.
+    var mealsBesideRecord: URL { base.appendingPathComponent("meals.json") }
+
+    /// A copy place given no meal place, and so reading the one beside its record place.
+    @MainActor
+    fileprivate func copyPlaceGivenNoMealPlace(
+        at state: URL = freshCopyPlaceState(), asking clock: @escaping @Sendable () -> Moment?
+    ) -> CopyPlace {
+        CopyPlace(
+            at: state, keepingRecordAt: record, keepingRosterAt: roster,
+            keepingOneOffsAt: oneOffs, keepingBirthdayTicksAt: birthday,
+            keepingHappeningsAt: happenings, keepingPresentIdeasAt: presentIdeas, asking: clock)
+    }
+
+    @MainActor
+    fileprivate func commitmentsScreenGivenNoMealPlace(
+        copyingTo copyPlace: CopyPlace? = nil
+    ) -> CommitmentsScreen {
+        CommitmentsScreen(
+            asOf: wednesday, keepingRosterAt: roster, keepingRecordAt: record,
+            keepingOneOffsAt: oneOffs, keepingBirthdayTicksAt: birthday,
+            keepingHappeningsAt: happenings, keepingPresentIdeasAt: presentIdeas,
+            copyingTo: copyPlace)
+    }
+
+    @MainActor
+    fileprivate func dayScreen(
+        of commitments: [Commitment] = [], copyingTo copyPlace: CopyPlace? = nil
+    ) -> DayScreen {
+        DayScreen(
+            startingFrom: commitments, asOf: wednesday, keepingRecordAt: record,
+            keepingRosterAt: roster, keepingOneOffsAt: oneOffs,
+            keepingBirthdayTicksAt: birthday, keepingHappeningsAt: happenings,
+            copyingTo: copyPlace)
+    }
+}
+
+@MainActor
+@Test("a change kept where the meals cannot be read is kept, and the stop names the meals")
+func aChangeKeptWhereTheMealsCannotBeReadIsKeptAndTheStopNamesTheMeals() throws {
+    func stopAfterTickingWith(_ bytes: Data) throws -> (CopyPlace.Stopped?, CopyPlace.Stopped?) {
+        let places = Places()
+        try RosterStore(at: places.roster).add(gym)
+        let state = freshCopyPlaceState()
+        let copyPlace = places.copyPlaceGivenNoMealPlace(
+            at: state, asking: laterMinuteEachTime(from: moment(14, 32)))
+        let dayScreen = places.dayScreen(copyingTo: copyPlace)
+        places.commitmentsScreenGivenNoMealPlace(copyingTo: copyPlace)
+            .givenAsCopyPlace(freshDirectory())
+
+        try write(bytes, to: places.mealsBesideRecord)
+        try dayScreen.tick(dayScreen.dayView.rows.first { $0.name == "Gym" }!)
+
+        #expect(dayScreen.notice == nil)
+        #expect(try RecordStore(at: places.record).history.isKept(gym, on: wednesday))
+        let reopened = places.copyPlaceGivenNoMealPlace(at: state, asking: { nil })
+        return (copyPlace.stopped, reopened.stopped)
+    }
+
+    let unreadable = try stopAfterTickingWith(notMeals)
+    let stopped = CopyPlace.Stopped(stop: .storeCouldNotBeRead(.meals), since: moment(14, 33))
+    #expect(unreadable.0 == stopped)
+    #expect(unreadable.1 == stopped)
+
+    let later = try stopAfterTickingWith(laterMealBytes())
+    let laterStopped = CopyPlace.Stopped(
+        stop: .storeWrittenByALaterVersion(.meals), since: moment(14, 33))
+    #expect(later.0 == laterStopped)
+    #expect(later.1 == laterStopped)
+}

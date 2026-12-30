@@ -630,6 +630,7 @@ public final class CopyPlace {
                 case "birthdayTicks": which = .birthdayTicks
                 case "happenings": which = .happenings
                 case "presentIdeas": which = .presentIdeas
+                case "meals": which = .meals
                 default: which = .record
                 }
                 return Stopped(stop: .storeCouldNotBeRead(which), since: moment)
@@ -641,6 +642,7 @@ public final class CopyPlace {
                 case "birthdayTicks": which = .birthdayTicks
                 case "happenings": which = .happenings
                 case "presentIdeas": which = .presentIdeas
+                case "meals": which = .meals
                 default: which = .record
                 }
                 return Stopped(stop: .storeWrittenByALaterVersion(which), since: moment)
