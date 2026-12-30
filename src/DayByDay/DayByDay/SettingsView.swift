@@ -130,12 +130,13 @@ private func takeOutRefusalText(_ store: Copy.Store?) -> some View {
 /// The words a person reads for one side of a restore's counts — a copy's own, or the phone's —
 /// naming what each of `unreadable`'s stores says in place of the count it would otherwise give:
 /// the roster's kept and stopped counts together, the one-offs' count on its own, the happenings'
-/// two counts together, and the record and the birthday ticks named on their own though they give
-/// no count at all. `design.md` § *The shell*: "a line of counts
-/// for each side (a store that cannot be read is said in place of its counts)."
+/// two counts together, the meals' count last, and the record and the birthday ticks named on their
+/// own though they give no count at all. `design.md` § *The shell*: "a line of counts
+/// for each side (a store that cannot be read is said in place of its counts)." A copy that says
+/// nothing of meals gives no count of them, and `mealsStay` chooses what is said instead.
 @ViewBuilder
 private func restoreCountsText(
-    _ counts: CommitmentsScreen.Counts, unreadable: [Copy.Store]
+    _ counts: CommitmentsScreen.Counts, unreadable: [Copy.Store], mealsStay: Bool = false
 ) -> some View {
     VStack(alignment: .leading, spacing: 2) {
         if unreadable.contains(.record) {
@@ -165,6 +166,15 @@ private func restoreCountsText(
             Text("Your present ideas could not be read.")
         } else {
             Text("\(counts.presentIdeas ?? 0) present idea(s)")
+        }
+        if unreadable.contains(.meals) {
+            Text("Your meals could not be read.")
+        } else if let meals = counts.meals {
+            Text("\(meals) meal(s)")
+        } else if mealsStay {
+            Text("No meals in this copy, yours stay.")
+        } else {
+            Text("No meals in this copy.")
         }
     }
     .font(.caption)
@@ -572,7 +582,9 @@ struct SettingsView: View {
                                 Text(momentText(awaitingRestore.moment))
                             }
                             Section("The copy") {
-                                restoreCountsText(awaitingRestore.copy, unreadable: [])
+                                restoreCountsText(
+                                    awaitingRestore.copy, unreadable: [],
+                                    mealsStay: awaitingRestore.mealsStay)
                             }
                             Section("Your phone") {
                                 restoreCountsText(
