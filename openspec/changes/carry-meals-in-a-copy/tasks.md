@@ -9,7 +9,7 @@ Two passes: the Kit, §§ 1–10, then the shell with the walk, §§ 11–13 and
 ## 1. Before a line is written
 
 - [ ] 1.1 `pnpm run check:scenarios` names this change's uncovered scenarios; they are exactly the titles boxed in §§ 3–9. Any other uncovered title is a stop.
-- [ ] 1.2 New tests go in a new `src/DayByDayKit/Tests/DayByDayKitTests/MealCopyTests.swift`; every place is a fresh directory, and a meal place a test does not name is left to the default beside its record place.
+- [x] 1.2 New tests go in a new `src/DayByDayKit/Tests/DayByDayKitTests/MealCopyTests.swift`; every place is a fresh directory, and a meal place a test does not name is left to the default beside its record place.
 - [ ] 1.3 A copy in an earlier form is made there from one this build writes: its form set back and the lists that form did not have taken out, which is what the version before wrote for the same lists.
 
 ## 2. The seam
@@ -20,8 +20,8 @@ Two passes: the Kit, §§ 1–10, then the shell with the walk, §§ 11–13 and
 
 ## 3. `restore`: a copy's meals
 
-- [ ] 3.1 a copy holds every meal the meal place holds and the selected ones in their order, and none where nothing has been kept there — catches the selected ones written in the whole list's order
-- [ ] 3.2 a copy is refused whole where the meals cannot be read, naming them only where the other six stores read — catches the meals named before the present ideas
+- [x] 3.1 a copy holds every meal the meal place holds and the selected ones in their order, and none where nothing has been kept there — catches the selected ones written in the whole list's order
+- [x] 3.2 a copy is refused whole where the meals cannot be read, naming them only where the other six stores read — catches the meals named before the present ideas
 - [ ] 3.3 a change kept where the meals cannot be read is kept, and the stop names the meals — catches `StopRecord` reading `meals` back as the record
 - [ ] 3.4 a copy place given no meal place copies the meals kept beside its record place — catches a copy place defaulting to the app's real file
 

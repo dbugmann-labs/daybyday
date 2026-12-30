@@ -28,6 +28,8 @@ private func copySectionRefusalText(_ store: Copy.Store?, _ refusal: Commitments
             Text("Your happenings were written by a newer version of DayByDay.")
         case (.presentIdeas, .storeWrittenByALaterVersion):
             Text("Your present ideas were written by a newer version of DayByDay.")
+        case (.meals, .storeWrittenByALaterVersion):
+            Text("Your meals were written by a newer version of DayByDay.")
         case (.record, _):
             Text("Your record could not be read.")
         case (.roster, _):
@@ -40,6 +42,8 @@ private func copySectionRefusalText(_ store: Copy.Store?, _ refusal: Commitments
             Text("Your happenings could not be read.")
         case (.presentIdeas, _):
             Text("Your present ideas could not be read.")
+        case (.meals, _):
+            Text("Your meals could not be read.")
         case (nil, _):
             refusalText(refusal)
         }
@@ -82,6 +86,10 @@ private func takeOutCausesText(_ storesNotRead: [CommitmentsScreen.StoreNotRead]
                 Text("Your present ideas could not be read.")
             case (.presentIdeas, .writtenByALaterVersion):
                 Text("Your present ideas were written by a newer version of DayByDay.")
+            case (.meals, .couldNotBeRead):
+                Text("Your meals could not be read.")
+            case (.meals, .writtenByALaterVersion):
+                Text("Your meals were written by a newer version of DayByDay.")
             }
         }
     }
@@ -109,6 +117,8 @@ private func takeOutRefusalText(_ store: Copy.Store?) -> some View {
             Text("The happenings could not be taken out.")
         case .presentIdeas:
             Text("The present ideas could not be taken out.")
+        case .meals:
+            Text("The meals could not be taken out.")
         case nil:
             Text("That folder could not be written.")
         }
@@ -261,6 +271,8 @@ private func copyPlaceStopText(_ stop: CopyPlace.Stop) -> String {
         "your happenings could not be read"
     case .storeCouldNotBeRead(.presentIdeas):
         "your present ideas could not be read"
+    case .storeCouldNotBeRead(.meals):
+        "your meals could not be read"
     case .storeWrittenByALaterVersion(.record):
         "your record was written by a newer version of DayByDay"
     case .storeWrittenByALaterVersion(.roster):
@@ -273,6 +285,8 @@ private func copyPlaceStopText(_ stop: CopyPlace.Stop) -> String {
         "your happenings were written by a newer version of DayByDay"
     case .storeWrittenByALaterVersion(.presentIdeas):
         "your present ideas were written by a newer version of DayByDay"
+    case .storeWrittenByALaterVersion(.meals):
+        "your meals were written by a newer version of DayByDay"
     }
 }
 

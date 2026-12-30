@@ -32,6 +32,7 @@ public final class CopyPlace {
     private let birthdayPlace: URL
     private let happeningPlace: URL
     private let presentIdeaPlace: URL
+    private let mealPlace: URL
     private let momentNow: @Sendable () -> Moment?
 
     /// The folder this copy place is kept at, and enough to find it again across the app being
@@ -90,6 +91,7 @@ public final class CopyPlace {
         keepingBirthdayTicksAt birthdayPlace: URL? = nil,
         keepingHappeningsAt happeningPlace: URL? = nil,
         keepingPresentIdeasAt presentIdeaPlace: URL? = nil,
+        keepingMealsAt mealPlace: URL? = nil,
         asking momentNow: @escaping @Sendable () -> Moment?
     ) {
         self.statePlace = place
@@ -101,6 +103,7 @@ public final class CopyPlace {
             happeningPlace ?? DayScreen.happeningPlace(besideRecordAt: recordPlace)
         self.presentIdeaPlace =
             presentIdeaPlace ?? DayScreen.presentIdeaPlace(besideRecordAt: recordPlace)
+        self.mealPlace = mealPlace ?? DayScreen.mealPlace(besideRecordAt: recordPlace)
         self.momentNow = momentNow
 
         let read = Self.readState(at: place)
@@ -236,15 +239,15 @@ public final class CopyPlace {
     /// `openspec/specs/restore/spec.md` § *A copy that cannot be made leaves nothing behind* asks.
     static func form(
         recordAt: URL, rosterAt: URL, oneOffsAt: URL, birthdayTicksAt: URL, happeningsAt: URL,
-        presentIdeasAt: URL, asOf moment: Moment
+        presentIdeasAt: URL, mealsAt: URL, asOf moment: Moment
     ) -> (result: Result<Copy, CommitmentsScreen.Refusal>, notRead: [CommitmentsScreen.StoreNotRead]) {
         let read = readStores(
             recordAt: recordAt, rosterAt: rosterAt, oneOffsAt: oneOffsAt,
             birthdayTicksAt: birthdayTicksAt, happeningsAt: happeningsAt,
-            presentIdeasAt: presentIdeasAt)
+            presentIdeasAt: presentIdeasAt, mealsAt: mealsAt)
         guard let record = read.record, let roster = read.roster, let oneOffs = read.oneOffs,
             let birthdayTicks = read.birthdayTicks, let happenings = read.happenings,
-            let presentIdeas = read.presentIdeas
+            let presentIdeas = read.presentIdeas, let meals = read.meals
         else {
             let refusal: CommitmentsScreen.Refusal =
                 read.notRead.first?.cause == .writtenByALaterVersion
@@ -257,7 +260,7 @@ public final class CopyPlace {
                     moment: moment, history: record.history, roster: roster.roster,
                     oneOffs: oneOffs.oneOffs, birthdayTicks: birthdayTicks.ticks,
                     happenings: happenings.happenings,
-                    presentIdeas: presentIdeas.all)),
+                    presentIdeas: presentIdeas.all, meals: meals.all)),
             []
         )
     }
@@ -274,6 +277,7 @@ public final class CopyPlace {
         let birthdayTicks: BirthdayStore?
         let happenings: HappeningStore?
         let presentIdeas: PresentIdeaStore?
+        let meals: MealStore?
         /// Which of the six could not be read, and why, in the fixed order record, roster,
         /// one-offs, birthday ticks, happenings, present ideas. `design.md` § *One reading of the
         /// three places, carrying the cause*.
@@ -369,6 +373,20 @@ public final class CopyPlace {
         }
     }
 
+    /// Opens the meals at `place`, telling `.laterForm` apart from every other reason
+    /// `MealStore` can refuse to open.
+    private static func openMealsTellingLaterVersionApart(
+        at place: URL
+    ) -> (store: MealStore?, cause: CommitmentsScreen.StoreNotRead.Cause?) {
+        do {
+            return (try MealStore(at: place), nil)
+        } catch MealStoreError.laterForm {
+            return (nil, .writtenByALaterVersion)
+        } catch {
+            return (nil, .couldNotBeRead)
+        }
+    }
+
     /// Opens the record, the roster, the one-off store and the birthday ticks at `recordAt`,
     /// `rosterAt`, `oneOffsAt` and `birthdayTicksAt`, undoing a restore in progress and then a
     /// save in progress first, so a torn restore and a torn save are both undone before either
@@ -382,7 +400,7 @@ public final class CopyPlace {
     static func readStores(
         recordAt recordPlace: URL, rosterAt rosterPlace: URL, oneOffsAt oneOffPlace: URL,
         birthdayTicksAt birthdayPlace: URL, happeningsAt happeningPlace: URL,
-        presentIdeasAt presentIdeaPlace: URL
+        presentIdeasAt presentIdeaPlace: URL, mealsAt mealPlace: URL
     ) -> StoresRead {
         // The restore-in-progress undo runs — and, where it stands, puts the birthday place back
         // — before the birthday ticks are opened, so what is read is what stands there once any
@@ -394,6 +412,7 @@ public final class CopyPlace {
         let birthdayTicks = openBirthdayTicksTellingLaterVersionApart(at: birthdayPlace)
         let happenings = openHappeningsTellingLaterVersionApart(at: happeningPlace)
         let presentIdeas = openPresentIdeasTellingLaterVersionApart(at: presentIdeaPlace)
+        let meals = openMealsTellingLaterVersionApart(at: mealPlace)
 
         guard
             restoreUndone,
@@ -411,9 +430,13 @@ public final class CopyPlace {
             if let cause = presentIdeas.cause {
                 notRead.append(CommitmentsScreen.StoreNotRead(store: .presentIdeas, cause: cause))
             }
+            if let cause = meals.cause {
+                notRead.append(CommitmentsScreen.StoreNotRead(store: .meals, cause: cause))
+            }
             return StoresRead(
                 record: nil, roster: nil, oneOffs: nil, birthdayTicks: birthdayTicks.store,
-                happenings: happenings.store, presentIdeas: presentIdeas.store, notRead: notRead)
+                happenings: happenings.store, presentIdeas: presentIdeas.store, meals: meals.store,
+                notRead: notRead)
         }
 
         let record = openRecordTellingLaterVersionApart(at: recordPlace)
@@ -439,11 +462,15 @@ public final class CopyPlace {
         if let cause = presentIdeas.cause {
             notRead.append(CommitmentsScreen.StoreNotRead(store: .presentIdeas, cause: cause))
         }
+        if let cause = meals.cause {
+            notRead.append(CommitmentsScreen.StoreNotRead(store: .meals, cause: cause))
+        }
 
         return StoresRead(
             record: record.store, roster: roster.store, oneOffs: oneOffs.store,
             birthdayTicks: birthdayTicks.store,
-            happenings: happenings.store, presentIdeas: presentIdeas.store, notRead: notRead)
+            happenings: happenings.store, presentIdeas: presentIdeas.store, meals: meals.store,
+            notRead: notRead)
     }
 
     /// Writes `copy` into `directory` under `fileName`, creating the directory first where it
@@ -492,7 +519,7 @@ public final class CopyPlace {
         let formed = Self.form(
             recordAt: recordPlace, rosterAt: rosterPlace, oneOffsAt: oneOffPlace,
             birthdayTicksAt: birthdayPlace, happeningsAt: happeningPlace,
-            presentIdeasAt: presentIdeaPlace, asOf: moment)
+            presentIdeasAt: presentIdeaPlace, mealsAt: mealPlace, asOf: moment)
         switch formed.result {
         case .failure:
             let first = formed.notRead.first
@@ -570,6 +597,7 @@ public final class CopyPlace {
                 case .birthdayTicks: store = "birthdayTicks"
                 case .happenings: store = "happenings"
                 case .presentIdeas: store = "presentIdeas"
+                case .meals: store = "meals"
                 }
             case .storeWrittenByALaterVersion(let which):
                 reason = "storeWrittenByALaterVersion"
@@ -580,6 +608,7 @@ public final class CopyPlace {
                 case .birthdayTicks: store = "birthdayTicks"
                 case .happenings: store = "happenings"
                 case .presentIdeas: store = "presentIdeas"
+                case .meals: store = "meals"
                 }
             }
         }

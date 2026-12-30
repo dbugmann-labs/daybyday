@@ -1,0 +1,187 @@
+import Foundation
+import Testing
+
+@testable import DayByDayKit
+
+private func date(_ year: Int, _ month: Int, _ day: Int) -> CalendarDate {
+    CalendarDate(year: year, month: month, day: day)!
+}
+
+private let wednesday = date(2026, 12, 30)
+
+private func moment(_ hour: Int, _ minute: Int, on day: CalendarDate = wednesday) -> Moment {
+    Moment(on: day, hour: hour, minute: minute)!
+}
+
+/// Seven places under one fresh temporary directory. Nothing is created until something writes to
+/// one of them. The meal place stands in a directory of its own, so that a screen which ignores
+/// the meal place it is given reads another file.
+private struct Places {
+    let base: URL
+    let roster: URL
+    let record: URL
+    let oneOffs: URL
+    let birthday: URL
+    let happenings: URL
+    let presentIdeas: URL
+    let meals: URL
+
+    init() {
+        let base = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        self.base = base
+        roster = base.appendingPathComponent("roster.json")
+        record = base.appendingPathComponent("record.json")
+        oneOffs = base.appendingPathComponent("one-offs.json")
+        birthday = base.appendingPathComponent("birthday-ticks.json")
+        happenings = base.appendingPathComponent("happenings.json")
+        presentIdeas = base.appendingPathComponent("present-ideas.json")
+        meals = base.appendingPathComponent("kitchen/meals.json")
+    }
+
+    var all: [URL] { [record, roster, oneOffs, birthday, happenings, presentIdeas, meals] }
+
+    @MainActor
+    func commitmentsScreen(
+        asOf day: CalendarDate = wednesday, copyingTo copyPlace: CopyPlace? = nil
+    ) -> CommitmentsScreen {
+        CommitmentsScreen(
+            asOf: day, keepingRosterAt: roster, keepingRecordAt: record, keepingOneOffsAt: oneOffs,
+            keepingBirthdayTicksAt: birthday, keepingHappeningsAt: happenings,
+            keepingPresentIdeasAt: presentIdeas, keepingMealsAt: meals, copyingTo: copyPlace)
+    }
+
+    @MainActor
+    func mealsScreen(copyingTo copyPlace: CopyPlace? = nil) -> MealsScreen {
+        MealsScreen(keepingMealsAt: meals)
+    }
+}
+
+/// A fresh directory of its own for a copy or a take-out to be written into.
+private func freshDirectory() -> URL {
+    FileManager.default.temporaryDirectory
+        .appendingPathComponent(UUID().uuidString, isDirectory: true)
+}
+
+/// The copy `url` holds, read as a copy is read.
+private func copyHeld(at url: URL) throws -> Copy {
+    guard case .success(let copy) = CopyDocument.read(try Data(contentsOf: url)) else {
+        Issue.record("expected \(url.lastPathComponent) to read as a copy")
+        throw CocoaError(.fileReadCorruptFile)
+    }
+    return copy
+}
+
+/// A copy asked of `screen`, as of `moment`, written into a directory of its own.
+@MainActor
+private func copyMade(by screen: CommitmentsScreen, asOf moment: Moment) throws -> URL {
+    try screen.makeACopy(asOf: moment, writingInto: freshDirectory()).get()
+}
+
+/// The meal `screen` lists under `name`, in either group.
+@MainActor
+private func meal(_ name: String, in screen: MealsScreen) throws -> Meal {
+    try #require((screen.selected + screen.others).first { $0.name == name })
+}
+
+private func write(_ bytes: Data, to place: URL) throws {
+    try FileManager.default.createDirectory(
+        at: place.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try bytes.write(to: place)
+}
+
+private func exists(_ place: URL) -> Bool {
+    FileManager.default.fileExists(atPath: place.path)
+}
+
+@MainActor
+@Test(
+    "a copy holds every meal the meal place holds and the selected ones in their order, and none where nothing has been kept there"
+)
+func aCopyHoldsEveryMealTheMealPlaceHoldsAndTheSelectedOnesInTheirOrder() throws {
+    let places = Places()
+    let meals = places.mealsScreen()
+    meals.add(name: "Lasagne", link: "")
+    meals.add(name: "Risotto", link: "example.com/risotto")
+    meals.add(name: "Ofengemüse", link: "")
+    meals.add(name: "Pizza", link: "")
+    meals.select(try meal("Pizza", in: meals))
+    meals.select(try meal("Lasagne", in: meals))
+
+    let screen = places.commitmentsScreen()
+    let bytesBefore = try Data(contentsOf: places.meals)
+
+    let copy = try copyHeld(at: copyMade(by: screen, asOf: moment(14, 32)))
+
+    let held = try #require(copy.meals)
+    #expect(held.all.map(\.name) == ["Lasagne", "Risotto", "Ofengemüse", "Pizza"])
+    #expect(held.all.map(\.link) == [nil, "example.com/risotto", nil, nil])
+    for kept in held.all {
+        #expect(kept.identity == (try meal(kept.name, in: meals)).identity)
+    }
+    #expect(
+        held.selected == [
+            try meal("Pizza", in: meals).identity, try meal("Lasagne", in: meals).identity,
+        ])
+    #expect(try Data(contentsOf: places.meals) == bytesBefore)
+
+    let empty = Places()
+    let emptyCopy = try copyHeld(
+        at: copyMade(by: empty.commitmentsScreen(), asOf: moment(14, 32)))
+    #expect(emptyCopy.meals?.all == [])
+    #expect(emptyCopy.meals?.selected == [])
+    #expect(!exists(empty.meals))
+}
+
+private let notMeals = Data("not what meals are written as".utf8)
+
+private let notAPresentIdeaStore = Data("not what present ideas are written as".utf8)
+
+/// The bytes of a meal store written in the form one later than this app writes.
+private func laterMealBytes() -> Data {
+    Data(#"{"version":\#(MealDocument.currentVersion + 1),"meals":[],"selected":[]}"#.utf8)
+}
+
+/// A meal store holding "Lasagne" and, among the selected ones, a meal it does not hold.
+private let mealsSelectingAStranger = Data(
+    #"""
+    {"version":1,"meals":[{"identity":"0A2F4E1C-1111-4222-8333-944445555666","name":"Lasagne"}],
+    "selected":["0A2F4E1C-7777-4222-8333-944445555666"]}
+    """#.utf8)
+
+@MainActor
+@Test("a copy is refused whole where the meals cannot be read, naming them only where the other six stores read")
+func aCopyIsRefusedWholeWhereTheMealsCannotBeRead() throws {
+    let places = Places()
+    try write(notMeals, to: places.meals)
+    let screen = places.commitmentsScreen()
+    let directory = freshDirectory()
+
+    func refusal() -> CommitmentsScreen.Refusal? {
+        guard case .failure(let refusal) = screen.makeACopy(
+            asOf: moment(14, 32), writingInto: directory)
+        else {
+            Issue.record("expected a copy to be refused")
+            return nil
+        }
+        return refusal
+    }
+
+    #expect(refusal() == .storeCouldNotBeRead)
+    #expect(screen.refusedChange == .makingACopy(.meals, .storeCouldNotBeRead))
+    #expect(!exists(directory))
+    #expect(try Data(contentsOf: places.meals) == notMeals)
+
+    try write(mealsSelectingAStranger, to: places.meals)
+    #expect(refusal() == .storeCouldNotBeRead)
+    #expect(screen.refusedChange == .makingACopy(.meals, .storeCouldNotBeRead))
+
+    try write(laterMealBytes(), to: places.meals)
+    #expect(refusal() == .storeWrittenByALaterVersion)
+    #expect(screen.refusedChange == .makingACopy(.meals, .storeWrittenByALaterVersion))
+
+    try write(notAPresentIdeaStore, to: places.presentIdeas)
+    #expect(refusal() == .storeCouldNotBeRead)
+    #expect(screen.refusedChange == .makingACopy(.presentIdeas, .storeCouldNotBeRead))
+    #expect(!exists(directory))
+}

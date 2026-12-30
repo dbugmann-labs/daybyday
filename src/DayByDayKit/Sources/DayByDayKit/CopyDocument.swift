@@ -11,7 +11,7 @@ struct CopyDocument: Codable {
     /// moves on its own schedule, so a later Story can version the copy without touching a store.
     /// 2 as of this Story: a copy now nests the birthday ticks beside the other three.
     /// `design.md` § *The copy's form moves to 2, and form 1 holds no ticks*.
-    static let currentVersion = 4
+    static let currentVersion = 5
 
     var version: Int
     var moment: MomentRecord
@@ -27,6 +27,9 @@ struct CopyDocument: Codable {
     /// `nil` where this document was read below form 4, before a copy held present ideas at all —
     /// told apart from a form-4 document whose present ideas fail to form, which is a damaged copy.
     var presentIdeas: PresentIdeaDocument?
+    /// `nil` where this document was read below form 5, before a copy held meals at all, and in
+    /// one written for a copy that says nothing of them.
+    var meals: MealDocument?
 
     /// Builds the document that exactly represents `copy`, each of the six stores written in
     /// the form that store writes now.
@@ -43,6 +46,7 @@ struct CopyDocument: Codable {
         birthdayTicks = BirthdayDocument(copy.birthdayTicks)
         happenings = HappeningDocument(copy.happenings)
         presentIdeas = PresentIdeaDocument(copy.presentIdeas)
+        meals = copy.meals.map(MealDocument.init)
     }
 
     /// Re-forms `moment`, and the record, the roster, the one-offs, the birthday ticks and the
@@ -98,6 +102,16 @@ struct CopyDocument: Codable {
             formedPresentIdeas = [:]
         }
 
+        let formedMeals: Meals
+        if version >= 5 {
+            guard let formed = meals?.formMeals() else {
+                return nil
+            }
+            formedMeals = formed
+        } else {
+            formedMeals = Meals()
+        }
+
         var formedHistory = History()
         for tick in ticks {
             formedHistory.add(tick)
@@ -118,7 +132,7 @@ struct CopyDocument: Codable {
         return Copy(
             moment: formedMoment, history: formedHistory, roster: formedRoster,
             oneOffs: formedOneOffs, birthdayTicks: formedBirthdayTicks,
-            happenings: formedHappenings, presentIdeas: formedPresentIdeas)
+            happenings: formedHappenings, presentIdeas: formedPresentIdeas, meals: formedMeals)
     }
 
     /// Reads `data` as a copy — `openspec/changes/restore-from-a-copy/design.md` § *Reading a
@@ -230,6 +244,13 @@ struct CopyDocument: Codable {
             formedPresentIdeas = [:]
         }
 
+        let formedMeals: Meals
+        if envelope.version >= 5 {
+            formedMeals = document.meals?.formMeals() ?? Meals()
+        } else {
+            formedMeals = Meals()
+        }
+
         // A commitment the nested roster held removed, in a form written before a commitment
         // could be deleted, is read as deleted — its records go with it, exactly as they would
         // reading that roster at its own place. `design.md` § *Migration*.
@@ -240,7 +261,7 @@ struct CopyDocument: Codable {
             Copy(
                 moment: moment, history: history, roster: formedRoster.roster,
                 oneOffs: formedOneOffs, birthdayTicks: formedBirthdayTicks,
-                happenings: formedHappenings, presentIdeas: formedPresentIdeas))
+                happenings: formedHappenings, presentIdeas: formedPresentIdeas, meals: formedMeals))
     }
 
     /// The six nested stores' own envelopes, each read independently — a store whose object is

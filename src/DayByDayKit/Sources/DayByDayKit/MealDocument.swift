@@ -11,17 +11,17 @@ struct MealDocument: Codable {
     var meals: [MealRecord]
     var selected: [String]
 
-    init(meals: [Meal], selected: [Meal.Identity]) {
+    init(_ held: Meals) {
         version = Self.currentVersion
-        self.meals = meals.map {
+        meals = held.all.map {
             MealRecord(identity: $0.identity.uuidString, name: $0.name, link: $0.link)
         }
-        self.selected = selected.map(\.uuidString)
+        selected = held.selected.map(\.uuidString)
     }
 
     /// Re-forms the meals and the selected ones, keeping each part exactly as written: `nil`, and
     /// nothing mended, where the app could not have kept what is here.
-    func formMeals() -> (meals: [Meal], selected: [Meal.Identity])? {
+    func formMeals() -> Meals? {
         guard version >= 1 else {
             return nil
         }
@@ -47,7 +47,7 @@ struct MealDocument: Codable {
             }
             chosen.append(identity)
         }
-        return (formed, chosen)
+        return Meals(all: formed, selected: chosen)
     }
 
     private static func couldBeKept(_ link: String) -> Bool {

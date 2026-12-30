@@ -15,11 +15,16 @@ public struct Copy: Hashable, Sendable {
     /// Every present idea the present-idea place holds, given or not, against its contact.
     public let presentIdeas: [String: [PresentIdea]]
 
+    /// Every meal the meal place holds, `nil` where the copy says nothing of meals — which only
+    /// reading a copy written before copies held them makes.
+    public let meals: Meals?
+
     public init(
         moment: Moment, history: History, roster: Roster, oneOffs: OneOffs,
         birthdayTicks: BirthdayTicks = BirthdayTicks(),
         happenings: Happenings = Happenings(),
-        presentIdeas: [String: [PresentIdea]] = [:]
+        presentIdeas: [String: [PresentIdea]] = [:],
+        meals: Meals? = Meals()
     ) {
         self.moment = moment
         self.history = history
@@ -28,13 +33,14 @@ public struct Copy: Hashable, Sendable {
         self.birthdayTicks = birthdayTicks
         self.happenings = happenings
         self.presentIdeas = presentIdeas
+        self.meals = meals
     }
 
-    /// Which of the six places a copy could not be read from — named on a refused copy so a
+    /// Which of the seven places a copy could not be read from — named on a refused copy so a
     /// person is told which store to look at rather than merely that one could not be read.
     /// `openspec/changes/make-a-copy/design.md` § *The refusal is the screen's existing one, with
     /// one new cause*.
     public enum Store: Hashable, Sendable, CaseIterable {
-        case record, roster, oneOffs, birthdayTicks, happenings, presentIdeas
+        case record, roster, oneOffs, birthdayTicks, happenings, presentIdeas, meals
     }
 }

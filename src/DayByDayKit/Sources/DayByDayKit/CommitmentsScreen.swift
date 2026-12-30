@@ -33,6 +33,8 @@ public final class CommitmentsScreen {
     /// The place the present ideas are kept at, the sixth place a copy holds. This screen keeps no
     /// present-idea store of its own.
     private let presentIdeaPlace: URL
+    /// The meal place, the seventh place a copy holds. This screen keeps no meal store of its own.
+    private let mealPlace: URL
     /// The birthday switch a Commitments tap hands in, shown again with the screen; `nil` where
     /// none was handed in.
     private let birthdaySwitch: BirthdaySwitch?
@@ -62,6 +64,7 @@ public final class CommitmentsScreen {
         keepingBirthdayTicksAt birthdayPlace: URL? = nil,
         keepingHappeningsAt happeningPlace: URL? = nil,
         keepingPresentIdeasAt presentIdeaPlace: URL? = nil,
+        keepingMealsAt mealPlace: URL? = nil,
         whileOn birthdaySwitch: BirthdaySwitch? = nil,
         copyingTo copyPlace: CopyPlace? = nil
     ) {
@@ -74,13 +77,14 @@ public final class CommitmentsScreen {
             happeningPlace ?? DayScreen.happeningPlace(besideRecordAt: recordPlace)
         self.presentIdeaPlace =
             presentIdeaPlace ?? DayScreen.presentIdeaPlace(besideRecordAt: recordPlace)
+        self.mealPlace = mealPlace ?? DayScreen.mealPlace(besideRecordAt: recordPlace)
         self.dayToKeepFrom = today
         self.copyPlace = copyPlace
 
         let opened = Self.readPlaces(
             place: place, recordPlace: recordPlace, oneOffPlace: oneOffPlace,
             birthdayPlace: self.birthdayPlace, happeningPlace: self.happeningPlace,
-            presentIdeaPlace: self.presentIdeaPlace)
+            presentIdeaPlace: self.presentIdeaPlace, mealPlace: self.mealPlace)
         self.rosterStore = opened.rosterStore
         self.rosterState = opened.rosterState
         self.recordStore = opened.recordStore
@@ -652,7 +656,7 @@ public final class CommitmentsScreen {
     /// reuses two existing states*.
     private static func readPlaces(
         place: URL, recordPlace: URL, oneOffPlace: URL, birthdayPlace: URL, happeningPlace: URL,
-        presentIdeaPlace: URL
+        presentIdeaPlace: URL, mealPlace: URL
     ) -> (
         rosterStore: RosterStore?, rosterState: RosterState, recordStore: RecordStore?,
         recordsBelongToNoCommitment: Bool, storesNotRead: [StoreNotRead]
@@ -660,7 +664,7 @@ public final class CommitmentsScreen {
         let read = CopyPlace.readStores(
             recordAt: recordPlace, rosterAt: place, oneOffsAt: oneOffPlace,
             birthdayTicksAt: birthdayPlace, happeningsAt: happeningPlace,
-            presentIdeasAt: presentIdeaPlace)
+            presentIdeasAt: presentIdeaPlace, mealsAt: mealPlace)
 
         let rosterState: RosterState
         switch read.notRead.first(where: { $0.store == .roster })?.cause {
@@ -699,11 +703,12 @@ public final class CommitmentsScreen {
                 let birthdayTicksNotRead = read.notRead.filter { $0.store == .birthdayTicks }
                 let happeningsNotRead = read.notRead.filter { $0.store == .happenings }
                 let presentIdeasNotRead = read.notRead.filter { $0.store == .presentIdeas }
+                let mealsNotRead = read.notRead.filter { $0.store == .meals }
                 return (
                     nil, .notKept, nil, false,
                     recordNotRead + [StoreNotRead(store: .roster, cause: .couldNotBeRead)]
                         + oneOffsNotRead + birthdayTicksNotRead + happeningsNotRead
-                        + presentIdeasNotRead)
+                        + presentIdeasNotRead + mealsNotRead)
             }
         }
 
@@ -2166,7 +2171,7 @@ public final class CommitmentsScreen {
         let formed = CopyPlace.form(
             recordAt: recordPlace, rosterAt: place, oneOffsAt: oneOffPlace,
             birthdayTicksAt: birthdayPlace, happeningsAt: happeningPlace,
-            presentIdeasAt: presentIdeaPlace, asOf: moment)
+            presentIdeasAt: presentIdeaPlace, mealsAt: mealPlace, asOf: moment)
         switch formed.result {
         case .failure(let refusal):
             refusedChange = .makingACopy(formed.notRead.first?.store, refusal)
@@ -2350,7 +2355,7 @@ public final class CommitmentsScreen {
         let phoneRead = CopyPlace.readStores(
             recordAt: recordPlace, rosterAt: place, oneOffsAt: oneOffPlace,
             birthdayTicksAt: birthdayPlace, happeningsAt: happeningPlace,
-            presentIdeasAt: presentIdeaPlace)
+            presentIdeasAt: presentIdeaPlace, mealsAt: mealPlace)
         let phoneCounts = Counts(
             kept: phoneRead.roster.map { $0.roster.commitments.count },
             stopped: phoneRead.roster.map { Self.stopped(in: $0.roster).count },
@@ -2614,7 +2619,7 @@ public final class CommitmentsScreen {
         Self.readPlaces(
             place: place, recordPlace: recordPlace, oneOffPlace: oneOffPlace,
             birthdayPlace: birthdayPlace, happeningPlace: happeningPlace,
-            presentIdeaPlace: presentIdeaPlace)
+            presentIdeaPlace: presentIdeaPlace, mealPlace: mealPlace)
     }
 
     /// Takes on what reading the places produced, and lists it.
