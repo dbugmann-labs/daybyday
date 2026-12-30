@@ -1690,7 +1690,9 @@ public final class CommitmentsScreen {
         }
 
         if putsNewEra {
-            let onValue = nameChanged ? Commitment(renaming: commitment, to: name) : commitment
+            // Formed from the roster's own entry, never from the commitment handed in, which may
+            // have been read before a rename.
+            let onValue = Commitment(renaming: currentCommitment, to: name)
             // Kept from the day this screen was handed, or from the day the commitment is kept
             // from where that is later — a day-move earlier in this same save has already
             // written that day, so `keptFrom` already says it. `design.md` § *A change before a

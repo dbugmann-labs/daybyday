@@ -13,12 +13,12 @@ names, and is listed in the PR body with it.
 ## 1. Before a line is written
 
 - [ ] 1.1 #454, #456 and `chore/shrink-the-head` have merged and this branch is rebased onto the `main` that holds them; `ContentView` has three tabs and draws its own head
-- [ ] 1.2 From the repo root, `pnpm run check:scenarios` reports exactly the fourteen titles boxed in §§ 2–3 uncovered and no other
+- [x] 1.2 From the repo root, `pnpm run check:scenarios` reports exactly the fourteen titles boxed in §§ 2–3 uncovered and no other
 - [ ] 1.3 The new tests go in new files under `src/DayByDayKit/Tests/DayByDayKitTests/`; every place a test opens is a fresh temporary one, never a default. No carried test is edited: none asserts what this delta changes
 
 ## 2. `commitment`
 
-- [ ] 2.1 a rhythm changed on a commitment handed as it was before a rename keeps the name it was renamed to — catches a new era formed from the commitment handed in, which writes the old name back
+- [x] 2.1 a rhythm changed on a commitment handed as it was before a rename keeps the name it was renamed to — catches a new era formed from the commitment handed in, which writes the old name back
 - [ ] 2.2 what has read a commitments screen's lists or a look-back is told to read again once a commitment is renamed — catches lists assigned an equal value, which tells nobody
 - [ ] 2.3 what has read a commitments screen's lists is told to read again when the screen is returned to after another renamed a commitment — catches telling the readers of a look-back alone
 
