@@ -585,3 +585,37 @@ func aCommitmentPutIntoAFoldedGroupOpensItWhereItsDayIsOpenAndLeavesItFoldedWher
 
     #expect(foldings(of: day)["Supplements"] == .open)
 }
+
+@MainActor
+@Test("a group whose only row left to do is deleted, stopped or put under days away is finished and stands open")
+func aGroupWhoseOnlyRowLeftToDoIsDeletedStoppedOrPutUnderDaysAwayIsFinishedAndStandsOpen() throws {
+    let monday = keepingDate(2026, 8, 31)
+    let places = KeepingPlaces()
+    for (category, names) in [
+        ("Supplements", ["Creatine", "Magnesium"]), ("Sport", ["Gym", "Run"]),
+        ("Evening", ["Read", "Write"]),
+    ] {
+        for name in names {
+            try put(commitment(name), under: category, at: places)
+        }
+    }
+    for name in ["Creatine", "Gym", "Read"] {
+        try keepTick(name, on: monday, at: places)
+    }
+    let day = keepingScreen(asOf: monday, at: places)
+    let commitments = commitmentsScreen(at: places)
+
+    commitments.askToDelete(try kept("Magnesium", on: commitments))
+    commitments.nameTypedBack = "Magnesium"
+    #expect(commitments.confirmDeleting() == nil)
+    commitments.askToStopKeeping(try kept("Run", on: commitments))
+    #expect(commitments.confirmStopKeeping() == nil)
+    #expect(
+        commitments.sayDaysAway(
+            named: "Away", from: monday, through: monday,
+            over: [try kept("Write", on: commitments)]) == nil)
+    day.returnedTo(from: commitments)
+
+    #expect(day.dayView.groups.map(\.rows.count) == [1, 1, 1])
+    #expect(foldings(of: day) == ["Supplements": .open, "Sport": .open, "Evening": .open])
+}

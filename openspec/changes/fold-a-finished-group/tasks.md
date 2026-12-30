@@ -42,7 +42,7 @@ names, and is listed in the PR body with it.
 
 - [x] 5.1 a folded group left short by a tick taken back on another day stands open, and still does once the tick is made again — catches the check made only while today is shown
 - [x] 5.2 a commitment put into a folded group opens it where its day is open, and leaves it folded where its day is kept — catches a group told by its commitments
-- [ ] 5.3 a group whose only row left to do is deleted, stopped or put under days away is finished and stands open — catches a group folded on the way back from Lists
+- [x] 5.3 a group whose only row left to do is deleted, stopped or put under days away is finished and stands open — catches a group folded on the way back from Lists
 - [ ] 5.4 a folded group stays folded when a commitment in it is renamed, and stands open under another word — catches a fold that follows the name or the old word
 - [ ] 5.5 after a restore a folded group stands open where the copy leaves something to do in it, and a group the copy finishes stands open too — catches a way back that forms the day view past the check
 
