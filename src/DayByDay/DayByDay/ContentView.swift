@@ -161,20 +161,23 @@ private struct ListRest: Equatable {
 private final class HeadScroll {
     /// How far the list is scrolled from its top, never counted past `titleHeight`.
     private(set) var scrolled: CGFloat = 0
+    /// The same, uncounted: a title that grows under a scrolled list, as larger text grows it, is
+    /// counted against this.
+    @ObservationIgnored private var listScrolled: CGFloat = 0
     /// Whether the list rests on its foot, where bringing it back would hide its last rows.
     private(set) var atFoot = false
     /// What the head is still pushed up by after a jump to another day, animated away to `0`.
     var held: CGFloat = 0
     /// The height of the weekday and the date row, which the head can give up.
-    var titleHeight: CGFloat = 0
+    var titleHeight: CGFloat = 0 {
+        didSet { count() }
+    }
     /// Whether the day swipe's gesture, true for any drag on the lists, has a finger down.
     var fingerDown = false
 
     func stands(at rest: ListRest) {
-        let counted = min(rest.scrolled, titleHeight)
-        if scrolled != counted {
-            scrolled = counted
-        }
+        listScrolled = rest.scrolled
+        count()
         if atFoot != rest.atFoot {
             atFoot = rest.atFoot
         }
@@ -182,13 +185,21 @@ private final class HeadScroll {
 
     /// A list drawn afresh stands at its top.
     func listAtTop() {
-        scrolled = 0
+        listScrolled = 0
+        count()
     }
 
     /// The head whole, for a day just landed on.
     func openWhole() {
         listAtTop()
         held = 0
+    }
+
+    private func count() {
+        let counted = min(listScrolled, titleHeight)
+        if scrolled != counted {
+            scrolled = counted
+        }
     }
 
     /// The head's rise: it follows the list, and is let down again as a day slides across, by
