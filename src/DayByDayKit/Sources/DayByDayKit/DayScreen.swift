@@ -2056,7 +2056,9 @@ public final class DayScreen {
         return later && open == .nothing
     }
 
-    /// The app has been left.
+    /// The app has been left, with `open` standing in front of it: every finished group of the
+    /// today folds, whichever day is showing, and every other stands open. With something open,
+    /// over the day or over another page, every group is left as it is. Reads nothing.
     public func left(with open: Open = .nothing) {
         guard open == .nothing else {
             return
