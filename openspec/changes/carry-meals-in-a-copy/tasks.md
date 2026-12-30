@@ -49,7 +49,7 @@ Two passes: the Kit, §§ 1–10, then the shell with the walk, §§ 11–13 and
 
 ## 7. `restore`: a meal change's copy
 
-- [ ] 7.1 a meal added, changed, selected, moved, taken back and deleted through a Meals screen each write a copy at the copy place
+- [x] 7.1 a meal added, changed, selected, moved, taken back and deleted through a Meals screen each write a copy at the copy place
 - [ ] 7.2 an ask of a Meals screen that is refused, or that asks for no change, writes no copy at the copy place — catches the copy written before the store has answered
 - [ ] 7.3 a meal added where the copy place cannot be written is kept and is not refused
 

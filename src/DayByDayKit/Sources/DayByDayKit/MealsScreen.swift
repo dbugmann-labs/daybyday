@@ -15,8 +15,12 @@ public final class MealsScreen {
     public private(set) var refusal: MealRefusal?
     public private(set) var mealAwaitingDeletion: Meal?
 
-    public init(keepingMealsAt mealPlace: URL) {
+    /// The copy place written to after every change kept here, `nil` where there is none.
+    private let copyPlace: CopyPlace?
+
+    public init(keepingMealsAt mealPlace: URL, copyingTo copyPlace: CopyPlace? = nil) {
         self.place = mealPlace
+        self.copyPlace = copyPlace
         read()
     }
 
@@ -171,10 +175,11 @@ public final class MealsScreen {
     }
 
     /// Where every ask that is kept ends, a move among them: no refusal, and the groups as the
-    /// place now holds them.
+    /// place now holds them, and a copy at the copy place.
     private func kept() -> MealRefusal? {
         refusal = nil
         form()
+        copyPlace?.keptAChange()
         return nil
     }
 

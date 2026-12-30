@@ -53,7 +53,7 @@ private struct Places {
 
     @MainActor
     func mealsScreen(copyingTo copyPlace: CopyPlace? = nil) -> MealsScreen {
-        MealsScreen(keepingMealsAt: meals)
+        MealsScreen(keepingMealsAt: meals, copyingTo: copyPlace)
     }
 }
 
@@ -835,4 +835,73 @@ func aStoppedRestoreThatSaysNothingOfTheMealPlaceLeavesTheMeals() throws {
     #expect(places.commitmentsScreenGivenNoMealPlace().kept.map(\.name) == ["Gym"])
     #expect(!exists(places.restoreInProgress))
     #expect(try Data(contentsOf: places.mealsBesideRecord) == left)
+}
+
+extension Places {
+    /// A copy place reading these seven places.
+    @MainActor
+    fileprivate func copyPlace(
+        asking clock: @escaping @Sendable () -> Moment?
+    ) -> CopyPlace {
+        CopyPlace(
+            at: freshCopyPlaceState(), keepingRecordAt: record, keepingRosterAt: roster,
+            keepingOneOffsAt: oneOffs, keepingBirthdayTicksAt: birthday,
+            keepingHappeningsAt: happenings, keepingPresentIdeasAt: presentIdeas,
+            keepingMealsAt: meals, asking: clock)
+    }
+}
+
+/// The copy standing at the copy place's folder `directory`.
+@MainActor
+private func copyStanding(at directory: URL) throws -> Copy {
+    try copyHeld(at: directory.appendingPathComponent(CopyPlace.fileName))
+}
+
+/// What the meal place holds, read as the store reads it.
+private func mealsHeld(at place: URL) throws -> Meals {
+    try MealStore(at: place).all
+}
+
+@MainActor
+@Test("a meal added, changed, selected, moved, taken back and deleted through a Meals screen each write a copy at the copy place")
+func aMealChangeKeptThroughAMealsScreenWritesACopy() throws {
+    let places = Places()
+    let copyPlace = places.copyPlace(asking: laterMinuteEachTime(from: moment(14, 32)))
+    let meals = places.mealsScreen(copyingTo: copyPlace)
+    let directory = freshDirectory()
+    places.commitmentsScreen(copyingTo: copyPlace).givenAsCopyPlace(directory)
+
+    var minute = 32
+    func theCopyHoldsWhatThePlaceHolds() throws {
+        minute += 1
+        let copy = try copyStanding(at: directory)
+        #expect(copy.moment == moment(14, minute))
+        #expect(copy.meals == (try mealsHeld(at: places.meals)))
+    }
+
+    #expect(meals.add(name: "Lasagne", link: "") == nil)
+    try theCopyHoldsWhatThePlaceHolds()
+    #expect(meals.add(name: "Risotto", link: "") == nil)
+    try theCopyHoldsWhatThePlaceHolds()
+    #expect(meals.select(try meal("Lasagne", in: meals)) == nil)
+    try theCopyHoldsWhatThePlaceHolds()
+    #expect(meals.select(try meal("Risotto", in: meals)) == nil)
+    try theCopyHoldsWhatThePlaceHolds()
+    #expect(
+        meals.move(try meal("Risotto", in: meals), before: try meal("Lasagne", in: meals)) == nil)
+    try theCopyHoldsWhatThePlaceHolds()
+    #expect(meals.takeBack(try meal("Risotto", in: meals)) == nil)
+    try theCopyHoldsWhatThePlaceHolds()
+    #expect(
+        meals.change(try meal("Risotto", in: meals), name: "Risotto verde", link: "") == nil)
+    try theCopyHoldsWhatThePlaceHolds()
+    meals.askToDelete(try meal("Risotto verde", in: meals))
+    #expect(meals.confirmDeleting() == nil)
+    try theCopyHoldsWhatThePlaceHolds()
+
+    let last = try copyStanding(at: directory)
+    #expect(last.moment == moment(14, 40))
+    let held = try #require(last.meals)
+    #expect(held.all.map(\.name) == ["Lasagne"])
+    #expect(held.selected == held.all.map(\.identity))
 }
