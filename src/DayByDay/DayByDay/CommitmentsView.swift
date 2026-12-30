@@ -174,10 +174,31 @@ private func stoppedRowRefusalText(_ refusal: CommitmentsScreen.Refusal) -> some
     }
 }
 
+/// Turns reorder mode on and off, drawn as on while it is on.
+struct ReorderToggle: View {
+    let editMode: Binding<EditMode>?
+
+    var body: some View {
+        Toggle(
+            isOn: Binding(
+                get: { editMode?.wrappedValue.isEditing == true },
+                set: { isReordering in
+                    editMode?.wrappedValue = isReordering ? .active : .inactive
+                }
+            )
+        ) {
+            Image(systemName: "arrow.up.arrow.down")
+        }
+        .toggleStyle(.button)
+        .accessibilityLabel(
+            editMode?.wrappedValue.isEditing == true ? "Reorder, on" : "Reorder, off")
+    }
+}
+
 /// In reorder mode, a row is one accessibility element of its own carrying the actions given.
 /// The row's link is disabled there, and SwiftUI refuses every action on a disabled element
 /// (measured on an iOS 27.0 simulator), so they cannot hang on the link.
-private struct ReorderingRowElement<Actions: View>: ViewModifier {
+struct ReorderingRowElement<Actions: View>: ViewModifier {
     let isReordering: Bool
     let label: Text
     @ViewBuilder let actions: () -> Actions
@@ -781,19 +802,7 @@ struct CommitmentsView: View {
         switch page {
         case .commitments:
             ToolbarItem(placement: .primaryAction) {
-                Toggle(
-                    isOn: Binding(
-                        get: { editMode?.wrappedValue.isEditing == true },
-                        set: { isReordering in
-                            editMode?.wrappedValue = isReordering ? .active : .inactive
-                        }
-                    )
-                ) {
-                    Image(systemName: "arrow.up.arrow.down")
-                }
-                .toggleStyle(.button)
-                .accessibilityLabel(
-                    editMode?.wrappedValue.isEditing == true ? "Reorder, on" : "Reorder, off")
+                ReorderToggle(editMode: editMode)
             }
             ToolbarItem(placement: .primaryAction) {
                 plusButton("Define a commitment") {

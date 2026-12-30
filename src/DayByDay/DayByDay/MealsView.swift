@@ -4,9 +4,11 @@ import DayByDayKit
 /// The meals a person cooks, pushed from the menu under Lists: those selected under "Selected",
 /// then the others, each with a circle in front and its link under its name, a plus for a new one,
 /// and on each row a swipe to change it (the pencil) or to delete it (the bin, which asks first).
-/// `add-meal` and `change-or-delete-meal` `design.md` §§ *The shell* and *What the shell draws*.
-/// Decides nothing (ADR-1019): the Kit hands the two groups, `mealState`, `refusal` and the meal
-/// awaiting deletion, and judges every change.
+/// The reorder toggle left of the plus turns reorder mode on: a handle on every row, a drag within
+/// its group, and "Move up" and "Move down" for an assistive technology.
+/// `add-meal`, `change-or-delete-meal` and `reorder-meals` `design.md` §§ *The shell* and *What
+/// the shell draws*. Decides nothing (ADR-1019): the Kit hands the two groups, `mealState`,
+/// `refusal` and the meal awaiting deletion, and judges every change.
 struct MealsView: View {
     let screen: MealsScreen
 
@@ -24,6 +26,10 @@ struct MealsView: View {
     /// activation taps is worked out.
     @State private var rowWidth: CGFloat = 0
     @State private var circleWidth: CGFloat = 0
+    /// Counts the drops. The list reads it, so that it is drawn again after a drop that changed
+    /// nothing it holds: a refused meal then goes back.
+    @State private var drops = 0
+    @Environment(\.editMode) private var editMode
     @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -32,8 +38,14 @@ struct MealsView: View {
         _drawn = State(initialValue: Groups(screen))
     }
 
+    private var isReordering: Bool {
+        editMode?.wrappedValue.isEditing == true
+    }
+
     var body: some View {
-        List {
+        // Read here for the reason `drops` gives.
+        let _ = drops
+        return List {
             switch screen.mealState {
             case .kept:
                 meals
@@ -53,6 +65,9 @@ struct MealsView: View {
         .toolbar {
             // Absent while the meals are not kept: nothing could be added.
             if screen.mealState == .kept {
+                ToolbarItem(placement: .primaryAction) {
+                    ReorderToggle(editMode: editMode)
+                }
                 ToolbarItem(placement: .primaryAction) {
                     Button {
                         open(.adding)
@@ -91,6 +106,8 @@ struct MealsView: View {
                 drawn = groups
             }
         }
+        // Reorder mode ends as the page is left, by another tab as by the way back.
+        .onDisappear { editMode?.wrappedValue = .inactive }
     }
 
     @ViewBuilder private var meals: some View {
@@ -101,9 +118,7 @@ struct MealsView: View {
         }
         if !drawn.selected.isEmpty {
             Section {
-                ForEach(drawn.selected, id: \.identity) { meal in
-                    row(meal)
-                }
+                rows(of: \.selected)
             } header: {
                 Text("Selected")
             } footer: {
@@ -114,13 +129,26 @@ struct MealsView: View {
         }
         if !drawn.others.isEmpty {
             Section {
-                ForEach(drawn.others, id: \.identity) { meal in
-                    row(meal)
-                }
+                rows(of: \.others)
             } footer: {
                 refusalFooter
             }
         }
+    }
+
+    /// The rows of one group. They can be dragged in reorder mode only, and only among themselves.
+    private func rows(of group: KeyPath<Groups, [Meal]>) -> some View {
+        ForEach(drawn[keyPath: group], id: \.identity) { meal in
+            row(meal, in: group)
+        }
+        .onMove(
+            perform: isReordering
+                ? { sources, offset in
+                    // The meal that stood at the drop place as drawn, or the end of the group.
+                    let meals = drawn[keyPath: group]
+                    guard let source = sources.first, meals.indices.contains(source) else { return }
+                    move(meals[source], before: meals.indices.contains(offset) ? meals[offset] : nil)
+                } : nil)
     }
 
     /// What a refused tap is told, under the last card of the page; the sheet tells its own.
@@ -132,7 +160,7 @@ struct MealsView: View {
 
     /// One button for the whole row, so that only the characters of the link open it and every
     /// other point selects. To VoiceOver it is one element named for the meal.
-    private func row(_ meal: Meal) -> some View {
+    private func row(_ meal: Meal, in group: KeyPath<Groups, [Meal]>) -> some View {
         let isSelected = screen.selected.contains { $0.identity == meal.identity }
         return Button {
             tap(meal)
@@ -158,7 +186,6 @@ struct MealsView: View {
         // otherwise be activated at can lie on its link.
         .accessibilityActivationPoint(
             UnitPoint(x: rowWidth > 0 ? circleWidth / 2 / rowWidth : 0, y: 0.5))
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityActions {
             if let opens = meal.opens {
                 Button("Open link") {
@@ -166,6 +193,14 @@ struct MealsView: View {
                 }
             }
         }
+        // No touch of its own in reorder mode: a tap selects nothing and the link stays shut.
+        .allowsHitTesting(!isReordering)
+        .modifier(
+            ReorderingRowElement(isReordering: isReordering, label: Text(meal.name)) {
+                moveActions(for: meal, in: group)
+            }
+        )
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
         // The labels stand on the images, which is what VoiceOver's two actions are named by.
         .swipeActions(edge: .leading) {
             Button {
@@ -187,6 +222,35 @@ struct MealsView: View {
             }
             .tint(.red)
         }
+    }
+
+    /// What an assistive technology moves a row with in reorder mode, in place of a drag: one
+    /// place up or down within its group, each only where there is a place to go.
+    @ViewBuilder private func moveActions(for meal: Meal, in group: KeyPath<Groups, [Meal]>)
+        -> some View
+    {
+        let meals = drawn[keyPath: group]
+        if let index = meals.firstIndex(where: { $0.identity == meal.identity }) {
+            if index > 0 {
+                Button("Move up") {
+                    move(meal, before: meals[index - 1])
+                }
+            }
+            if index + 1 < meals.count {
+                Button("Move down") {
+                    move(meal, before: index + 2 < meals.count ? meals[index + 2] : nil)
+                }
+            }
+        }
+    }
+
+    /// Asks the Kit for the move, then draws the groups at once, over any tap still waiting.
+    private func move(_ meal: Meal, before next: Meal?) {
+        screen.move(meal, before: next)
+        moving?.cancel()
+        moving = nil
+        drawn = Groups(screen)
+        drops += 1
     }
 
     private func open(_ target: MealSheetTarget) {
