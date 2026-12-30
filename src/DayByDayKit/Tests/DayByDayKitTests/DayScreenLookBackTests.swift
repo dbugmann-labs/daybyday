@@ -40,6 +40,19 @@ private func content(of places: KeepingPlaces) throws -> [String: Data] {
     return content
 }
 
+/// Whether what was read under `withObservationTracking` has been told to read again. The telling
+/// comes on the thread that makes the change, here the test's own.
+private final class Told: @unchecked Sendable {
+    var toReadAgain = false
+}
+
+@MainActor
+private func telling(_ read: () -> Void) -> Told {
+    let told = Told()
+    withObservationTracking(read) { told.toReadAgain = true }
+    return told
+}
+
 @MainActor
 @Test("a day screen offers a look-back from every row, whatever the row says and whichever day it is on")
 func aDayScreenOffersALookBackFromEveryRowWhateverItSaysAndWhicheverDayItIsOn() throws {
@@ -200,4 +213,24 @@ func aCommitmentRenamedOnALookBackFromItsRowIsSaidByItsNewNameEverywhere() throw
     #expect(screen.dayView.rows.map(\.name) == ["Strength"])
     #expect(screen.dayView.rows.map(\.isKept) == [true])
     #expect(lists.kept.map(\.name) == ["Strength"])
+}
+
+@MainActor
+@Test("what has read a day screen's day view is told to read it again when the screen is returned to after a rename")
+func whatHasReadTheDayViewIsToldToReadItAgainWhenTheScreenIsReturnedToAfterARename() throws {
+    let places = KeepingPlaces()
+    let gym = daily("Gym")
+    let screen = keepingScreen(of: [gym], asOf: monday, at: places)
+    let page = try #require(screen.lookBackPage(for: try row("Gym", of: screen)))
+    #expect(
+        page.screen.change(
+            page.commitment, toName: "Strength", on: Rhythm(gym.schedule), keptFrom: start,
+            under: nil) == nil)
+
+    var read: DayView?
+    let dayViewRead = telling { read = screen.dayView }
+    screen.returnedTo()
+
+    #expect(dayViewRead.toReadAgain)
+    #expect(screen.dayView == read)
 }

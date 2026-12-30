@@ -2010,6 +2010,9 @@ public final class DayScreen {
         // place is then what the restore found there.
         readHappenings()
         dayView = dayView.withHappenings(heldHappenings)
+        // A commitment is its identity alone, so a day view on which only a name or a rhythm
+        // changed compares equal, and assigning it tells nobody.
+        withMutation(keyPath: \.dayView) {}
     }
 
     /// Being returned to after a restore: opens the record, the roster, the one-off and the
