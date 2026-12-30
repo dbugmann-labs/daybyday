@@ -220,7 +220,6 @@ private final class HeadScroll {
     }
 }
 
-/// Raises the head over the lists as far as it is pushed up.
 /// A long press that does nothing but take the touch: at UIKit's 0.5 s, as long as the other rows
 /// take to open their menus, it cancels the touch, so letting go presses nothing. UIKit's, not
 /// SwiftUI's `LongPressGesture`, which also stops a drag made after the hold from scrolling.
@@ -253,6 +252,7 @@ private struct OnlyATap: ViewModifier {
     }
 }
 
+/// Raises the head over the lists as far as it is pushed up.
 private struct HeadLift: ViewModifier {
     let head: HeadScroll
     let slid: CGFloat
