@@ -464,3 +464,38 @@ func aGroupFoldedAndOneUnfoldedByHandStandAsTheyWereAfterAnotherDayAndAnotherTab
 
     #expect(foldings(of: day) == ["Supplements": .folded, "Sport": .folded])
 }
+
+@MainActor
+@Test("asked to fold a group that is not finished, one under no category or one of another day, a day screen changes nothing")
+func askedToFoldAGroupThatIsNotFinishedOneUnderNoCategoryOrOneOfAnotherDayADayScreenChangesNothing()
+    throws
+{
+    let monday = keepingDate(2026, 8, 31)
+    let places = KeepingPlaces()
+    try put(commitment("Creatine"), under: "Supplements", at: places)
+    try put(commitment("Gym"), under: "Sport", at: places)
+    try put(commitment("Journaling"), under: nil, at: places)
+    try keepTick("Creatine", on: keepingDate(2026, 8, 30), at: places)
+    try keepTick("Creatine", on: monday, at: places)
+    try keepTick("Journaling", on: monday, at: places)
+    let day = keepingScreen(asOf: monday, at: places)
+
+    day.toggleFold(of: try group("Sport", of: day.dayView))
+    day.toggleFold(of: try group(nil, of: day.dayView))
+    day.toggleFold(of: try group("Supplements", of: try #require(day.previousDayView)))
+
+    #expect(
+        foldings(of: day) == ["Supplements": .folded, "Sport": .notOffered, nil: .notOffered])
+    let before = try group("Supplements", of: try #require(day.previousDayView))
+    #expect(day.folding(of: before) == .notOffered)
+
+    try tick("Gym", on: day)
+
+    #expect(foldings(of: day)["Sport"] == .open)
+
+    day.showPreviousDay()
+    day.toggleFold(of: try group("Supplements", of: try #require(day.nextDayView)))
+
+    let after = try group("Supplements", of: try #require(day.nextDayView))
+    #expect(day.folding(of: after) == .folded)
+}

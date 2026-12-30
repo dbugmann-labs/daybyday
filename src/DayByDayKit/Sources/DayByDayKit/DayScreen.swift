@@ -282,9 +282,10 @@ public final class DayScreen {
 
     /// Folds `group` where it stands open and unfolds it where it is folded, touching no other.
     public func toggleFold(of group: DayView.Group) {
-        if let category = finishedCategory(of: group) {
-            foldedCategories.formSymmetricDifference([category])
+        guard dayView.groups.contains(group), let category = finishedCategory(of: group) else {
+            return
         }
+        foldedCategories.formSymmetricDifference([category])
     }
 
     /// The categories of the today's finished groups, whichever day is shown.
