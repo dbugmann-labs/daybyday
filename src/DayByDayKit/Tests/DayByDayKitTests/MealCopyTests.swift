@@ -488,3 +488,44 @@ func aCommitmentsScreenAskedToRestoreFromACopyThatHoldsNoMealsCountsNoneForIt() 
     #expect(awaiting.phone.meals == 1)
     #expect(!awaiting.mealsStay)
 }
+
+@MainActor
+@Test(
+    "a commitments screen asked to restore from a copy that says nothing of meals gives it no count, and says the phone's stay unless there are none"
+)
+func aCommitmentsScreenAskedToRestoreFromACopyThatSaysNothingOfMealsGivesItNoCount() throws {
+    let file = try pickedFile(holding: earlierFormCopyBytes(gymCopy()))
+    let places = Places()
+    places.mealsScreen().add(name: "Lasagne", link: "")
+    let screen = places.commitmentsScreen()
+
+    func awaiting() throws -> CommitmentsScreen.AwaitingRestore {
+        #expect(screen.askToRestore(from: file) == nil)
+        return try #require(screen.awaitingRestore)
+    }
+
+    let held = try awaiting()
+    #expect(held.copy.meals == nil)
+    #expect(held.phone.meals == 1)
+    #expect(held.mealsStay)
+
+    try write(notMeals, to: places.meals)
+    let unreadable = try awaiting()
+    #expect(unreadable.unreadable == [.meals])
+    #expect(unreadable.mealsStay)
+
+    try FileManager.default.removeItem(at: places.meals)
+    let nothingKept = try awaiting()
+    #expect(nothingKept.copy.meals == nil)
+    #expect(nothingKept.phone.meals == 0)
+    #expect(!nothingKept.mealsStay)
+
+    let meals = places.mealsScreen()
+    meals.add(name: "Lasagne", link: "")
+    meals.askToDelete(try meal("Lasagne", in: meals))
+    meals.confirmDeleting()
+    let deleted = try awaiting()
+    #expect(deleted.copy.meals == nil)
+    #expect(deleted.phone.meals == 0)
+    #expect(!deleted.mealsStay)
+}

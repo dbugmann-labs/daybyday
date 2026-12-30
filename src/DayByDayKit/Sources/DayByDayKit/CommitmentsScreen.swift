@@ -2376,7 +2376,7 @@ public final class CommitmentsScreen {
                 roster: copy.roster, oneOffs: copy.oneOffs, happenings: copy.happenings,
                 presentIdeas: copy.presentIdeas, meals: copy.meals),
             phone: phoneCounts, unreadable: phoneRead.unreadable,
-            mealsStay: false)
+            mealsStay: copy.meals == nil && phoneCounts.meals != 0)
     }
 
     /// Gives `folder` to this screen as its copy place — `openspec/specs/restore/spec.md` §§ *A
