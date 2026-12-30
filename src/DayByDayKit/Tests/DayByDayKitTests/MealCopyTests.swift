@@ -470,3 +470,21 @@ func aCommitmentsScreenAskedToRestoreSaysHowManyMealsTheCopyAndThePhoneHold() th
     #expect(!awaiting.mealsStay)
     #expect(try Data(contentsOf: places.meals) == bytesBefore)
 }
+
+@MainActor
+@Test(
+    "a commitments screen asked to restore from a copy that holds no meals counts none for it, and does not say the phone's stay"
+)
+func aCommitmentsScreenAskedToRestoreFromACopyThatHoldsNoMealsCountsNoneForIt() throws {
+    let places = Places()
+    let screen = places.commitmentsScreen()
+    let file = try copyMade(by: screen, asOf: moment(14, 32))
+    places.mealsScreen().add(name: "Lasagne", link: "")
+
+    #expect(screen.askToRestore(from: file) == nil)
+
+    let awaiting = try #require(screen.awaitingRestore)
+    #expect(awaiting.copy.meals == 0)
+    #expect(awaiting.phone.meals == 1)
+    #expect(!awaiting.mealsStay)
+}
