@@ -302,3 +302,48 @@ func anAppLeftWithSomethingOpenFoldsNoGroupNorOnceThatIsClosed() throws {
 
     #expect(foldings(of: day) == ["Supplements": .folded])
 }
+
+/// Keeps "Creatine" under "Supplements" and "Yuno", on a weekly quota of once a week, under
+/// "Habits" at `places`.
+private func putCreatineAndYuno(at places: KeepingPlaces) throws {
+    try put(commitment("Creatine"), under: "Supplements", at: places)
+    try put(commitment("Yuno", on: timesAWeek(1)), under: "Habits", at: places)
+}
+
+/// Keeps a tick at the record place of `places` for the commitment of `screen`'s row named `name`.
+@MainActor
+private func keepTick(
+    _ name: String, on date: CalendarDate, at places: KeepingPlaces
+) throws {
+    let commitment = try #require(
+        RosterStore(at: places.roster).roster.commitments.first { $0.name == name })
+    try RecordStore(at: places.record).add(Tick(commitment, on: date)!)
+}
+
+@MainActor
+@Test("a day screen shown on a later day folds the groups finished on that day and no other")
+func aDayScreenShownOnALaterDayFoldsTheGroupsFinishedOnThatDayAndNoOther() throws {
+    let monday = keepingDate(2026, 8, 31)
+    let tuesday = keepingDate(2026, 9, 1)
+    let places = KeepingPlaces()
+    try putCreatineAndYuno(at: places)
+    try keepTick("Creatine", on: monday, at: places)
+    try keepTick("Yuno", on: monday, at: places)
+    let day = keepingScreen(asOf: monday, at: places)
+    day.toggleFold(of: try group("Habits", of: day.dayView))
+
+    day.shown(asOf: tuesday)
+
+    #expect(foldings(of: day) == ["Habits": .folded, "Supplements": .notOffered])
+    #expect(try words("Yuno", of: day) == "1/1x a week")
+    #expect(try #require(day.dayView.rows.first { $0.name == "Yuno" }).isKept == false)
+
+    day.showPreviousDay()
+
+    #expect(foldings(of: day) == ["Habits": .notOffered, "Supplements": .notOffered])
+
+    day.showNextDay()
+    try tick("Creatine", on: day)
+
+    #expect(foldings(of: day) == ["Habits": .folded, "Supplements": .open])
+}

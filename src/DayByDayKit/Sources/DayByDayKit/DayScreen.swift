@@ -2011,6 +2011,7 @@ public final class DayScreen {
         nameRefusal = nil
 
         let later = self.today.days(until: today) > 0
+        let onAnotherDay = self.today != today
         if open != .overTheDay, later || shownDay == self.today {
             shownDay = today
         }
@@ -2038,6 +2039,9 @@ public final class DayScreen {
             oneOffs: read.oneOffStore, asOf: self.today, on: shownDay, in: read.recordStore?.history,
             birthdayGroup: birthdayGroup(on: shownDay)
         ).withHappenings(heldHappenings)
+        if onAnotherDay {
+            foldFinishedGroups()
+        }
         return later && open == .nothing
     }
 
