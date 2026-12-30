@@ -2389,6 +2389,11 @@ Agreed 2026-10-18, confirmed 2026-12-27.
 own: a meal newly selected goes to its end. That order never moves a meal in the whole list, so one
 taken back stands where it stood there.
 
+**Amended 2026-12-30**, while writing the delta of `reorder-meals` (#458). A person can put the selected
+meals in another order by hand, and it is still that order alone which changes. While a meal is selected the
+others can be moved past the place it holds in the whole list: taken back, it stands where it stood among
+those that were not moved.
+
 **Meals screen** — the screen listing the **meals** in two groups, the **selected** ones first, each in
 the order the person put them. Agreed 2026-12-27 at the Feature grill of B-096.
 
@@ -2397,6 +2402,11 @@ deleted there, in either group. A changed meal keeps its identity and stands whe
 its own name is no name another meal has, so its capitals alone can change. A deletion is asked about first,
 with the meal's name and nothing to type back, since a meal holds no history: it goes from both orders at
 once, and its name is free again.
+
+**Amended 2026-12-30**, while writing the delta of `reorder-meals` (#458). A meal is moved there by a drag
+in reorder mode, within the group it stands in, before another meal of that group or to its end. A drag never
+selects a meal and never takes one back. In the whole list a move passes the **selected** meals standing
+unseen in it, as a **roster**'s **Move** passes the commitments that are stopped (ADR-1037).
 
 **Meal store** — the store that keeps the **meals**: each one's identity, name and link, in the order of
 the whole list, and beside them the **selected** ones in theirs. It is the seventh store, at a place of

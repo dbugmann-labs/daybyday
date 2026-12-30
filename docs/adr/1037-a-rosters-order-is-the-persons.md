@@ -3,6 +3,10 @@
 - Status: accepted
 - Date: 2026-09-07
 - Deciders: Diego Bugmann
+- Amended: 2026-12-30 — the meals are put in order by this rule too: in the whole list a move passes the
+  selected ones, as here the stopped ones (`reorder-meals`, #458). A meal is moved before a named meal and not
+  to an offset, and the Meals page is dragged by `.onMove`, since the reorder container cannot refuse a drop in
+  the other group. The Commitments page keeps the container.
 - Amended: 2026-12-28 — the shell has no `.onMove` any more: iOS 27's reorder container says which row the
   drop landed before, and the shell counts the same offset from it (`chore/drag-between-groups`, PR #464).
   The arithmetic below is the Kit's still.
