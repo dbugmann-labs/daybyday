@@ -170,7 +170,8 @@ public final class MealsScreen {
         (selected + others).first { $0.identity == meal.identity }
     }
 
-    /// What a kept ask leaves behind: no refusal, and the groups as the place now holds them.
+    /// Where every ask that is kept ends, a move among them: no refusal, and the groups as the
+    /// place now holds them.
     private func kept() -> MealRefusal? {
         refusal = nil
         form()

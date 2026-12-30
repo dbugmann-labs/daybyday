@@ -31,8 +31,8 @@ implementation its box names, and is listed in the PR body with it.
 
 ## 4. What the screen tells
 
-- [ ] 4.1 a move that cannot be kept is what a Meals screen then tells, and one that is kept leaves it telling nothing — catches a refusal that a kept move leaves standing
-- [ ] 4.2 The comments of `MealStore.swift` that call the whole list "in the order the meals were added" and the selected ones "in the order they were selected" say what now holds
+- [x] 4.1 a move that cannot be kept is what a Meals screen then tells, and one that is kept leaves it telling nothing — catches a refusal that a kept move leaves standing
+- [x] 4.2 The comments of `MealStore.swift` that call the whole list "in the order the meals were added" and the selected ones "in the order they were selected" say what now holds
 
 ## 5. The shell
 

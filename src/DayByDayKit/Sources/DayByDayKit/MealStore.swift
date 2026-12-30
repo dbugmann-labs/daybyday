@@ -6,10 +6,11 @@ import Foundation
 final class MealStore {
     private let place: URL
 
-    /// The whole list, in the order the meals were added.
+    /// The whole list, in the order the meals were added, but for the moves made in it.
     private(set) var meals: [Meal] = []
 
-    /// The identities of the selected meals, in the order they were selected.
+    /// The identities of the selected meals, in the order they were selected, but for the moves
+    /// made among them.
     private(set) var selected: [Meal.Identity] = []
 
     /// Opens the store kept at `place`, reading what is there. A place where nothing has been kept

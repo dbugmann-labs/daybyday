@@ -922,3 +922,24 @@ func aMoveItsPlaceCannotKeepIsRefusedAsNotKeptAndTheMealStaysWhereItWas() throws
     #expect(reopened.selected == screen.selected)
     #expect(reopened.others == screen.others)
 }
+
+@MainActor
+@Test("a move that cannot be kept is what a Meals screen then tells, and one that is kept leaves it telling nothing")
+func aMoveThatCannotBeKeptIsWhatAMealsScreenThenTellsAndOneThatIsKeptLeavesItTellingNothing() throws {
+    let place = freshPlace()
+    let screen = try screenHolding(["Lasagne", "Risotto"], at: place)
+    #expect(screen.add(name: "", link: "") == .namesNothing)
+    let restore = try makeKeepingPlaceUnwritable(place)
+    defer { restore() }
+
+    screen.move(try meal("Risotto", in: screen), before: try meal("Lasagne", in: screen))
+    #expect(screen.refusal == .notKept)
+
+    restore()
+    screen.move(try meal("Risotto", in: screen), before: try meal("Lasagne", in: screen))
+    #expect(screen.refusal == nil)
+
+    screen.add(name: "", link: "")
+    screen.move(try meal("Lasagne", in: screen), before: try meal("Risotto", in: screen))
+    #expect(screen.refusal == nil)
+}
