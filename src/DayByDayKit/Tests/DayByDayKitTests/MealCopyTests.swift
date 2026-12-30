@@ -748,3 +748,58 @@ func aRestoreRefusedWhereTheMealPlaceCannotBeWrittenLeavesTheSevenPlacesAsTheyWe
     #expect(refused.confirmRestoring() == .notKept)
     #expect(try Data(contentsOf: older.meals) == mealsBefore)
 }
+
+/// A roster of one commitment, "Journaling", and `meals`, and nothing else.
+private func journalingCopy(meals: Meals? = Meals()) -> Copy {
+    var roster = Roster()
+    _ = roster.add(journaling)
+    return Copy(
+        moment: moment(9, 0), history: History(), roster: roster, oneOffs: OneOffs(), meals: meals)
+}
+
+extension Places {
+    /// The seven places with the meals beside the record place, and what each holds.
+    var besideRecord: [URL] {
+        [record, roster, oneOffs, birthday, happenings, presentIdeas, mealsBesideRecord]
+    }
+
+    func contents() -> [Data?] { besideRecord.map { try? Data(contentsOf: $0) } }
+
+    var restoreInProgress: URL { RestoreInProgress.place(besideRecordAt: record) }
+
+    /// A restore of `copy` over these places, stopped after `writes` writes.
+    func leaveARestore(of copy: Copy, after writes: Int) throws {
+        try RestoreInProgress.restore(
+            copy, recordAt: record, rosterAt: roster, oneOffsAt: oneOffs,
+            birthdayTicksAt: birthday, happeningsAt: happenings, presentIdeasAt: presentIdeas,
+            mealsAt: mealsBesideRecord, stoppingAfter: writes)
+    }
+}
+
+@MainActor
+@Test("a restore stopped before it was whole is undone at the meal place when the places are next opened")
+func aRestoreStoppedBeforeItWasWholeIsUndoneAtTheMealPlace() throws {
+    func placesWithATornRestore() throws -> (places: Places, before: [Data?]) {
+        let places = Places()
+        try RosterStore(at: places.roster).add(gym)
+        MealsScreen(keepingMealsAt: places.mealsBesideRecord).add(name: "Lasagne", link: "")
+        let before = places.contents()
+        let risotto = Meal(name: "Risotto", link: nil)
+        try places.leaveARestore(
+            of: journalingCopy(meals: Meals(all: [risotto], selected: [risotto.identity])),
+            after: 7)
+        #expect(exists(places.restoreInProgress))
+        #expect(places.contents().last != before.last)
+        return (places, before)
+    }
+
+    let torn = try placesWithATornRestore()
+    #expect(torn.places.commitmentsScreenGivenNoMealPlace().kept.map(\.name) == ["Gym"])
+    #expect(torn.places.contents() == torn.before)
+    #expect(!exists(torn.places.restoreInProgress))
+
+    let instead = try placesWithATornRestore()
+    _ = instead.places.dayScreen(of: [gym])
+    #expect(instead.places.contents() == instead.before)
+    #expect(!exists(instead.places.restoreInProgress))
+}

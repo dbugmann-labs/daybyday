@@ -408,7 +408,7 @@ public final class CopyPlace {
         let restoreUndone = RestoreInProgress.undoTornRestore(
             recordAt: recordPlace, rosterAt: rosterPlace, oneOffsAt: oneOffPlace,
             birthdayTicksAt: birthdayPlace, happeningsAt: happeningPlace,
-            presentIdeasAt: presentIdeaPlace)
+            presentIdeasAt: presentIdeaPlace, mealsAt: mealPlace)
         let birthdayTicks = openBirthdayTicksTellingLaterVersionApart(at: birthdayPlace)
         let happenings = openHappeningsTellingLaterVersionApart(at: happeningPlace)
         let presentIdeas = openPresentIdeasTellingLaterVersionApart(at: presentIdeaPlace)

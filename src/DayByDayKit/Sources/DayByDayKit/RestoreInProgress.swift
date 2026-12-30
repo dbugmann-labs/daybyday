@@ -27,6 +27,10 @@ struct RestoreInProgress: Codable {
     /// before restores wrote the present-idea place at all, told apart from a snapshot of a place
     /// that held nothing. `design.md` § *Migration*.
     var presentIdeas: PlaceSnapshot?
+    /// The meal place's own snapshot — `nil` where this restore never wrote the meal place: its
+    /// copy said nothing of meals, or it was kept before restores wrote that place. Nothing is
+    /// put back there then, neither bytes nor "nothing stood there".
+    var meals: PlaceSnapshot?
 
     /// Wraps a place's bytes, or that nothing stood there, so the outer `Data?` on
     /// `birthdayTicks` and `happenings` can carry a third meaning — "this restore in progress
@@ -98,7 +102,8 @@ struct RestoreInProgress: Codable {
             oneOffs: bytes(at: oneOffPlace), saveInProgress: bytes(at: saveInProgressPlace),
             birthdayTicks: PlaceSnapshot(bytes: bytes(at: birthdayPlace)),
             happenings: PlaceSnapshot(bytes: bytes(at: happeningPlace)),
-            presentIdeas: PlaceSnapshot(bytes: bytes(at: presentIdeaPlace)))
+            presentIdeas: PlaceSnapshot(bytes: bytes(at: presentIdeaPlace)),
+            meals: copy.meals.map { _ in PlaceSnapshot(bytes: bytes(at: mealPlace)) })
 
         do {
             let encoder = JSONEncoder()
@@ -153,6 +158,9 @@ struct RestoreInProgress: Codable {
                 try Self.put(snapshot.birthdayTicks?.bytes, at: birthdayPlace)
                 try Self.put(snapshot.happenings?.bytes, at: happeningPlace)
                 try Self.put(snapshot.presentIdeas?.bytes, at: presentIdeaPlace)
+                if let mealSnapshot = snapshot.meals {
+                    try Self.put(mealSnapshot.bytes, at: mealPlace)
+                }
                 try Self.put(nil, at: restoreInProgressPlace)
             } catch {
                 // The restore in progress stands; `undoTornRestore` puts it right when the
@@ -174,12 +182,13 @@ struct RestoreInProgress: Codable {
     static func undoTornRestore(
         recordAt recordPlace: URL, rosterAt rosterPlace: URL, oneOffsAt oneOffPlace: URL,
         birthdayTicksAt birthdayPlace: URL, happeningsAt happeningPlace: URL? = nil,
-        presentIdeasAt presentIdeaPlace: URL? = nil
+        presentIdeasAt presentIdeaPlace: URL? = nil, mealsAt mealPlace: URL? = nil
     ) -> Bool {
         let happeningPlace =
             happeningPlace ?? DayScreen.happeningPlace(besideRecordAt: recordPlace)
         let presentIdeaPlace =
             presentIdeaPlace ?? DayScreen.presentIdeaPlace(besideRecordAt: recordPlace)
+        let mealPlace = mealPlace ?? DayScreen.mealPlace(besideRecordAt: recordPlace)
         let place = Self.place(besideRecordAt: recordPlace)
 
         guard FileManager.default.fileExists(atPath: place.path) else {
@@ -208,6 +217,9 @@ struct RestoreInProgress: Codable {
             }
             if let presentIdeaSnapshot = snapshot.presentIdeas {
                 try Self.put(presentIdeaSnapshot.bytes, at: presentIdeaPlace)
+            }
+            if let mealSnapshot = snapshot.meals {
+                try Self.put(mealSnapshot.bytes, at: mealPlace)
             }
             try Self.put(nil, at: place)
         } catch {
