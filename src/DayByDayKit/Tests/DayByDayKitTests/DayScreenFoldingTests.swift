@@ -172,3 +172,28 @@ func aGroupUnderNoCategoryIsNeverFoldedWithEveryRowOfItKept() throws {
 
     #expect(foldings(of: day) == ["Supplements": .folded, nil: .notOffered])
 }
+
+@MainActor
+@Test("only the today's groups are folded, and the today's are said alike from the day beside it")
+func onlyTheTodaysGroupsAreFoldedAndTheTodaysAreSaidAlikeFromTheDayBesideIt() throws {
+    let places = KeepingPlaces()
+    let creatine = commitment("Creatine")
+    try put(creatine, under: "Supplements", at: places)
+    let record = try RecordStore(at: places.record)
+    try record.add(Tick(creatine, on: keepingDate(2026, 8, 30))!)
+    try record.add(Tick(creatine, on: keepingDate(2026, 8, 31))!)
+
+    let day = keepingScreen(asOf: keepingDate(2026, 8, 31), at: places)
+
+    #expect(foldings(of: day) == ["Supplements": .folded])
+    let before = try group("Supplements", of: try #require(day.previousDayView))
+    #expect(day.folding(of: before) == .notOffered)
+
+    day.showPreviousDay()
+
+    #expect(foldings(of: day) == ["Supplements": .notOffered])
+    let after = try group("Supplements", of: try #require(day.nextDayView))
+    #expect(day.folding(of: after) == .folded)
+    day.showNextDay()
+    #expect(foldings(of: day) == ["Supplements": .folded])
+}

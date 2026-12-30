@@ -21,7 +21,7 @@ names, and is listed in the PR body with it.
 - [x] 2.1 a group is finished where every row is kept, declined, moved to another day or of a weekly quota already reached — catches a rule on kept rows alone, and one that asks a quota's week also of a row kept today
 - [x] 2.2 a group with one row left to do is not finished, whatever is left — catches a rule that asks whether a row holds a record, or whether it offers anything
 - [x] 2.3 a group under no category is never folded, with every row of it kept — catches the group without a heading put away with nothing to bring it back
-- [ ] 2.4 only the today's groups are folded, and the today's are said alike from the day beside it — catches an answer about the day shown in place of the group's own day
+- [x] 2.4 only the today's groups are folded, and the today's are said alike from the day beside it — catches an answer about the day shown in place of the group's own day
 
 ## 3. When finished groups fold unasked
 

@@ -260,7 +260,8 @@ public final class DayScreen {
 
     /// Whether `group` stands folded, stands open and can be folded, or offers no folding.
     public func folding(of group: DayView.Group) -> Folding {
-        group.category != nil && group.rows.allSatisfy(\.leavesNothingToDo) ? .folded : .notOffered
+        group.category != nil && group.rows.first?.date == today
+            && group.rows.allSatisfy(\.leavesNothingToDo) ? .folded : .notOffered
     }
 
     /// Whether this screen offers the way to the Birthdays screen: exactly while birthdays are on
