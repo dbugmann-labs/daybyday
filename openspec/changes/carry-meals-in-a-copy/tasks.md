@@ -105,6 +105,6 @@ simulator: the app's container stands beside its own, and On My iPhone is the sh
 ## 13. Gates and the archive handover
 
 - [x] 13.1 `openspec validate carry-meals-in-a-copy --strict` exits 0, and `pnpm run checks` is clean, with no budget warning but one that `main` already has
-- [x] 13.2 `pnpm run verify` green, and `pnpm run kit -- --all` passing with twenty-seven more tests than a run on `origin/main` reports, both read off runs
+- [x] 13.2 `pnpm run verify` green, and `pnpm run kit -- --all` passing with twenty-eight more tests, one of them the review's and no scenario's, than a run on `origin/main` reports, both read off runs
 - [ ] 13.3 **G7** — the reviewer's findings answered, and the PR rebased onto current `main`
 - [ ] 13.4 **The archive handover — `implementer` ticks this in its last commit before the archive**, on the evidence that every other box is ticked and the walk comment's URL is in W.8. The janitor runs `/opsx:archive` itself, never a hand-applied version of the sync it prints, then reads the spec diff: `openspec/specs/restore/spec.md` gains eight requirements, renames one, changes that one and six others in place with six scenarios more, and no other spec file moves. **Any other drift is a stop and a report, never a hand-edit** — the archive path is denied to every edit, so a box left unticked here cannot be reached afterwards.
