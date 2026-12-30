@@ -75,13 +75,13 @@ Two passes: the Kit, §§ 1–10, then the shell with the walk, §§ 11–13 and
 
 ## 11. The shell (ADR-1019: no rule the Kit does not state)
 
-- [ ] 11.1 `SettingsView.swift` — the meals' line wherever a store is named, and the last line of each side of the restore sheet, in the words of `design.md` § *What the shell draws*
-- [ ] 11.2 `MealsView.swift` — the restore line under the sentence that is there, only while the screen says it
-- [ ] 11.3 `ContentView.swift` hands the Meals screen the one copy place it has, and changes in nothing else
+- [x] 11.1 `SettingsView.swift` — the meals' line wherever a store is named, and the last line of each side of the restore sheet, in the words of `design.md` § *What the shell draws*
+- [x] 11.2 `MealsView.swift` — the restore line under the sentence that is there, only while the screen says it
+- [x] 11.3 `ContentView.swift` hands the Meals screen the one copy place it has, and changes in nothing else
 
 ## 12. Records
 
-- [ ] 12.1 `CONTEXT.md` (*Meal place*, *Copy*, *Restore*, *Take-out*, *Meal store*), ADR-1056 and ADR-1071 say what was built, or the Story stops
+- [x] 12.1 `CONTEXT.md` (*Meal place*, *Copy*, *Restore*, *Take-out*, *Meal store*), ADR-1056 and ADR-1071 say what was built, or the Story stops
 
 ## The walk
 
@@ -93,14 +93,14 @@ simulator: the app's container stands beside its own, and On My iPhone is the sh
 `group.com.apple.FileProvider.LocalStorage`. All of it lives in the throwaway `WalkUITests.swift`; the committed
 `WalkthroughUITests.swift` is not touched. "Focaccia" is added after the copy is made.
 
-- [ ] W.1 The restore sheet for the copy as it is — *The copy* ends "3 meal(s)", *Your phone* ends "4 meal(s)", each under its present ideas.
-- [ ] W.2 The Meals page after that restore — "Risotto" selected, "Lasagne" and "Pizza" below, no "Focaccia".
-- [ ] W.3 "Focaccia" added again, the restore sheet for the older copy — *The copy* ends "No meals in this copy, yours stay.", whole on one line, *Your phone* ends "4 meal(s)".
-- [ ] W.4 The Meals page after that restore — as before it: "Risotto" selected, then "Lasagne", "Pizza" and "Focaccia".
-- [ ] W.5 The Meals page with `meals.json` replaced by a run of bytes — "The meals could not be read or could not be written.", and under it, smaller and grey, "A copy can be restored from Settings"; no plus.
-- [ ] W.6 Settings then — "Take out the files" with "Your meals could not be read." in red under it.
-- [ ] W.7 The restore sheet for the older copy with `meals.json` taken away — *The copy* ends "No meals in this copy." and *Your phone* "0 meal(s)".
-- [ ] W.8 **The handover** — W.1–W.7, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and the implementer ticks this on that comment's URL.
+- [x] W.1 The restore sheet for the copy as it is — *The copy* ends "3 meal(s)", *Your phone* ends "4 meal(s)", each under its present ideas.
+- [x] W.2 The Meals page after that restore — "Risotto" selected, "Lasagne" and "Pizza" below, no "Focaccia".
+- [x] W.3 "Focaccia" added again, the restore sheet for the older copy — *The copy* ends "No meals in this copy, yours stay.", whole on one line, *Your phone* ends "4 meal(s)".
+- [x] W.4 The Meals page after that restore — as before it: "Risotto" selected, then "Lasagne", "Pizza" and "Focaccia".
+- [x] W.5 The Meals page with `meals.json` replaced by a run of bytes — "The meals could not be read or could not be written.", and under it, smaller and grey, "A copy can be restored from Settings"; no plus.
+- [x] W.6 Settings then — "Take out the files" with "Your meals could not be read." in red under it.
+- [x] W.7 The restore sheet for the older copy with `meals.json` taken away — *The copy* ends "No meals in this copy." and *Your phone* "0 meal(s)".
+- [x] W.8 **The handover** — W.1–W.7, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and the implementer ticks this on that comment's URL.
 
 ## 13. Gates and the archive handover
 
