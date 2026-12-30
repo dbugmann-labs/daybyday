@@ -742,6 +742,20 @@ public final class CommitmentsScreen {
         pastDaysAway = said.filter { dayToKeepFrom.days(until: $0.lastDay) < 0 }.reversed()
     }
 
+    /// Tells whatever has read a list or a look-back to read it again, whether or not it compares
+    /// equal. A store is a class whose content nothing observes, and a commitment is its identity
+    /// alone, so a list on which only a name, a rhythm or what a day takes has changed is assigned
+    /// an equal value, which tells nobody.
+    private func tellWhatWasReadToBeReadAgain() {
+        withMutation(keyPath: \.rosterStore) {}
+        withMutation(keyPath: \.recordStore) {}
+        withMutation(keyPath: \.keptGroups) {}
+        withMutation(keyPath: \.kept) {}
+        withMutation(keyPath: \.stopped) {}
+        withMutation(keyPath: \.daysAway) {}
+        withMutation(keyPath: \.pastDaysAway) {}
+    }
+
     /// The first line of every act that keeps something, before it looks at a list or a store:
     /// the three stores take on what something else has kept at their places since they read
     /// them, and the lists say what they then hold. What cannot be read is left as held, and the
@@ -1690,7 +1704,9 @@ public final class CommitmentsScreen {
         }
 
         if putsNewEra {
-            let onValue = nameChanged ? Commitment(renaming: commitment, to: name) : commitment
+            // Formed from the roster's own entry, never from the commitment handed in, which may
+            // have been read before a rename.
+            let onValue = Commitment(renaming: currentCommitment, to: name)
             // Kept from the day this screen was handed, or from the day the commitment is kept
             // from where that is later — a day-move earlier in this same save has already
             // written that day, so `keptFrom` already says it. `design.md` § *A change before a
@@ -1784,6 +1800,7 @@ public final class CommitmentsScreen {
         endedByAChangeOrByBeingShown()
         sheetRefusal = nil
         refreshLists(from: rosterStore)
+        tellWhatWasReadToBeReadAgain()
         copyPlace?.keptAChange()
         return nil
     }
@@ -2560,11 +2577,8 @@ public final class CommitmentsScreen {
     /// ends no refusal and no question. A place that can no longer be read is left as held, its
     /// store refusing every change there; a place not being kept stays so.
     public func returnedTo() {
-        // A store is a class whose content nothing observes, and a list assigned what it already
-        // held says nothing either, so whatever read a look-back is told here to read it again.
         defer {
-            withMutation(keyPath: \.rosterStore) {}
-            withMutation(keyPath: \.recordStore) {}
+            tellWhatWasReadToBeReadAgain()
             withMutation(keyPath: \.happeningStore) {}
         }
         guard

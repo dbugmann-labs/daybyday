@@ -705,6 +705,9 @@ Things that are built, or deliberately not built, in a state someone will trip o
   is still not understood**; the fix is a trigger, not a cause. A happening's stop, resume and
   deletion needed none of it: `CommitmentsScreen.stoppedHappenings` is now observed state, and a
   happening's stopped flag was the one thing the screen read from the store without watching.
+  **Understood 2026-12-29, at the proposal of #452:** a commitment is its identity alone, so a list on which only a
+  name changed compares equal to the one before, and a list given an equal value tells nobody who has read it.
+  From #452 the Kit tells them whether or not it compares equal, and `body` no longer reads `sheetTarget`.
 - **The Story issue template asks an agent to write the G4 marker string.** Surfaced writing
   #91..#93, 2026-09-03. `.github/ISSUE_TEMPLATE/story.yml`'s last Definition-of-ready checkbox
   quotes the marker line literally, so an agent rendering the template faithfully writes that
@@ -1071,6 +1074,9 @@ Things that are built, or deliberately not built, in a state someone will trip o
   2026-10-08, where the first take of a "no menu opens" picture ticked Nails; the same on `main`
   before that Story, and not its to change under its no-shell-diff box. Whether a hold should ever
   tick is undecided.
+  **Amended 2026-12-29 by #452:** it holds for no commitment's row any more, since each has "Look back" in its
+  menu. Two are left: a birthday's row, which a hold ticks or unticks (tried on a simulator on
+  2026-12-30), and a commitment's row while the record cannot be read, whose tick is then refused.
 
 - **A range or target change can drop a shift onto a kept-from day that is earlier than the
   interval's start.** An every-N-days count runs on from a shift only where both of its days fall
@@ -1159,6 +1165,10 @@ Things that are built, or deliberately not built, in a state someone will trip o
   old, at the largest text on an iPhone SE: the bubble runs past the top of the page, where scrolling does not
   reach. `design.md` of #451 says it is whole. At the size the app has by default the same reason fits. Found at #451's review,
   2026-12-29.
+- **Two Purposes say what is no longer so.** `look-back`'s says its page is reached "from a commitment on the commitments
+  screen" and "enters nothing": since #452 it is reached from the day too, and a commitment is changed from it, though
+  nothing is entered on a day. `happening`'s names "the section of the commitments screen", which #448 made a page of its
+  own. No delta heading reaches a Purpose, and only `/opsx:archive` writes those files. The requirements are right.
 
 ## Settled
 

@@ -10,6 +10,13 @@ import os
 @MainActor
 @Observable
 public final class DayScreen {
+    /// A look-back opened from a row: the commitment it is at, and the commitments screen to look
+    /// back on.
+    public struct LookBackPage {
+        public let screen: CommitmentsScreen
+        public let commitment: Commitment
+    }
+
     /// What a day screen is doing with the record at its place.
     public enum RecordState: Equatable, Sendable {
         /// The record was read, and a tick made on this screen is kept.
@@ -254,6 +261,30 @@ public final class DayScreen {
             asOf: today, readingBirthdaysFrom: calendar, whileOn: birthdaySwitch,
             keepingPresentIdeasAt: Self.presentIdeaPlace(besideRecordAt: recordPlace),
             copyingTo: copyPlace)
+    }
+
+    /// Whether this screen offers a look-back from `row`. Asked of every row on every redraw, so
+    /// it reads nothing but what this screen already holds.
+    public func offersLookBack(for row: DayView.Row) -> Bool {
+        recordStore != nil && dayView.rows.contains(row)
+    }
+
+    /// The look-back `row` opens, or `nil` where this screen offers none from it: the row's
+    /// commitment, and a commitments screen of its own over this screen's places and copy place,
+    /// opened as of the today this screen was last handed, whichever day it is showing. Opens
+    /// files, so it is asked on the tap alone.
+    public func lookBackPage(for row: DayView.Row) -> LookBackPage? {
+        guard offersLookBack(for: row) else {
+            return nil
+        }
+        return LookBackPage(
+            screen: CommitmentsScreen(
+                asOf: today, keepingRosterAt: rosterPlace, keepingRecordAt: recordPlace,
+                keepingOneOffsAt: oneOffPlace, keepingBirthdayTicksAt: birthdayPlace,
+                keepingHappeningsAt: happeningPlace,
+                keepingPresentIdeasAt: Self.presentIdeaPlace(besideRecordAt: recordPlace),
+                whileOn: birthdaySwitch, copyingTo: copyPlace),
+            commitment: row.commitment)
     }
 
     /// Opens the happening place at `place`, telling apart the one refusal a person can act on
@@ -1979,6 +2010,9 @@ public final class DayScreen {
         // place is then what the restore found there.
         readHappenings()
         dayView = dayView.withHappenings(heldHappenings)
+        // A commitment is its identity alone, so a day view on which only a name or a rhythm
+        // changed compares equal, and assigning it tells nobody.
+        withMutation(keyPath: \.dayView) {}
     }
 
     /// Being returned to after a restore: opens the record, the roster, the one-off and the
