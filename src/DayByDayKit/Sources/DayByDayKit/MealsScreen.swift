@@ -140,6 +140,15 @@ public final class MealsScreen {
         return kept()
     }
 
+    /// Puts `meal` within its group, before `next` or, where it is `nil`, to the end.
+    @discardableResult
+    public func move(_ meal: Meal, before next: Meal?) -> MealRefusal? {
+        guard let store, (try? store.move(meal.identity, before: next?.identity)) != nil else {
+            return refuse(.notKept)
+        }
+        return kept()
+    }
+
     /// The meal this screen lists under `meal`'s identity, in either group.
     private func listed(_ meal: Meal) -> Meal? {
         (selected + others).first { $0.identity == meal.identity }

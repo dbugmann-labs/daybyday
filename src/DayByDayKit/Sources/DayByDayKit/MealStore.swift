@@ -56,6 +56,14 @@ final class MealStore {
         try write(meals, selected.filter { $0 != meal })
     }
 
+    /// Puts the meal before `next` among the selected ones, or last of them.
+    func move(_ meal: Meal.Identity, before next: Meal.Identity?) throws {
+        var reordered = selected.filter { $0 != meal }
+        let index = next.flatMap { reordered.firstIndex(of: $0) } ?? reordered.endIndex
+        reordered.insert(meal, at: index)
+        try write(meals, reordered)
+    }
+
     /// Writes the whole document. What is held changes only after the place took it.
     private func write(_ meals: [Meal], _ selected: [Meal.Identity]) throws {
         let encoder = JSONEncoder()

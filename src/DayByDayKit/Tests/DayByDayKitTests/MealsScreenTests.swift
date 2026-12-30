@@ -752,3 +752,36 @@ func whatAMealsScreenTellsOfAChangeOrADeletionEndsWithTheNextOneThatIsKeptAndNot
     screen.fieldEdited()
     #expect(screen.refusal == nil)
 }
+
+@MainActor
+@Test("a selected meal moved stands before the one it is given or last of the selected ones, and the whole list stays as it was")
+func aSelectedMealMovedStandsBeforeTheOneItIsGivenOrLastOfTheSelectedOnesAndTheWholeListStaysAsItWas() throws {
+    let place = freshPlace()
+    let screen = try screenHolding(
+        ["Lasagne", "Risotto", "Ofengemüse", "Pizza"],
+        selecting: ["Lasagne", "Pizza", "Risotto"], at: place)
+
+    #expect(
+        screen.move(try meal("Risotto", in: screen), before: try meal("Lasagne", in: screen))
+            == nil)
+    #expect(screen.selected.map(\.name) == ["Risotto", "Lasagne", "Pizza"])
+    #expect(screen.others.map(\.name) == ["Ofengemüse"])
+
+    screen.move(try meal("Risotto", in: screen), before: try meal("Pizza", in: screen))
+    #expect(screen.selected.map(\.name) == ["Lasagne", "Risotto", "Pizza"])
+
+    screen.move(try meal("Lasagne", in: screen), before: nil)
+    #expect(screen.selected.map(\.name) == ["Risotto", "Pizza", "Lasagne"])
+
+    let reopened = MealsScreen(keepingMealsAt: place)
+    #expect(reopened.selected == screen.selected)
+    #expect(reopened.others == screen.others)
+
+    screen.select(try meal("Ofengemüse", in: screen))
+    #expect(screen.selected.map(\.name) == ["Risotto", "Pizza", "Lasagne", "Ofengemüse"])
+
+    for name in ["Risotto", "Pizza", "Lasagne", "Ofengemüse"] {
+        screen.takeBack(try meal(name, in: screen))
+    }
+    #expect(screen.others.map(\.name) == ["Lasagne", "Risotto", "Ofengemüse", "Pizza"])
+}

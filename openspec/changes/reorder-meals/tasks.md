@@ -13,13 +13,13 @@ implementation its box names, and is listed in the PR body with it.
 
 ## 1. Before a line is written
 
-- [ ] 1.1 From the repo root, `pnpm run check:scenarios` reports 4 of 11 covered: the seven titles boxed in §§ 2–4 are uncovered, and the four carried by the two changed requirements have their tests
-- [ ] 1.2 The new tests go into `src/DayByDayKit/Tests/DayByDayKitTests/MealsScreenTests.swift`, below the carried ones, which stay as they are; every place a test opens is a fresh temporary one, and a place that cannot be written is made with the helper the carried tests use
+- [x] 1.1 From the repo root, `pnpm run check:scenarios` reports 4 of 11 covered: the seven titles boxed in §§ 2–4 are uncovered, and the four carried by the two changed requirements have their tests
+- [x] 1.2 The new tests go into `src/DayByDayKit/Tests/DayByDayKitTests/MealsScreenTests.swift`, below the carried ones, which stay as they are; every place a test opens is a fresh temporary one, and a place that cannot be written is made with the helper the carried tests use
 - [ ] 1.3 `chore/keep-a-dragged-row` has merged and this branch stands on it: in `CommitmentsView.swift` the `if`/`else` of `ReorderingRowElement` stands in a stack
 
 ## 2. Moving
 
-- [ ] 2.1 a selected meal moved stands before the one it is given or last of the selected ones, and the whole list stays as it was — catches the whole list moved along with the selected ones
+- [x] 2.1 a selected meal moved stands before the one it is given or last of the selected ones, and the whole list stays as it was — catches the whole list moved along with the selected ones
 - [ ] 2.2 a meal moved among the others stands before the one it is given or last of them, and the selected ones stay as they were — catches a place counted with the moved meal still in the list, one off on the way down
 - [ ] 2.3 a selected meal passed unseen by a move stands, once taken back, where it stood among the ones not moved — catches hidden meals held at their numbers, and "to the end" taken for the end of the whole list
 
