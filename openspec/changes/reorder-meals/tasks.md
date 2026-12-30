@@ -21,7 +21,7 @@ implementation its box names, and is listed in the PR body with it.
 
 - [x] 2.1 a selected meal moved stands before the one it is given or last of the selected ones, and the whole list stays as it was — catches the whole list moved along with the selected ones
 - [x] 2.2 a meal moved among the others stands before the one it is given or last of them, and the selected ones stay as they were — catches a place counted with the moved meal still in the list, one off on the way down
-- [ ] 2.3 a selected meal passed unseen by a move stands, once taken back, where it stood among the ones not moved — catches hidden meals held at their numbers, and "to the end" taken for the end of the whole list
+- [x] 2.3 a selected meal passed unseen by a move stands, once taken back, where it stood among the ones not moved — catches hidden meals held at their numbers, and "to the end" taken for the end of the whole list
 
 ## 3. Moves that move nothing
 

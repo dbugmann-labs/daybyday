@@ -818,3 +818,27 @@ func aMealMovedAmongTheOthersStandsBeforeTheOneItIsGivenOrLastOfThemAndTheSelect
     screen.add(name: "Ofengemüse", link: "")
     #expect(screen.others.map(\.name) == ["Pizza", "Risotto", "Lasagne", "Ofengemüse"])
 }
+
+@MainActor
+@Test("a selected meal passed unseen by a move stands, once taken back, where it stood among the ones not moved")
+func aSelectedMealPassedUnseenByAMoveStandsOnceTakenBackWhereItStoodAmongTheOnesNotMoved() throws {
+    let names = ["Lasagne", "Risotto", "Ofengemüse", "Pizza", "Focaccia"]
+    let screen = try screenHolding(names, selecting: ["Risotto", "Focaccia"])
+
+    screen.move(try meal("Pizza", in: screen), before: try meal("Ofengemüse", in: screen))
+    #expect(screen.others.map(\.name) == ["Lasagne", "Pizza", "Ofengemüse"])
+
+    for name in ["Risotto", "Focaccia"] {
+        screen.takeBack(try meal(name, in: screen))
+    }
+    #expect(screen.others.map(\.name) == ["Lasagne", "Risotto", "Pizza", "Ofengemüse", "Focaccia"])
+
+    let alike = try screenHolding(names, selecting: ["Risotto", "Focaccia"])
+    alike.move(try meal("Lasagne", in: alike), before: nil)
+    #expect(alike.others.map(\.name) == ["Ofengemüse", "Pizza", "Lasagne"])
+
+    for name in ["Risotto", "Focaccia"] {
+        alike.takeBack(try meal(name, in: alike))
+    }
+    #expect(alike.others.map(\.name) == ["Risotto", "Ofengemüse", "Pizza", "Lasagne", "Focaccia"])
+}
