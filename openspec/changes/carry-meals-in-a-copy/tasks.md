@@ -32,7 +32,7 @@ Two passes: the Kit, §§ 1–10, then the shell with the walk, §§ 11–13 and
 
 ## 5. `restore`: what the sheet is told
 
-- [ ] 5.1 a commitments screen asked to restore says how many meals the copy and the phone hold, selected and not selected together — catches a count left at its default
+- [x] 5.1 a commitments screen asked to restore says how many meals the copy and the phone hold, selected and not selected together — catches a count left at its default
 - [ ] 5.2 a commitments screen asked to restore from a copy that holds no meals counts none for it, and does not say the phone's stay — catches an empty list taken for silence
 - [ ] 5.3 a commitments screen asked to restore from a copy that says nothing of meals gives it no count, and says the phone's stay unless there are none — catches "yours stay" on a phone with no meals, and its loss where they cannot be read
 - [ ] 5.4 a commitments screen asked to restore where the meal place cannot be read says the meals cannot be read in place of their count

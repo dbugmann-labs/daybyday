@@ -897,6 +897,8 @@ public final class CommitmentsScreen {
         public let copy: Counts
         public let phone: Counts
         public let unreadable: [Copy.Store]
+        /// Whether the meals on the phone stay, the copy saying nothing of them.
+        public let mealsStay: Bool
     }
 
     /// A restore asked for and not yet confirmed, cancelled or replaced by another ask. `nil`
@@ -2366,13 +2368,15 @@ public final class CommitmentsScreen {
             oneOffs: phoneRead.oneOffs.map { $0.oneOffs.entries.count },
             happenings: phoneRead.happenings.map { Self.happeningCounts($0.happenings).0 },
             stoppedHappenings: phoneRead.happenings.map { Self.happeningCounts($0.happenings).1 },
-            presentIdeas: phoneRead.presentIdeas.map { Self.presentIdeaCount($0.all) })
+            presentIdeas: phoneRead.presentIdeas.map { Self.presentIdeaCount($0.all) },
+            meals: phoneRead.meals.map { $0.all.all.count })
 
         return AwaitingRestore(
             moment: copy.moment, copy: Self.counts(
                 roster: copy.roster, oneOffs: copy.oneOffs, happenings: copy.happenings,
                 presentIdeas: copy.presentIdeas, meals: copy.meals),
-            phone: phoneCounts, unreadable: phoneRead.unreadable)
+            phone: phoneCounts, unreadable: phoneRead.unreadable,
+            mealsStay: false)
     }
 
     /// Gives `folder` to this screen as its copy place — `openspec/specs/restore/spec.md` §§ *A

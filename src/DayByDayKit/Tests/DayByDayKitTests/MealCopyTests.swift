@@ -441,3 +441,32 @@ func aCopyWhoseMealsContradictEachOtherIsRefusedAsADamagedCopy() throws {
             $0["roster"] = roster
         } == .copyFromALaterVersion)
 }
+
+@MainActor
+@Test(
+    "a commitments screen asked to restore says how many meals the copy and the phone hold, selected and not selected together"
+)
+func aCommitmentsScreenAskedToRestoreSaysHowManyMealsTheCopyAndThePhoneHold() throws {
+    let places = Places()
+    let meals = places.mealsScreen()
+    for name in ["Lasagne", "Risotto", "Pizza"] {
+        meals.add(name: name, link: "")
+    }
+    meals.select(try meal("Risotto", in: meals))
+    let screen = places.commitmentsScreen()
+    let file = try copyMade(by: screen, asOf: moment(14, 32))
+    meals.add(name: "Chili", link: "")
+    meals.add(name: "Focaccia", link: "")
+    meals.askToDelete(try meal("Pizza", in: meals))
+    meals.confirmDeleting()
+    let bytesBefore = try Data(contentsOf: places.meals)
+
+    #expect(screen.askToRestore(from: file) == nil)
+
+    let awaiting = try #require(screen.awaitingRestore)
+    #expect(awaiting.copy.meals == 3)
+    #expect(awaiting.phone.meals == 4)
+    #expect(awaiting.unreadable.isEmpty)
+    #expect(!awaiting.mealsStay)
+    #expect(try Data(contentsOf: places.meals) == bytesBefore)
+}
