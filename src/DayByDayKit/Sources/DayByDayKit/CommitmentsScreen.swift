@@ -2577,11 +2577,8 @@ public final class CommitmentsScreen {
     /// ends no refusal and no question. A place that can no longer be read is left as held, its
     /// store refusing every change there; a place not being kept stays so.
     public func returnedTo() {
-        // A store is a class whose content nothing observes, and a list assigned what it already
-        // held says nothing either, so whatever read a look-back is told here to read it again.
         defer {
-            withMutation(keyPath: \.rosterStore) {}
-            withMutation(keyPath: \.recordStore) {}
+            tellWhatWasReadToBeReadAgain()
             withMutation(keyPath: \.happeningStore) {}
         }
         guard

@@ -83,3 +83,32 @@ func whatHasReadAListOrALookBackIsToldToReadAgainOnceACommitmentIsRenamed() thro
     #expect(screen.daysAway.flatMap(\.commitments).map(\.name) == ["Strength"])
     #expect(screen.lookBack(at: gym)?.name == "Strength")
 }
+
+@MainActor
+@Test("what has read a commitments screen's lists is told to read again when the screen is returned to after another renamed a commitment")
+func whatHasReadAListIsToldToReadAgainWhenTheScreenIsReturnedToAfterAnotherRenamed() throws {
+    let places = KeepingPlaces()
+    let gym = daily("Gym")
+    let run = daily("Run")
+    let store = try RosterStore(at: places.roster)
+    #expect(try store.add(gym))
+    #expect(try store.add(run))
+    #expect(try store.retire(run, keptUntil: keepingDate(2026, 8, 30)))
+    let screen = commitmentsScreen(at: places)
+
+    let keptRead = telling { _ = screen.kept }
+    let stoppedRead = telling { _ = screen.stopped }
+    let other = commitmentsScreen(at: places)
+    #expect(
+        other.change(
+            gym, toName: "Strength", on: Rhythm(gym.schedule), keptFrom: start, under: nil) == nil)
+    #expect(
+        other.change(run, toName: "Laps", on: Rhythm(run.schedule), keptFrom: start, under: nil)
+            == nil)
+    screen.returnedTo()
+
+    #expect(keptRead.toReadAgain)
+    #expect(stoppedRead.toReadAgain)
+    #expect(screen.kept.map(\.name) == ["Strength"])
+    #expect(screen.stopped.map(\.name) == ["Laps"])
+}
