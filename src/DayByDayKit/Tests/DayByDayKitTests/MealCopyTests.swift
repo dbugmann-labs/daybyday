@@ -656,3 +656,48 @@ func aRestoreConfirmedOfACopyThatSaysNothingOfMealsLeavesTheMealPlaceAsItWas() t
     let blocked = try blockedPlace(named: "meals.json")
     restored(unwritable.commitmentsScreen(keepingMealsAt: blocked))
 }
+
+/// A copy holding "Lasagne", "Risotto", "Ofengemüse" and "Pizza" in that order, with "Pizza" and
+/// then "Risotto" selected.
+@MainActor
+private func fourMealCopy() throws -> URL {
+    let source = Places()
+    let meals = source.mealsScreen()
+    for name in ["Lasagne", "Risotto", "Ofengemüse", "Pizza"] {
+        meals.add(name: name, link: "")
+    }
+    meals.select(try meal("Pizza", in: meals))
+    meals.select(try meal("Risotto", in: meals))
+    return try copyMade(by: source.commitmentsScreen(), asOf: moment(9, 7))
+}
+
+@MainActor
+@Test("meals a restore put back take further changes, and keep the rest of what the copy held")
+func mealsARestorePutBackTakeFurtherChanges() throws {
+    let file = try fourMealCopy()
+    let places = Places()
+    places.mealsScreen().add(name: "Chili", link: "")
+    let screen = places.commitmentsScreen()
+    #expect(screen.askToRestore(from: file) == nil)
+    #expect(screen.confirmRestoring() == nil)
+
+    let meals = places.mealsScreen()
+    #expect(
+        meals.move(try meal("Risotto", in: meals), before: try meal("Pizza", in: meals)) == nil)
+    #expect(
+        meals.change(
+            try meal("Ofengemüse", in: meals), name: "Ofengemüse", link: "example.com/ofen")
+            == nil)
+    #expect(meals.add(name: "Chili", link: "") == nil)
+
+    let again = places.mealsScreen()
+    #expect(again.selected.map(\.name) == ["Risotto", "Pizza"])
+    #expect(again.others.map(\.name) == ["Lasagne", "Ofengemüse", "Chili"])
+    #expect(again.others.map(\.link) == [nil, "example.com/ofen", nil])
+
+    let held = try #require(try copyHeld(at: copyMade(by: screen, asOf: moment(14, 32))).meals)
+    #expect(held.all.map(\.name) == ["Lasagne", "Risotto", "Ofengemüse", "Pizza", "Chili"])
+    #expect(held.all.map(\.link) == [nil, nil, "example.com/ofen", nil, nil])
+    #expect(held.all.map(\.identity).count == 5)
+    #expect(held.selected == again.selected.map(\.identity))
+}
