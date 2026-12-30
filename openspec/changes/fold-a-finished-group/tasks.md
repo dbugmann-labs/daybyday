@@ -48,36 +48,36 @@ names, and is listed in the PR body with it.
 
 ## 6. The shell
 
-- [ ] 6.1 A group's heading, its rows, the slide, none under Reduce Motion, and the air below are as `design.md` §§ *The shell* and *What the shell draws* say, on all three pages of the swipe, the headings of birthdays, one-offs and happenings untouched
-- [ ] 6.2 At `background`, and at no other phase, the day screen is told that the app is left with what is open, after the one-off field and the swipe have been settled
-- [ ] 6.3 The app left from a row's page standing on the Day tab, and from Lists, opens with the finished groups folded; left from a number's sheet it does not: driven on the simulator
-- [ ] 6.4 With every group folded and a list longer than the screen, Day tapped again comes back to the top: driven on the simulator
-- [ ] 6.5 VoiceOver's words are as `design.md` § *The shell* says, and read off the accessibility tree
-- [ ] 6.6 The comment on `scrollToTop` and the one on the heading's measured insets say what now holds; the head, the week strip, the day swipe, `PageSlide`, every row and sheet and every other file of the target are untouched, and so is `DayByDayUITests/` once the walk is done
-- [ ] 6.7 The app target builds for the simulator with no new warning
+- [x] 6.1 A group's heading, its rows, the slide, none under Reduce Motion, and the air below are as `design.md` §§ *The shell* and *What the shell draws* say, on all three pages of the swipe, the headings of birthdays, one-offs and happenings untouched
+- [x] 6.2 At `background`, and at no other phase, the day screen is told that the app is left with what is open, after the one-off field and the swipe have been settled
+- [x] 6.3 The app left from a row's page standing on the Day tab, and from Lists, opens with the finished groups folded; left from a number's sheet it does not: driven on the simulator
+- [x] 6.4 With every group folded and a list longer than the screen, Day tapped again comes back to the top: driven on the simulator
+- [x] 6.5 VoiceOver's words are as `design.md` § *The shell* says, and read off the accessibility tree
+- [x] 6.6 The comment on `scrollToTop` and the one on the heading's measured insets say what now holds; the head, the week strip, the day swipe, `PageSlide`, every row and sheet and every other file of the target are untouched, and so is `DayByDayUITests/` once the walk is done
+- [x] 6.7 The app target builds for the simulator with no new warning
 
 ## 7. The records
 
-- [ ] 7.1 `git diff --stat origin/main...` names nothing under `openspec/specs/` (rule 2), and `CONTEXT.md` and ADR-1045 are as this folder's PR left them and say what shipped
+- [x] 7.1 `git diff --stat origin/main...` names nothing under `openspec/specs/` (rule 2), and `CONTEXT.md` and ADR-1045 are as this folder's PR left them and say what shipped
 
 ## The walk
 
 A fresh install, light, on the real date, nothing swiped away. First, under Lists, "Creatine" and "Magnesium" are put under
 "Supplements" and "Weight" and "Yuno" under "Body". "Left" is the home button, "opened" the icon.
 
-- [ ] W.1 "Creatine" and "Magnesium" ticked — "Supplements" with an arrow pointing down at the very right and no check, its two rows struck through; "Body" with neither.
-- [ ] W.2 The app left and opened — "Supplements" one line with a green check and the arrow pointing right, no card; "Body" open, "Weight" and "Yuno" under it.
-- [ ] W.3 That line tapped at its middle — the two rows there again, struck through, the arrow down, no check.
-- [ ] W.4 "Weight" entered and "Yuno" ticked, the app left and opened — two lines, one under the other, then the rows without a heading in their card with more air above it.
-- [ ] W.5 The day before, reached by the week strip, "Creatine" and "Magnesium" ticked there — both rows there, no arrow and no check on a heading.
-- [ ] W.6 The same day as W.4 at the largest text size, "Supplements" unfolded — a heading with its arrow and a line with its check and arrow, nothing cut off.
+- [x] W.1 "Creatine" and "Magnesium" ticked — "Supplements" with an arrow pointing down at the very right and no check, its two rows struck through; "Body" with neither.
+- [x] W.2 The app left and opened — "Supplements" one line with a green check and the arrow pointing right, no card; "Body" open, "Weight" and "Yuno" under it.
+- [x] W.3 That line tapped at its middle — the two rows there again, struck through, the arrow down, no check.
+- [x] W.4 "Weight" entered and "Yuno" ticked, the app left and opened — two lines, one under the other, then the rows without a heading in their card with more air above it.
+- [x] W.5 The day before, reached by the week strip, "Creatine" and "Magnesium" ticked there — both rows there, no arrow and no check on a heading.
+- [x] W.6 The same day as W.4 at the largest text size, "Supplements" unfolded — a heading with its arrow and a line with its check and arrow, nothing cut off.
 - [ ] W.7 phone: the app left and opened by the home gesture and by the lock button — finished groups are lines from the first moment, nothing is seen to move; the Control Centre pulled down and closed folds nothing.
 - [ ] W.8 phone: a line and its heading tapped with the thumb, then slow and fast swipes between today with folded groups and yesterday — the rows slide, today looks beside yesterday as it lands, and no list jumps.
-- [ ] W.9 **The handover** — W.1–W.6, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and the implementer ticks this on that comment's URL.
+- [x] W.9 **The handover** — W.1–W.6, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and the implementer ticks this on that comment's URL.
 
 ## 8. The gates and the archive handover
 
-- [ ] 8.1 `openspec validate fold-a-finished-group --strict` exits 0, and `pnpm run checks` is clean
-- [ ] 8.2 `pnpm run verify` green, and `pnpm run kit -- --all` passing with eighteen more tests than a run on `origin/main` reports, both read off runs
+- [x] 8.1 `openspec validate fold-a-finished-group --strict` exits 0, and `pnpm run checks` is clean
+- [x] 8.2 `pnpm run verify` green, and `pnpm run kit -- --all` passing with eighteen more tests than a run on `origin/main` reports, both read off runs
 - [ ] 8.3 **G7** — the reviewer's findings answered, and the PR rebased onto current `main`
 - [ ] 8.4 **The archive handover — `implementer` ticks this in its last commit before the archive**, on the evidence that every other box is ticked, the `phone:` lines by the conductor on the owner's word, and the walk comment's URL is in W.9. The janitor runs `/opsx:archive` itself, never a hand-applied version of the sync it prints, then reads the spec diff: `day-screen` gains four requirements at its foot, and no other spec file moves. **Any other drift is a stop and a report, never a hand-edit** — the archive path is denied to every edit, so a box left unticked here cannot be reached afterwards.
