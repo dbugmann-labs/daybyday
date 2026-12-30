@@ -314,3 +314,29 @@ func aCommitmentDeletedOnACommitmentsScreenHasNoLookBackLeft() throws {
     #expect(gymPage.screen.lookBack(at: gymPage.commitment) == nil)
     #expect(runPage.screen.lookBack(at: runPage.commitment) != nil)
 }
+
+@MainActor
+@Test("after a restore, a look-back opened from a row is answered for a commitment the restored copy holds and for no other")
+func afterARestoreALookBackFromARowIsAnsweredOnlyForWhatTheCopyHolds() throws {
+    let places = KeepingPlaces()
+    let screen = keepingScreen(of: [daily("Gym")], asOf: monday, at: places)
+    let lists = commitmentsScreen(at: places)
+    try FileManager.default.createDirectory(at: places.copyFolder, withIntermediateDirectories: true)
+    let file = try lists.makeACopy(
+        asOf: Moment(on: monday, hour: 12, minute: 0)!, writingInto: places.copyFolder
+    ).get()
+    #expect(lists.define(name: "Swim", on: Rhythm(everyWeekday), keptFrom: start, under: nil) == nil)
+    screen.returnedTo()
+    let gymPage = try #require(screen.lookBackPage(for: try row("Gym", of: screen)))
+    let swimPage = try #require(screen.lookBackPage(for: try row("Swim", of: screen)))
+
+    #expect(lists.askToRestore(from: file) == nil)
+    #expect(lists.confirmRestoring() == nil)
+    screen.returnedTo(from: lists)
+    gymPage.screen.returnedTo()
+    swimPage.screen.returnedTo()
+
+    #expect(gymPage.screen.lookBack(at: gymPage.commitment) != nil)
+    #expect(swimPage.screen.lookBack(at: swimPage.commitment) == nil)
+    #expect(screen.dayView.rows.map(\.name) == ["Gym"])
+}

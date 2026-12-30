@@ -14,7 +14,7 @@ names, and is listed in the PR body with it.
 
 - [ ] 1.1 #454, #456 and `chore/shrink-the-head` have merged and this branch is rebased onto the `main` that holds them; `ContentView` has three tabs and draws its own head
 - [x] 1.2 From the repo root, `pnpm run check:scenarios` reports exactly the fourteen titles boxed in §§ 2–3 uncovered and no other
-- [ ] 1.3 The new tests go in new files under `src/DayByDayKit/Tests/DayByDayKitTests/`; every place a test opens is a fresh temporary one, never a default. No carried test is edited: none asserts what this delta changes
+- [x] 1.3 The new tests go in new files under `src/DayByDayKit/Tests/DayByDayKitTests/`; every place a test opens is a fresh temporary one, never a default. No carried test is edited: none asserts what this delta changes
 
 ## 2. `commitment`
 
@@ -34,7 +34,7 @@ names, and is listed in the PR body with it.
 - [x] 3.8 changes made in turn on a look-back opened from a row, on its day screen and on a commitments screen all stand, none of the three returned to — catches any of the three writing what it read when it was opened
 - [x] 3.9 a look-back opened from a row stands for a commitment stopped on a commitments screen, and says the day it was kept until — catches a look-back over the kept list alone
 - [x] 3.10 a commitment deleted on a commitments screen has no look-back left, and a change asked of it brings nothing back — catches a change made on the roster read at opening
-- [ ] 3.11 after a restore, a look-back opened from a row is answered for a commitment the restored copy holds and for no other — catches a page's screen still on the roster from before the restore
+- [x] 3.11 after a restore, a look-back opened from a row is answered for a commitment the restored copy holds and for no other — catches a page's screen still on the roster from before the restore
 
 ## 4. The shell
 
