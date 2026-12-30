@@ -526,3 +526,62 @@ func aFoldedGroupLeftShortByATickTakenBackOnAnotherDayStandsOpenAndStillDoesOnce
     day.showNextDay()
     #expect(foldings(of: day) == ["Habits": .open])
 }
+
+@MainActor
+private func commitmentsScreen(at places: KeepingPlaces) -> CommitmentsScreen {
+    CommitmentsScreen(
+        asOf: keepingDate(2026, 8, 31), keepingRosterAt: places.roster,
+        keepingRecordAt: places.record, keepingOneOffsAt: places.oneOffs)
+}
+
+/// The commitment `screen` keeps under the name `name`.
+@MainActor
+private func kept(_ name: String, on screen: CommitmentsScreen) throws -> Commitment {
+    try #require(screen.kept.first { $0.name == name })
+}
+
+/// Changes `commitment` on `screen` to the name `name` under `category`, leaving the rest.
+@MainActor
+private func change(
+    _ commitment: Commitment, toName name: String, under category: String,
+    on screen: CommitmentsScreen
+) throws {
+    let made = try #require(screen.whatItIsMadeOf(commitment))
+    #expect(
+        screen.change(
+            commitment, toName: name, on: made.rhythm, keptFrom: made.keptFrom, under: category)
+            == nil)
+}
+
+@MainActor
+@Test("a commitment put into a folded group opens it where its day is open, and leaves it folded where its day is kept")
+func aCommitmentPutIntoAFoldedGroupOpensItWhereItsDayIsOpenAndLeavesItFoldedWhereItsDayIsKept()
+    throws
+{
+    let monday = keepingDate(2026, 8, 31)
+    let places = KeepingPlaces()
+    try put(commitment("Creatine"), under: "Supplements", at: places)
+    try put(commitment("Gym"), under: "Sport", at: places)
+    try put(commitment("Run"), under: nil, at: places)
+    for name in ["Creatine", "Gym", "Run"] {
+        try keepTick(name, on: monday, at: places)
+    }
+    let day = keepingScreen(asOf: monday, at: places)
+    let commitments = commitmentsScreen(at: places)
+    #expect(
+        commitments.define(
+            name: "Magnesium",
+            on: .weekdays([
+                .monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday,
+            ]), keptFrom: monday, under: "Supplements") == nil)
+    try change(try kept("Run", on: commitments), toName: "Run", under: "Sport", on: commitments)
+
+    day.returnedTo(from: commitments)
+
+    #expect(foldings(of: day) == ["Supplements": .notOffered, "Sport": .folded])
+    #expect(try group("Sport", of: day.dayView).rows.map(\.name) == ["Gym", "Run"])
+
+    try tick("Magnesium", on: day)
+
+    #expect(foldings(of: day)["Supplements"] == .open)
+}
