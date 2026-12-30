@@ -367,6 +367,26 @@ func aDayScreenShownOnALaterDayWithSomethingOpenHoldsThatDaysGroupsOpen() throws
 
     let folded = try group("Habits", of: try #require(day.nextDayView))
     #expect(day.folding(of: folded) == .folded)
+
+    let other = keepingScreen(asOf: monday, at: places)
+
+    other.shown(asOf: keepingDate(2026, 9, 1), with: .overAnotherPage)
+
+    #expect(foldings(of: other) == ["Habits": .open])
+}
+
+@MainActor
+@Test("a day screen shown on an earlier day than it held folds the groups finished on that day")
+func aDayScreenShownOnAnEarlierDayThanItHeldFoldsTheGroupsFinishedOnThatDay() throws {
+    let monday = keepingDate(2026, 8, 31)
+    let places = KeepingPlaces()
+    try put(commitment("Creatine"), under: "Supplements", at: places)
+    try keepTick("Creatine", on: monday, at: places)
+    let day = keepingScreen(asOf: keepingDate(2026, 9, 1), at: places)
+
+    day.shown(asOf: monday)
+
+    #expect(foldings(of: day) == ["Supplements": .folded])
 }
 
 /// The content of every file under the directory `places` shares, by its path there.
