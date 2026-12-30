@@ -102,14 +102,14 @@ struct CopyDocument: Codable {
             formedPresentIdeas = [:]
         }
 
-        let formedMeals: Meals
+        let formedMeals: Meals?
         if version >= 5 {
             guard let formed = meals?.formMeals() else {
                 return nil
             }
             formedMeals = formed
         } else {
-            formedMeals = Meals()
+            formedMeals = nil
         }
 
         var formedHistory = History()
@@ -244,11 +244,12 @@ struct CopyDocument: Codable {
             formedPresentIdeas = [:]
         }
 
-        let formedMeals: Meals
+        // Below form 5 a copy says nothing of meals, which is not the same as holding none.
+        let formedMeals: Meals?
         if envelope.version >= 5 {
             formedMeals = document.meals?.formMeals() ?? Meals()
         } else {
-            formedMeals = Meals()
+            formedMeals = nil
         }
 
         // A commitment the nested roster held removed, in a form written before a commitment

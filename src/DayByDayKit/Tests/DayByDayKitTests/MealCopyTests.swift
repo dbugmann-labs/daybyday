@@ -283,3 +283,89 @@ func aChangeKeptWhereTheMealsCannotBeReadIsKeptAndTheStopNamesTheMeals() throws 
     #expect(later.0 == laterStopped)
     #expect(later.1 == laterStopped)
 }
+
+@MainActor
+@Test("a copy place given no meal place copies the meals kept beside its record place")
+func aCopyPlaceGivenNoMealPlaceCopiesTheMealsKeptBesideItsRecordPlace() throws {
+    let places = Places()
+    MealsScreen(keepingMealsAt: places.mealsBesideRecord).add(name: "Lasagne", link: "")
+
+    let copyPlace = places.copyPlaceGivenNoMealPlace(asking: { moment(14, 32) })
+    let screen = places.commitmentsScreenGivenNoMealPlace(copyingTo: copyPlace)
+    let directory = freshDirectory()
+
+    screen.givenAsCopyPlace(directory)
+
+    let written = try copyHeld(at: directory.appendingPathComponent(CopyPlace.fileName))
+    #expect(written.meals?.all.map(\.name) == ["Lasagne"])
+    let copy = try copyHeld(at: copyMade(by: screen, asOf: moment(14, 33)))
+    #expect(copy.meals?.all.map(\.name) == ["Lasagne"])
+    #expect(DayScreen.mealPlace(besideRecordAt: DayScreen.recordPlace) == MealsScreen.mealPlace)
+}
+
+/// `copy`, written as a copy was written in an earlier form: the form set back to `version` and
+/// every list that form did not have taken out.
+private func earlierFormCopyBytes(_ copy: Copy, version: Int = 4) throws -> Data {
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = [.sortedKeys]
+    var object =
+        try JSONSerialization.jsonObject(with: encoder.encode(CopyDocument(copy)))
+        as! [String: Any]
+    object["version"] = version
+    if version < 5 { object.removeValue(forKey: "meals") }
+    if version < 4 { object.removeValue(forKey: "presentIdeas") }
+    if version < 3 { object.removeValue(forKey: "happenings") }
+    if version < 2 { object.removeValue(forKey: "birthdayTicks") }
+    return try JSONSerialization.data(withJSONObject: object, options: [.sortedKeys])
+}
+
+/// A place for a picked `.daybyday` file under a directory of its own, holding `bytes`.
+private func pickedFile(holding bytes: Data) throws -> URL {
+    let file = freshDirectory().appendingPathComponent("DayByDay 2026-12-30 09.07.daybyday")
+    try write(bytes, to: file)
+    return file
+}
+
+/// A copy of a roster of one commitment, "Gym", made at 09:07.
+private func gymCopy() -> Copy {
+    var roster = Roster()
+    _ = roster.add(gym)
+    return Copy(moment: moment(9, 7), history: History(), roster: roster, oneOffs: OneOffs())
+}
+
+/// The form the file at `url` says it is written in.
+private func formWritten(at url: URL) throws -> Int {
+    struct Envelope: Decodable { var version: Int }
+    return try JSONDecoder().decode(Envelope.self, from: Data(contentsOf: url)).version
+}
+
+@MainActor
+@Test(
+    "a copy made before copies held meals is read as saying nothing of them, and restoring it leaves the meals on the phone as they are"
+)
+func aCopyMadeBeforeCopiesHeldMealsIsReadAsSayingNothingOfThem() throws {
+    for version in [4, 3, 2, 1] {
+        let places = Places()
+        let meals = places.mealsScreen()
+        meals.add(name: "Lasagne", link: "")
+        meals.add(name: "Risotto", link: "")
+        meals.select(try meal("Risotto", in: meals))
+        let screen = places.commitmentsScreen()
+        let bytesBefore = try Data(contentsOf: places.meals)
+        let file = try pickedFile(holding: earlierFormCopyBytes(gymCopy(), version: version))
+
+        #expect(screen.askToRestore(from: file) == nil)
+        let awaiting = try #require(screen.awaitingRestore)
+        #expect(awaiting.copy.meals == nil)
+
+        #expect(screen.confirmRestoring() == nil)
+        #expect(try Data(contentsOf: places.meals) == bytesBefore)
+        #expect(screen.kept.map(\.name) == ["Gym"])
+
+        let url = try copyMade(by: screen, asOf: moment(14, 32))
+        #expect(try formWritten(at: url) > 4)
+        let held = try #require(try copyHeld(at: url).meals)
+        #expect(held.all.map(\.name) == ["Lasagne", "Risotto"])
+        #expect(held.selected == [held.all[1].identity])
+    }
+}

@@ -27,7 +27,7 @@ Two passes: the Kit, §§ 1–10, then the shell with the walk, §§ 11–13 and
 
 ## 4. `restore`: reading a copy
 
-- [ ] 4.1 a copy made before copies held meals is read as saying nothing of them, and restoring it leaves the meals on the phone as they are — catches an older copy read as holding none
+- [x] 4.1 a copy made before copies held meals is read as saying nothing of them, and restoring it leaves the meals on the phone as they are — catches an older copy read as holding none
 - [ ] 4.2 a copy whose meals contradict each other is refused as a damaged copy, and one whose meals are of a later form as a copy from a later version — catches the meals left out of the later-version check, and missing ones at form 5 read as an older copy
 
 ## 5. `restore`: what the sheet is told

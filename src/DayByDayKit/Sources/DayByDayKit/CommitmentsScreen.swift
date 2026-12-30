@@ -852,10 +852,13 @@ public final class CommitmentsScreen {
         /// The present ideas held, given or not together, against whatever contact — `nil` where
         /// the present-idea place cannot be read.
         public let presentIdeas: Int?
+        /// Every meal held, selected or not — `nil` for a copy that says nothing of meals and for
+        /// a phone whose meals cannot be read.
+        public let meals: Int?
 
         init(
             kept: Int?, stopped: Int?, oneOffs: Int?, happenings: Int? = 0,
-            stoppedHappenings: Int? = 0, presentIdeas: Int? = 0
+            stoppedHappenings: Int? = 0, presentIdeas: Int? = 0, meals: Int? = 0
         ) {
             self.kept = kept
             self.stopped = stopped
@@ -863,6 +866,7 @@ public final class CommitmentsScreen {
             self.happenings = happenings
             self.stoppedHappenings = stoppedHappenings
             self.presentIdeas = presentIdeas
+            self.meals = meals
         }
     }
 
@@ -2293,13 +2297,13 @@ public final class CommitmentsScreen {
     /// `stopped(in:)` and `Roster.commitments` above.
     private static func counts(
         roster: Roster, oneOffs: OneOffs, happenings: Happenings,
-        presentIdeas: [String: [PresentIdea]]
+        presentIdeas: [String: [PresentIdea]], meals: Meals?
     ) -> Counts {
         let (notStopped, stopped) = Self.happeningCounts(happenings)
         return Counts(
             kept: roster.commitments.count, stopped: Self.stopped(in: roster).count,
             oneOffs: oneOffs.entries.count, happenings: notStopped, stoppedHappenings: stopped,
-            presentIdeas: Self.presentIdeaCount(presentIdeas))
+            presentIdeas: Self.presentIdeaCount(presentIdeas), meals: meals?.all.count)
     }
 
     /// Every present idea held, given or not, against whatever contact.
@@ -2367,7 +2371,7 @@ public final class CommitmentsScreen {
         return AwaitingRestore(
             moment: copy.moment, copy: Self.counts(
                 roster: copy.roster, oneOffs: copy.oneOffs, happenings: copy.happenings,
-                presentIdeas: copy.presentIdeas),
+                presentIdeas: copy.presentIdeas, meals: copy.meals),
             phone: phoneCounts, unreadable: phoneRead.unreadable)
     }
 
