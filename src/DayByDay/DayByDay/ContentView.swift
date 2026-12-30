@@ -221,6 +221,38 @@ private final class HeadScroll {
 }
 
 /// Raises the head over the lists as far as it is pushed up.
+/// A long press that does nothing but take the touch: at UIKit's 0.5 s, as long as the other rows
+/// take to open their menus, it cancels the touch, so letting go presses nothing. UIKit's, not
+/// SwiftUI's `LongPressGesture`, which also stops a drag made after the hold from scrolling.
+private struct HoldSwallow: UIGestureRecognizerRepresentable {
+    final class Delegate: NSObject, UIGestureRecognizerDelegate {
+        func gestureRecognizer(
+            _ recognizer: UIGestureRecognizer,
+            shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer
+        ) -> Bool { true }
+    }
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Delegate { Delegate() }
+
+    func makeUIGestureRecognizer(context: Context) -> UILongPressGestureRecognizer {
+        let recognizer = UILongPressGestureRecognizer()
+        recognizer.delegate = context.coordinator
+        return recognizer
+    }
+}
+
+/// For a row of the day that has no menu and is a tap's to tick: a hold on it does nothing. A
+/// gesture hears only touches on its own view, so that view is widened to the row and its shape
+/// reaches past it into the row's insets; the cell clips the rest. Nothing drawn moves.
+private struct OnlyATap: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle().inset(by: -40))
+            .gesture(HoldSwallow())
+    }
+}
+
 private struct HeadLift: ViewModifier {
     let head: HeadScroll
     let slid: CGFloat
@@ -2540,7 +2572,9 @@ struct ContentView: View {
                     }
                 }
         } else {
+            // No menu, as while the record cannot be read: a hold must not reach the tick.
             rowContent(row)
+                .modifier(OnlyATap())
         }
     }
 
@@ -2827,6 +2861,7 @@ struct ContentView: View {
             } label: {
                 label
             }
+            .modifier(OnlyATap())
         } else {
             // Faded as a whole, the same way a commitment row that offers nothing recedes
             // (ADR-1045 decisions 3 and 5) — `grill.md` § *Layout*: "A row on a future day
