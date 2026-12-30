@@ -803,3 +803,36 @@ func aRestoreStoppedBeforeItWasWholeIsUndoneAtTheMealPlace() throws {
     #expect(instead.places.contents() == instead.before)
     #expect(!exists(instead.places.restoreInProgress))
 }
+
+@MainActor
+@Test("a stopped restore that says nothing of the meal place is undone leaving the meals as they stand")
+func aStoppedRestoreThatSaysNothingOfTheMealPlaceLeavesTheMeals() throws {
+    let places = Places()
+    try RosterStore(at: places.roster).add(gym)
+    try places.leaveARestore(of: journalingCopy(), after: 6)
+    // The restore in progress as the version before kept it, with no entry for the meal place.
+    var object = try #require(
+        JSONSerialization.jsonObject(with: Data(contentsOf: places.restoreInProgress))
+            as? [String: Any])
+    object.removeValue(forKey: "meals")
+    try write(
+        JSONSerialization.data(withJSONObject: object, options: [.sortedKeys]),
+        to: places.restoreInProgress)
+
+    func addLasagneAndOpen() throws {
+        MealsScreen(keepingMealsAt: places.mealsBesideRecord).add(name: "Lasagne", link: "")
+        let left = try Data(contentsOf: places.mealsBesideRecord)
+        #expect(places.commitmentsScreenGivenNoMealPlace().kept.map(\.name) == ["Gym"])
+        #expect(!exists(places.restoreInProgress))
+        #expect(try Data(contentsOf: places.mealsBesideRecord) == left)
+    }
+    try addLasagneAndOpen()
+
+    // A restore of a copy that says nothing of meals, left having written the same six places.
+    try places.leaveARestore(of: journalingCopy(meals: nil), after: 6)
+    let left = try Data(contentsOf: places.mealsBesideRecord)
+    #expect(exists(places.restoreInProgress))
+    #expect(places.commitmentsScreenGivenNoMealPlace().kept.map(\.name) == ["Gym"])
+    #expect(!exists(places.restoreInProgress))
+    #expect(try Data(contentsOf: places.mealsBesideRecord) == left)
+}
