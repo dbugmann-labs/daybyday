@@ -163,6 +163,16 @@ public struct DayView: Hashable, Sendable {
 
         public var name: String { commitment.name }
 
+        /// Whether nothing is left to do in this row: kept, declined, its due day moved to
+        /// another day, or a weekly quota whose week has what it owes. A waiting row is none of
+        /// these.
+        var leavesNothingToDo: Bool {
+            if let weekStanding, weekStanding.kept >= weekStanding.owed {
+                return true
+            }
+            return isKept || isDeclined || tookItsDueDay
+        }
+
         /// Whether this row's words tell something a rhythm does not: a weekly quota's standing,
         /// or where a shifted due day came from or went.
         var saysNews: Bool { weekStanding != nil || shift != nil }

@@ -81,6 +81,11 @@ public final class DayScreen {
         case read([Birthday])
     }
 
+    /// Whether a day screen offers folding a group, and whether that group stands folded.
+    public enum Folding: Hashable, Sendable {
+        case notOffered, open, folded
+    }
+
     private let commitments: [Commitment]
     private let recordPlace: URL
     private let rosterPlace: URL
@@ -251,6 +256,11 @@ public final class DayScreen {
             birthdayGroup: Self.birthdayGroup(
                 on: today, from: reading, calendar: calendar, ticks: openedBirthdays.store?.ticks)
         ).withHappenings(openedHappenings.store?.happenings ?? Happenings())
+    }
+
+    /// Whether `group` stands folded, stands open and can be folded, or offers no folding.
+    public func folding(of group: DayView.Group) -> Folding {
+        group.rows.allSatisfy(\.leavesNothingToDo) ? .folded : .notOffered
     }
 
     /// Whether this screen offers the way to the Birthdays screen: exactly while birthdays are on
