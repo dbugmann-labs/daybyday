@@ -154,3 +154,21 @@ func aGroupWithOneRowLeftToDoIsNotFinishedWhateverIsLeft() throws {
     #expect(other.dayView.groups.count == 7)
     #expect(Set(foldings(of: other).values) == [.notOffered])
 }
+
+@MainActor
+@Test("a group under no category is never folded, with every row of it kept")
+func aGroupUnderNoCategoryIsNeverFoldedWithEveryRowOfItKept() throws {
+    let places = KeepingPlaces()
+    let monday = keepingDate(2026, 8, 31)
+    let creatine = commitment("Creatine")
+    let gym = commitment("Gym")
+    try put(creatine, under: "Supplements", at: places)
+    try put(gym, under: nil, at: places)
+    let record = try RecordStore(at: places.record)
+    try record.add(Tick(creatine, on: monday)!)
+    try record.add(Tick(gym, on: monday)!)
+
+    let day = keepingScreen(asOf: monday, at: places)
+
+    #expect(foldings(of: day) == ["Supplements": .folded, nil: .notOffered])
+}
