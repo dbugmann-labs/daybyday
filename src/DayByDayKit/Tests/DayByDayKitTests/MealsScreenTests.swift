@@ -516,9 +516,11 @@ func aChangeOfTheCapitalsOfAMealsOwnNameIsKeptAndAnotherMealsNameIsRefused() thr
     #expect(
         screen.change(try meal("LASAGNE", in: screen), name: " risotto ", link: "")
             == .nameAlreadyInUse("Risotto"))
+    #expect(screen.refusal == .nameAlreadyInUse("Risotto"))
     #expect(
         screen.change(try meal("Risotto", in: screen), name: "lasagne", link: "")
             == .nameAlreadyInUse("LASAGNE"))
+    #expect(screen.refusal == .nameAlreadyInUse("LASAGNE"))
 
     let reopened = MealsScreen(keepingMealsAt: place)
     #expect(reopened.selected.map(\.name) == ["Risotto"])
@@ -536,15 +538,19 @@ func aChangeIsRefusedForItsNameFirstAndThenForItsLinkAndLeavesTheMealAsItWas() t
     let before = try Data(contentsOf: place)
 
     #expect(screen.change(lasagne, name: " \t ", link: "focaccia rezept") == .namesNothing)
+    #expect(screen.refusal == .namesNothing)
     #expect(
         screen.change(lasagne, name: "risotto", link: "focaccia rezept")
             == .nameAlreadyInUse("Risotto"))
+    #expect(screen.refusal == .nameAlreadyInUse("Risotto"))
     #expect(
         screen.change(lasagne, name: "Lasagne verde", link: "focaccia rezept")
             == .linkIsNotAWebAddress)
+    #expect(screen.refusal == .linkIsNotAWebAddress)
     #expect(
         screen.change(lasagne, name: "Lasagne", link: "focaccia rezept")
             == .linkIsNotAWebAddress)
+    #expect(screen.refusal == .linkIsNotAWebAddress)
 
     #expect(try Data(contentsOf: place) == before)
     #expect(screen.selected.isEmpty)
@@ -587,6 +593,7 @@ func aChangeItsPlaceCannotTakeIsRefusedAsNotKeptAndTheMealStaysAsItWas() throws 
         screen.change(
             try meal("Risotto", in: screen), name: "Risotto verde", link: "example.com/risotto")
             == .notKept)
+    #expect(screen.refusal == .notKept)
     #expect(screen.selected.map(\.name) == ["Risotto"])
     #expect(screen.selected.first?.link == nil)
     #expect(screen.others.map(\.name) == ["Lasagne"])
@@ -608,6 +615,7 @@ func aChangeOfAMealAMealsScreenDoesNotListIsRefusedAsNotKeptAndWritesNothing() t
     #expect(
         screen.change(try meal("Risotto", in: another), name: "Risotto verde", link: "")
             == .notKept)
+    #expect(screen.refusal == .notKept)
     #expect(screen.selected.isEmpty)
     #expect(screen.others.map(\.name) == ["Lasagne"])
     #expect(try Data(contentsOf: place) == before)
@@ -615,6 +623,7 @@ func aChangeOfAMealAMealsScreenDoesNotListIsRefusedAsNotKeptAndWritesNothing() t
     try write(unreadableBytes, at: place)
     screen.shown()
     #expect(screen.change(lasagne, name: "Lasagne verde", link: "") == .notKept)
+    #expect(screen.refusal == .notKept)
     #expect(try Data(contentsOf: place) == unreadableBytes)
 }
 
@@ -706,6 +715,7 @@ func aDeletionItsPlaceCannotKeepIsRefusedAsNotKeptAndTheMealStaysWhereItWas() th
 
     screen.askToDelete(try meal("Pizza", in: screen))
     #expect(screen.confirmDeleting() == .notKept)
+    #expect(screen.refusal == .notKept)
     #expect(screen.mealAwaitingDeletion == nil)
     #expect(screen.selected.map(\.name) == ["Pizza", "Lasagne"])
     #expect(screen.others.map(\.name) == ["Risotto"])
