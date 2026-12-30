@@ -156,6 +156,9 @@ want the app to *do*, it was in the wrong file: capture it with `/atlas idea` an
   add a sixth place. At G2 for `FEAT: present-idea` (#405) the owner left the fold to one type
   undone again: the threading is mechanical and shows in the diff, and nothing after this Feature
   adds a store. Recorded 2026-10-12, at #405's G2.
+  **A seventh came with meals.** The sixth place is in, and `carry-meals-in-a-copy` (#459) threads
+  `mealsAt:` beside it the same way, so the ground of 2026-10-12, that no further store comes, is gone.
+  The fold is not part of that Story either. Recorded 2026-12-30, at #459's proposal.
 
 - **A copy can be formed two ways, and only one of them checks.** `CopyDocument.formCopy()`
   (`CopyDocument.swift:37-70`) forms the three stores through `formTicks()`, `formRoster()` and
