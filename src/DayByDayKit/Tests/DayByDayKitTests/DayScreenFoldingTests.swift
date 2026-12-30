@@ -243,3 +243,17 @@ func aGroupWhoseLastRowIsDoneStandsOpenUntilTheAppIsLeftAndIsFoldedOnceItIsShown
     let after = try group("Supplements", of: try #require(other.nextDayView))
     #expect(other.folding(of: after) == .folded)
 }
+
+@MainActor
+@Test("the app shown again without having been left folds no group")
+func theAppShownAgainWithoutHavingBeenLeftFoldsNoGroup() throws {
+    let monday = keepingDate(2026, 8, 31)
+    let places = KeepingPlaces()
+    try put(commitment("Creatine"), under: "Supplements", at: places)
+    let day = keepingScreen(asOf: monday, at: places)
+    try tick("Creatine", on: day)
+
+    day.shown(asOf: monday)
+
+    #expect(foldings(of: day) == ["Supplements": .open])
+}
