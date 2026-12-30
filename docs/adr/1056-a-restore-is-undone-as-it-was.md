@@ -4,6 +4,8 @@
   the grill's settled answer 4; approved at that Story's G4
 - Date: 2026-09-15
 - Deciders: Diego Bugmann
+- Amended: 2026-12-30 — a restore reaches only the places its copy speaks of: a copy made before copies held
+  meals leaves the meal place alone, and so does undoing one (`carry-meals-in-a-copy`, #459)
 
 ## Context
 
@@ -32,6 +34,10 @@ the three stores and takes that file away.
   nothing, or from no screen at all, keeps what it had already read and is left exactly as it was —
   it reads and writes nothing either, and what it was already holding stands, as being returned to
   always leaves it.
+- **A restore reaches only the places its copy speaks of.** The stores that came after these three are kept
+  in the restore in progress and written like them. A copy older than the birthday ticks, the happenings or
+  the present ideas empties them. One older than the meals says nothing of them, by the owner's decision:
+  that restore neither keeps nor writes the meal place, and undoing it leaves the meals as they then stand.
 
 ## Consequences
 

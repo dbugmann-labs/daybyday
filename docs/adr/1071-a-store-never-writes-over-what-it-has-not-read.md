@@ -4,6 +4,8 @@
   of its Story grill; this record is written by that Story and approved at its G4
 - Date: 2026-12-28
 - Deciders: Diego Bugmann
+- Amended: 2026-12-30 — the meal store joins the ones with a single writer beside a restore, and a restore replaces
+  every file its copy speaks of (`carry-meals-in-a-copy`, #459)
 
 ## Context
 
@@ -41,10 +43,12 @@ what keeps a record from being lost: a screen that forgets both can be wrong abo
   Reading and comparing the bytes costs well under the write that follows.
 - **It holds within one process on one thread.** Reading and writing are one call on the main actor. A widget or
   another process writing these files would need a lock on the file as well.
-- **The one-off, birthday and present-idea stores are as they were.** Each has one writer beside a restore, and a
-  restore is made on a sheet that covers both tabs, after which the day screen opens every place afresh. A
-  change that gives one of them a second writer owes it the same guard.
-- **A restore replaces all six files on purpose**, whole or not at all (ADR-1056), from stores it has just read.
+- **The one-off, birthday, present-idea and meal stores have no guard.** Each has one writer beside a restore, and a
+  restore is made on a sheet that covers both tabs, after which the day screen opens every place afresh
+  and the Meals page is formed anew when it is next opened. A change that gives one of them a second writer
+  owes it the same guard.
+- **A restore replaces every file its copy speaks of on purpose**, whole or not at all (ADR-1056), from stores it has
+  just read.
 
 ## Alternatives considered
 
