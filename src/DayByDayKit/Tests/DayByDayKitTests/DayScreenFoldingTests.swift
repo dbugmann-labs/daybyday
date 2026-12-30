@@ -102,3 +102,55 @@ func aGroupIsFinishedWhereEveryRowIsKeptDeclinedMovedToAnotherDayOrOfAWeeklyQuot
     #expect(foldings(of: onSaturday) == ["Fun": .folded])
     #expect(try words("Dance", of: onSaturday) == "0/0x a week")
 }
+
+@MainActor
+@Test("a group with one row left to do is not finished, whatever is left")
+func aGroupWithOneRowLeftToDoIsNotFinishedWhateverIsLeft() throws {
+    let places = KeepingPlaces()
+    let tuesdayTheTwentySecond = keepingDate(2026, 9, 22)
+    let gym = commitment("Gym")
+    let weight = commitment("Weight", kind: .number(range: nil))
+    let journal = commitment("Journal", kind: .note)
+    let protein = commitment("Protein", kind: .total(target: Commitment.Target(120)!))
+    let yuno = commitment("Yuno", on: timesAWeek(3))
+    let lenses = keepingEveryNDays("Contact lenses", 14, from: tuesdayTheTwentySecond)
+    let run = commitment("Run", on: .weekdays([.monday, .wednesday]))
+    let categories = ["Sport", "Body", "Evening", "Food", "Habits", "Eyes", "Outside"]
+    let left = [gym, weight, journal, protein, yuno, lenses, run]
+    var companions: [Commitment] = []
+    for (category, leftToDo) in zip(categories, left) {
+        let companion = commitment("Done under \(category)")
+        companions.append(companion)
+        try put(companion, under: category, at: places)
+        try put(leftToDo, under: category, at: places)
+    }
+    try RosterStore(at: places.roster).shift(run, from: keepingDate(2026, 10, 7), to: thursday)
+    let record = try RecordStore(at: places.record)
+    for companion in companions {
+        try record.add(Tick(companion, on: thursday)!)
+    }
+    try record.add(Addition(30, for: protein, on: thursday)!)
+    for day in [5, 6] {
+        try record.add(Tick(yuno, on: keepingDate(2026, 10, day))!)
+    }
+
+    let day = keepingScreen(asOf: thursday, at: places)
+
+    #expect(day.dayView.groups.map(\.rows.count) == Array(repeating: 2, count: 7))
+    #expect(try words("Contact lenses", of: day) == "since Tue 6 Oct")
+    #expect(
+        foldings(of: day)
+            == Dictionary(uniqueKeysWithValues: categories.map { ($0, .notOffered) }))
+
+    let unread = KeepingPlaces()
+    try FileManager.default.createDirectory(
+        at: unread.record.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try Data("not a record".utf8).write(to: unread.record)
+    let other = DayScreen(
+        startingFrom: [], asOf: thursday, keepingRecordAt: unread.record,
+        keepingRosterAt: places.roster, keepingOneOffsAt: unread.oneOffs)
+
+    #expect(other.recordState == .unreadable)
+    #expect(other.dayView.groups.count == 7)
+    #expect(Set(foldings(of: other).values) == [.notOffered])
+}

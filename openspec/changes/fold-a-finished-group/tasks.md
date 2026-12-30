@@ -12,14 +12,14 @@ names, and is listed in the PR body with it.
 
 ## 1. Before a line is written
 
-- [ ] 1.1 #452, #454, #456 and `chore/shrink-the-head` have merged and this branch is rebased onto the `main` that holds them
-- [ ] 1.2 From the repo root, `pnpm run check:scenarios` reports exactly the eighteen titles boxed in §§ 2–5 uncovered and no other
-- [ ] 1.3 The new tests go in one new file under `src/DayByDayKit/Tests/DayByDayKitTests/`; every place a test opens is a fresh temporary one, never a default. No carried test is edited: none asserts what this delta adds
+- [x] 1.1 #452, #454, #456 and `chore/shrink-the-head` have merged and this branch is rebased onto the `main` that holds them
+- [x] 1.2 From the repo root, `pnpm run check:scenarios` reports exactly the eighteen titles boxed in §§ 2–5 uncovered and no other
+- [x] 1.3 The new tests go in one new file under `src/DayByDayKit/Tests/DayByDayKitTests/`; every place a test opens is a fresh temporary one, never a default. No carried test is edited: none asserts what this delta adds
 
 ## 2. What a finished group is
 
-- [ ] 2.1 a group is finished where every row is kept, declined, moved to another day or of a weekly quota already reached — catches a rule on kept rows alone, and one that asks a quota's week also of a row kept today
-- [ ] 2.2 a group with one row left to do is not finished, whatever is left — catches a rule that asks whether a row holds a record, or whether it offers anything
+- [x] 2.1 a group is finished where every row is kept, declined, moved to another day or of a weekly quota already reached — catches a rule on kept rows alone, and one that asks a quota's week also of a row kept today
+- [x] 2.2 a group with one row left to do is not finished, whatever is left — catches a rule that asks whether a row holds a record, or whether it offers anything
 - [ ] 2.3 a group under no category is never folded, with every row of it kept — catches the group without a heading put away with nothing to bring it back
 - [ ] 2.4 only the today's groups are folded, and the today's are said alike from the day beside it — catches an answer about the day shown in place of the group's own day
 
