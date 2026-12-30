@@ -58,7 +58,7 @@ A fresh install, light, birthdays off. Typed with the plus, in this order: "Lasa
 - [x] W.4 "Lasagne" swiped left — a red bin at its right; it is still not selected.
 - [x] W.5 The bin tapped — 'Delete "Lasagne"?' in the middle of the page, Cancel and a red Delete; behind it both groups as before.
 - [x] W.6 The page after Delete — "Pizza" alone below, the two selected ones as before.
-- [ ] W.7 phone: a swipe either way on a row with a link, begun on the link — it neither opens the browser nor selects the meal.
+- [x] W.7 phone: a swipe either way on a row with a link, begun on the link — it neither opens the browser nor selects the meal.
 - [x] W.8 **The handover** — W.1–W.6, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and the implementer ticks this on that comment's URL.
 
 ## 7. The gates and the archive handover
