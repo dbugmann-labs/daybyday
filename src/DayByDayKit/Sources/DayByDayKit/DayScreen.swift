@@ -269,7 +269,10 @@ public final class DayScreen {
         recordStore != nil && dayView.rows.contains(row)
     }
 
-    /// The look-back `row` opens, or `nil` where this screen offers none from it.
+    /// The look-back `row` opens, or `nil` where this screen offers none from it: the row's
+    /// commitment, and a commitments screen of its own over this screen's places and copy place,
+    /// opened as of the today this screen was last handed, whichever day it is showing. Opens
+    /// files, so it is asked on the tap alone.
     public func lookBackPage(for row: DayView.Row) -> LookBackPage? {
         guard offersLookBack(for: row) else {
             return nil
@@ -277,7 +280,10 @@ public final class DayScreen {
         return LookBackPage(
             screen: CommitmentsScreen(
                 asOf: today, keepingRosterAt: rosterPlace, keepingRecordAt: recordPlace,
-                keepingOneOffsAt: oneOffPlace),
+                keepingOneOffsAt: oneOffPlace, keepingBirthdayTicksAt: birthdayPlace,
+                keepingHappeningsAt: happeningPlace,
+                keepingPresentIdeasAt: Self.presentIdeaPlace(besideRecordAt: recordPlace),
+                whileOn: birthdaySwitch, copyingTo: copyPlace),
             commitment: row.commitment)
     }
 

@@ -151,3 +151,28 @@ func aLookBackOpenedFromAPastDaysRowSaysACommitmentRenamedAndStoppedSinceAsItNow
     #expect(said.keptFromInWords == "1 January 2026")
     #expect(said.keptUntilInWords == "30 August 2026")
 }
+
+@MainActor
+@Test("a commitment changed on a look-back opened from a row is kept at the day screen's places and in its copy")
+func aCommitmentChangedOnALookBackOpenedFromARowIsKeptAtTheDayScreensPlacesAndInItsCopy() throws {
+    let places = KeepingPlaces()
+    let gym = daily("Gym")
+    let copyPlace = CopyPlace(
+        at: places.copyPlace, keepingRecordAt: places.record, keepingRosterAt: places.roster,
+        keepingOneOffsAt: places.oneOffs,
+        asking: { Moment(on: monday, hour: 12, minute: 0) })
+    let screen = keepingScreen(of: [gym], asOf: monday, at: places, copyingTo: copyPlace)
+    try FileManager.default.createDirectory(at: places.copyFolder, withIntermediateDirectories: true)
+    copyPlace.set(to: places.copyFolder)
+
+    let page = try #require(screen.lookBackPage(for: try row("Gym", of: screen)))
+    let refusal = page.screen.change(
+        page.commitment, toName: "Strength", on: Rhythm(gym.schedule), keptFrom: start, under: nil)
+
+    #expect(refusal == nil)
+    #expect(try RosterStore(at: places.roster).roster.commitments.map(\.name) == ["Strength"])
+    let file = places.copyFolder.appendingPathComponent("DayByDay.daybyday")
+    let copy = try #require(
+        JSONDecoder().decode(CopyDocument.self, from: Data(contentsOf: file)).formCopy())
+    #expect(copy.roster.commitments.map(\.name) == ["Strength"])
+}

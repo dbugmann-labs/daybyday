@@ -28,7 +28,7 @@ names, and is listed in the PR body with it.
 - [x] 3.2 a day screen offers and opens no look-back where it is not keeping its record, nor from a row of a day either side — catches a blank page, and a neighbour's row opening one
 - [x] 3.3 a look-back opened from a past day's row, and from a row of a day to come, is the look-back of today — catches a screen opened as of the day shown
 - [x] 3.4 a look-back opened from a past day's row says a commitment renamed and stopped since as it now is — catches a look-back of the row's own commitment
-- [ ] 3.5 a commitment changed on a look-back opened from a row is kept at the day screen's places and in its copy — catches the default places, or the copy place not handed on
+- [x] 3.5 a commitment changed on a look-back opened from a row is kept at the day screen's places and in its copy — catches the default places, or the copy place not handed on
 - [ ] 3.6 a commitment renamed on a look-back opened from its row is said by its new name there, on the day and on a commitments screen — catches a tick lost with the name it was made under
 - [ ] 3.7 what has read a day screen's day view is told to read it again when the screen is returned to after a rename — catches a day view assigned an equal value, which tells nobody
 - [ ] 3.8 changes made in turn on a look-back opened from a row, on its day screen and on a commitments screen all stand, none of the three returned to — catches any of the three writing what it read when it was opened
