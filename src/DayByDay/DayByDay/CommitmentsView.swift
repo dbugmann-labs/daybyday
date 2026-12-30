@@ -201,6 +201,8 @@ struct ReorderToggle: View {
 struct ReorderingRowElement<Actions: View>: ViewModifier {
     let isReordering: Bool
     let label: Text
+    /// Called when a drag comes over the row.
+    let passed: () -> Void
     @ViewBuilder let actions: () -> Actions
 
     func body(content: Content) -> some View {
@@ -212,10 +214,40 @@ struct ReorderingRowElement<Actions: View>: ViewModifier {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(label)
                     .accessibilityActions { actions() }
+                    .onDrop(of: [.item], delegate: RowPassed(passed: passed))
             } else {
                 content
             }
         }
+    }
+}
+
+/// Takes no drop, which stays the reorder container's: it only hears that a drag has come over a
+/// row, past whichever heading the finger was on the way to.
+private struct RowPassed: DropDelegate {
+    let passed: () -> Void
+
+    func validateDrop(info: DropInfo) -> Bool {
+        passed()
+        return false
+    }
+    func performDrop(info: DropInfo) -> Bool { false }
+}
+
+/// An arrows row as a place to let a dragged commitment go, and the witness of the finger leaving
+/// it downwards, for the heading below. The list's reorder container takes neither for a place:
+/// it shows the row moved and hands over no drop. A heading is offered no drop at all.
+private struct ArrowsRowDrop: DropDelegate {
+    let take: () -> Void
+    let entered: (CGFloat) -> Void
+    let exited: (CGFloat) -> Void
+
+    func dropEntered(info: DropInfo) { entered(info.location.y) }
+    func dropExited(info: DropInfo) { exited(info.location.y) }
+    func dropUpdated(info: DropInfo) -> DropProposal? { DropProposal(operation: .move) }
+    func performDrop(info: DropInfo) -> Bool {
+        take()
+        return true
     }
 }
 
@@ -294,6 +326,17 @@ struct CommitmentsView: View {
     /// list waits on it so a refusal the sheet raised is never drawn there while it slides away.
     @State private var daysAwaySheetStillShown = false
     @Environment(\.editMode) private var editMode
+    /// The commitment under the finger, the groups as they stood when it was lifted, whether a
+    /// drop has been carried out, and the group whose heading the finger is on the way to, having
+    /// left the arrows row above it.
+    @State private var dragged: Commitment.Identity?
+    @State private var groupsAtLift: [Roster.Group] = []
+    @State private var wasDropped = false
+    @State private var headingBelow: Int?
+    @State private var arrowsRowEnteredAt: CGFloat = 0
+    /// Counts the drags that moved nothing: each draws the groups anew, which puts back a row
+    /// the list still draws where the finger left it.
+    @State private var putBacks = 0
 
     /// Which of the four refusals against something already kept — a stop, a kept-side deletion,
     /// a single commitment's move or a whole group's move — belongs in `group`'s own section
@@ -406,7 +449,8 @@ struct CommitmentsView: View {
                         ReorderingRowElement(
                             isReordering: editMode?.wrappedValue.isEditing == true,
                             label: commitmentLine(
-                                Text(commitment.name), rhythmInWords: commitment.rhythmInWords)
+                                Text(commitment.name), rhythmInWords: commitment.rhythmInWords),
+                            passed: { headingBelow = nil }
                         ) {
                             moveActions(for: commitment, in: group)
                         })
@@ -501,9 +545,13 @@ struct CommitmentsView: View {
                         }
                     }
                     .buttonStyle(.borderless)
-                    .listRowInsets(EdgeInsets(top: 2, leading: 16, bottom: 2, trailing: 16))
+                    .padding(.vertical, 2)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                    .onDrop(of: [.item], delegate: arrowsRowDrop(of: group, at: groupIndex))
+                    .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
                 }
             }
+            .id(putBacks)
         }
     }
 
@@ -539,6 +587,55 @@ struct CommitmentsView: View {
         }
     }
 
+    private func arrowsRowDrop(of group: Roster.Group, at index: Int) -> ArrowsRowDrop {
+        ArrowsRowDrop {
+            move(dragged, toOffset: group.commitments.count, under: group.category)
+        } entered: { y in
+            arrowsRowEnteredAt = y
+            headingBelow = nil
+        } exited: { y in
+            headingBelow = y > arrowsRowEnteredAt ? index + 1 : nil
+        }
+    }
+
+    /// Follows a drag from its lift to its end. A heading hands over no drop, so one let go there
+    /// is carried out here: first in the group under it.
+    private func follow(_ session: DragSession) {
+        switch session.phase {
+        case .initial:
+            dragged = session.draggedItemIDs(for: Commitment.Identity.self).first
+            groupsAtLift = screen.keptGroups
+            wasDropped = false
+            headingBelow = nil
+        case .ended:
+            // A drag the app is sent away from ends here too, and must move nothing. Under the
+            // row's own heading the finger may be back at its own place, which hands over nothing.
+            if !wasDropped, UIApplication.shared.applicationState == .active, let headingBelow,
+                screen.keptGroups.indices.contains(headingBelow),
+                !screen.keptGroups[headingBelow].commitments.contains(where: {
+                    $0.identity == dragged
+                })
+            {
+                move(dragged, toOffset: 0, under: screen.keptGroups[headingBelow].category)
+            }
+            if dragged != nil && screen.keptGroups == groupsAtLift {
+                putBacks += 1
+            }
+            dragged = nil
+        default:
+            break
+        }
+    }
+
+    private func move(
+        _ identity: Commitment.Identity?, toOffset offset: Int, under category: String?
+    ) {
+        guard let commitment = screen.kept.first(where: { $0.identity == identity }) else {
+            return
+        }
+        wasDropped = screen.move(commitment, toOffset: offset, under: category) == nil
+    }
+
     /// Hands a drop to the screen in its own terms: the commitment, the group it landed in, and
     /// the offset counted over that group's entries as they stand before the move.
     private func move(_ difference: ReorderDifference<Commitment.Identity, String?>) {
@@ -554,7 +651,7 @@ struct CommitmentsView: View {
             case .end: group.commitments.count
             }
         guard let offset else { return }
-        screen.move(commitment, toOffset: offset, under: category)
+        wasDropped = screen.move(commitment, toOffset: offset, under: category) == nil
     }
 
     @ViewBuilder private var stoppedSection: some View {
@@ -777,6 +874,7 @@ struct CommitmentsView: View {
         .reorderContainer(for: Commitment.self, itemID: \.identity, in: String?.self) { difference in
             move(difference)
         }
+        .onDragSessionUpdated { follow($0) }
         // Apple documents `.default` and `.compact` but publishes no point value for either.
         // Measured directly on device (iPhone 17 simulator, iOS 26.5, this SDK): the platform
         // default renders as ~17.7pt between two adjacent sections, confirmed by a calibration
