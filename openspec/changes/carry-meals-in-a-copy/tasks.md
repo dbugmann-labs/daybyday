@@ -55,7 +55,7 @@ Two passes: the Kit, §§ 1–10, then the shell with the walk, §§ 11–13 and
 
 ## 8. `restore`: the take-out
 
-- [ ] 8.1 a take-out hands out the file at the meal place byte-for-byte under the name it lies under
+- [x] 8.1 a take-out hands out the file at the meal place byte-for-byte under the name it lies under
 - [ ] 8.2 a commitments screen offers a take-out over meals that cannot be read, naming them after the present ideas — catches every store named where an undo fails
 - [ ] 8.3 a commitments screen that restored a copy saying nothing of meals still offers a take-out over meals that cannot be read
 - [ ] 8.4 a commitments screen that restored a copy holding no meals over meals that cannot be read offers no take-out

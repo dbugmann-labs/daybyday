@@ -2212,10 +2212,11 @@ public final class CommitmentsScreen {
         let namedAs: Copy.Store?
     }
 
-    /// The eight files a take-out reaches for, in the fixed order this screen answers a take-out
+    /// The nine files a take-out reaches for, in the fixed order this screen answers a take-out
     /// in: the record, the roster, the one-offs, the birthday ticks, the happenings, the present
-    /// ideas, a save in progress and a restore in progress, the last two each named as the record.
-    /// `openspec/specs/restore/spec.md` § *A take-out is the files at the six places exactly as
+    /// ideas, the meals, a save in progress and a restore in progress, the last two each named as
+    /// the record.
+    /// `openspec/specs/restore/spec.md` § *A take-out is the files at the seven places exactly as
     /// they lie*.
     private var takeOutCandidates: [TakeOutCandidate] {
         [
@@ -2225,6 +2226,7 @@ public final class CommitmentsScreen {
             TakeOutCandidate(source: birthdayPlace, namedAs: .birthdayTicks),
             TakeOutCandidate(source: happeningPlace, namedAs: .happenings),
             TakeOutCandidate(source: presentIdeaPlace, namedAs: .presentIdeas),
+            TakeOutCandidate(source: mealPlace, namedAs: .meals),
             TakeOutCandidate(
                 source: Self.saveInProgressPlace(besideRecordAt: recordPlace), namedAs: .record),
             TakeOutCandidate(

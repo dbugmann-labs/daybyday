@@ -962,3 +962,19 @@ func aMealAddedWhereTheCopyPlaceCannotBeWrittenIsKept() throws {
     #expect(
         copyPlace.stopped == CopyPlace.Stopped(stop: .folderCannotBeWritten, since: moment(14, 32)))
 }
+
+@MainActor
+@Test("a take-out hands out the file at the meal place byte-for-byte under the name it lies under")
+func aTakeOutHandsOutTheFileAtTheMealPlace() throws {
+    let places = Places()
+    let meals = places.mealsScreen()
+    meals.add(name: "Lasagne", link: "")
+    meals.select(try meal("Lasagne", in: meals))
+    try write(Data("not a record".utf8), to: places.record)
+
+    let urls = try places.commitmentsScreen().takeOut(writingInto: freshDirectory()).get()
+
+    #expect(urls.map(\.lastPathComponent).sorted() == ["meals.json", "record.json"])
+    let handed = try #require(urls.first { $0.lastPathComponent == "meals.json" })
+    #expect(try Data(contentsOf: handed) == Data(contentsOf: places.meals))
+}
