@@ -76,3 +76,25 @@ func aDayScreenOffersALookBackFromEveryRowWhateverItSaysAndWhicheverDayItIsOn() 
     #expect(screen.dayView.rows.allSatisfy { screen.offersLookBack(for: $0) })
     #expect(try content(of: places) == before)
 }
+
+@MainActor
+@Test("a day screen offers and opens no look-back where it is not keeping its record, nor from a row of a day either side")
+func aDayScreenOffersAndOpensNoLookBackWithoutARecordNorFromARowEitherSide() throws {
+    let places = KeepingPlaces()
+    try FileManager.default.createDirectory(
+        at: places.record.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try Data("not what a record is written as".utf8).write(to: places.record)
+    let screen = keepingScreen(of: [daily("Gym")], asOf: monday, at: places)
+    let gym = try row("Gym", of: screen)
+
+    #expect(screen.dayView.rows.count == 1)
+    #expect(!screen.offersLookBack(for: gym))
+    #expect(screen.lookBackPage(for: gym) == nil)
+
+    let run = Commitment(name: "Run", schedule: .weekdays([.tuesday]), keptFrom: start)!
+    let other = keepingScreen(of: [run], asOf: monday, at: KeepingPlaces())
+    let tomorrows = try #require(other.nextDayView?.rows.first { $0.name == "Run" })
+
+    #expect(!other.offersLookBack(for: tomorrows))
+    #expect(other.lookBackPage(for: tomorrows) == nil)
+}

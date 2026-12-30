@@ -25,7 +25,7 @@ names, and is listed in the PR body with it.
 ## 3. `day-screen`
 
 - [x] 3.1 a day screen offers a look-back from every row, whatever the row says and whichever day it is on — catches an offer tied to the decline's or the shift's
-- [ ] 3.2 a day screen offers and opens no look-back where it is not keeping its record, nor from a row of a day either side — catches a blank page, and a neighbour's row opening one
+- [x] 3.2 a day screen offers and opens no look-back where it is not keeping its record, nor from a row of a day either side — catches a blank page, and a neighbour's row opening one
 - [ ] 3.3 a look-back opened from a past day's row, and from a row of a day to come, is the look-back of today — catches a screen opened as of the day shown
 - [ ] 3.4 a look-back opened from a past day's row says a commitment renamed and stopped since as it now is — catches a look-back of the row's own commitment
 - [ ] 3.5 a commitment changed on a look-back opened from a row is kept at the day screen's places and in its copy — catches the default places, or the copy place not handed on

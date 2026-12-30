@@ -10,6 +10,13 @@ import os
 @MainActor
 @Observable
 public final class DayScreen {
+    /// A look-back opened from a row: the commitment it is at, and the commitments screen to look
+    /// back on.
+    public struct LookBackPage {
+        public let screen: CommitmentsScreen
+        public let commitment: Commitment
+    }
+
     /// What a day screen is doing with the record at its place.
     public enum RecordState: Equatable, Sendable {
         /// The record was read, and a tick made on this screen is kept.
@@ -259,7 +266,12 @@ public final class DayScreen {
     /// Whether this screen offers a look-back from `row`. Asked of every row on every redraw, so
     /// it reads nothing but what this screen already holds.
     public func offersLookBack(for row: DayView.Row) -> Bool {
-        true
+        recordStore != nil && dayView.rows.contains(row)
+    }
+
+    /// The look-back `row` opens, or `nil` where this screen offers none from it.
+    public func lookBackPage(for row: DayView.Row) -> LookBackPage? {
+        nil
     }
 
     /// Opens the happening place at `place`, telling apart the one refusal a person can act on
