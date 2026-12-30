@@ -78,6 +78,6 @@ A fresh install, light, on the real date, nothing swiped away. First, under List
 ## 8. The gates and the archive handover
 
 - [x] 8.1 `openspec validate fold-a-finished-group --strict` exits 0, and `pnpm run checks` is clean
-- [x] 8.2 `pnpm run verify` green, and `pnpm run kit -- --all` passing with eighteen more tests than a run on `origin/main` reports, both read off runs
+- [x] 8.2 `pnpm run verify` green, and `pnpm run kit -- --all` passing with nineteen more tests, one of them the review's and no scenario's, than a run on `origin/main` reports, both read off runs
 - [ ] 8.3 **G7** — the reviewer's findings answered, and the PR rebased onto current `main`
 - [ ] 8.4 **The archive handover — `implementer` ticks this in its last commit before the archive**, on the evidence that every other box is ticked, the `phone:` lines by the conductor on the owner's word, and the walk comment's URL is in W.9. The janitor runs `/opsx:archive` itself, never a hand-applied version of the sync it prints, then reads the spec diff: `day-screen` gains four requirements at its foot, and no other spec file moves. **Any other drift is a stop and a report, never a hand-edit** — the archive path is denied to every edit, so a box left unticked here cannot be reached afterwards.

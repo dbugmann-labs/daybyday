@@ -1185,6 +1185,10 @@ Things that are built, or deliberately not built, in a state someone will trip o
   cell alone: nothing between two lines takes a tap. That is under the 44 pt the platform asks of a
   control, at the usual text size; larger text makes the cell taller. Found at #453's review,
   2026-12-30, on an iOS 27.0 simulator, and left as it is.
+- **Day's list can settle 35pt higher when its first group disappears.** With the list scrolled and the rows without a
+  category next under that group, deleting its last commitment or putting it under days away from Lists leaves the rows
+  35pt above where they stood: the empty section that `scrollToTop` aims at goes with the heading. At the top of the list
+  nothing moves. Seen in 3 of 4 tries at the review of `fold-a-finished-group` (#453), 2026-12-30, on iOS 27.0.
 
 ## Settled
 
