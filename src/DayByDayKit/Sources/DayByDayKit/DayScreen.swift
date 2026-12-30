@@ -256,6 +256,12 @@ public final class DayScreen {
             copyingTo: copyPlace)
     }
 
+    /// Whether this screen offers a look-back from `row`. Asked of every row on every redraw, so
+    /// it reads nothing but what this screen already holds.
+    public func offersLookBack(for row: DayView.Row) -> Bool {
+        true
+    }
+
     /// Opens the happening place at `place`, telling apart the one refusal a person can act on
     /// differently, a later form, from every other. Writes nothing.
     private static func openHappenings(at place: URL) -> (store: HappeningStore?, state: RosterState) {

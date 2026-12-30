@@ -1,0 +1,78 @@
+import Foundation
+import Observation
+import Testing
+
+@testable import DayByDayKit
+
+/// A day screen offering and opening a look-back from a commitment's row, and what the screens
+/// over the same places then keep and say of one another. Every place is a fresh temporary one.
+private let monday = keepingDate(2026, 8, 31)
+private let sunday = keepingDate(2026, 8, 30)
+private let tuesday = keepingDate(2026, 9, 1)
+private let start = keepingDate(2026, 1, 1)
+private let everyWeekday = Schedule.weekdays([
+    .monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday,
+])
+
+private func daily(_ name: String, kind: Commitment.Kind = .tick) -> Commitment {
+    Commitment(name: name, schedule: everyWeekday, keptFrom: start, kind: kind)!
+}
+
+/// The row of the day `screen` shows that is named `name`.
+@MainActor
+private func row(_ name: String, of screen: DayScreen) throws -> DayView.Row {
+    try #require(screen.dayView.rows.first { $0.name == name })
+}
+
+/// Every file under the directory holding `places`, by path.
+private func content(of places: KeepingPlaces) throws -> [String: Data] {
+    let base = places.record.deletingLastPathComponent().deletingLastPathComponent()
+    var content: [String: Data] = [:]
+    for path in try FileManager.default.subpathsOfDirectory(atPath: base.path) {
+        var isDirectory: ObjCBool = false
+        let file = base.appendingPathComponent(path)
+        if FileManager.default.fileExists(atPath: file.path, isDirectory: &isDirectory),
+            !isDirectory.boolValue
+        {
+            content[path] = try Data(contentsOf: file)
+        }
+    }
+    return content
+}
+
+@MainActor
+@Test("a day screen offers a look-back from every row, whatever the row says and whichever day it is on")
+func aDayScreenOffersALookBackFromEveryRowWhateverItSaysAndWhicheverDayItIsOn() throws {
+    let places = KeepingPlaces()
+    let screen = keepingScreen(
+        of: [
+            daily("Gym"),
+            daily("Weight", kind: .number(range: nil)),
+            daily("Journal", kind: .note),
+            daily("Protein", kind: .total(target: Commitment.Target(120)!)),
+            Commitment(name: "Run", schedule: .weekdays([.monday]), keptFrom: start)!,
+            Commitment(
+                name: "Yuno", schedule: .weeklyQuota(WeeklyQuota(timesPerWeek: 2)!), keptFrom: start)!,
+            keepingEveryNDays("Nails", 4, from: keepingDate(2026, 8, 25)),
+        ], asOf: monday, at: places)
+    try screen.tick(try row("Gym", of: screen))
+    try screen.decline(try row("Weight", of: screen), reason: "Away")
+    try screen.enter("30", on: try row("Protein", of: screen))
+    try screen.shift(try row("Run", of: screen), to: tuesday)
+    #expect(try row("Gym", of: screen).isKept)
+    #expect(try row("Weight", of: screen).declineReason == "Away")
+    let before = try content(of: places)
+
+    #expect(screen.dayView.rows.count == 7)
+    #expect(screen.dayView.rows.allSatisfy { screen.offersLookBack(for: $0) })
+    #expect(try row("Run", of: screen).rhythmInWords == "to Tue 1 Sep")
+    #expect(try row("Nails", of: screen).rhythmInWords == "since Sat 29 Aug")
+
+    screen.showDay(sunday)
+    #expect(!screen.dayView.rows.isEmpty)
+    #expect(screen.dayView.rows.allSatisfy { screen.offersLookBack(for: $0) })
+    screen.showDay(tuesday)
+    #expect(try row("Run", of: screen).rhythmInWords == "from Mon 31 Aug")
+    #expect(screen.dayView.rows.allSatisfy { screen.offersLookBack(for: $0) })
+    #expect(try content(of: places) == before)
+}
