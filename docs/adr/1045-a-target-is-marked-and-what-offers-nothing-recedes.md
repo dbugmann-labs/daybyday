@@ -8,6 +8,11 @@
   2026-09-16 below put its fraction per week, "2/3", on the record's side of the line; it is per calendar
   month now, "19/22", as a weekday set's is, and the whole is owed for all the quota's days at once, rounded
   once, and can differ from the sum of the month lines. What makes it a count of days and not a run is unchanged. Written by `count-a-quota-by-the-month` (#490).
+- Amended: 2026-12-30 — **a week's column is shaded while a finger rests on it.** Each day of the week screen
+  opens that day, and the column under the finger takes the accent at about 8 %, under the 12 % of today's band and
+  in its shape. It acknowledges a press and is gone with it: at rest nothing says that a day can be tapped, as
+  nothing does on the month calendar, and today's band goes on saying today and no more. Written by
+  `open-a-day-from-the-week` (#455).
 - Amended: 2026-12-29 — **a finished group has a green check of its own.** A category in which nothing is
   left to do is one line on the day screen once the app is opened, and its check is green: until now the
   sign of a kept row alone, green is there also the sign of a group with nothing left to do, one with a
