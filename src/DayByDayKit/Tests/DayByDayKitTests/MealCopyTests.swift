@@ -701,3 +701,50 @@ func mealsARestorePutBackTakeFurtherChanges() throws {
     #expect(held.all.map(\.identity).count == 5)
     #expect(held.selected == again.selected.map(\.identity))
 }
+
+private let journaling = Commitment(
+    name: "Journaling", schedule: allWeekdays, keptFrom: date(2026, 1, 1))!
+
+private func idea(_ text: String) -> PresentIdea {
+    try! PresentIdea(text: text, link: "")
+}
+
+@MainActor
+@Test("a restore refused where the meal place cannot be written leaves the seven places as they were")
+func aRestoreRefusedWhereTheMealPlaceCannotBeWrittenLeavesTheSevenPlacesAsTheyWere() throws {
+    let source = Places()
+    try RosterStore(at: source.roster).add(journaling)
+    source.mealsScreen().add(name: "Lasagne", link: "")
+    let file = try copyMade(by: source.commitmentsScreen(), asOf: moment(9, 7))
+
+    let places = Places()
+    try RosterStore(at: places.roster).add(gym)
+    try PresentIdeaStore(at: places.presentIdeas).add(idea("Book voucher"), to: "kate")
+    let blocked = try blockedPlace(named: "meals.json")
+    let screen = places.commitmentsScreen(keepingMealsAt: blocked)
+    let rosterBefore = try Data(contentsOf: places.roster)
+    let presentIdeasBefore = try Data(contentsOf: places.presentIdeas)
+
+    #expect(screen.askToRestore(from: file) == nil)
+    #expect(screen.confirmRestoring() == .notKept)
+
+    #expect(try Data(contentsOf: places.roster) == rosterBefore)
+    #expect(try Data(contentsOf: places.presentIdeas) == presentIdeasBefore)
+    for place in [places.record, places.oneOffs, places.birthday, places.happenings, blocked] {
+        #expect(!exists(place))
+    }
+    #expect(screen.kept.map(\.name) == ["Gym"])
+    #expect(screen.copyRestored == nil)
+    #expect(screen.awaitingRestore == nil)
+
+    // A copy that says nothing of meals, refused at the present-idea place, leaves the meals.
+    let older = Places()
+    older.mealsScreen().add(name: "Risotto", link: "")
+    let mealsBefore = try Data(contentsOf: older.meals)
+    let refused = older.commitmentsScreen(
+        keepingMealsAt: older.meals,
+        keepingPresentIdeasAt: try blockedPlace(named: "present-ideas.json"))
+    #expect(refused.askToRestore(from: try pickedFile(holding: earlierFormCopyBytes(gymCopy()))) == nil)
+    #expect(refused.confirmRestoring() == .notKept)
+    #expect(try Data(contentsOf: older.meals) == mealsBefore)
+}

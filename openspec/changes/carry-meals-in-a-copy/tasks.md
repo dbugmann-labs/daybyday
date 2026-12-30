@@ -42,7 +42,7 @@ Two passes: the Kit, §§ 1–10, then the shell with the walk, §§ 11–13 and
 - [x] 6.1 a restore confirmed makes the meal place hold the copy's meals, and the meals there are gone — catches a merge
 - [ ] 6.2 a restore confirmed of a copy that holds no meals leaves the phone with none
 - [ ] 6.3 a restore confirmed of a copy that says nothing of meals leaves a meal place that cannot be read, or cannot be written, as it was — catches an empty meal file written there
-- [ ] 6.4 meals a restore put back take further changes, and keep the rest of what the copy held — catches identities or an order lost on the way through the copy
+- [x] 6.4 meals a restore put back take further changes, and keep the rest of what the copy held — catches identities or an order lost on the way through the copy
 - [ ] 6.5 a restore refused where the meal place cannot be written leaves the seven places as they were — catches a rollback of six, and one that deletes the meals after an older copy
 - [ ] 6.6 a restore stopped before it was whole is undone at the meal place when the places are next opened — catches a day screen undoing six places
 - [ ] 6.7 a stopped restore that says nothing of the meal place is undone leaving the meals as they stand — catches an absent entry undone as "nothing stood there"
