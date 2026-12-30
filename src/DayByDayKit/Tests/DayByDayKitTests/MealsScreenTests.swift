@@ -898,3 +898,27 @@ func aMoveOfAMealAMealsScreenDoesNotListOrBeforeOneOutsideItsGroupChangesNothing
     #expect(screen.move(ofengemuese, before: lasagne) == nil)
     #expect(try Data(contentsOf: place) == unreadableBytes)
 }
+
+@MainActor
+@Test("a move its place cannot keep is refused as not kept, and the meal stays where it was")
+func aMoveItsPlaceCannotKeepIsRefusedAsNotKeptAndTheMealStaysWhereItWas() throws {
+    let place = freshPlace()
+    let screen = try screenHolding(
+        ["Lasagne", "Risotto", "Ofengemüse", "Pizza"], selecting: ["Pizza", "Risotto"], at: place)
+    let restore = try makeKeepingPlaceUnwritable(place)
+    defer { restore() }
+
+    #expect(
+        screen.move(try meal("Risotto", in: screen), before: try meal("Pizza", in: screen))
+            == .notKept)
+    #expect(screen.selected.map(\.name) == ["Pizza", "Risotto"])
+
+    #expect(
+        screen.move(try meal("Ofengemüse", in: screen), before: try meal("Lasagne", in: screen))
+            == .notKept)
+    #expect(screen.others.map(\.name) == ["Lasagne", "Ofengemüse"])
+
+    let reopened = MealsScreen(keepingMealsAt: place)
+    #expect(reopened.selected == screen.selected)
+    #expect(reopened.others == screen.others)
+}

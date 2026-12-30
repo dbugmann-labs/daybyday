@@ -27,7 +27,7 @@ implementation its box names, and is listed in the PR body with it.
 
 - [x] 3.1 a move to where a meal already stands changes nothing and writes nothing — catches "own place" judged in the whole list, where a hidden meal stands between
 - [x] 3.2 a move of a meal a Meals screen does not list, or before one outside its group, changes nothing and writes nothing — catches a drop in the other group taken for a selecting, or for a move to the end
-- [ ] 3.3 a move its place cannot keep is refused as not kept, and the meal stays where it was — catches an order drawn before it is written
+- [x] 3.3 a move its place cannot keep is refused as not kept, and the meal stays where it was — catches an order drawn before it is written
 
 ## 4. What the screen tells
 
