@@ -66,8 +66,8 @@ weekdays that is due today: Gym on Monday, Wednesday and Saturday, Run on Tuesda
 - [x] W.8 The day after a swipe from the left edge — the row says "Yuno walk", and the list stands where it stood.
 - [x] W.9 Commitments under Lists, then its row "Yuno walk" opened — the page there with the pencil too, the bar with Lists chosen.
 - [x] W.10 The sheet from that pencil — "Change Yuno walk".
-- [ ] W.11 phone: long presses with the thumb on a kept row and on an open one — the menu opens, nothing is ticked or unticked, and a tap still ticks.
-- [ ] W.12 phone: the list scrolled to its end, a page opened from its last row, and back by a slow swipe from the edge — the day stands where it stood and no list jumps.
+- [x] W.11 phone: long presses with the thumb on a kept row and on an open one — the menu opens, nothing is ticked or unticked, and a tap still ticks.
+- [x] W.12 phone: the list scrolled to its end, a page opened from its last row, and back by a slow swipe from the edge — the day stands where it stood and no list jumps.
 - [x] W.13 **The handover** — W.1–W.10, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and the implementer ticks this on that comment's URL. https://github.com/dbugmann-labs/daybyday/pull/478#issuecomment-8215888217
 
 ## 6. The gates and the archive handover
