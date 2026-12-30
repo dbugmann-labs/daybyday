@@ -425,3 +425,42 @@ func aFoldedGroupIsUnfoldedWhenAskedAndFoldedWhenAskedAgainAndNothingIsKeptOfIt(
     try tick("Gym", on: day)
     #expect(FileManager.default.fileExists(atPath: copy.path))
 }
+
+@MainActor
+@Test("a group folded and one unfolded by hand stand as they were after another day and another tab, until the app is left")
+func aGroupFoldedAndOneUnfoldedByHandStandAsTheyWereAfterAnotherDayAndAnotherTabUntilTheAppIsLeft()
+    throws
+{
+    let monday = keepingDate(2026, 8, 31)
+    let places = KeepingPlaces()
+    try put(commitment("Creatine"), under: "Supplements", at: places)
+    try put(commitment("Gym"), under: "Sport", at: places)
+    try keepTick("Gym", on: monday, at: places)
+    let day = keepingScreen(asOf: monday, at: places)
+    day.toggleFold(of: try group("Sport", of: day.dayView))
+    try tick("Creatine", on: day)
+    day.toggleFold(of: try group("Supplements", of: day.dayView))
+    let byHand: [String?: DayScreen.Folding] = ["Supplements": .folded, "Sport": .open]
+
+    day.showPreviousDay()
+    day.showToday()
+    #expect(foldings(of: day) == byHand)
+
+    day.returnedTo()
+    #expect(foldings(of: day) == byHand)
+
+    day.shown(asOf: monday)
+    #expect(foldings(of: day) == byHand)
+
+    // The day before, looked at from where the screen stands, leaves today's two as they were.
+    day.showPreviousDay()
+    let beside = try #require(day.nextDayView)
+    #expect(day.folding(of: try group("Supplements", of: beside)) == .folded)
+    #expect(day.folding(of: try group("Sport", of: beside)) == .open)
+    day.showNextDay()
+    #expect(foldings(of: day) == byHand)
+
+    day.left()
+
+    #expect(foldings(of: day) == ["Supplements": .folded, "Sport": .folded])
+}

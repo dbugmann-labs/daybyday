@@ -35,7 +35,7 @@ names, and is listed in the PR body with it.
 ## 4. Folding by hand
 
 - [x] 4.1 a folded group is unfolded when asked and folded when asked again, and nothing is kept of it — catches every group turned at once, rows taken out of the day view, and a fold written to a place
-- [ ] 4.2 a group folded and one unfolded by hand stand as they were after another day and another tab, until the app is left — catches what is folded forgotten or worked out again whenever the day view is formed
+- [x] 4.2 a group folded and one unfolded by hand stand as they were after another day and another tab, until the app is left — catches what is folded forgotten or worked out again whenever the day view is formed
 - [ ] 4.3 asked to fold a group that is not finished, one under no category or one of another day, a day screen changes nothing — catches a word folded early that puts its group away the moment it is finished
 
 ## 5. Something left to do again
