@@ -905,3 +905,60 @@ func aMealChangeKeptThroughAMealsScreenWritesACopy() throws {
     #expect(held.all.map(\.name) == ["Lasagne"])
     #expect(held.selected == held.all.map(\.identity))
 }
+
+@MainActor
+@Test("an ask of a Meals screen that is refused, or that asks for no change, writes no copy at the copy place")
+func anAskOfAMealsScreenRefusedOrForNoChangeWritesNoCopy() throws {
+    let places = Places()
+    let before = places.mealsScreen()
+    before.add(name: "Lasagne", link: "")
+    before.add(name: "Risotto", link: "")
+    before.select(try meal("Risotto", in: before))
+    let copyPlace = places.copyPlace(asking: laterMinuteEachTime(from: moment(14, 32)))
+    let meals = places.mealsScreen(copyingTo: copyPlace)
+    places.commitmentsScreen(copyingTo: copyPlace).givenAsCopyPlace(freshDirectory())
+    let bytesBefore = try Data(contentsOf: places.meals)
+    let lasagne = try meal("Lasagne", in: meals)
+    let risotto = try meal("Risotto", in: meals)
+
+    #expect(meals.add(name: "", link: "") == .namesNothing)
+    #expect(meals.change(lasagne, name: "risotto", link: "") == .nameAlreadyInUse("Risotto"))
+    #expect(meals.change(lasagne, name: "Lasagne", link: "") == nil)
+    #expect(meals.select(risotto) == nil)
+    #expect(meals.takeBack(lasagne) == nil)
+    #expect(meals.move(lasagne, before: nil) == nil)
+    meals.askToDelete(lasagne)
+    meals.cancelDeleting()
+    meals.shown()
+
+    #expect(copyPlace.lastCopy == moment(14, 32))
+    #expect(copyPlace.stopped == nil)
+    #expect(try Data(contentsOf: places.meals) == bytesBefore)
+
+    let restore = try makeKeepingPlaceUnwritable(places.meals)
+    defer { restore() }
+    #expect(meals.add(name: "Pizza", link: "") == .notKept)
+    #expect(copyPlace.lastCopy == moment(14, 32))
+}
+
+@MainActor
+@Test("a meal added where the copy place cannot be written is kept and is not refused")
+func aMealAddedWhereTheCopyPlaceCannotBeWrittenIsKept() throws {
+    let places = Places()
+    let copyPlace = places.copyPlace(asking: laterMinuteEachTime(from: moment(14, 32)))
+    let meals = places.mealsScreen(copyingTo: copyPlace)
+    let directory = freshDirectory()
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    try FileManager.default.setAttributes(
+        [.posixPermissions: 0o500], ofItemAtPath: directory.path)
+    defer {
+        try? FileManager.default.setAttributes(
+            [.posixPermissions: 0o700], ofItemAtPath: directory.path)
+    }
+    places.commitmentsScreen(copyingTo: copyPlace).givenAsCopyPlace(directory)
+
+    #expect(meals.add(name: "Lasagne", link: "") == nil)
+    #expect(places.mealsScreen().others.map(\.name) == ["Lasagne"])
+    #expect(
+        copyPlace.stopped == CopyPlace.Stopped(stop: .folderCannotBeWritten, since: moment(14, 32)))
+}
