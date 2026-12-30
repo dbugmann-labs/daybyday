@@ -56,12 +56,29 @@ final class MealStore {
         try write(meals, selected.filter { $0 != meal })
     }
 
-    /// Puts the meal before `next` among the selected ones, or last of them.
-    func move(_ meal: Meal.Identity, before next: Meal.Identity?) throws {
-        var reordered = selected.filter { $0 != meal }
-        let index = next.flatMap { reordered.firstIndex(of: $0) } ?? reordered.endIndex
-        reordered.insert(meal, at: index)
-        try write(meals, reordered)
+    /// Puts the meal of `identity` directly before `next` in the order of its group: that of the
+    /// selected ones for a selected meal, and the whole list for any other. Where `next` is `nil`,
+    /// it goes last of its group.
+    func move(_ identity: Meal.Identity, before next: Meal.Identity?) throws {
+        if selected.contains(identity) {
+            var reordered = selected.filter { $0 != identity }
+            let index = next.flatMap { reordered.firstIndex(of: $0) } ?? reordered.endIndex
+            reordered.insert(identity, at: index)
+            try write(meals, reordered)
+        } else {
+            guard let meal = meals.first(where: { $0.identity == identity }) else {
+                return
+            }
+            var reordered = meals.filter { $0.identity != identity }
+            // To the end is directly after the last that is not selected, before any hidden one
+            // standing behind it.
+            let index =
+                next.flatMap { next in reordered.firstIndex { $0.identity == next } }
+                ?? reordered.lastIndex { !selected.contains($0.identity) }.map { $0 + 1 }
+                ?? reordered.endIndex
+            reordered.insert(meal, at: index)
+            try write(reordered, selected)
+        }
     }
 
     /// Writes the whole document. What is held changes only after the place took it.

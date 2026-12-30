@@ -785,3 +785,36 @@ func aSelectedMealMovedStandsBeforeTheOneItIsGivenOrLastOfTheSelectedOnesAndTheW
     }
     #expect(screen.others.map(\.name) == ["Lasagne", "Risotto", "Ofengemüse", "Pizza"])
 }
+
+@MainActor
+@Test("a meal moved among the others stands before the one it is given or last of them, and the selected ones stay as they were")
+func aMealMovedAmongTheOthersStandsBeforeTheOneItIsGivenOrLastOfThemAndTheSelectedOnesStayAsTheyWere() throws {
+    let place = freshPlace()
+    let screen = MealsScreen(keepingMealsAt: place)
+    for name in ["Chili", "Focaccia", "Lasagne", "Risotto"] {
+        screen.add(name: name, link: "")
+    }
+    screen.add(name: "Pizza", link: "example.com/pizza")
+    screen.select(try meal("Focaccia", in: screen))
+    screen.select(try meal("Chili", in: screen))
+    let pizza = try meal("Pizza", in: screen)
+
+    #expect(screen.move(pizza, before: try meal("Lasagne", in: screen)) == nil)
+    #expect(screen.others.map(\.name) == ["Pizza", "Lasagne", "Risotto"])
+    #expect(screen.selected.map(\.name) == ["Focaccia", "Chili"])
+    #expect(try meal("Pizza", in: screen).identity == pizza.identity)
+    #expect(try meal("Pizza", in: screen).link == "example.com/pizza")
+
+    screen.move(try meal("Pizza", in: screen), before: try meal("Risotto", in: screen))
+    #expect(screen.others.map(\.name) == ["Lasagne", "Pizza", "Risotto"])
+
+    screen.move(try meal("Lasagne", in: screen), before: nil)
+    #expect(screen.others.map(\.name) == ["Pizza", "Risotto", "Lasagne"])
+
+    let reopened = MealsScreen(keepingMealsAt: place)
+    #expect(reopened.selected == screen.selected)
+    #expect(reopened.others == screen.others)
+
+    screen.add(name: "Ofengemüse", link: "")
+    #expect(screen.others.map(\.name) == ["Pizza", "Risotto", "Lasagne", "Ofengemüse"])
+}
