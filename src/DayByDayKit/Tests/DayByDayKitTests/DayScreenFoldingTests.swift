@@ -619,3 +619,64 @@ func aGroupWhoseOnlyRowLeftToDoIsDeletedStoppedOrPutUnderDaysAwayIsFinishedAndSt
     #expect(day.dayView.groups.map(\.rows.count) == [1, 1, 1])
     #expect(foldings(of: day) == ["Supplements": .open, "Sport": .open, "Evening": .open])
 }
+
+@MainActor
+@Test("a folded group stays folded when a commitment in it is renamed, and stands open under another word")
+func aFoldedGroupStaysFoldedWhenACommitmentInItIsRenamedAndStandsOpenUnderAnotherWord() throws {
+    let monday = keepingDate(2026, 8, 31)
+    let places = KeepingPlaces()
+    try put(commitment("Creatine"), under: "Supplements", at: places)
+    try put(commitment("Gym"), under: "Sport", at: places)
+    try keepTick("Creatine", on: monday, at: places)
+    try keepTick("Gym", on: monday, at: places)
+    let day = keepingScreen(asOf: monday, at: places)
+    let commitments = commitmentsScreen(at: places)
+
+    try change(
+        try kept("Creatine", on: commitments), toName: "Creatine 5 g", under: "Supplements",
+        on: commitments)
+    try change(
+        try kept("Gym", on: commitments), toName: "Gym", under: "Training", on: commitments)
+    day.returnedTo(from: commitments)
+
+    #expect(foldings(of: day) == ["Supplements": .folded, "Training": .open])
+    #expect(try group("Supplements", of: day.dayView).rows.map(\.name) == ["Creatine 5 g"])
+}
+
+@MainActor
+@Test("after a restore a folded group stands open where the copy leaves something to do in it, and a group the copy finishes stands open too")
+func afterARestoreAFoldedGroupStandsOpenWhereTheCopyLeavesSomethingToDoInItAndAGroupTheCopyFinishesStandsOpenToo()
+    throws
+{
+    let monday = keepingDate(2026, 8, 31)
+    let places = KeepingPlaces()
+    try put(commitment("Creatine"), under: "Supplements", at: places)
+    try put(commitment("Gym"), under: "Sport", at: places)
+    try put(commitment("Read"), under: "Evening", at: places)
+    try keepTick("Gym", on: monday, at: places)
+    try keepTick("Read", on: monday, at: places)
+    let day = keepingScreen(asOf: monday, at: places)
+    let commitments = commitmentsScreen(at: places)
+    let copy = try commitments.makeACopy(
+        asOf: Moment(on: monday, hour: 14, minute: 32)!, writingInto: places.copyFolder
+    ).get()
+    try tick("Creatine", on: day)
+    try tick("Gym", on: day)
+    day.left()
+    day.shown(asOf: monday)
+    #expect(
+        foldings(of: day)
+            == ["Supplements": .folded, "Sport": .notOffered, "Evening": .folded])
+
+    #expect(commitments.askToRestore(from: copy) == nil)
+    #expect(commitments.confirmRestoring() == nil)
+    day.returnedTo(from: commitments)
+
+    #expect(foldings(of: day)["Supplements"] == .notOffered)
+    #expect(foldings(of: day)["Sport"] == .open)
+    #expect(foldings(of: day)["Evening"] == .folded)
+
+    try tick("Creatine", on: day)
+
+    #expect(foldings(of: day)["Supplements"] == .open)
+}
