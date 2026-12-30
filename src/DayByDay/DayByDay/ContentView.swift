@@ -1600,8 +1600,8 @@ struct ContentView: View {
     /// — the checkmark and either field's own Return — holds the field focused with its typed
     /// text and the cause under it (grill answer 18, "exactly as a refused add"). `true` — every
     /// caller about to move the day away from this field or send the app to the background: the
-    /// week strip, swipe, `Today`, the day picker, a tap on the bar and `scenePhase` leaving
-    /// `.active` — drops focus
+    /// week strip, swipe, `Today`, the day picker, a tap on the bar, "Look back" on a row's menu
+    /// and `scenePhase` leaving `.active` — drops focus
     /// and, since `commitOneOffEntry()`/`commitRename(of:to:)` have already emptied their own
     /// state, the typed text with it, instead of holding it open on a page about to become a
     /// neighbour or go unseen (grill answer 12, "dropped with its text by the time the day
