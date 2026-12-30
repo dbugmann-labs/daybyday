@@ -1169,6 +1169,14 @@ Things that are built, or deliberately not built, in a state someone will trip o
   screen" and "enters nothing": since #452 it is reached from the day too, and a commitment is changed from it, though
   nothing is entered on a day. `happening`'s names "the section of the commitments screen", which #448 made a page of its
   own. No delta heading reaches a Purpose, and only `/opsx:archive` writes those files. The requirements are right.
+- **A meal let go on the "Selected" heading goes back.** In reorder mode on the Meals page a gap opens at the first place
+  while the finger is on the heading, 4 pt or more above the first row, but iOS's list takes a heading for no place: the meal
+  returns at once and nothing is written. Let go inside the first row it lands. The lower group has no heading and lands
+  up to 25 pt above its first row. A bare list with `.onMove` does the same, and a heading that takes no touches changes
+  nothing. Found at the review of `reorder-meals` (#458), 2026-12-30, on iOS 27.0.
+- **The line under a meal that goes back can be missing.** After a drag towards the other group the row returns and the
+  divider below it is sometimes not drawn, until the next move that is kept or the end of reorder mode. A bare list of two
+  sections loses it too. Seen in picture W.4 of `reorder-meals` (#458), 2026-12-30, on iOS 27.0.
 
 ## Settled
 

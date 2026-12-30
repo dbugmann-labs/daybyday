@@ -6,10 +6,11 @@ import Foundation
 final class MealStore {
     private let place: URL
 
-    /// The whole list, in the order the meals were added.
+    /// The whole list, in the order the meals were added, but for the moves made in it.
     private(set) var meals: [Meal] = []
 
-    /// The identities of the selected meals, in the order they were selected.
+    /// The identities of the selected meals, in the order they were selected, but for the moves
+    /// made among them.
     private(set) var selected: [Meal.Identity] = []
 
     /// Opens the store kept at `place`, reading what is there. A place where nothing has been kept
@@ -54,6 +55,31 @@ final class MealStore {
 
     func takeBack(_ meal: Meal.Identity) throws {
         try write(meals, selected.filter { $0 != meal })
+    }
+
+    /// Puts the meal of `identity` directly before `next` in the order of its group: that of the
+    /// selected ones for a selected meal, and the whole list for any other. Where `next` is `nil`,
+    /// it goes last of its group.
+    func move(_ identity: Meal.Identity, before next: Meal.Identity?) throws {
+        if selected.contains(identity) {
+            var reordered = selected.filter { $0 != identity }
+            let index = next.flatMap { reordered.firstIndex(of: $0) } ?? reordered.endIndex
+            reordered.insert(identity, at: index)
+            try write(meals, reordered)
+        } else {
+            guard let meal = meals.first(where: { $0.identity == identity }) else {
+                return
+            }
+            var reordered = meals.filter { $0.identity != identity }
+            // To the end is directly after the last that is not selected, before any hidden one
+            // standing behind it.
+            let index =
+                next.flatMap { next in reordered.firstIndex { $0.identity == next } }
+                ?? reordered.lastIndex { !selected.contains($0.identity) }.map { $0 + 1 }
+                ?? reordered.endIndex
+            reordered.insert(meal, at: index)
+            try write(reordered, selected)
+        }
     }
 
     /// Writes the whole document. What is held changes only after the place took it.

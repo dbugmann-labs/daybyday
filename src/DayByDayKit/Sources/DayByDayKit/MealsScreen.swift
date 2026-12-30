@@ -140,12 +140,38 @@ public final class MealsScreen {
         return kept()
     }
 
+    /// Puts `meal` within its group, before `next` or, where it is `nil`, to the end. Asks for no
+    /// change, and so for nothing to be written or told, where the screen does not list `meal`, or
+    /// `next` is not of its group, or it already stands there.
+    @discardableResult
+    public func move(_ meal: Meal, before next: Meal?) -> MealRefusal? {
+        let selectedOnes = selected.contains { $0.identity == meal.identity }
+        let group = (selectedOnes ? selected : others).map(\.identity)
+        guard let place = group.firstIndex(of: meal.identity),
+            next.map({ group.contains($0.identity) }) ?? true
+        else {
+            return nil
+        }
+        // Its own place is judged in its group, not in the whole list, where a hidden meal may
+        // stand between it and the one that follows.
+        guard next?.identity != meal.identity,
+            next?.identity != group.dropFirst(place + 1).first
+        else {
+            return nil
+        }
+        guard let store, (try? store.move(meal.identity, before: next?.identity)) != nil else {
+            return refuse(.notKept)
+        }
+        return kept()
+    }
+
     /// The meal this screen lists under `meal`'s identity, in either group.
     private func listed(_ meal: Meal) -> Meal? {
         (selected + others).first { $0.identity == meal.identity }
     }
 
-    /// What a kept ask leaves behind: no refusal, and the groups as the place now holds them.
+    /// Where every ask that is kept ends, a move among them: no refusal, and the groups as the
+    /// place now holds them.
     private func kept() -> MealRefusal? {
         refusal = nil
         form()
