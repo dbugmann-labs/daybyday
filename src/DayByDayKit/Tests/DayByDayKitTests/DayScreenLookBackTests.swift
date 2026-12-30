@@ -176,3 +176,28 @@ func aCommitmentChangedOnALookBackOpenedFromARowIsKeptAtTheDayScreensPlacesAndIn
         JSONDecoder().decode(CopyDocument.self, from: Data(contentsOf: file)).formCopy())
     #expect(copy.roster.commitments.map(\.name) == ["Strength"])
 }
+
+@MainActor
+@Test("a commitment renamed on a look-back opened from its row is said by its new name there, on the day and on a commitments screen")
+func aCommitmentRenamedOnALookBackFromItsRowIsSaidByItsNewNameEverywhere() throws {
+    let places = KeepingPlaces()
+    let gym = daily("Gym")
+    let screen = keepingScreen(of: [gym], asOf: monday, at: places)
+    let lists = commitmentsScreen(at: places)
+    try screen.tick(try row("Gym", of: screen))
+    let page = try #require(screen.lookBackPage(for: try row("Gym", of: screen)))
+
+    #expect(
+        page.screen.change(
+            page.commitment, toName: "Strength", on: Rhythm(gym.schedule), keptFrom: start,
+            under: nil) == nil)
+    screen.returnedTo()
+    lists.returnedTo()
+
+    let said = try #require(page.screen.lookBack(at: page.commitment))
+    #expect(said.name == "Strength")
+    #expect(said.whole == "1/243")
+    #expect(screen.dayView.rows.map(\.name) == ["Strength"])
+    #expect(screen.dayView.rows.map(\.isKept) == [true])
+    #expect(lists.kept.map(\.name) == ["Strength"])
+}
