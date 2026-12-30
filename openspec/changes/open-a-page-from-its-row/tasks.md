@@ -19,7 +19,7 @@ names, and is listed in the PR body with it.
 ## 2. `commitment`
 
 - [x] 2.1 a rhythm changed on a commitment handed as it was before a rename keeps the name it was renamed to — catches a new era formed from the commitment handed in, which writes the old name back
-- [ ] 2.2 what has read a commitments screen's lists or a look-back is told to read again once a commitment is renamed — catches lists assigned an equal value, which tells nobody
+- [x] 2.2 what has read a commitments screen's lists or a look-back is told to read again once a commitment is renamed — catches lists assigned an equal value, which tells nobody
 - [ ] 2.3 what has read a commitments screen's lists is told to read again when the screen is returned to after another renamed a commitment — catches telling the readers of a look-back alone
 
 ## 3. `day-screen`

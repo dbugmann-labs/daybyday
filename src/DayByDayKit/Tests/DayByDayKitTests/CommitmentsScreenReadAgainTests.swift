@@ -16,6 +16,27 @@ private func commitmentsScreen(at places: KeepingPlaces) -> CommitmentsScreen {
         keepingOneOffsAt: places.oneOffs)
 }
 
+private func daily(_ name: String) -> Commitment {
+    Commitment(
+        name: name,
+        schedule: .weekdays([
+            .monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday,
+        ]), keptFrom: start)!
+}
+
+/// Whether what was read under `withObservationTracking` has been told to read again. The telling
+/// comes on the thread that makes the change, here the test's own.
+private final class Told: @unchecked Sendable {
+    var toReadAgain = false
+}
+
+@MainActor
+private func telling(_ read: () -> Void) -> Told {
+    let told = Told()
+    withObservationTracking(read) { told.toReadAgain = true }
+    return told
+}
+
 @MainActor
 @Test("a rhythm changed on a commitment handed as it was before a rename keeps the name it was renamed to")
 func aRhythmChangedOnACommitmentHandedAsItWasBeforeARenameKeepsTheNameItWasRenamedTo() throws {
@@ -34,4 +55,31 @@ func aRhythmChangedOnACommitmentHandedAsItWasBeforeARenameKeepsTheNameItWasRenam
     #expect(screen.kept.map(\.name) == ["Strength"])
     #expect(screen.kept.map(\.rhythmInWords) == ["Mon, Fri"])
     #expect(try RosterStore(at: places.roster).roster.eras(of: gym).map(\.name) == ["Strength", "Strength"])
+}
+
+@MainActor
+@Test("what has read a commitments screen's lists or a look-back is told to read again once a commitment is renamed")
+func whatHasReadAListOrALookBackIsToldToReadAgainOnceACommitmentIsRenamed() throws {
+    let places = KeepingPlaces()
+    let gym = daily("Gym")
+    #expect(try RosterStore(at: places.roster).add(gym))
+    let screen = commitmentsScreen(at: places)
+    #expect(
+        screen.sayDaysAway(
+            named: "Holiday", from: keepingDate(2026, 9, 1), through: keepingDate(2026, 9, 2),
+            over: [gym]) == nil)
+
+    let keptRead = telling { _ = screen.kept }
+    let daysAwayRead = telling { _ = screen.daysAway }
+    let lookBackRead = telling { _ = screen.lookBack(at: gym) }
+    #expect(
+        screen.change(
+            gym, toName: "Strength", on: Rhythm(gym.schedule), keptFrom: start, under: nil) == nil)
+
+    #expect(keptRead.toReadAgain)
+    #expect(daysAwayRead.toReadAgain)
+    #expect(lookBackRead.toReadAgain)
+    #expect(screen.kept.map(\.name) == ["Strength"])
+    #expect(screen.daysAway.flatMap(\.commitments).map(\.name) == ["Strength"])
+    #expect(screen.lookBack(at: gym)?.name == "Strength")
 }
