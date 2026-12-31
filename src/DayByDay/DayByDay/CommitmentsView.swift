@@ -373,8 +373,8 @@ struct CommitmentsView: View {
     @State private var dragPlaces = DragPlaces()
     /// The groups as they stood when the drag under way was lifted.
     @State private var groupsAtLift: [Roster.Group]?
-    /// Counts the drags that moved nothing: each draws the groups anew, which puts back a row
-    /// the list still draws where the finger left it.
+    /// Counts the drags the page ends itself: each draws the groups anew, whatever the list
+    /// still draws where the finger left it.
     @State private var putBacks = 0
 
     /// Which of the four refusals against something already kept — a stop, a kept-side deletion,
@@ -542,6 +542,8 @@ struct CommitmentsView: View {
                     // this screen rather than name a group, and the owner's ask was about the
                     // gap above a category.
                     Text(category)
+                        // The mark behind it takes the heading trait away in reorder mode.
+                        .accessibilityAddTraits(.isHeader)
                         .background {
                             if editMode?.wrappedValue.isEditing == true {
                                 DragPlaceMark(place: .heading(category), places: dragPlaces)
@@ -656,11 +658,14 @@ struct CommitmentsView: View {
                 editMode?.wrappedValue.isEditing == true
                     && UIApplication.shared.applicationState == .active
                 ? dragPlaces.seen(at: session.location) : nil
-            // Not yet: changing the list while its container is still ending the drag can trap
-            // in UIKit. One turn later no touch has been heard again, so the place still holds.
+            // After a quick drag the list can count the row in the section it was held over, and
+            // UIKit then traps, "invalid number of items in section", on a change made row by
+            // row. Drawing the groups anew in the same update replaces the sections whole,
+            // whatever they count. The Task only leaves the list's callback first.
             Task {
-                if screen.keptGroups == lifted, let identity { drop(identity, on: place) }
-                if screen.keptGroups == lifted { putBacks += 1 }
+                guard screen.keptGroups == lifted, let identity else { return }
+                putBacks += 1
+                drop(identity, on: place)
             }
         default:
             break
