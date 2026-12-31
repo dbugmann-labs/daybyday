@@ -67,4 +67,4 @@ then say days away over it from 12 through 18 October 2026, on Lists' "Days away
 - [x] W.2 The same visit, November 2026 opened: "4/21" on its line, four green circles, no ring, and nothing under the calendar's last row.
 - [x] W.3 The same visit, October 2026 opened: "2/17" on its line, 12 to 18 October faded, and nothing under the calendar's last row.
 - [ ] W.4 `phone:` The owner's own Yuno page reads right, month by month, against what they remember of the last months.
-- [x] W.5 **The handover**: W.1 to W.3 on the final build are posted to the PR with `pnpm run walk -- --post-only <pr>` before hand-back, never with `gh pr comment --attach`, and this box is ticked on that comment's URL.
+- [x] W.5 **The handover**: W.1 to W.3 on the final build are posted to the PR with `pnpm run walk -- --post-only <pr>` before hand-back, never with `gh pr comment --attach`, and this box is ticked on that comment's URL. https://github.com/dbugmann-labs/daybyday/pull/495#issuecomment-8251307509
