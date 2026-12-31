@@ -84,3 +84,41 @@ func aWeeklyQuotasMonthInProgressOwesThroughTodayAndNoFurther() throws {
     #expect(tenth.months.first { $0.inWords == "December 2026" }?.fraction == "0/7")
     #expect(first.months.first { $0.inWords == "December 2026" }?.fraction == "0/1")
 }
+
+@MainActor
+@Test("a weekly quota's months owe nothing before the day it is kept from or after the day it was kept until")
+func aWeeklyQuotasMonthsOweNothingBeforeTheDayKeptFromOrAfterTheDayKeptUntil() throws {
+    let gym = commitment("Gym", times(3), keptFrom: date(2026, 2, 23))
+
+    let said = try lookBack(
+        at: gym, keptUntil: date(2026, 3, 3), asOf: date(2026, 3, 15),
+        ticked: [date(2026, 3, 2), date(2026, 3, 4)])
+
+    #expect(
+        said.lines == [
+            .month(inWords: "March 2026", fraction: "1/1"),
+            .month(inWords: "February 2026", fraction: "0/3"),
+        ])
+}
+
+@MainActor
+@Test("a month kept past its quota says the days kept, uncapped")
+func aMonthKeptPastItsQuotaSaysTheDaysKeptUncapped() throws {
+    let gym = commitment("Gym", times(3), keptFrom: date(2026, 2, 23))
+
+    let said = try lookBack(
+        at: gym, asOf: date(2026, 3, 15), ticked: (1...15).map { date(2026, 3, $0) })
+
+    #expect(said.months.first { $0.inWords == "March 2026" }?.fraction == "15/6")
+}
+
+@MainActor
+@Test("a month a weekly quota owes nothing in is still said, and a day kept in it counts")
+func aMonthAWeeklyQuotaOwesNothingInIsStillSaidAndADayKeptInItCounts() throws {
+    let gym = commitment("Gym", times(3), keptFrom: date(2026, 2, 28))
+
+    let said = try lookBack(at: gym, asOf: date(2026, 2, 28), ticked: [date(2026, 2, 28)])
+
+    #expect(said.lines == [.month(inWords: "February 2026", fraction: "1/0")])
+    #expect(said.whole == "1/0")
+}

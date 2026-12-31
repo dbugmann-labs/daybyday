@@ -167,19 +167,16 @@ public struct LookBack: Hashable, Sendable {
         let month: Int
     }
 
-    /// A month this look-back has walked: the calendar month, and the days it counted kept out
-    /// of the days it counted due across every day of it held by an era not running on a weekly
-    /// quota. `hasNonQuotaDay` is false, and no month line is said, where every day of the month
-    /// the chain covers is held by an era running on a weekly quota — those days are said by a
-    /// `WeekTally`'s line instead.
+    /// A month this look-back has walked: the calendar month, the days of it counted kept, the
+    /// days due against an era not running on a weekly quota, and what the days a weekly quota
+    /// holds owe.
     private struct MonthTally {
         let yearMonth: YearMonth
         var due: Int = 0
         var kept: Int = 0
         var declined: Int = 0
-        /// What the days a weekly quota holds owe, in sevenths, and how many of them are kept.
+        /// What the days a weekly quota holds owe, in sevenths, unrounded.
         var quotaSevenths: Int = 0
-        var quotaKept: Int = 0
         /// The reading of each day of the month, the 1st first.
         var readings: [DayReading]
 
@@ -206,44 +203,24 @@ public struct LookBack: Hashable, Sendable {
             }
         }
 
+        /// Takes the reading of a day a weekly quota of `timesPerWeek` holds: the day owes a
+        /// seventh of the quota, and counts where it is kept.
+        mutating func take(_ reading: DayReading, of day: CalendarDate, quota timesPerWeek: Int) {
+            readings[day.day - 1] = reading
+            quotaSevenths += timesPerWeek
+            if reading == .outcome(.kept) {
+                kept += 1
+            }
+        }
+
         func month(today: CalendarDate, source: Source) -> Month {
             Month(
                 inWords: LookBackWords.month(year: yearMonth.year, month: yearMonth.month),
                 fraction: LookBackWords.fraction(
-                    kept: kept + quotaKept, due: due + Int((Double(quotaSevenths) / 7).rounded())),
+                    kept: kept, due: due + LookBack.owed(sevenths: quotaSevenths)),
                 declinedInWords: declined > 0 ? LookBackWords.declined(declined) : nil,
                 year: yearMonth.year, month: yearMonth.month,
                 readings: readings, today: today, source: source)
-        }
-    }
-
-    /// A calendar week — Monday through the following Sunday — this look-back has walked: whether
-    /// any day of it is said in the unit of a weekly-quota era, whether that era genuinely holds
-    /// the day or a gap after one does, `design.md` § *One week rule, in one place*. `hasQuotaDay`
-    /// false says no line at all; true, the fraction itself is read off `WeekQuota.standing(_:)`
-    /// against the chain, once the whole week has been walked, rather than accumulated here one
-    /// day at a time — a week two quota eras share is judged against both, not the last one
-    /// walked. `lastDay` is the last day of the week said in weeks, a gap day among them, and
-    /// `lastCountedDay` the last one of them a weekly-quota era holds, `nil` where none does.
-    private struct WeekTally {
-        let monday: CalendarDate
-        var hasQuotaDay: Bool = false
-
-        /// The days this week counts kept, and what it owes — reading `eras` and `history` fresh
-        /// rather than a running total, once the whole week has been walked, so a week two quota
-        /// eras share is judged against both. `nil` where `hasQuotaDay` is false. `keptThrough` is
-        /// this look-back's own walk end, `through`, so a week in progress or a week the walk's
-        /// own stop cuts counts a tick no later than the walk itself ever reads — the same day
-        /// the fraction it counts against is judged through. `WeekQuota.standing(monday:links:
-        /// history:keptThrough:)` itself answers `nil` for a week holding no day any era of
-        /// `eras` genuinely holds — a week a gap alone carries every day of, said in the unit of
-        /// the era before it — which this reads as owing nothing, "0/0".
-        func standing(eras: [Era], history: History, keptThrough: CalendarDate) -> (
-            kept: Int, owed: Int
-        )? {
-            guard hasQuotaDay else { return nil }
-            return WeekQuota.standing(
-                monday: monday, links: eras, history: history, keptThrough: keptThrough) ?? (0, 0)
         }
     }
 
@@ -303,25 +280,17 @@ public struct LookBack: Hashable, Sendable {
             declinedInWords: Self.inWords(declined: totalDeclined))
     }
 
-    /// Whether the schedule `schedule` runs on a weekly quota — the one thing that decides which
-    /// unit a day, held or a gap, is said in.
-    private static func isWeeklyQuota(_ schedule: Schedule) -> Bool {
-        if case .weeklyQuota = schedule { return true }
-        return false
+    /// What a sum of sevenths owes, rounded once to the nearest whole number: no tie arises at a
+    /// denominator of seven.
+    private static func owed(sevenths: Int) -> Int {
+        Int((Double(sevenths) / 7).rounded())
     }
 
     /// Walks every day from `start` through `end` inclusive, one calendar day at a time —
     /// `design.md` § *Risks / Trade-offs*: opened deliberately, once, on a phone, not on the
-    /// daily path. Buckets each day into the calendar month or the calendar week it falls in,
-    /// according to whether the era holding it — or, for a day of a gap, the era immediately
-    /// before it — runs on a weekly quota, `openspec/changes/
-    /// stop-and-resume-as-eras/specs/look-back/spec.md` § *A look-back counts nothing in a gap,
-    /// and says its lines unbroken through it* — a month or a week that holds only such days
-    /// still says a line, "nothing out of nothing", rather than being left out. Returns every
-    /// month, newest first, each week line in the month of its last counted day, together with
-    /// the whole's numerator and denominator — the sum of every line's own, month due days and
-    /// week owed days alike, `openspec/changes/look-back-at-a-quota/specs/look-back/spec.md` § *A
-    /// look-back says one whole across everything since the day the commitment is kept from*.
+    /// daily path. Puts each day into the calendar month it falls in. Returns every month,
+    /// newest first, together with the whole's numerator and denominator: every day counted
+    /// kept, out of the days counted due and what the weekly quota days owe taken all at once.
     /// The fourth value, `totalDeclined`, is the sum of every month's declined days, counted on a
     /// day the holding era is due on and does not run on a weekly quota; a number, total or note
     /// look-back calls this walk for its months' days and that count.
@@ -334,16 +303,8 @@ public struct LookBack: Hashable, Sendable {
         }
 
         var months: [MonthTally] = []
-        var weeks: [WeekTally] = []
         var currentMonth = MonthTally(yearMonth: YearMonth(year: start.year, month: start.month))
-        var currentWeekMonday = WeekQuota.monday(of: start)
-        var currentWeek = WeekTally(monday: currentWeekMonday)
         var day = start
-        // The unit of the era holding the most recent day walked — updated only on a day some era
-        // genuinely holds, never on a gap day, so every gap day is said in the unit of the era
-        // before it. `start` is always the earliest era's own day kept from, so this is set truly
-        // before any gap can be reached.
-        var lastEraWasQuota = false
 
         while true {
             if day.year != currentMonth.yearMonth.year || day.month != currentMonth.yearMonth.month {
@@ -351,30 +312,13 @@ public struct LookBack: Hashable, Sendable {
                 currentMonth = MonthTally(yearMonth: YearMonth(year: day.year, month: day.month))
             }
 
-            let dayMonday = WeekQuota.monday(of: day)
-            if dayMonday != currentWeekMonday {
-                weeks.append(currentWeek)
-                currentWeekMonday = dayMonday
-                currentWeek = WeekTally(monday: dayMonday)
-            }
-
             if let era = WeekQuota.link(holding: day, in: eras, history: history) {
-                let isQuota = Self.isWeeklyQuota(era.commitment.schedule)
-                lastEraWasQuota = isQuota
+                let reading = DayReading(of: day, in: era, asOf: today, history: history)
                 if case .weeklyQuota(let quota) = era.commitment.schedule {
-                    currentWeek.hasQuotaDay = true
-                    let reading = DayReading(of: day, in: era, asOf: today, history: history)
-                    currentMonth.readings[day.day - 1] = reading
-                    currentMonth.quotaSevenths += quota.timesPerWeek
-                    if reading == .outcome(.kept) {
-                        currentMonth.quotaKept += 1
-                    }
+                    currentMonth.take(reading, of: day, quota: quota.timesPerWeek)
                 } else {
-                    currentMonth.take(
-                        DayReading(of: day, in: era, asOf: today, history: history), of: day)
+                    currentMonth.take(reading, of: day)
                 }
-            } else if lastEraWasQuota {
-                currentWeek.hasQuotaDay = true
             }
 
             guard day != end, let next = day.adding(days: 1) else {
@@ -384,20 +328,11 @@ public struct LookBack: Hashable, Sendable {
         }
 
         months.append(currentMonth)
-        weeks.append(currentWeek)
 
-        var totalDue = 0
-        var totalKept = 0
-        for tally in weeks {
-            guard let standing = tally.standing(eras: eras, history: history, keptThrough: end)
-            else { continue }
-            totalDue += standing.owed
-            totalKept += standing.kept
-        }
-        for tally in months {
-            totalDue += tally.due
-            totalKept += tally.kept
-        }
+        let totalKept = months.reduce(0) { $0 + $1.kept }
+        let totalDue =
+            months.reduce(0) { $0 + $1.due }
+            + Self.owed(sevenths: months.reduce(0) { $0 + $1.quotaSevenths })
 
         // Every month walked, whether or not it holds a line — `spec.md` § *A look-back says a
         // month calendar for every month since the day the commitment is kept from*.
