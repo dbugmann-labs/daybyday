@@ -58,6 +58,38 @@ private func lookBack(
     return try #require(places.screen(asOf: today).lookBack(at: held))
 }
 
+/// The look-back at the newest of a chain of two eras, the older kept until `until`, over a
+/// record holding a tick for the older on each of `olderTicked` and for the newer on each of
+/// `newerTicked`, and a decline of the newer on each of `declined`.
+@MainActor
+private func lookBack(
+    older: Commitment, until: CalendarDate, newer: Commitment, asOf today: CalendarDate,
+    olderTicked: [CalendarDate] = [], newerTicked: [CalendarDate] = [],
+    declined: [CalendarDate] = []
+) throws -> LookBack {
+    let places = Places()
+    let roster = try RosterStore(at: places.roster)
+    try roster.add(older)
+    try roster.put(era: newer, on: older, keptUntil: until, under: nil)
+    let record = try RecordStore(at: places.record)
+    for day in olderTicked {
+        try record.add(try #require(Tick(older, on: day)))
+    }
+    for day in newerTicked {
+        try record.add(try #require(Tick(newer, on: day)))
+    }
+    for day in declined {
+        try record.add(try #require(Decline(for: newer, on: day, reason: nil)))
+    }
+    return try #require(places.screen(asOf: today).lookBack(at: newer))
+}
+
+private func era(
+    after older: Commitment, _ schedule: Schedule, keptFrom: CalendarDate
+) throws -> Commitment {
+    try #require(Commitment(era: older, schedule: schedule, keptFrom: keptFrom, kind: .tick))
+}
+
 @MainActor
 @Test("a weekly quota's month says its kept days out of its quota in proportion to the month's days")
 func aWeeklyQuotasMonthSaysItsKeptDaysOutOfItsQuotaInProportionToTheMonthsDays() throws {
@@ -121,4 +153,47 @@ func aMonthAWeeklyQuotaOwesNothingInIsStillSaidAndADayKeptInItCounts() throws {
 
     #expect(said.lines == [.month(inWords: "February 2026", fraction: "1/0")])
     #expect(said.whole == "1/0")
+}
+
+@MainActor
+@Test("a month two weekly quotas share owes both their parts, summed and rounded once")
+func aMonthTwoWeeklyQuotasShareOwesBothTheirPartsSummedAndRoundedOnce() throws {
+    let older = commitment("Gym", times(3), keptFrom: date(2026, 2, 23))
+    let newer = try era(after: older, times(5), keptFrom: date(2026, 3, 4))
+
+    let said = try lookBack(
+        older: older, until: date(2026, 3, 3), newer: newer, asOf: date(2026, 3, 5),
+        olderTicked: [date(2026, 3, 2)], newerTicked: [date(2026, 3, 5)])
+
+    #expect(
+        said.lines == [
+            .month(inWords: "March 2026", fraction: "2/3"),
+            .month(inWords: "February 2026", fraction: "0/3"),
+        ])
+}
+
+@MainActor
+@Test("a month a weekly quota and a weekday set share says one count of both")
+func aMonthAWeeklyQuotaAndAWeekdaySetShareSaysOneCountOfBoth() throws {
+    let older = commitment("Gym", times(3), keptFrom: date(2026, 2, 23))
+    let newer = try era(
+        after: older, .weekdays([.monday, .wednesday, .saturday]), keptFrom: date(2026, 3, 4))
+
+    let said = try lookBack(
+        older: older, until: date(2026, 3, 3), newer: newer, asOf: date(2026, 3, 15),
+        olderTicked: [date(2026, 2, 23), date(2026, 2, 25), date(2026, 2, 27), date(2026, 3, 2)],
+        newerTicked: [date(2026, 3, 4), date(2026, 3, 7), date(2026, 3, 9)])
+
+    #expect(
+        said.lines == [
+            .month(inWords: "March 2026", fraction: "4/6"),
+            .month(inWords: "February 2026", fraction: "3/3"),
+        ])
+    let march = try #require(said.months.first { $0.inWords == "March 2026" })
+    let days = march.rows.joined().compactMap { $0 }
+    #expect(days.filter { $0.outcome == .kept }.map(\.number) == [2, 4, 7, 9])
+    #expect(days.filter { $0.outcome == .missed }.map(\.number) == [11, 14])
+    for number in [1, 3] {
+        #expect(days.first { $0.number == number }?.outcome == .notDue)
+    }
 }

@@ -21,8 +21,8 @@ All of § 3 is guards, since the week screen does not change. § 2 reaches its l
 - [x] 2.3 a weekly quota's months owe nothing before the day it is kept from or after the day it was kept until — catches a tick after the stop counted
 - [x] 2.4 a month kept past its quota says the days kept, uncapped — catches a count capped at what is owed
 - [x] 2.5 a month a weekly quota owes nothing in is still said, and a day kept in it counts — catches a line left out where nothing is owed
-- [ ] 2.6 a month two weekly quotas share owes both their parts, summed and rounded once — catches each part rounded on its own, or the newer quota taken for the whole month
-- [ ] 2.7 a month a weekly quota and a weekday set share says one count of both — catches the quota's kept or owed days left out of the line
+- [x] 2.6 a month two weekly quotas share owes both their parts, summed and rounded once — catches each part rounded on its own, or the newer quota taken for the whole month
+- [x] 2.7 a month a weekly quota and a weekday set share says one count of both — catches the quota's kept or owed days left out of the line
 - [ ] 2.8 a weekly quota's month owes nothing for the days days away cover — catches days away owed as days kept
 - [ ] 2.9 a weekly quota's whole is owed for all its days at once, and can differ from the sum of its months — catches 38, the lines added up, and 41, the weeks
 - [ ] 2.10 a whole takes in a weekly quota's days and a weekday set's alike — catches 47, the lines or the weeks added up
