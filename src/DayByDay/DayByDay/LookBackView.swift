@@ -229,9 +229,12 @@ struct LookBackView: View {
 
         // A card of its own for each span, so a change of span shows that span's newest days,
         // fitted to them and with no point picked, wherever the graph was. Writing the new left
-        // edge into the old chart does not do it: a chart still gliding drops the write.
+        // edge into the old chart does not do it: a chart still gliding drops the write. And a
+        // card of its own for each run of days, which a change of "Kept from" or the day turning
+        // over makes another of: the card holds where it is scrolled to and where its first day
+        // stands, both counted in the days it was made with.
         LookBackGraphCard(graph: graph, span: span, showsTrend: showsTrend)
-            .id(span)
+            .id(GraphCardID(span: span, firstDay: graph.days.first, dayCount: graph.days.count))
             // A tap anywhere on the graph's card is the graph's, and leaves a day's bubble.
             .contentShape(Rectangle())
             .onTapGesture {}
@@ -336,6 +339,13 @@ private struct LookBackNoteCards: View {
     }
 }
 
+/// What one graph card is made for: a span, over one run of days.
+private struct GraphCardID: Hashable {
+    let span: LookBack.Span
+    let firstDay: String?
+    let dayCount: Int
+}
+
 /// The graph card of a number's or a total's page, a view of its own so that what changes under a
 /// reader's hand is state here and not on the page: the days shown once the graph is still, a
 /// tapped point, the places of the values-axis labels. A change to any of them evaluates this
@@ -347,7 +357,8 @@ private struct LookBackNoteCards: View {
 /// span's `lengthInDays`, or every day under All. They are taken on opening and when the scroll
 /// phase returns to `idle`, `LookBack.Graph.bounds(over:)` says the two ends of the values
 /// axis for them, and the first and the last of them that the graph has are said under it. The
-/// page makes a new card for each span, so `span` never changes under one.
+/// page makes a new card for each span and each run of days, so neither `span` nor
+/// `graph.days` changes under one.
 private struct LookBackGraphCard: View {
     let graph: LookBack.Graph
     let span: LookBack.Span
@@ -784,27 +795,36 @@ private struct LookBackGraphCard: View {
     /// day: at the card's two ends, save that a history shorter than the span shows room before
     /// its first day, and the first date then begins where that day stands, moved back only as far
     /// as the card needs to hold it whole. One over the other where the two would not fit side by
-    /// side, so that neither is cut and they never touch.
+    /// side, so that neither is cut and they never touch. Where one day is all there is in view,
+    /// as a history of one day has it, it is said once, at the right end, where it stands.
     private func daysInView(plotLeading: CGFloat) -> some View {
         // What the card holds between its two insets, less a first date of this width.
         let room = { (width: CGFloat) in max((cardWidth ?? 0) - 32 - width, 0) }
         let newest = graph.days.count - 1
-        let first = graph.days[min(max(shownDays.lowerBound, 0), newest)]
-        let last = graph.days[min(max(shownDays.upperBound, 0), newest)]
+        let firstIndex = min(max(shownDays.lowerBound, 0), newest)
+        let lastIndex = min(max(shownDays.upperBound, 0), newest)
+        let first = graph.days[firstIndex]
+        let last = graph.days[lastIndex]
         let inset = firstDayX.map {
             min(max(plotLeading + $0 - 16, 0), room(labelWidths.width(of: first).rounded(.up) + 1))
         } ?? 0
-        return ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) {
-                Text(first).lineLimit(1).padding(.leading, inset)
-                Spacer(minLength: 0)
-                Text(last).lineLimit(1)
-            }
-            VStack(spacing: 2) {
-                Text(first)
-                    .padding(.leading, inset)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+        return Group {
+            if firstIndex == lastIndex {
                 Text(last).frame(maxWidth: .infinity, alignment: .trailing)
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) {
+                        Text(first).fixedSize().padding(.leading, inset)
+                        Spacer(minLength: 0)
+                        Text(last).fixedSize()
+                    }
+                    VStack(spacing: 2) {
+                        Text(first)
+                            .padding(.leading, inset)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Text(last).frame(maxWidth: .infinity, alignment: .trailing)
+                    }
+                }
             }
         }
         .font(.caption2)
@@ -813,14 +833,16 @@ private struct LookBackGraphCard: View {
     }
 
     /// Where the two values-axis labels, and each distinct target's own, sit in the lane beside
-    /// the chart — read once from the chart's own `ChartProxy`, since the lane is a sibling view
+    /// the chart, and where the first day stands along it where the axis starts before it — read
+    /// once from the chart's own `ChartProxy`, since the lane is a sibling view
     /// of the `Chart` with no access to the proxy itself. What the two bounds say moves with the
     /// days shown, but where their labels sit does not: each is an end of the values axis, so it
-    /// stays 6pt inside the plot whatever its value, and a total's targets never move. So
-    /// `onAppear`, an `onChange` of the chart's own geometry size (covering the one Dynamic Type
+    /// stays 6pt inside the plot whatever its value, and a total's targets never move. The first
+    /// day does not move under one card either: a graph whose axis starts before it has nowhere to
+    /// scroll to, and other days make another card. So `onAppear`, an `onChange` of the chart's own geometry size (covering the one Dynamic Type
     /// or rotation case that would move them), and an `onChange` of whether `proxy.plotFrame` has
     /// resolved yet (finding D, fourth G7 round) between them call this however this state gets
-    /// to the point where the lane's labels can draw at all.
+    /// to the point where the labels can be placed at all.
     private func updateValueLabelPositions(
         proxy: ChartProxy, geometry: GeometryProxy, lowest: Double, highest: Double,
         bounds: LookBack.Graph.Bounds
