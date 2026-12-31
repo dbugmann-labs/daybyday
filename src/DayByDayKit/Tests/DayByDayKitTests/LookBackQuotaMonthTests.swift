@@ -197,3 +197,59 @@ func aMonthAWeeklyQuotaAndAWeekdaySetShareSaysOneCountOfBoth() throws {
         #expect(days.first { $0.number == number }?.outcome == .notDue)
     }
 }
+
+@MainActor
+@Test("a weekly quota's month owes nothing for the days days away cover")
+func aWeeklyQuotasMonthOwesNothingForTheDaysDaysAwayCover() throws {
+    let places = Places()
+    let yuno = commitment("Yuno", times(5), keptFrom: date(2026, 1, 1))
+    try RosterStore(at: places.roster).add(yuno)
+    let record = try RecordStore(at: places.record)
+    try record.add(try #require(Tick(yuno, on: date(2026, 10, 12))))
+    try record.add(try #require(Tick(yuno, on: date(2026, 10, 13))))
+    let refusal = places.screen(asOf: date(2026, 10, 12)).sayDaysAway(
+        named: "", from: date(2026, 10, 16), through: date(2026, 10, 18), over: [yuno])
+
+    let said = try #require(places.screen(asOf: date(2026, 10, 31)).lookBack(at: yuno))
+
+    #expect(refusal == nil)
+    #expect(said.months.first { $0.inWords == "October 2026" }?.fraction == "2/20")
+}
+
+@MainActor
+@Test("a weekly quota's whole is owed for all its days at once, and can differ from the sum of its months")
+func aWeeklyQuotasWholeIsOwedForAllItsDaysAtOnceAndCanDifferFromTheSumOfItsMonths() throws {
+    let gym = commitment("Gym", times(3), keptFrom: date(2026, 1, 1))
+
+    let said = try lookBack(
+        at: gym, asOf: date(2026, 3, 31), ticked: [date(2026, 1, 5), date(2026, 2, 3)])
+
+    #expect(
+        said.lines == [
+            .month(inWords: "March 2026", fraction: "0/13"),
+            .month(inWords: "February 2026", fraction: "1/12"),
+            .month(inWords: "January 2026", fraction: "1/13"),
+        ])
+    #expect(said.whole == "2/39")
+}
+
+@MainActor
+@Test("a whole takes in a weekly quota's days and a weekday set's alike")
+func aWholeTakesInAWeeklyQuotasDaysAndAWeekdaySetsAlike() throws {
+    let older = commitment("Gym", times(5), keptFrom: date(2026, 1, 7))
+    let newer = try era(
+        after: older, .weekdays([.monday, .wednesday, .saturday]), keptFrom: date(2026, 2, 13))
+
+    let said = try lookBack(
+        older: older, until: date(2026, 2, 12), newer: newer, asOf: date(2026, 3, 31),
+        olderTicked: [date(2026, 1, 8), date(2026, 2, 12)],
+        newerTicked: [date(2026, 2, 14), date(2026, 3, 2)])
+
+    #expect(
+        said.lines == [
+            .month(inWords: "March 2026", fraction: "1/13"),
+            .month(inWords: "February 2026", fraction: "2/16"),
+            .month(inWords: "January 2026", fraction: "1/18"),
+        ])
+    #expect(said.whole == "4/46")
+}
