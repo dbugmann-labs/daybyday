@@ -103,6 +103,39 @@ One line per entry that has left, newest first. This is the dedup index: `/atlas
 before writing a new entry, so a want that was dropped once is not re-argued from scratch three
 months later.
 
+- 2026-12-31 — read and tick a one-off however long its words are (B-102) → `chore/wrap-a-long-one-off`,
+  shell only. "If there is long text, it's not clickable anymore and not everything can be read." The
+  words wrap inside the row, all of them, and the tick stays in reach; the owner left the variant on that
+  over three lines and the rest on a tap. No requirement asked for one line.
+- 2026-12-31 — get back to today without a button for it (B-103), and see one more row of my day before I
+  scroll (B-104) → `chore/lift-the-day-head`, one chore, after `chore/wrap-a-long-one-off` in the same
+  file. The `Today` button goes, since a second tap on the Day tab does the same; this reverses 2026-09-08's
+  "so the Today button survives beside it". The weekday then starts under the status bar, which the owner
+  chose **against the recommendation to wait**: one row at rest and none after a scroll, for a head rebuilt
+  in #477. ADR-1045 names the button, so the chore starts with its amendment.
+- 2026-12-31 — read a graph whose dates I can place (B-105) → `chore/place-the-graph-dates`, shell only.
+  No date gridlines, and the first and the last day in view said under the graph, in words the kit already
+  says; the owner left the variant on that over lines where the calendar turns. It closes the three entries
+  `docs/open-questions.md` has carried on the dates axis since #274's and #275's G7, left then "as a later
+  shell tidy, not a Story". **If the two dates need words the kit does not say, it is a Story.**
+- 2026-12-31 — read a quota by the month, as I read Gym (B-106) → Story #490 `count-a-quota-by-the-month`
+  under `FEAT: look-back` (#271), reopened. One count on the month line and the week lines go, the owner's
+  variant. What a month owes is the Story's grill: a count prorated by the month's days does not sum to
+  the whole the weeks give (41 against 38 over a quarter at 3× a week), and every other reader of the
+  weekly rule, the day screen's row and the week screen among them, must keep it.
+- 2026-12-31 — see at a glance which day I moved (B-107) → Story #491 `mark-a-moved-day` under #271, after
+  #490 and #455. A sign on the day a due day was moved away from, the original day only, which was the
+  owner's own idea. It reverses "A look-back SHALL say a shift itself in its two days' read-outs alone",
+  two days after it was settled; the week says a day as the calendar does, so the sign shows there too.
+- 2026-12-31 — see on a calendar which days something happened (B-108) → Story #492
+  `add-happening-month-calendar` under `FEAT: happening` (#372), reopened with `EPIC: Happenings` (#371),
+  after #490. The owner's note on the page: "same as for other commitments: months should be collapsable,
+  clicking on the day should show the notes etc." Cut on the assumption that it writes in `happening`'s
+  spec alone; if its grill finds it must change `look-back`, it queues behind #491.
+- 2026-12-31 — see what happened in a week beside what I kept (B-109) → Story #493
+  `show-happenings-in-the-week` under `FEAT: week` (#444), after #492 and #455. Happenings only; one-offs
+  and birthdays stay off the week. It reverses `add-week-screen`'s Settled 8 for happenings, which gave no
+  reason.
 - 2026-12-27 — read how my weight moved on its own graph (B-088) → Story #449 `fit-the-number-graph` under
   `FEAT: look-back` (#271). The axis fits the values in view; a range a person picks from, as the
   day screen already tells it (`day-screen`, a short range), keeps its full axis.
@@ -1621,3 +1654,20 @@ found nothing.
   - **Three chores** — iOS 27, the drag between groups, the head that shrinks.
   - **Dropped** — B-098 to B-101. **Not taken** — B-072, which the owner put off until the whole app is
     translated.
+- 2026-12-31 — pass over 9 wants, the thirty-sixth, on `chore/backlog` (PR #489), `origin/main` at 6926da4.
+  It carried every cluster by the owner's decision: they answered a plan page of eight proposals, made the
+  same day from six notes taken on the phone, with eight Yes, and the choices were captured (B-102 to B-109)
+  and groomed in one session.
+  - **Sweep** — nothing new. The day-one week's nine rhythms are all in `schedule`; no capability lacks a
+    verb that was not already declined; the five entries of `docs/open-questions.md` nearest a want are
+    defects in what is built.
+  - **Grill** — no round asked. The page settled each boundary and its variant, and with no new Feature
+    there was no G1. The edges wait for each Story's grill.
+  - **Promoted** — 4 Stories, #490 to #493, G2 on 2026-12-31. Reopened: #271, #372, #371. `/to-tickets`
+    was not typed.
+  - **Three chores**, authorised at the same G2 because they change nothing a test could check — a long
+    one-off that wraps, the graph's two dates, and the day's head without its `Today` button and one row
+    higher (B-103 and B-104 merged into it).
+  - **Order** — the two chores side by side, then the head beside #490, then #491 beside #492, then #493.
+    #491 and #493 also wait for #455, which changes `week`.
+  - **Not taken** — B-072, as the owner left it on 2026-12-27.
