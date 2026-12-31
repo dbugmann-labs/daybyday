@@ -38,13 +38,13 @@ A fresh install, light, on the real date, birthdays off. On Day, in the week bef
 on its Tuesday and leave its Thursday alone. Then scroll Day's list down and choose Week. On a Sunday nothing in the present week
 is to come: W.4 then opens the Sunday, and its comment says so.
 
-- [ ] W.1 Week, on the week before the present one — green dots under Tuesday, rings under Thursday, and nothing that says a day can be tapped.
-- [ ] W.2 Day, after a tap on a ring under that Thursday — that Thursday is shown, its list from the top under a whole head, and no row is marked.
-- [ ] W.3 Week chosen again — the same week as in W.1.
-- [ ] W.4 Day, after a tap on the letter and number of a day to come in the present week — that day, its rows faded.
-- [ ] W.5 Week, on the present week, a finger resting on a mark of another day than today — its whole column shaded from the letter down, fainter than today's band. The picture is taken from a second thread while the test holds its press.
+- [x] W.1 Week, on the week before the present one — green dots under Tuesday, rings under Thursday, and nothing that says a day can be tapped.
+- [x] W.2 Day, after a tap on a ring under that Thursday — that Thursday is shown, its list from the top under a whole head, and no row is marked.
+- [x] W.3 Week chosen again — the same week as in W.1.
+- [x] W.4 Day, after a tap on the letter and number of a day to come in the present week — that day, its rows faded.
+- [x] W.5 Week, on the present week, a finger resting on a mark of another day than today — its whole column shaded from the letter down, fainter than today's band. The picture is taken from a second thread while the test holds its press.
 - [ ] W.6 phone: on Week, swipes and scrolls begun on marks, slow and fast, and a touch that stops a coasting list open nothing; a tap with the thumb opens the day meant, and one more right after it ticks nothing.
-- [ ] W.7 **The handover** — W.1 to W.5, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and the implementer ticks this on that comment's URL
+- [x] W.7 **The handover** — W.1 to W.5, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and the implementer ticks this on that comment's URL
 
 ## 5. The gates and the archive handover
 
