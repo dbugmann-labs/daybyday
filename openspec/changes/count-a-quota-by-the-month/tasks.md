@@ -53,8 +53,8 @@ All of § 3 is guards, since the week screen does not change. § 2 reaches its l
 
 - [x] 6.1 `openspec validate count-a-quota-by-the-month --strict` exits 0, and `pnpm run checks` is clean
 - [x] 6.2 `pnpm run verify` is green, and `pnpm run kit -- --all` passes, its count read off the run
-- [ ] 6.3 **G7** — the reviewer's findings are answered, and the PR is rebased onto current `main`
-- [ ] 6.4 **The archive handover — `implementer` ticks this in its last commit before the archive**, once every other box is ticked and the walk comment's URL is in W.5. The janitor runs `/opsx:archive` itself, never a hand-applied version of the sync it prints, then reads the spec diff: `look-back` loses seven requirements, gains four and changes three; `week` gains two and changes one; `day-screen` changes one word. **Any other drift is a stop and a report, never a hand-edit**: the archive path is denied to every edit, so a box left unticked here cannot be reached afterwards.
+- [x] 6.3 **G7** — the reviewer's findings are answered, and the PR is rebased onto current `main`
+- [x] 6.4 **The archive handover — `implementer` ticks this in its last commit before the archive**, once every other box is ticked and the walk comment's URL is in W.5. The janitor runs `/opsx:archive` itself, never a hand-applied version of the sync it prints, then reads the spec diff: `look-back` loses seven requirements, gains four and changes three; `week` gains two and changes one; `day-screen` changes one word. **Any other drift is a stop and a report, never a hand-edit**: the archive path is denied to every edit, so a box left unticked here cannot be reached afterwards.
 
 ## The walk
 
@@ -66,5 +66,5 @@ then say days away over it from 12 through 18 October 2026, on Lists' "Days away
 - [x] W.1 Yuno's page as it opens: the present month open, its line saying the days ticked out of five times its days through today over seven, rounded, and nothing under the calendar's last row.
 - [x] W.2 The same visit, November 2026 opened: "4/21" on its line, four green circles, no ring, and nothing under the calendar's last row.
 - [x] W.3 The same visit, October 2026 opened: "2/17" on its line, 12 to 18 October faded, and nothing under the calendar's last row.
-- [ ] W.4 `phone:` The owner's own Yuno page reads right, month by month, against what they remember of the last months.
+- [x] W.4 `phone:` The owner's own Yuno page reads right, month by month, against what they remember of the last months.
 - [x] W.5 **The handover**: W.1 to W.3 on the final build are posted to the PR with `pnpm run walk -- --post-only <pr>` before hand-back, never with `gh pr comment --attach`, and this box is ticked on that comment's URL. https://github.com/dbugmann-labs/daybyday/pull/495#issuecomment-8251307509
