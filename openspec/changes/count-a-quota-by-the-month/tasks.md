@@ -26,9 +26,9 @@ All of § 3 is guards, since the week screen does not change. § 2 reaches its l
 - [x] 2.8 a weekly quota's month owes nothing for the days days away cover — catches days away owed as days kept
 - [x] 2.9 a weekly quota's whole is owed for all its days at once, and can differ from the sum of its months — catches 38, the lines added up, and 41, the weeks
 - [x] 2.10 a whole takes in a weekly quota's days and a weekday set's alike — catches 47, the lines or the weeks added up
-- [ ] 2.11 a weekly quota's look-back says a month in a gap as nothing out of nothing — catches the gap's days owed
-- [ ] 2.12 a month a weekly quota and a weekday set share says its declined days beside its one count — catches the declined count lost with the week line
-- [ ] 2.13 a whole two weekly quotas share owes for both their days, summed and rounded once — catches 36, each quota rounded on its own or the lines added up
+- [x] 2.11 a weekly quota's look-back says a month in a gap as nothing out of nothing — catches the gap's days owed
+- [x] 2.12 a month a weekly quota and a weekday set share says its declined days beside its one count — catches the declined count lost with the week line
+- [x] 2.13 a whole two weekly quotas share owes for both their days, summed and rounded once — catches 36, each quota rounded on its own or the lines added up
 
 ## 3. The week's two rules, where they now stand
 

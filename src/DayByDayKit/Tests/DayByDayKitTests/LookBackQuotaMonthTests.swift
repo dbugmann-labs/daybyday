@@ -253,3 +253,70 @@ func aWholeTakesInAWeeklyQuotasDaysAndAWeekdaySetsAlike() throws {
         ])
     #expect(said.whole == "4/46")
 }
+
+@MainActor
+@Test("a weekly quota's look-back says a month in a gap as nothing out of nothing")
+func aWeeklyQuotasLookBackSaysAMonthInAGapAsNothingOutOfNothing() throws {
+    let older = commitment("Gym", times(3), keptFrom: date(2026, 1, 1))
+    let quota = try era(after: older, times(3), keptFrom: date(2026, 3, 16))
+    let weekdays = try era(
+        after: older, .weekdays([.monday, .wednesday, .saturday]), keptFrom: date(2026, 3, 16))
+
+    let said = try lookBack(
+        older: older, until: date(2026, 1, 31), newer: quota, asOf: date(2026, 3, 22),
+        olderTicked: [date(2026, 1, 7)], newerTicked: [date(2026, 3, 17)])
+    let unkept = try lookBack(
+        older: older, until: date(2026, 1, 31), newer: weekdays, asOf: date(2026, 3, 22))
+
+    #expect(
+        said.lines == [
+            .month(inWords: "March 2026", fraction: "1/3"),
+            .month(inWords: "February 2026", fraction: "0/0"),
+            .month(inWords: "January 2026", fraction: "1/13"),
+        ])
+    #expect(
+        unkept.lines == [
+            .month(inWords: "March 2026", fraction: "0/3"),
+            .month(inWords: "February 2026", fraction: "0/0"),
+            .month(inWords: "January 2026", fraction: "0/13"),
+        ])
+}
+
+@MainActor
+@Test("a month a weekly quota and a weekday set share says its declined days beside its one count")
+func aMonthAWeeklyQuotaAndAWeekdaySetShareSaysItsDeclinedDaysBesideItsOneCount() throws {
+    let older = commitment("Gym", times(3), keptFrom: date(2026, 2, 23))
+    let newer = try era(
+        after: older, .weekdays([.monday, .wednesday, .saturday]), keptFrom: date(2026, 3, 4))
+
+    let said = try lookBack(
+        older: older, until: date(2026, 3, 3), newer: newer, asOf: date(2026, 3, 15),
+        olderTicked: [date(2026, 2, 23), date(2026, 2, 25), date(2026, 2, 27), date(2026, 3, 2)],
+        newerTicked: [date(2026, 3, 7), date(2026, 3, 9)], declined: [date(2026, 3, 4)])
+
+    #expect(
+        said.lines == [
+            .month(inWords: "March 2026", fraction: "3/6", declinedInWords: "1 declined"),
+            .month(inWords: "February 2026", fraction: "3/3"),
+        ])
+    #expect(said.declinedInWords == "1")
+}
+
+@MainActor
+@Test("a whole two weekly quotas share owes for both their days, summed and rounded once")
+func aWholeTwoWeeklyQuotasShareOwesForBothTheirDaysSummedAndRoundedOnce() throws {
+    let older = commitment("Gym", times(3), keptFrom: date(2026, 1, 1))
+    let newer = try era(after: older, times(5), keptFrom: date(2026, 3, 6))
+
+    let said = try lookBack(
+        older: older, until: date(2026, 3, 5), newer: newer, asOf: date(2026, 3, 18),
+        olderTicked: [date(2026, 3, 5)], newerTicked: [date(2026, 3, 6)])
+
+    #expect(
+        said.lines == [
+            .month(inWords: "March 2026", fraction: "2/11"),
+            .month(inWords: "February 2026", fraction: "0/12"),
+            .month(inWords: "January 2026", fraction: "0/13"),
+        ])
+    #expect(said.whole == "2/37")
+}
