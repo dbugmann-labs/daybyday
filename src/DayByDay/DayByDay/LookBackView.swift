@@ -371,6 +371,10 @@ private struct LookBackGraphCard: View {
     @State private var lowestLabelY: CGFloat?
     @State private var highestLabelY: CGFloat?
     @State private var targetLabels: [TargetLabel] = []
+    // Where the first day stands from the plot's leading edge, where the axis starts before it, as
+    // a history shorter than the span has it; `nil` where the first day is the axis's own end. Read
+    // with the places above: such a graph has nowhere to scroll to.
+    @State private var firstDayX: CGFloat?
     // The card's own rendered width, read once the same way — fourth G7 round, finding E: the
     // values-axis lane is clamped to a fraction of this rather than left free to swallow the
     // plot down to a sliver on an extreme value.
@@ -758,7 +762,7 @@ private struct LookBackGraphCard: View {
             chart
             // Half a line or more of room: the lowest value's label is centred just above the
             // plot's bottom edge, and at larger text it reaches below it.
-            daysInView
+            daysInView(plotLeading: valueLabelLaneWidth + 8)
                 .padding(.top, max(4, Self.measuredHeight() / 2))
         }
         .background(
@@ -776,22 +780,30 @@ private struct LookBackGraphCard: View {
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
     }
 
-    /// The first and the last of the days shown, at the card's two ends, in the Kit's words for
-    /// them. A history shorter than the span shows room before its first day, which has no words,
-    /// so the left end says the first day the graph has. One over the other where the two do not
-    /// fit side by side, so that neither is cut.
-    private var daysInView: some View {
+    /// The first and the last of the days shown, in the Kit's words for them, each under its own
+    /// day: at the card's two ends, save that a history shorter than the span shows room before
+    /// its first day, and the first date then begins where that day stands, moved back only as far
+    /// as the card needs to hold it whole. One over the other where the two would not fit side by
+    /// side, so that neither is cut and they never touch.
+    private func daysInView(plotLeading: CGFloat) -> some View {
+        // What the card holds between its two insets, less a first date of this width.
+        let room = { (width: CGFloat) in max((cardWidth ?? 0) - 32 - width, 0) }
         let newest = graph.days.count - 1
         let first = graph.days[min(max(shownDays.lowerBound, 0), newest)]
         let last = graph.days[min(max(shownDays.upperBound, 0), newest)]
+        let inset = firstDayX.map {
+            min(max(plotLeading + $0 - 16, 0), room(labelWidths.width(of: first).rounded(.up) + 1))
+        } ?? 0
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {
-                Text(first).lineLimit(1)
+                Text(first).lineLimit(1).padding(.leading, inset)
                 Spacer(minLength: 0)
                 Text(last).lineLimit(1)
             }
             VStack(spacing: 2) {
-                Text(first).frame(maxWidth: .infinity, alignment: .leading)
+                Text(first)
+                    .padding(.leading, inset)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 Text(last).frame(maxWidth: .infinity, alignment: .trailing)
             }
         }
@@ -817,6 +829,10 @@ private struct LookBackGraphCard: View {
         let frame = geometry[plotFrame]
         lowestLabelY = proxy.position(forY: lowest).map { frame.minY + $0 }
         highestLabelY = proxy.position(forY: highest).map { frame.minY + $0 }
+        firstDayX =
+            Window(dayCount: graph.days.count, span: span).domainStart < 0
+            ? proxy.position(forX: 0).map { frame.minX + $0 }
+            : nil
         targetLabels = Self.resolvedTargetLabels(
             graph: graph, bounds: bounds, proxy: proxy, frameMinY: frame.minY,
             lowestLabelY: lowestLabelY, highestLabelY: highestLabelY)
