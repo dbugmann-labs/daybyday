@@ -11,8 +11,8 @@ All of § 3 is guards, since the week screen does not change. § 2 reaches its l
 
 ## 1. Before a rule is written
 
-- [ ] 1.1 From the repo root, `pnpm run check:scenarios` reports exactly the 17 titles boxed in § 2 and § 3 uncovered and no other, on a branch rebased onto current `main`
-- [ ] 1.2 `LookBack.Week`, `LookBack.Month.weeks` and the test helper's `.week` line are gone, a month a quota holds alone still saying no fraction; the 23 tests of the scenarios this delta removes, each named in a REMOVED requirement of the shipped spec and in no block of the delta, are deleted; *a look-back says nothing between the lines either side of a boundary* is edited to its scenario as the delta has it, three months and no week; and every other carried test passes unedited
+- [x] 1.1 From the repo root, `pnpm run check:scenarios` reports exactly the 17 titles boxed in § 2 and § 3 uncovered and no other, on a branch rebased onto current `main`
+- [x] 1.2 `LookBack.Week`, `LookBack.Month.weeks` and the test helper's `.week` line are gone, a month a quota holds alone still saying no fraction; the 23 tests of the scenarios this delta removes, each named in a REMOVED requirement of the shipped spec and in no block of the delta, are deleted; *a look-back says nothing between the lines either side of a boundary* is edited to its scenario as the delta has it, three months and no week; and every other carried test passes unedited
 
 ## 2. A quota's months
 

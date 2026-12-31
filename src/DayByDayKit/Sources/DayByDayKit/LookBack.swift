@@ -204,12 +204,12 @@ public struct LookBack: Hashable, Sendable {
             }
         }
 
-        func month(holding weeks: [Week], today: CalendarDate, source: Source) -> Month {
+        func month(today: CalendarDate, source: Source) -> Month {
             Month(
                 inWords: LookBackWords.month(year: yearMonth.year, month: yearMonth.month),
                 fraction: hasNonQuotaDay ? LookBackWords.fraction(kept: kept, due: due) : nil,
                 declinedInWords: declined > 0 ? LookBackWords.declined(declined) : nil,
-                weeks: weeks, year: yearMonth.year, month: yearMonth.month,
+                year: yearMonth.year, month: yearMonth.month,
                 readings: readings, today: today, source: source)
         }
     }
@@ -225,12 +225,6 @@ public struct LookBack: Hashable, Sendable {
     private struct WeekTally {
         let monday: CalendarDate
         var hasQuotaDay: Bool = false
-        var lastDay: CalendarDate
-        var lastCountedDay: CalendarDate?
-
-        /// The day whose month the week's line stands in — `spec.md` § *A month calendar holds
-        /// the month line of its month and the week lines that stand in it*.
-        var placingDay: CalendarDate { lastCountedDay ?? lastDay }
 
         /// The days this week counts kept, and what it owes — reading `eras` and `history` fresh
         /// rather than a running total, once the whole week has been walked, so a week two quota
@@ -247,12 +241,6 @@ public struct LookBack: Hashable, Sendable {
             guard hasQuotaDay else { return nil }
             return WeekQuota.standing(
                 monday: monday, links: eras, history: history, keptThrough: keptThrough) ?? (0, 0)
-        }
-
-        func week(_ standing: (kept: Int, owed: Int)) -> Week {
-            Week(
-                inWords: LookBackWords.week(from: monday, through: LookBack.sunday(of: monday)),
-                fraction: LookBackWords.fraction(kept: standing.kept, due: standing.owed))
         }
     }
 
@@ -312,16 +300,6 @@ public struct LookBack: Hashable, Sendable {
             declinedInWords: Self.inWords(declined: totalDeclined))
     }
 
-    /// The Sunday six days after `monday`, walked forward one day at a time, as
-    /// `WeekQuota.monday(of:)` walks backward.
-    private static func sunday(of monday: CalendarDate) -> CalendarDate {
-        var current = monday
-        for _ in 0..<6 {
-            current = current.adding(days: 1)!
-        }
-        return current
-    }
-
     /// Whether the schedule `schedule` runs on a weekly quota — the one thing that decides which
     /// unit a day, held or a gap, is said in.
     private static func isWeeklyQuota(_ schedule: Schedule) -> Bool {
@@ -356,7 +334,7 @@ public struct LookBack: Hashable, Sendable {
         var weeks: [WeekTally] = []
         var currentMonth = MonthTally(yearMonth: YearMonth(year: start.year, month: start.month))
         var currentWeekMonday = WeekQuota.monday(of: start)
-        var currentWeek = WeekTally(monday: currentWeekMonday, lastDay: start)
+        var currentWeek = WeekTally(monday: currentWeekMonday)
         var day = start
         // The unit of the era holding the most recent day walked — updated only on a day some era
         // genuinely holds, never on a gap day, so every gap day is said in the unit of the era
@@ -374,7 +352,7 @@ public struct LookBack: Hashable, Sendable {
             if dayMonday != currentWeekMonday {
                 weeks.append(currentWeek)
                 currentWeekMonday = dayMonday
-                currentWeek = WeekTally(monday: dayMonday, lastDay: day)
+                currentWeek = WeekTally(monday: dayMonday)
             }
 
             if let era = WeekQuota.link(holding: day, in: eras, history: history) {
@@ -382,8 +360,6 @@ public struct LookBack: Hashable, Sendable {
                 lastEraWasQuota = isQuota
                 if isQuota {
                     currentWeek.hasQuotaDay = true
-                    currentWeek.lastDay = day
-                    currentWeek.lastCountedDay = day
                     // Read for the calendar alone: the week's line counts it, not the month's.
                     currentMonth.readings[day.day - 1] = DayReading(
                         of: day, in: era, asOf: today, history: history)
@@ -394,7 +370,6 @@ public struct LookBack: Hashable, Sendable {
                 }
             } else if lastEraWasQuota {
                 currentWeek.hasQuotaDay = true
-                currentWeek.lastDay = day
             } else {
                 currentMonth.hasNonQuotaDay = true
             }
@@ -410,16 +385,11 @@ public struct LookBack: Hashable, Sendable {
 
         var totalDue = 0
         var totalKept = 0
-        // Walked oldest first, so putting each week in front of those before it leaves every
-        // month's newest first.
-        var weeksOfMonth: [YearMonth: [Week]] = [:]
         for tally in weeks {
             guard let standing = tally.standing(eras: eras, history: history, keptThrough: end)
             else { continue }
             totalDue += standing.owed
             totalKept += standing.kept
-            let yearMonth = YearMonth(year: tally.placingDay.year, month: tally.placingDay.month)
-            weeksOfMonth[yearMonth, default: []].insert(tally.week(standing), at: 0)
         }
         for tally in months where tally.hasNonQuotaDay {
             totalDue += tally.due
@@ -430,8 +400,7 @@ public struct LookBack: Hashable, Sendable {
         // month calendar for every month since the day the commitment is kept from*.
         let source = Source(eras: eras, history: history)
         let said: [Month] = months.reversed().map { tally in
-            tally.month(
-                holding: weeksOfMonth[tally.yearMonth] ?? [], today: today, source: source)
+            tally.month(today: today, source: source)
         }
 
         let totalDeclined = months.reduce(0) { $0 + $1.declined }

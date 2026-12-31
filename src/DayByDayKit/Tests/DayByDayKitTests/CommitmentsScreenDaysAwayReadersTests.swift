@@ -57,26 +57,6 @@ func aTickCommitmentsLookBackCountsNoDayDaysAwayHideAndCountsADayUnderThemHoldin
 }
 
 @MainActor
-@Test("a week days away cover owes its quota in proportion to the days they leave")
-func aWeekDaysAwayCoverOwesItsQuotaInProportionToTheDaysTheyLeave() throws {
-    let places = Places()
-    let yuno = Commitment(
-        name: "Yuno", schedule: .weeklyQuota(WeeklyQuota(timesPerWeek: 5)!),
-        keptFrom: date(2026, 1, 1), kind: .tick)!
-    try RosterStore(at: places.roster).add(yuno)
-    let record = try RecordStore(at: places.record)
-    try record.add(Tick(yuno, on: monday12)!)
-    try record.add(Tick(yuno, on: date(2026, 10, 13))!)
-    let refusal = screen(places, asOf: monday12).sayDaysAway(
-        named: "", from: date(2026, 10, 16), through: date(2026, 10, 18), over: [yuno])
-
-    let lookBack = screen(places, asOf: date(2026, 10, 18)).lookBack(at: yuno)
-
-    #expect(refusal == nil)
-    #expect(lookBack?.lines.first == .week(inWords: "12–18 Oct 2026", fraction: "2/3"))
-}
-
-@MainActor
 @Test("a roster refuses to shift a weekday-set due day onto, or from, a day days away hide")
 func aRosterRefusesToShiftAWeekdaySetDueDayOntoOrFromADayDaysAwayHide() throws {
     let places = Places()

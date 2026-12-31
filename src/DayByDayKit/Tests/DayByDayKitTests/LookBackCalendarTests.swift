@@ -163,53 +163,6 @@ func aMonthCalendarSaysEveryDayOfItsMonthInThePlaceOfItsWeekday() throws {
     #expect(june.first?.first == .some(1))
 }
 
-private func weeks(_ lookBack: LookBack, _ inWords: String) throws -> [String] {
-    try month(lookBack, inWords).weeks.map(\.inWords)
-}
-
-@MainActor
-@Test("a week two months share stands in the month its last counted day falls in, and is said once")
-func aWeekTwoMonthsShareStandsInTheMonthItsLastCountedDayFallsIn() throws {
-    let gym = commitment("Gym", times(3))
-
-    let march = try lookBack(at: gym, asOf: date(2026, 3, 5))
-    #expect(try weeks(march, "March 2026") == ["2–8 Mar 2026", "23 Feb – 1 Mar 2026"])
-    #expect(
-        try weeks(march, "February 2026") == [
-            "16–22 Feb 2026", "9–15 Feb 2026", "2–8 Feb 2026", "26 Jan – 1 Feb 2026",
-        ])
-
-    let saturday = try lookBack(at: gym, asOf: date(2026, 2, 28))
-    #expect(try weeks(saturday, "February 2026").first == "23 Feb – 1 Mar 2026")
-    #expect(!names(saturday).contains("March 2026"))
-
-    let sunday = try lookBack(at: gym, asOf: date(2026, 3, 1))
-    #expect(try weeks(sunday, "March 2026") == ["23 Feb – 1 Mar 2026"])
-    #expect(try weeks(sunday, "February 2026").first == "16–22 Feb 2026")
-}
-
-@MainActor
-@Test(
-    "a week a gap cuts short stands in the month of its last counted day, and a week a gap fills in the month of its last day"
-)
-func aWeekAGapCutsShortStandsInTheMonthOfItsLastCountedDay() throws {
-    let older = commitment("Gym", times(3), keptFrom: date(2026, 2, 16))
-    let newer = Commitment(
-        era: older, schedule: times(3), keptFrom: date(2026, 4, 8), kind: .tick)!
-    let held = try lookBack(
-        older: older, until: date(2026, 2, 28), newer: newer, asOf: date(2026, 4, 12))
-
-    func said(_ inWords: String) throws -> [String] {
-        try month(held, inWords).weeks.map { "\($0.inWords) \($0.fraction)" }
-    }
-    #expect(try said("April 2026") == ["6–12 Apr 2026 0/2", "30 Mar – 5 Apr 2026 0/0"])
-    #expect(
-        try said("March 2026") == [
-            "23–29 Mar 2026 0/0", "16–22 Mar 2026 0/0", "9–15 Mar 2026 0/0", "2–8 Mar 2026 0/0",
-        ])
-    #expect(try said("February 2026") == ["23 Feb – 1 Mar 2026 0/3", "16–22 Feb 2026 0/3"])
-}
-
 private func day(_ lookBack: LookBack, _ inWords: String, _ number: Int) throws -> LookBack.Day {
     try #require(try month(lookBack, inWords).rows.joined().compactMap { $0 }.first {
         $0.number == number
@@ -407,34 +360,6 @@ func aMonthCalendarSaysAWaitingRowsDueDayAsMissedUntilItIsKept() throws {
     #expect(try day(after, "September 2026", 10).outcome == .kept)
     #expect(try day(before, "August 2026", 25).outcome == .missed)
     #expect(try day(after, "August 2026", 25).outcome == .missed)
-}
-
-@MainActor
-@Test("a month a weekday set and a weekly quota share holds its month line and its week lines")
-func aMonthAWeekdaySetAndAWeeklyQuotaShareHoldsItsMonthLineAndItsWeekLines() throws {
-    let older = commitment("Gym", times(3), keptFrom: date(2026, 2, 23))
-    let newer = Commitment(
-        era: older, schedule: gymDays, keptFrom: date(2026, 3, 4), kind: .tick)!
-    let held = try lookBack(
-        older: older, until: date(2026, 3, 3), newer: newer, asOf: date(2026, 3, 15)
-    ) { record in
-        try tick(older, date(2026, 3, 2), in: record)
-        try tick(newer, date(2026, 3, 7), date(2026, 3, 9), in: record)
-        try decline(newer, date(2026, 3, 4), in: record)
-    }
-
-    let march = try month(held, "March 2026")
-    #expect(march.fraction == "2/5")
-    #expect(march.declinedInWords == "1 declined")
-    #expect(march.weeks.map { "\($0.inWords) \($0.fraction)" } == [
-        "2–8 Mar 2026 1/1", "23 Feb – 1 Mar 2026 0/3",
-    ])
-    #expect(try days(held, "March 2026", .kept) == [2, 7, 9])
-    #expect(try days(held, "March 2026", .declined) == [4])
-    #expect(try days(held, "March 2026", .missed) == [11, 14])
-    let february = try month(held, "February 2026")
-    #expect(february.fraction == nil)
-    #expect(february.weeks.isEmpty)
 }
 
 /// The numbers of the month's days the look-back does not count, each of them saying no outcome.
