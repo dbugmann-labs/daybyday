@@ -3,10 +3,10 @@ import Foundation
 /// A week's standing against every weekly-quota era of a commitment's chain holding a day of it —
 /// read off the chain rather than one era alone, so a week two quota eras share is judged against
 /// both, and a week a gap cuts owes only the days its eras actually hold. See `openspec/specs/
-/// look-back/spec.md` § *A week a weekly quota era holds owes its quota in proportion to the days
-/// held*. `LookBack.walkDays` and a day view's weekly-quota row both read a week this way, so the
-/// number either says agrees — `openspec/changes/stop-and-resume-as-eras/design.md` § *One week
-/// rule, in one place*.
+/// week/spec.md` § *A week owes a weekly quota in proportion to the days it holds*. A week
+/// screen's figure and a day view's weekly-quota row both read a week this way, so the number
+/// either says agrees — `openspec/changes/stop-and-resume-as-eras/design.md` § *One week rule, in
+/// one place*.
 enum WeekQuota {
     /// One era of a chain: a commitment, and the last day it holds — `nil` where it holds every
     /// day from its own day kept from on, days after today included, the chain's front era where
@@ -68,12 +68,11 @@ enum WeekQuota {
     /// holding it — where one does, and it runs on a weekly quota — contributes its quota over
     /// seven; every part is summed and rounded once to the nearest whole number, and no exact tie
     /// ever arises at a denominator of seven, so which way a tie rounds never has to be chosen.
-    /// `owed` reads every day so held, days after `keptThrough` included — *A week a weekly quota
-    /// era holds owes its quota in proportion to the days held* says nothing about when a day
-    /// falls, days to come included. `kept` counts the same seven days against `history`, but
-    /// only through `keptThrough`: a look-back passes its own walk's end, so a week in progress,
-    /// or a week a stop cuts short, never counts a tick past the day the walk itself has reached;
-    /// a day view's row passes its own date, so it counts nothing past the day it draws.
+    /// `owed` reads every day so held, days after `keptThrough` included — *A week owes a weekly
+    /// quota in proportion to the days it holds* says nothing about when a day falls, days to come
+    /// included. `kept` counts the same seven days against `history`, but only through
+    /// `keptThrough`: a week screen passes its today, so it counts no tick past it; a day view's
+    /// row passes its own date, so it counts nothing past the day it draws.
     /// `design.md` § *One week rule, in one place*. `nil` where no day of the week is held by a
     /// weekly-quota link at all — the caller's own reading of a gap or a different rhythm's unit
     /// decides whether the week is said regardless.

@@ -10,7 +10,7 @@ import DayByDayKit
 ///
 /// **Layout is Option B of the G7 proposal** (PR #280), amended by the `look-back-layout` shell
 /// chore, by `look-back-name-twice`, again by `look-back-at-a-quota`'s Option A (the same table,
-/// with week rows added — `design.md` § *What the shell draws*), and now by `look-back-one-title`.
+/// whose week rows `count-a-quota-by-the-month` took out again), and now by `look-back-one-title`.
 /// The name is drawn once, as the navigation bar's large title, and collapses into the bar on
 /// scroll, replacing #290's name-twice — a `.largeTitle` in the body beneath the bar's own. The
 /// rhythm is the body's first line, small and secondary under it: #289's arrangement, taken again

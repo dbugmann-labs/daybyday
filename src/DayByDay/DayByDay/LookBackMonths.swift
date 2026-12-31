@@ -35,7 +35,7 @@ private struct TappedDayAnchor: PreferenceKey {
 }
 
 /// The months of a look-back under the heading "Months", newest first: a month line each, and
-/// under an open one its calendar and week lines. Draws what `LookBack.Month` hands it and states
+/// under an open one its calendar. Draws what `LookBack.Month` hands it and states
 /// no rule of its own — `openspec/changes/add-month-calendar/design.md` § *The shell* and § *What
 /// the shell draws*. A day tapped says its read-out in a bubble at the day, one for the whole page,
 /// drawn over all the months so that no card clips it — `read-a-day-in-the-calendar/design.md`
@@ -173,7 +173,7 @@ struct LookBackMonths: View {
 }
 
 /// An open month's card: the letters of the week over its days in seven equal columns, Monday
-/// first, and its week lines under them.
+/// first.
 private struct MonthCalendarCard: View {
     let month: LookBack.Month
     let tappedDay: TappedDay
@@ -217,19 +217,6 @@ private struct MonthCalendarCard: View {
             // Numbers and letters stop growing where seven columns still fit.
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .padding(.vertical, 6)
-
-            ForEach(Array(month.weeks.enumerated()), id: \.offset) { _, week in
-                Divider()
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text(week.inWords)
-                    Spacer(minLength: 0)
-                    Text(week.fraction)
-                        .monospacedDigit()
-                        .fixedSize()
-                }
-                .padding(.vertical, 6)
-                .accessibilityElement(children: .combine)
-            }
         }
         .lookBackCard()
         .coordinateSpace(.named(Self.space))

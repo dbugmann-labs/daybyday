@@ -283,7 +283,7 @@ public final class WeekScreen {
     }
 
     /// The figure a weekly quota's row says of the week whose days through today are `throughToday`:
-    /// the days kept out of what the week owes, as a week line counts them — `nil` where no
+    /// the days kept out of what the week owes, as a day screen's row counts them — `nil` where no
     /// weekly quota holds one of those days.
     private static func figure(
         of chain: [WeekQuota.Link], on throughToday: [CalendarDate], today: CalendarDate,

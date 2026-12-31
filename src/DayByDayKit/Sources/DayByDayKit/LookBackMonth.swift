@@ -8,7 +8,7 @@ extension LookBack {
     /// One calendar month of a look-back: its month line, where it has one.
     public struct Month: Hashable, Sendable {
         public let inWords: String
-        /// `nil` where the month has no month line.
+        /// `nil` only on a number's, a total's or a note's month.
         public let fraction: String?
         public let declinedInWords: String?
         let year: Int

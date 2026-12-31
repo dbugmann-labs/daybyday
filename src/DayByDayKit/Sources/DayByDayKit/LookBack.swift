@@ -151,9 +151,8 @@ public struct LookBack: Hashable, Sendable {
     /// One era of a look-back's **chain**: a commitment, and the last day it holds — the day it
     /// was kept until for every era behind the one this look-back was asked about, and for that
     /// one itself where it is stopped; `nil` where it is not, so it holds every day from its own
-    /// day kept from on, days after today included — `openspec/changes/
-    /// stop-and-resume-as-eras/specs/look-back/spec.md` § *A week a weekly quota era holds owes
-    /// its quota in proportion to the days held*.
+    /// day kept from on, days after today included — `openspec/specs/week/spec.md` § *A week owes
+    /// a weekly quota in proportion to the days it holds*.
     /// `openspec/changes/give-a-commitment-an-identity/design.md`
     /// § *A look-back reads a commitment's eras off the roster by its identity*. The same shape
     /// `WeekQuota.Link` already is — this is that type under the name a look-back's own chain
