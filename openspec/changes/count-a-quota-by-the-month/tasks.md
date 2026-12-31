@@ -39,20 +39,20 @@ All of § 3 is guards, since the week screen does not change. § 2 reaches its l
 
 ## 4. The shell (ADR-1019: no rule the Kit does not state)
 
-- [ ] 4.1 The month's card in `LookBackMonths.swift` draws the letters and the days and nothing under them, no divider and no empty space where the week rows were; the month line needs no change to say a quota's fraction, and VoiceOver reads it as it reads a tick's
-- [ ] 4.2 `git diff --stat origin/main... -- src/DayByDay/` lists `LookBackMonths.swift` and `LookBackView.swift` alone, the second for its comment on week rows; the app target builds for the simulator with no new warning, and `WalkthroughUITests` passes unedited
+- [x] 4.1 The month's card in `LookBackMonths.swift` draws the letters and the days and nothing under them, no divider and no empty space where the week rows were; the month line needs no change to say a quota's fraction, and VoiceOver reads it as it reads a tick's
+- [x] 4.2 `git diff --stat origin/main... -- src/DayByDay/` lists `LookBackMonths.swift` and `LookBackView.swift` alone, the second for its comment on week rows; the app target builds for the simulator with no new warning, and `WalkthroughUITests` passes unedited
 
 ## 5. The code left behind, and the records
 
-- [ ] 5.1 Nothing in the look-back's walk speaks of a week or of a gap day's unit, and it holds one tally; `WeekQuota.standing` is unedited but for its comments
-- [ ] 5.2 Every comment in the Kit that names a look-back's week line, or points at `look-back` for what a week owes or how a week is said, says what is now so: `WeekQuota.swift`, `LookBackWords.swift`, `WeekScreen.swift`, `LookBack.swift` and `LookBackMonth.swift` have them
-- [ ] 5.3 `git diff --stat origin/main... -- openspec/specs/` reports nothing (rule 2), and `CONTEXT.md` and `docs/adr/` are as this folder's PR left them
-- [ ] 5.4 `docs/open-questions.md` says that *`LookBack.walkDays` does five jobs* and *A quota's look-back scrolls its whole out of sight* are settled by this Story: the conductor's commit, and a stop where it is missing
+- [x] 5.1 Nothing in the look-back's walk speaks of a week or of a gap day's unit, and it holds one tally; `WeekQuota.standing` is unedited but for its comments
+- [x] 5.2 Every comment in the Kit that names a look-back's week line, or points at `look-back` for what a week owes or how a week is said, says what is now so: `WeekQuota.swift`, `LookBackWords.swift`, `WeekScreen.swift`, `LookBack.swift` and `LookBackMonth.swift` have them
+- [x] 5.3 `git diff --stat origin/main... -- openspec/specs/` reports nothing (rule 2), and `CONTEXT.md` and `docs/adr/` are as this folder's PR left them
+- [x] 5.4 `docs/open-questions.md` says that *`LookBack.walkDays` does five jobs* and *A quota's look-back scrolls its whole out of sight* are settled by this Story: the conductor's commit, and a stop where it is missing
 
 ## 6. The gates and the archive handover
 
-- [ ] 6.1 `openspec validate count-a-quota-by-the-month --strict` exits 0, and `pnpm run checks` is clean
-- [ ] 6.2 `pnpm run verify` is green, and `pnpm run kit -- --all` passes, its count read off the run
+- [x] 6.1 `openspec validate count-a-quota-by-the-month --strict` exits 0, and `pnpm run checks` is clean
+- [x] 6.2 `pnpm run verify` is green, and `pnpm run kit -- --all` passes, its count read off the run
 - [ ] 6.3 **G7** — the reviewer's findings are answered, and the PR is rebased onto current `main`
 - [ ] 6.4 **The archive handover — `implementer` ticks this in its last commit before the archive**, once every other box is ticked and the walk comment's URL is in W.5. The janitor runs `/opsx:archive` itself, never a hand-applied version of the sync it prints, then reads the spec diff: `look-back` loses seven requirements, gains four and changes three; `week` gains two and changes one; `day-screen` changes one word. **Any other drift is a stop and a report, never a hand-edit**: the archive path is denied to every edit, so a box left unticked here cannot be reached afterwards.
 
@@ -63,8 +63,8 @@ the day screen, on past days reached by its day picker. All of it is on "Yuno", 
 roster since 4 September 2026. First tick it on today, on four days of November 2026, and on 5 and 7 October 2026;
 then say days away over it from 12 through 18 October 2026, on Lists' "Days away" page.
 
-- [ ] W.1 Yuno's page as it opens: the present month open, its line saying the days ticked out of five times its days through today over seven, rounded, and nothing under the calendar's last row.
-- [ ] W.2 The same visit, November 2026 opened: "4/21" on its line, four green circles, no ring, and nothing under the calendar's last row.
-- [ ] W.3 The same visit, October 2026 opened: "2/17" on its line, 12 to 18 October faded, and nothing under the calendar's last row.
+- [x] W.1 Yuno's page as it opens: the present month open, its line saying the days ticked out of five times its days through today over seven, rounded, and nothing under the calendar's last row.
+- [x] W.2 The same visit, November 2026 opened: "4/21" on its line, four green circles, no ring, and nothing under the calendar's last row.
+- [x] W.3 The same visit, October 2026 opened: "2/17" on its line, 12 to 18 October faded, and nothing under the calendar's last row.
 - [ ] W.4 `phone:` The owner's own Yuno page reads right, month by month, against what they remember of the last months.
-- [ ] W.5 **The handover**: W.1 to W.3 on the final build are posted to the PR with `pnpm run walk -- --post-only <pr>` before hand-back, never with `gh pr comment --attach`, and this box is ticked on that comment's URL.
+- [x] W.5 **The handover**: W.1 to W.3 on the final build are posted to the PR with `pnpm run walk -- --post-only <pr>` before hand-back, never with `gh pr comment --attach`, and this box is ticked on that comment's URL.
