@@ -224,14 +224,30 @@ private final class HeadScroll {
 /// take to open their menus, it cancels the touch, so letting go presses nothing. UIKit's, not
 /// SwiftUI's `LongPressGesture`, which also stops a drag made after the hold from scrolling.
 private struct HoldSwallow: UIGestureRecognizerRepresentable {
+    /// Whether the touch's own gesture must wait for this one to fail. A row's tap is its cell's,
+    /// which recognising cancels; a button of SwiftUI's own, as on a heading, is not cancelled and
+    /// has to wait. Never a scroll's pan.
+    var goesFirst = false
+
     final class Delegate: NSObject, UIGestureRecognizerDelegate {
+        let goesFirst: Bool
+
+        init(goesFirst: Bool) { self.goesFirst = goesFirst }
+
         func gestureRecognizer(
             _ recognizer: UIGestureRecognizer,
             shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer
-        ) -> Bool { true }
+        ) -> Bool { !goesFirst || other is UIPanGestureRecognizer }
+
+        func gestureRecognizer(
+            _ recognizer: UIGestureRecognizer,
+            shouldBeRequiredToFailBy other: UIGestureRecognizer
+        ) -> Bool { goesFirst && !(other is UIPanGestureRecognizer) }
     }
 
-    func makeCoordinator(converter: CoordinateSpaceConverter) -> Delegate { Delegate() }
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Delegate {
+        Delegate(goesFirst: goesFirst)
+    }
 
     func makeUIGestureRecognizer(context: Context) -> UILongPressGestureRecognizer {
         let recognizer = UILongPressGestureRecognizer()
@@ -244,11 +260,39 @@ private struct HoldSwallow: UIGestureRecognizerRepresentable {
 /// gesture hears only touches on its own view, so that view is widened to the row and its shape
 /// reaches past it into the row's insets; the cell clips the rest. Nothing drawn moves.
 private struct OnlyATap: ViewModifier {
+    /// Set where the tap is a button's own rather than a cell's.
+    var ofAButton = false
+
     func body(content: Content) -> some View {
         content
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle().inset(by: -40))
-            .gesture(HoldSwallow())
+            .gesture(HoldSwallow(goesFirst: ofAButton))
+    }
+}
+
+/// An empty section before a list's first heading, for `scrollToTop` to aim at: a `List` follows
+/// no `ScrollPosition`, and the folded groups under that heading have no row to be aimed at. It
+/// takes no room: its row is as tall as the list's smallest, and the margin under it gives that
+/// back. Only before a heading: a card or a line without one would lose the air above it.
+private struct ListTop: View {
+    static let id = "list top"
+
+    @Environment(\.defaultMinListRowHeight) private var rowHeight
+
+    var body: some View {
+        Section {
+            Color.clear
+                .frame(height: 0)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+                .accessibilityHidden(true)
+                .id(Self.id)
+        }
+        .listSectionSpacing(0)
+        .listSectionMargins(.top, 0)
+        .listSectionMargins(.bottom, -rowHeight)
     }
 }
 
@@ -1532,6 +1576,12 @@ struct ContentView: View {
                 finishDaySettleNow()
                 snapBackIfNotSettling()
             }
+            // Left is the background and nothing before it: the Control Centre and a notification
+            // make the app inactive alone. Folded here, the lines stand from the first picture of
+            // the next opening.
+            if phase == .background {
+                screen.left(with: whatIsOpen())
+            }
             if phase == .active {
                 // Read before any screen is told, because being shown closes a question.
                 let open = whatIsOpen()
@@ -2334,18 +2384,31 @@ struct ContentView: View {
         }
     }
 
-    /// Scrolls the list of `dayView` to its first row. The rows carry no ids of their own: each
-    /// group counts them from 0 and the one-offs go by key. Anchored at the foot, which the list
-    /// cannot reach for its first row, so it stops at its own top, headings and margin included.
+    /// Whether the list of `dayView` begins with a heading: not with a days away line, nor with
+    /// the card of the rows without a category or the line that says nothing is due.
+    private func beginsWithAHeading(_ dayView: DayView) -> Bool {
+        guard dayView.daysAwayInWords.isEmpty else {
+            return false
+        }
+        if dayView.birthdayGroup != nil {
+            return true
+        }
+        if let first = dayView.groups.first {
+            return first.category != nil
+        }
+        return !(dayView.oneOffGroup?.rows.isEmpty ?? true) || !dayView.happeningRows.isEmpty
+    }
+
+    /// Scrolls the list of `dayView` to its very top, whatever is folded: to `ListTop` where it
+    /// begins with a heading, else to its first row, which carries no id of its own and is counted
+    /// from 0. Anchored at the foot, which the list cannot reach for what stands first, so it stops
+    /// at its own top, headings and margin included.
     private func scrollToTop(
         of dayView: DayView, with reader: ScrollViewProxy, animated: Bool = true
     ) {
-        let firstOneOff =
-            dayView.daysAwayInWords.isEmpty && dayView.birthdayGroup == nil && dayView.groups.isEmpty
-            ? dayView.oneOffGroup?.rows.first : nil
         withAnimation(animated ? .default : nil) {
-            if let firstOneOff {
-                reader.scrollTo(firstOneOff.key, anchor: .bottom)
+            if beginsWithAHeading(dayView) {
+                reader.scrollTo(ListTop.id, anchor: .bottom)
             } else {
                 reader.scrollTo(0, anchor: .bottom)
             }
@@ -2369,6 +2432,9 @@ struct ContentView: View {
     private func dayList(for dayView: DayView?) -> some View {
         List {
             if let dayView {
+                if beginsWithAHeading(dayView) {
+                    ListTop()
+                }
                 // Each days away the day falls in, first of all: a bare line, said by the Kit.
                 ForEach(Array(dayView.daysAwayInWords.enumerated()), id: \.offset) { _, line in
                     Text(line)
@@ -2407,8 +2473,10 @@ struct ContentView: View {
                         // another inserted. The offset within this group's own `ForEach` is
                         // stable across a tap, exactly as the flat offset was, so it stands in
                         // as the identity instead.
-                        ForEach(Array(group.rows.enumerated()), id: \.offset) { _, row in
-                            rowView(row)
+                        if screen.folding(of: group) != .folded {
+                            ForEach(Array(group.rows.enumerated()), id: \.offset) { _, row in
+                                rowView(row)
+                            }
                         }
                     } header: {
                         if let category = group.category {
@@ -2427,8 +2495,19 @@ struct ContentView: View {
                             // left is that 28 plus the 12 below. Anything tighter has to come
                             // out of `.listSectionSpacing`, and that is the gap before the
                             // ungrouped rows, which is the one the owner asked to keep.
-                            Text(category)
-                                .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 6, trailing: 16))
+                            //
+                            // A folded group draws no card, so the heading under it stands that
+                            // 40pt down and the ungrouped card, which has none, would stand
+                            // against the line: only there is the bottom inset 18, which leaves
+                            // 24pt from line to card. `.listSectionSpacing` on the one section
+                            // would not do it: the list takes the mean of two neighbours', and
+                            // the heading above would move too.
+                            groupHeading(category, of: group)
+                                .listRowInsets(
+                                    EdgeInsets(
+                                        top: 0, leading: 16,
+                                        bottom: isFoldedOverUngrouped(group, in: dayView) ? 18 : 6,
+                                        trailing: 16))
                         }
                     }
                 }
@@ -2509,6 +2588,70 @@ struct ContentView: View {
         // `pagedDayContent` nor `pagedDayContent`'s own clipping carries a background of its own
         // to fix; this is the one line that was doing it.
         .scrollEdgeEffectStyle(.soft, for: .bottom)
+    }
+
+    /// A category's heading. Where the Kit offers folding it is one button the width of the
+    /// list, its arrow where a number's row has its own, with a check while folded; elsewhere the
+    /// name alone.
+    @ViewBuilder
+    private func groupHeading(_ category: String, of group: DayView.Group) -> some View {
+        let folding = screen.folding(of: group)
+        if folding == .notOffered {
+            Text(category)
+        } else {
+            Button {
+                // A day swipe that started on the heading is the swipe's, not the fold's.
+                guard Date() >= swipeClaimsTicksUntil else {
+                    return
+                }
+                withAnimation(reduceMotion ? nil : .default) {
+                    screen.toggleFold(of: group)
+                }
+            } label: {
+                HStack {
+                    Text(category)
+                    if folding == .folded {
+                        Image(systemName: "checkmark")
+                            .foregroundStyle(Color.green)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.caption)
+                        .foregroundStyle(.tint.secondary)
+                        .rotationEffect(.degrees(folding == .open ? 90 : 0))
+                }
+                // As tall as the heading's 28pt row less the 6 under it, so that the name stands
+                // where it did whether the bottom inset is 6 or 18, and 24pt is left to a card.
+                .frame(minHeight: 22)
+                .contentShape(Rectangle())
+                // A heading animates its own arrow and check, `withAnimation(nil)` or not.
+                .transaction { transaction in
+                    if reduceMotion {
+                        transaction.animation = nil
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+            // The check's symbol would make a folded line "selected" as well.
+            .accessibilityRemoveTraits(.isSelected)
+            .accessibilityLabel(category)
+            .accessibilityValue(
+                folding == .folded ? "Nothing left to do, collapsed" : "Expanded"
+            )
+            .accessibilityAddTraits(.isHeader)
+            // A hold on the heading does nothing, as on a birthday row.
+            .modifier(OnlyATap(ofAButton: true))
+        }
+    }
+
+    /// Whether `group` is a line with the card of the rows without a heading next under it.
+    private func isFoldedOverUngrouped(_ group: DayView.Group, in dayView: DayView) -> Bool {
+        guard screen.folding(of: group) == .folded,
+            let next = dayView.groups.drop(while: { $0 != group }).dropFirst().first
+        else {
+            return false
+        }
+        return next.category == nil
     }
 
     /// One row's content and the tap that acts on it — pulled out of `dayList(for:)` so the same

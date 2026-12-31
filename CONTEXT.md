@@ -566,6 +566,18 @@ would otherwise become two groups, silently — and the alternative, folding cas
 would have the app choose which of a person's spellings a heading shows. Agreed 2026-09-08 at
 the grill of `add-commitment-category` (#147).
 
+**Amended 2026-12-29**, at the grill of `fold-a-finished-group` (#453) and while writing its delta. The
+rows a day view draws under one category are a **group**, and a group is **finished** when nothing is left
+to do in any of its rows: each is kept, declined, moved to another day, or of a weekly goal already
+reached. An open tick, a number or a note not entered, a total short of its target and a waiting row are
+left to do. A finished group of today can be **folded** into one line, its category with a check, and
+unfolded again by a tap; one that is not folded stands **open**. The **day screen** folds every finished
+group of today when the app is opened, which is a launch or a coming back after the app was really left:
+the Control Centre and a glance at a notification are neither, and nothing folds while a sheet or a
+question is open. A group finished while a person ticks stays open until then, and one with something left
+to do again stands open. Only today folds; rows under no category, birthdays, one-offs and happenings never
+do. What is folded is kept nowhere, and it goes by the word: a category given another word is another group.
+
 **Roster** — the commitments a person keeps, held as one ordered set: every commitment that has been
 taken on, in the order it was taken on, and never two of the same one. It is the answer to "what do
 I keep", the thing a day is drawn from, and the thing a commitment is eventually retired out of. It
@@ -1226,6 +1238,11 @@ is withdrawn for the drawing and stands for what a day view holds.
 **Amended 2026-09-24**, at the Feature grill of B-059, `FEAT: birthday` (#322). A day view also
 draws the **birthdays** falling on its date as one group, headed *Birthdays*, before every group of
 commitments — and only while the person has turned birthdays on.
+
+**Amended 2026-12-29**, while writing the delta of `fold-a-finished-group` (#453). A day view holds every
+row of a **finished** group whether the group stands open or is **folded**: a kept commitment stays in the
+view, and so does one whose weekly goal is met, as said above. What is folded is the **day screen**'s to
+know, beside the day view, and it takes a whole group off the screen and never a single row.
 
 **Row** — one commitment's line in a day view: its name, the **rhythm in words** it runs on, whether
 it is kept, and the place a tick is made. Ticking belongs to the row and therefore to `day-screen`:

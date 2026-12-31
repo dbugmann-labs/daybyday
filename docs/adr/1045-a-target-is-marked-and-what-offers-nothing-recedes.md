@@ -4,6 +4,16 @@
   2026-09-09, where that Story dissolved; this record is written by `chore/mark-the-offered-row`,
   which that grill named in its place
 - Date: 2026-09-09
+- Amended: 2026-12-29 — **a finished group has a green check of its own.** A category in which nothing is
+  left to do is one line on the day screen once the app is opened, and its check is green: until now the
+  sign of a kept row alone, green is there also the sign of a group with nothing left to do, one with a
+  declined or a moved row among them. This record said that its defence of green stops where a second green
+  thing adds the first one up, so that paragraph was put to the owner, with grey recommended, and the owner
+  chose green. What still holds is that nothing is counted: the line has no number, no fraction and no word
+  of praise, it stands for one group of one day and never for the day or for several, and opened again it
+  has no check, its rows having theirs. The line and the heading of a finished group are targets, marked as
+  a number's row is by the small arrow in the accent at the very right. Written by
+  `fold-a-finished-group` (#453).
 - Amended: 2026-12-29 — **a day not due has a mark where no number stands.** On the week screen a day
   is a cell with nothing in it but its mark, so a day not due is a small faint dot there, and an empty cell
   says that nothing counts the day or that it is not over. The month calendar has a number in every place
