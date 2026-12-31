@@ -71,8 +71,8 @@ A fresh install, light, on the real date, nothing swiped away. First, under List
 - [x] W.4 "Weight" entered and "Yuno" ticked, the app left and opened — two lines, one under the other, then the rows without a heading in their card with more air above it.
 - [x] W.5 The day before, reached by the week strip, "Creatine" and "Magnesium" ticked there — both rows there, no arrow and no check on a heading.
 - [x] W.6 The same day as W.4 at the largest text size, "Supplements" unfolded — a heading with its arrow and a line with its check and arrow, nothing cut off.
-- [ ] W.7 phone: the app left and opened by the home gesture and by the lock button — finished groups are lines from the first moment, nothing is seen to move; the Control Centre pulled down and closed folds nothing.
-- [ ] W.8 phone: a line and its heading tapped with the thumb, then slow and fast swipes between today with folded groups and yesterday — the rows slide, today looks beside yesterday as it lands, and no list jumps.
+- [x] W.7 phone: the app left and opened by the home gesture and by the lock button — finished groups are lines from the first moment, nothing is seen to move; the Control Centre pulled down and closed folds nothing.
+- [x] W.8 phone: a line and its heading tapped with the thumb, then slow and fast swipes between today with folded groups and yesterday — the rows slide, today looks beside yesterday as it lands, and no list jumps.
 - [x] W.9 **The handover** — W.1–W.6, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and the implementer ticks this on that comment's URL. https://github.com/dbugmann-labs/daybyday/pull/481#issuecomment-8236213267
 
 ## 8. The gates and the archive handover
