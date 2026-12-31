@@ -74,8 +74,8 @@ enum WeekQuota {
     /// `keptThrough`: a week screen passes its today, so it counts no tick past it; a day view's
     /// row passes its own date, so it counts nothing past the day it draws.
     /// `design.md` § *One week rule, in one place*. `nil` where no day of the week is held by a
-    /// weekly-quota link at all — the caller's own reading of a gap or a different rhythm's unit
-    /// decides whether the week is said regardless.
+    /// weekly-quota link at all: a week screen's row then says no figure, and a day view's
+    /// weekly-quota row reads it as nothing kept and nothing owed.
     static func standing(
         monday: CalendarDate, links: [Link], history: History, keptThrough end: CalendarDate
     ) -> (kept: Int, owed: Int)? {

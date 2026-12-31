@@ -85,7 +85,7 @@ enum LookBackWords {
     }
 
     /// A fraction as the count of days kept, a slash with no space on either side, and the count
-    /// of days due.
+    /// of what is due and owed.
     static func fraction(kept: Int, due: Int) -> String {
         "\(kept)/\(due)"
     }
