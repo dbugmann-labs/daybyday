@@ -274,8 +274,8 @@ struct WeekView: View {
     }
 
     /// Takes the finger that came down on `column`, unless a page slides or the day holds no
-    /// date; `ColumnPress` has already turned away one that came down while the list moved. The column is shaded a moment later, so that a swipe or a
-    /// scroll shows nothing.
+    /// date; `ColumnPress` has already turned away one that came down while the list moved. The
+    /// column is shaded a moment later, so that a swipe or a scroll shows nothing.
     private func down(_ column: Int) -> Bool {
         guard !sliding, date(of: column) != nil else {
             return false
