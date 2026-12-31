@@ -3,6 +3,14 @@
 - Status: accepted
 - Date: 2026-09-23
 - Deciders: Diego Bugmann
+- Amended: 2026-12-31 — `count-a-quota-by-the-month` (#490): a look-back says no week any more, so the two
+  screens that owe the same number for a week are the day screen's row and the week screen's figure. A
+  look-back counts a quota by the calendar month, by this record's rule taken to the month: each day a quota
+  era holds adds its quota, over seven, summed and rounded once. One thing differs, on the owner's choice: a
+  month in progress owes through today and not its days still to come, as a weekday set's month does. Each
+  month is rounded for itself, and the whole is taken from all the quota's days at once and rounded once, so
+  the months need not add up to it. Adding up the weeks that end in a month was rejected: some months would owe 20 and some 25, and the
+  count could differ from the days the calendar marks. The rule for a week is now stated in `week`.
 
 ## Context
 

@@ -5,15 +5,12 @@ public enum DayOutcome: Hashable, Sendable {
 }
 
 extension LookBack {
-    /// One calendar month of a look-back: its month line, where it has one, and the week lines
-    /// that stand in it.
+    /// One calendar month of a look-back: its month line, where it has one.
     public struct Month: Hashable, Sendable {
         public let inWords: String
-        /// `nil` where the month has no month line.
+        /// `nil` only on a number's, a total's or a note's month.
         public let fraction: String?
         public let declinedInWords: String?
-        /// Newest week first.
-        public let weeks: [Week]
         let year: Int
         let month: Int
         /// The reading of each day of the month, the 1st first.
@@ -42,20 +39,13 @@ extension LookBack {
             return stride(from: 0, to: places.count, by: 7).map { Array(places[$0..<$0 + 7]) }
         }
 
-        /// This month as a number's, a total's or a note's look-back says it: no month line, no
-        /// declined count and no week line.
+        /// This month as a number's, a total's or a note's look-back says it: no month line and no
+        /// declined count.
         var namedAlone: Month {
             Month(
-                inWords: inWords, fraction: nil, declinedInWords: nil, weeks: [], year: year,
-                month: month, readings: readings,
-                today: today, source: source)
+                inWords: inWords, fraction: nil, declinedInWords: nil, year: year,
+                month: month, readings: readings, today: today, source: source)
         }
-    }
-
-    /// One week line: the week's span and its fraction.
-    public struct Week: Hashable, Sendable {
-        public let inWords: String
-        public let fraction: String
     }
 
     /// One day of a month calendar.

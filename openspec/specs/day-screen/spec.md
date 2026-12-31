@@ -2068,7 +2068,7 @@ entry it offers.
 
 The words SHALL be `schedule`'s for the commitment's schedule, said given the row's standing and
 what its week owes on a weekly quota and plainly otherwise, and composed by no other capability.
-Both SHALL be counted as `look-back` counts a week, the standing through the row's date, whatever the
+Both SHALL be counted as `week` counts a week, the standing through the row's date, whatever the
 kind and whether or not it has arrived. A row of a day a shift put its due day on SHALL say instead
 "from" and the day that due day came from, named as a day screen offers a day, as "from Mon
 31 Aug", and a row of a day a shift took its due day from SHALL say "to" and the day it went to, as

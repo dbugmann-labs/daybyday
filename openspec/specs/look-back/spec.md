@@ -72,14 +72,14 @@ screen holds and SHALL write nothing at either place it keeps.
 
 ### Requirement: A tick commitment's look-back counts each calendar month's kept days out of its due days
 
-A tick commitment's look-back SHALL say one line for each calendar month holding a day it counts
-against an era not running on a weekly quota, newest month first, leaving no such month between the
-newest and the oldest out — a month the commitment is due on no day included. Each month's line
-SHALL say that month in words and a **fraction**: the days of that month it counts kept, out of the
-days of that month it counts due, and never a percentage. A look-back SHALL count only the days from the day the
-commitment is kept from through the last day it counts, which SHALL be the day the commitment was
-kept until where the roster has stopped keeping it and today otherwise. A look-back at a commitment
-kept from a day after today SHALL say no line at all.
+A tick commitment's look-back SHALL say one line for each calendar month from the month of the last day
+it counts back to the month of the day the commitment is kept from, newest first, leaving out no month
+between them, one with no due day included; each month calendar SHALL hold its own month's line. Each line
+SHALL say its month in words and a **fraction**: the days of that month it counts kept, out of those it
+counts due and what a weekly quota owes there, and never a percentage. A look-back SHALL count only the
+days from the day the commitment is kept from through the last day it counts, which SHALL be the day the
+commitment was kept until where the roster has stopped keeping it and today otherwise. A look-back at a
+commitment kept from a day after today SHALL say no line at all.
 
 #### Scenario: a look-back says a month's kept days out of the days that month was due
 
@@ -139,52 +139,6 @@ kept from a day after today SHALL say no line at all.
 - **THEN** it says no line at all
 - **AND** it says the name, the rhythm and the day kept from as any other look-back does
 
-### Requirement: A look-back says one whole across everything since the day the commitment is kept from
-
-A look-back SHALL say a **whole**: one fraction across everything it counts, from the day the
-commitment is kept from through the last day it counts. The whole SHALL be counted by the rule its
-lines are counted by, so it SHALL say the sum of its lines' kept days out of the sum of the due
-days those lines say and what they owe, month lines and week lines alike, and it SHALL never be a
-percentage. A look-back that says no line at all, and one whose lines say no due day and owe nothing,
-SHALL say a whole of nothing out of nothing.
-
-#### Scenario: a look-back's whole counts every kept day out of every due day since the day it is kept from
-
-- **WHEN** a look-back is asked for at a commitment named "Gym" on a schedule listing Monday,
-  Wednesday and Saturday, kept from 1 January 2026, whose days take a tick, kept on eleven days of
-  February 2026 and on no other day, as of 15 March 2026
-- **THEN** its whole says "11/31", the eleven days kept out of the thirty-one days due across
-  January, February and March 2026 through 15 March 2026
-
-#### Scenario: a look-back's whole is the sum of the months it says
-
-- **WHEN** a look-back is asked for at a commitment named "Sharpen knives" on a schedule of every
-  40 days from 1 January 2026, kept from 1 January 2026, whose days take a tick, kept on 10
-  February 2026 and on no other day, as of 31 May 2026
-- **THEN** its whole says the sum of its months' kept days out of the sum of their due days, "1/4"
-
-#### Scenario: a look-back's whole is the sum of the weeks it says
-
-- **WHEN** a look-back is asked for at a commitment named "Gym" on a schedule of three times a
-  week, kept from 23 February 2026, whose days take a tick, kept on 23 and 25 February 2026 and on
-  2 March 2026 and on no other day, as of 15 March 2026
-- **THEN** its whole says the sum of its weeks' kept days out of the sum of their quotas, "3/9"
-
-#### Scenario: a mixed chain's whole sums its months' due days and its weeks' quotas alike
-
-- **WHEN** a look-back is asked for at a commitment named "Gym" whose days take a tick, whose
-  earlier era ran on a schedule of three times a week from 23 February 2026 until 3 March 2026 and
-  whose newest runs on a schedule listing Monday, Wednesday and Saturday from 4 March 2026, kept on
-  23, 25 and 27 February 2026, on 2 March 2026 and on 4, 7 and 9 March 2026, as of 15 March 2026
-- **THEN** its whole says "7/9", its month line's five due days and what its two week lines owe,
-  three and one, summed alike
-
-#### Scenario: a look-back that counts no due day at all says a whole of nothing out of nothing
-
-- **WHEN** a look-back is asked for at a commitment named "Gym" on a schedule listing Monday,
-  Wednesday and Saturday, kept from 1 April 2026, whose days take a tick, as of 15 March 2026
-- **THEN** its whole says "0/0"
-
 ### Requirement: A look-back says its months, its days and its fractions in the app's own words
 
 A look-back SHALL say a month as that month's name and its year, and a day as the day of the month,
@@ -192,7 +146,8 @@ that month's name and the year, each part separated by a single space, but for t
 due day, which a read-out says as the day screen does. The twelve month names SHALL
 be this package's own English — January through December — and SHALL NOT follow the device's
 language, region, locale or calendar preferences. A look-back SHALL say a fraction as the count of
-days kept, a slash with no space on either side, and the count of days due.
+days kept, a slash with no space on either side, and the count of what is due and
+owed.
 
 #### Scenario: a look-back says a month as that month's name and its year
 
@@ -207,35 +162,6 @@ days kept, a slash with no space on either side, and the count of days due.
 - **WHEN** a look-back is asked for at a commitment kept from 1 January 2026 and kept until 9 March
   2026, whose days take a tick, as of 31 March 2026
 - **THEN** it says the day kept from "1 January 2026" and the day kept until "9 March 2026"
-
-### Requirement: A look-back says a week as the span of its days, in short month names
-
-A look-back SHALL say a week as the span of its seven days. Where both ends fall in one calendar
-month it SHALL say the two days separated by an en dash with no space either side, then that
-month's name and the year. Where they fall in different months it SHALL say each end as its day and
-that month's name, separated by an en dash with a single space either side, and the year once after
-the second end — or, where the two ends fall in different years, each end's own year after its own
-month. The month names on a week SHALL be the three-letter ones, "Jan" through "Dec", and only
-a week and the other day of a moved due day SHALL say a month short. They SHALL be this
-package's own English and SHALL NOT follow the device's language, region, locale or calendar preferences.
-
-#### Scenario: a look-back says a week inside one month as its two days, that month's short name and the year
-
-- **WHEN** a look-back is asked for at a commitment on a schedule of three times a week, kept from
-  1 September 2026, whose days take a tick, as of 13 September 2026
-- **THEN** its newest line says the week "7–13 Sep 2026"
-
-#### Scenario: a look-back says a week across two months as each end's day and short month, and the year once
-
-- **WHEN** a look-back is asked for at a commitment on a schedule of three times a week, kept from
-  1 September 2026, whose days take a tick, as of 13 September 2026
-- **THEN** its oldest line says the week "31 Aug – 6 Sep 2026"
-
-#### Scenario: a look-back says a week across two years as each end's day, short month and year
-
-- **WHEN** a look-back is asked for at a commitment on a schedule of three times a week, kept from
-  29 December 2025, whose days take a tick, as of 4 January 2026
-- **THEN** its one line says the week "29 Dec 2025 – 4 Jan 2026"
 
 ### Requirement: A number commitment's look-back says a graph of the numbers its days hold
 
@@ -431,8 +357,8 @@ language, region, locale or calendar preferences in saying a number.
 ### Requirement: A look-back says nothing where one era gives way to the next
 
 A look-back SHALL say nothing at all wherever one era of its chain gives way to the next. Its lines
-SHALL be month lines and week lines only, running in the order its month calendars hold them,
-unbroken across every boundary, with no line and no mark between the lines either side of it. A
+SHALL be month lines only, unbroken across every boundary, with no line and no mark between the lines
+either side of it, and a month two eras share SHALL be said once. A
 number commitment's graph SHALL say no rule and no mark at a boundary, and SHALL say the same days,
 the same months and the same points across one that it says where no era gives way. A total
 commitment's graph SHALL say no mark at a boundary and the same across one, and its target rule
@@ -451,8 +377,7 @@ alike.
 - **AND** a look-back at a commitment named "Gym" whose days take a tick, whose earlier era ran on a
   schedule listing Monday, Wednesday and Saturday from 1 January 2026 until 3 March 2026 and whose
   newest runs on a schedule of three times a week from 4 March 2026, kept on no day at all, as of
-  15 March 2026, says exactly the month March 2026, the weeks "9–15 Mar 2026" and "2–8 Mar 2026" and
-  the months February 2026 and January 2026, in that order
+  15 March 2026, says exactly the months March 2026, February 2026 and January 2026, in that order
 
 #### Scenario: a number commitment's graph says nothing where one era gives way to the next
 
@@ -779,208 +704,6 @@ commitment whose days take anything but a note SHALL say no count either.
 - **AND** a look-back at a commitment named "Gym" on a schedule listing every day, kept from 1 March
   2026, whose days take a tick, kept on 3 March 2026, says no count either
 
-### Requirement: A look-back counts nothing in a gap, and says its lines unbroken through it
-
-A look-back SHALL count no day of a **gap**, the days between one era's day kept until and the next
-era's day kept from, and SHALL say nothing a record holds for a gap day: no kept day, no point and
-no note. A day days away over the commitment hide SHALL be counted as a day of a gap, and a day
-under them holding a record of it as any other day. It SHALL run its month lines and its week lines unbroken through a gap, saying each gap day
-in the unit of the era before the gap, so a month or a week holding only gap days SHALL say a
-fraction of nothing out of nothing. A graph SHALL say every day of a gap among its days, and a
-total's target rule SHALL owe a gap day the target of the era before the gap.
-
-#### Scenario: a tick commitment's look-back says a month in a gap as nothing out of nothing and counts no tick a gap day holds
-
-- **WHEN** a look-back is asked for at a commitment named "Gym" whose days take a tick, whose
-  earlier era ran on a schedule listing Monday, Wednesday and Saturday from 1 January 2026 until
-  31 January 2026 and whose newest runs on that schedule from 1 April 2026, kept on 4 February 2026
-  and on no other day, as of 15 April 2026
-- **THEN** its lines are the months April 2026, March 2026, February 2026 and January 2026, in that
-  order, saying "0/7", "0/0", "0/0" and "0/13"
-- **AND** its whole says "0/20"
-
-#### Scenario: a quota commitment's look-back says a week in a gap as nothing out of nothing
-
-- **WHEN** a look-back is asked for at a commitment named "Gym" whose days take a tick, whose
-  earlier era ran on a schedule of three times a week from 23 February 2026 until 1 March 2026 and
-  whose newest runs on that schedule from 16 March 2026, kept on no day at all, as of 22 March 2026
-- **THEN** its lines are the weeks "16–22 Mar 2026", "9–15 Mar 2026", "2–8 Mar 2026" and "23 Feb –
-  1 Mar 2026", in that order, saying "0/3", "0/0", "0/0" and "0/3"
-
-#### Scenario: a gap between a weekly quota era and one that is not is said in the unit of the era before it
-
-- **WHEN** a look-back is asked for at a commitment named "Gym" whose days take a tick, whose
-  earlier era ran on a schedule of three times a week from 23 February 2026 until 1 March 2026 and
-  whose newest runs on a schedule listing Monday, Wednesday and Saturday from 16 March 2026, kept on
-  no day at all, as of 22 March 2026
-- **THEN** its lines are, in order, the month "March 2026" saying "0/3", the weeks "9–15 Mar 2026"
-  and "2–8 Mar 2026" each saying "0/0", and the week "23 Feb – 1 Mar 2026" saying "0/3"
-
-#### Scenario: a number commitment's graph says the days of a gap and no number a gap day holds
-
-- **WHEN** a look-back is asked for at a commitment named "Weight" whose days take a number, whose
-  earlier era ran on a schedule listing every day from 1 March 2026 until 3 March 2026 and whose
-  newest runs on that schedule from 6 March 2026, the record holding 72.5 on 2 March 2026, 71 on
-  4 March 2026 and 70 on 7 March 2026, as of 8 March 2026
-- **THEN** its graph says eight days, "1 March 2026" first and "8 March 2026" last
-- **AND** it says two points, "72.5" naming the second of those days and "70" naming the seventh
-
-#### Scenario: a total commitment's target rule runs through a gap at the target of the era before it
-
-- **WHEN** a look-back is asked for at a commitment named "Protein" whose days take a total, whose
-  earlier era ran on a schedule listing every day with a target of 120 from 1 March 2026 until
-  3 March 2026 and whose newest runs on that schedule with a target of 100 from 6 March 2026, the
-  older era holding an addition of 150 on 2 March 2026, as of 8 March 2026
-- **THEN** its target rule says two stretches, the first from the first of its eight days through
-  the fifth saying "120", and the second from the sixth through the eighth saying "100"
-
-#### Scenario: a note commitment's look-back says no note a gap day holds
-
-- **WHEN** a look-back is asked for at a commitment named "Journal" whose days take a note, whose
-  earlier era ran on a schedule listing every day from 1 March 2026 until 3 March 2026 and whose
-  newest runs on that schedule from 6 March 2026, the record holding "Ran 8k." on 2 March 2026,
-  "Rested." on 4 March 2026 and "Swam." on 7 March 2026, as of 8 March 2026
-- **THEN** it says two notes, "Swam." on "7 March 2026" first and "Ran 8k." on "2 March 2026" second
-- **AND** it says "2 notes"
-
-#### Scenario: a tick commitment's look-back counts no day days away hide, and counts a day under them holding a record
-
-- **WHEN** a commitment named "Gym" on a schedule listing all seven weekdays, kept from Thursday
-  1 October 2026, whose days take a tick, is taken on at a roster place; a tick for "Gym" on Monday
-  12 October 2026 is kept at a record place; days away from that Monday through Wednesday 14 October
-  2026 are said over it through a commitments screen opened at those places as of that Monday; and a
-  commitments screen opened at those places as of Thursday 15 October 2026 is asked for a look-back at
-  "Gym"
-- **THEN** its one line is the month October 2026, saying "1/13"
-
-#### Scenario: an every-N-days commitment's look-back counts its due days on the count begun again after days away
-
-- **WHEN** a commitment named "Nails" on a schedule of every 4 days starting on Thursday 1 October
-  2026, kept from that day, whose days take a tick, is taken on at a roster place; days away from
-  Tuesday 13 through Wednesday 14 October 2026 are said over it through a commitments screen opened at
-  that roster place as of Monday 12 October 2026; ticks for "Nails" on Thursday 15 and Monday
-  19 October 2026 are then kept at a record place; and a commitments screen opened at those places as
-  of Saturday 31 October 2026 is asked for a look-back at "Nails"
-- **THEN** its one line is the month October 2026, saying "2/8"
-
-### Requirement: A week a weekly quota era holds owes its quota in proportion to the days held
-
-A week SHALL owe, for each era of a commitment running on a weekly quota that holds a day of it,
-that era's quota times the number of the week's days it holds, over seven; the parts SHALL be summed
-and rounded once to the nearest whole number. An era SHALL hold every day from its day kept from
-through the day it was kept until, and every day from its day kept from on where it carries no day
-kept until, days after today included. No era SHALL hold a day of a gap, nor a day days away over the commitment hide. What a week owes SHALL be
-the same number wherever it is said, a look-back's week line and a row's words alike, and a week
-owing nothing SHALL still be said.
-
-#### Scenario: a part week owes its quota times the days held over seven, rounded to the nearest whole number
-
-- **WHEN** a look-back is asked for at a commitment named "Gym" on a schedule of 1 time a week, kept
-  from Tuesday 3 March 2026, whose days take a tick, kept on no day at all, as of Sunday 8 March 2026
-- **THEN** its one line is the week "2–8 Mar 2026", saying "0/1"
-- **AND** alike on a schedule of 3 times a week, one kept from Saturday 7 March 2026 says "0/1" and
-  one kept from Sunday 8 March 2026 says "0/0"
-
-#### Scenario: a part week that owes nothing is still said, and a day kept in it counts
-
-- **WHEN** a look-back is asked for at a commitment named "Gym" on a schedule of 3 times a week,
-  kept from Sunday 8 March 2026, whose days take a tick, kept on 8 March 2026, as of 8 March 2026
-- **THEN** its one line is the week "2–8 Mar 2026", saying "1/0"
-- **AND** its whole says "1/0"
-
-#### Scenario: a week a gap cuts owes the days its eras hold, days to come included, and counts a day kept before the stop
-
-- **WHEN** a look-back is asked for at a commitment named "Gym" whose days take a tick, whose
-  earlier era ran on a schedule of three times a week from 1 January 2026 until Monday 2 March 2026
-  and whose newest runs on that schedule from Thursday 5 March 2026, kept on 2 March 2026 and on
-  5 March 2026, as of Thursday 5 March 2026
-- **THEN** its newest line is the week "2–8 Mar 2026", saying "2/2"
-
-#### Scenario: a week days away cover owes its quota in proportion to the days they leave
-
-- **WHEN** a commitment named "Yuno" on a schedule of 5 times a week, kept from 1 January 2026, whose
-  days take a tick, is taken on at a roster place; ticks for "Yuno" on Monday 12 and Tuesday 13 October
-  2026 are kept at a record place; days away from Friday 16 through Sunday 18 October 2026 are said
-  over it through a commitments screen opened at those places as of Monday 12 October 2026; and a
-  commitments screen opened at those places as of Sunday 18 October 2026 is asked for a look-back at
-  "Yuno"
-- **THEN** its newest line is the week "12–18 Oct 2026", saying "2/3"
-
-### Requirement: A weekly quota era's look-back counts each week's kept days out of what the week owes
-
-A tick commitment's look-back SHALL say one line for each week holding a day it counts against an
-era running on a weekly quota, newest week first, leaving no such week between the newest and the
-oldest out. A week SHALL be a Monday through the following Sunday, and its line SHALL say that
-whole span whatever days are counted. Each week's line SHALL say a **fraction**: the days of that
-week it counts kept against any era running on a weekly quota, out of what that week owes, as *A
-week a weekly quota era holds owes its quota in proportion to the days held* says, which SHALL
-neither cap the days kept nor be a percentage.
-
-#### Scenario: a look-back says a week's kept days out of its quota
-
-- **WHEN** a look-back is asked for at a commitment named "Gym" on a schedule of three times a
-  week, kept from 23 February 2026, whose days take a tick, kept on 9 March 2026 and 11 March 2026
-  and on no other day, as of 15 March 2026
-- **THEN** the line for the week of 9 March 2026 says "9–15 Mar 2026" and the fraction "2/3"
-
-#### Scenario: a look-back says its weeks newest first, and leaves none between out
-
-- **WHEN** a look-back is asked for at a commitment named "Gym" on a schedule of three times a
-  week, kept from 23 February 2026, whose days take a tick, kept on no day at all, as of 15 March
-  2026
-- **THEN** its lines are the weeks "9–15 Mar 2026", "2–8 Mar 2026" and "23 Feb – 1 Mar 2026", in
-  that order
-- **AND** each of them says the fraction "0/3"
-
-#### Scenario: a look-back counts the week in progress against the whole quota
-
-- **WHEN** a look-back is asked for at a commitment named "Gym" on a schedule of three times a
-  week, kept from 1 January 2026, whose days take a tick, kept on 9 March 2026 and on no other day,
-  as of 11 March 2026
-- **THEN** its newest line is the week "9–15 Mar 2026", saying the fraction "1/3"
-- **AND** it says no line for the week after it
-
-#### Scenario: a look-back counts the week a commitment is kept from against its part of the quota
-
-- **WHEN** a look-back is asked for at a commitment named "Gym" on a schedule of three times a
-  week, kept from 1 January 2026, whose days take a tick, kept on 2 January 2026 and on no other
-  day, as of 15 March 2026
-- **THEN** its oldest line is the week "29 Dec 2025 – 4 Jan 2026", saying the fraction "1/2"
-- **AND** it says no line for the week before it
-
-#### Scenario: a look-back says a week kept past its quota as the days kept, uncapped
-
-- **WHEN** a look-back is asked for at a commitment named "Gym" on a schedule of three times a
-  week, kept from 23 February 2026, whose days take a tick, kept on 9, 10, 11 and 12 March 2026 and
-  on no other day, as of 15 March 2026
-- **THEN** the line for the week "9–15 Mar 2026" says the fraction "4/3"
-
-#### Scenario: a stopped quota commitment's look-back counts its last week through the day it was kept until
-
-- **WHEN** a look-back is asked for at a commitment named "Gym" on a schedule of three times a
-  week, kept from 1 January 2026 and kept until 3 March 2026, whose days take a tick, kept on 2
-  March 2026 and on 4 March 2026 and on no other day, as of 15 March 2026
-- **THEN** its newest line is the week "2–8 Mar 2026", saying the fraction "1/1"
-- **AND** it says no line for the week after it
-
-#### Scenario: a look-back says a weekday era's months and a quota era's weeks, each in its own unit
-
-- **WHEN** a look-back is asked for at a commitment named "Gym" whose days take a tick, whose
-  earlier era ran on a schedule of three times a week from 23 February 2026 until 3 March 2026 and
-  whose newest runs on a schedule listing Monday, Wednesday and Saturday from 4 March 2026, kept on
-  23, 25 and 27 February 2026, on 2 March 2026 and on 4, 7 and 9 March 2026, as of 15 March 2026
-- **THEN** its lines are, in order, the month "March 2026" saying "3/5", the week "2–8 Mar 2026"
-  saying "1/1" and the week "23 Feb – 1 Mar 2026" saying "3/3"
-
-#### Scenario: a week two quota eras share says its kept days out of both eras' parts of their quotas
-
-- **WHEN** a look-back is asked for at a commitment named "Gym" whose days take a tick, whose
-  earlier era ran on a schedule of three times a week from 23 February 2026 until 3 March 2026 and
-  whose newest runs on a schedule of five times a week from 4 March 2026, kept on 2 March 2026 and
-  5 March 2026, as of 8 March 2026
-- **THEN** the week "2–8 Mar 2026" is said once and says the fraction "2/4"
-- **AND** the week "23 Feb – 1 Mar 2026" says the fraction "0/3"
-
 ### Requirement: A number commitment's graph says a trend point on each day it says a point
 
 A number commitment's graph SHALL say a **trend**: one trend point for each point the graph says,
@@ -1297,36 +1020,6 @@ the read-out of its day and nowhere else.
   count, and its line for March 2026 says the fraction "1/6"
 - **AND** a look-back at such a commitment kept from 1 April 2026 says no declined count
 
-### Requirement: A tick commitment's month line says how many of its days were declined
-
-A tick commitment's look-back SHALL say a declined count on each month line whose days hold a day
-it counts declined, as *A look-back counts the days declined since the day the commitment is kept
-from* counts one: that number, said as a look-back says a number, a single space and the word
-"declined", which SHALL take no plural. A month line whose days hold no such day SHALL say no
-declined count, and a week line SHALL say no declined count at all. The declined counts a
-look-back's month lines say SHALL sum to its declined count.
-
-#### Scenario: a month line says how many of its days were declined beside its fraction
-
-- **WHEN** a look-back is asked for at a commitment named "Gym" on a schedule listing Monday,
-  Wednesday and Saturday, kept from 1 January 2026, whose days take a tick, kept on eleven days of
-  February 2026 and declined on 7 January, 4 March, 7 March and 9 March 2026, holding no other
-  record, as of 15 March 2026
-- **THEN** its line for March 2026 says the fraction "0/6" and the declined count "3 declined"
-- **AND** its line for January 2026 says the fraction "0/13" and the declined count "1 declined"
-- **AND** its line for February 2026 says the fraction "11/12" and no declined count
-
-#### Scenario: a declined day in a week a week line says is counted on its month line, and no week line says a declined count
-
-- **WHEN** a look-back is asked for at a commitment named "Gym" whose days take a tick, whose
-  earlier era ran on a schedule of three times a week from 23 February 2026 until 3 March 2026 and
-  whose newest runs on a schedule listing Monday, Wednesday and Saturday from 4 March 2026, kept on
-  23, 25 and 27 February 2026, on 2 March 2026 and on 7 and 9 March 2026, and declined on 4 March
-  2026, as of 15 March 2026
-- **THEN** its lines are, in order, the month "March 2026" saying "2/5" and the declined count "1
-  declined", the week "2–8 Mar 2026" saying "1/1" and the week "23 Feb – 1 Mar 2026" saying "3/3"
-- **AND** neither week says a declined count, and the look-back's declined count says "1"
-
 ### Requirement: A graph's lowest and highest are said for whichever of its days are shown
 
 The **days shown** SHALL be any run of consecutive days a graph is asked for, its first and its last
@@ -1605,53 +1298,6 @@ kept, missed or declined against an era not running on a weekly quota, and no ot
 - **THEN** its calendar for February 2026 says 16 February 2026 is today and not counted, with no
   outcome
 
-### Requirement: A month calendar holds the month line of its month and the week lines that stand in it
-
-Every line a look-back says SHALL be held by exactly one of its month calendars, and one holding no line
-SHALL still be said. A month line SHALL be held by the calendar of its own month. A week line SHALL be
-held by the calendar of the month its **last counted day** falls in: the last day of that week that the
-look-back counts and an era running on a weekly quota holds or, where there is none, the last of its days
-the look-back says in weeks. A calendar SHALL say its month line first and then its week lines, newest
-week first, and a look-back's lines SHALL run in that order through its calendars, newest month first.
-
-#### Scenario: a week two months share stands in the month its last counted day falls in, and is said once
-
-- **WHEN** a look-back is asked for at a commitment named "Gym" on a schedule of three times a week,
-  kept from 1 January 2026, whose days take a tick, kept on no day at all, as of 5 March 2026
-- **THEN** its calendar for March 2026 holds the weeks "2–8 Mar 2026" and "23 Feb – 1 Mar 2026", in that
-  order
-- **AND** the one for February 2026 holds the weeks "16–22 Feb 2026", "9–15 Feb 2026", "2–8 Feb 2026" and
-  "26 Jan – 1 Feb 2026", in that order
-- **AND** as of Saturday 28 February 2026, the last day of that month, the newest week line its calendar
-  for February 2026 holds is the running week "23 Feb – 1 Mar 2026", and no calendar names March 2026
-- **AND** as of Sunday 1 March 2026 its calendar for March 2026 holds that week alone, and the newest week
-  line the one for February 2026 holds is "16–22 Feb 2026"
-
-#### Scenario: a month a weekday set and a weekly quota share holds its month line and its week lines
-
-- **WHEN** a look-back is asked for at a commitment named "Gym" whose days take a tick, whose
-  earlier era ran on a schedule of three times a week from 23 February 2026 until 3 March 2026 and
-  whose newest runs on a schedule listing Monday, Wednesday and Saturday from 4 March 2026, kept on
-  2 March 2026 and on 7 and 9 March 2026, and declined on 4 March 2026, as of 15 March 2026
-- **THEN** its calendar for March 2026 holds the month line saying "2/5" and "1 declined" and the weeks
-  "2–8 Mar 2026" saying "1/1" and "23 Feb – 1 Mar 2026" saying "0/3", in that order
-- **AND** that calendar says 7 and 9 March 2026 kept, 4 March 2026 declined and 11 and 14 March 2026
-  missed, the five days its month line counts, and 2 March 2026 kept, which its week line counts
-- **AND** its calendar for February 2026 is said and holds no line
-
-#### Scenario: a week a gap cuts short stands in the month of its last counted day, and a week a gap fills in the month of its last day
-
-- **WHEN** a look-back is asked for at a commitment named "Gym" whose days take a tick, whose
-  earlier era ran on a schedule of three times a week from 16 February 2026 until Saturday 28 February
-  2026 and whose newest runs on that schedule from Wednesday 8 April 2026, kept on no day at all, as of
-  12 April 2026
-- **THEN** its calendar for April 2026 holds the weeks "6–12 Apr 2026" saying "0/2" and "30 Mar – 5 Apr
-  2026" saying "0/0"
-- **AND** the one for March 2026 holds the weeks "23–29 Mar 2026", "16–22 Mar 2026", "9–15 Mar 2026" and
-  "2–8 Mar 2026", each saying "0/0"
-- **AND** the one for February 2026 holds the weeks "23 Feb – 1 Mar 2026" and "16–22 Feb 2026", each saying
-  "0/3"
-
 ### Requirement: A month calendar says a day in words as its date, whether it is today, and its outcome
 
 A month calendar SHALL say each of its days in words: the day as a look-back says a day; then, on
@@ -1921,3 +1567,246 @@ neither SHALL the two month calendars holding that day be the same.
   day is then declined with the reason "Ill"
 - **THEN** that look-back still reads out "due today" on 4 March 2026
 - **AND** one asked for afresh at those places reads out "declined" and the reason "Ill" on it
+
+### Requirement: A month owes a weekly quota in proportion to the days of it the look-back counts
+
+A month of a tick commitment's look-back SHALL owe, for each day of it the look-back counts that an era
+running on a weekly quota holds, that era's times a week over seven; the parts SHALL be summed over the
+month, whichever quota eras hold its days, and rounded once to the nearest whole number. The month in
+progress SHALL owe through today and no further. A day of a gap, and a day days away over the commitment
+hide, SHALL owe nothing. What a month owes SHALL be added to its days due against any other era, and the
+days of it kept against every era SHALL be counted together, as one fraction. The days kept SHALL NOT be
+capped at what is owed, and a month owing nothing SHALL still be said. Such a look-back SHALL say no week
+and no week's count beside its rhythm in words.
+
+#### Scenario: a weekly quota's month says its kept days out of its quota in proportion to the month's days
+
+- **WHEN** a look-back is asked for at a commitment named "Yuno" on a schedule of five times a week, kept
+  from 1 November 2026, whose days take a tick, kept on each day from 1 through 19 December 2026 and on no
+  other day, as of 31 December 2026
+- **THEN** its lines are the months December 2026 and November 2026, in that order, saying "19/22" and
+  "0/21"
+
+#### Scenario: a weekly quota's month in progress owes through today and no further
+
+- **WHEN** a look-back is asked for at a commitment named "Yuno" on a schedule of five times a week, kept
+  from 1 November 2026, whose days take a tick, kept on no day at all, as of 10 December 2026
+- **THEN** its line for December 2026 says the fraction "0/7"
+- **AND** as of 1 December 2026 it says "0/1"
+
+#### Scenario: a weekly quota's months owe nothing before the day it is kept from or after the day it was kept until
+
+- **WHEN** a look-back is asked for at a commitment named "Gym" on a schedule of three times a week, kept
+  from 23 February 2026 and kept until 3 March 2026, whose days take a tick, kept on 2 March 2026 and on
+  4 March 2026 and on no other day, as of 15 March 2026
+- **THEN** its lines are the months March 2026 and February 2026, in that order, saying "1/1" and "0/3"
+
+#### Scenario: a month kept past its quota says the days kept, uncapped
+
+- **WHEN** a look-back is asked for at a commitment named "Gym" on a schedule of three times a week, kept
+  from 23 February 2026, whose days take a tick, kept on each day from 1 through 15 March 2026 and on no
+  other day, as of 15 March 2026
+- **THEN** its line for March 2026 says the fraction "15/6"
+
+#### Scenario: a month a weekly quota owes nothing in is still said, and a day kept in it counts
+
+- **WHEN** a look-back is asked for at a commitment named "Gym" on a schedule of three times a week, kept
+  from 28 February 2026, whose days take a tick, kept on that day, as of 28 February 2026
+- **THEN** its one line is the month February 2026, saying "1/0"
+- **AND** its whole says "1/0"
+
+#### Scenario: a month two weekly quotas share owes both their parts, summed and rounded once
+
+- **WHEN** a look-back is asked for at a commitment named "Gym" whose days take a tick, whose
+  earlier era ran on a schedule of three times a week from 23 February 2026 until 3 March 2026 and
+  whose newest runs on a schedule of five times a week from 4 March 2026, kept on 2 March 2026 and
+  5 March 2026, as of 5 March 2026
+- **THEN** its lines are the months March 2026 and February 2026, in that order, saying "2/3" and "0/3"
+
+#### Scenario: a month a weekly quota and a weekday set share says one count of both
+
+- **WHEN** a look-back is asked for at a commitment named "Gym" whose days take a tick, whose
+  earlier era ran on a schedule of three times a week from 23 February 2026 until 3 March 2026 and
+  whose newest runs on a schedule listing Monday, Wednesday and Saturday from 4 March 2026, kept on
+  23, 25 and 27 February 2026, on 2 March 2026 and on 4, 7 and 9 March 2026, as of 15 March 2026
+- **THEN** its lines are the months March 2026 and February 2026, in that order, saying "4/6" and "3/3"
+- **AND** its calendar for March 2026 says 2, 4, 7 and 9 March 2026 kept, 11 and 14 March 2026 missed, and
+  1 and 3 March 2026 not due
+
+#### Scenario: a weekly quota's month owes nothing for the days days away cover
+
+- **WHEN** a commitment named "Yuno" on a schedule of five times a week, kept from 1 January 2026, whose
+  days take a tick, is taken on at a roster place; ticks for "Yuno" on Monday 12 and Tuesday 13 October
+  2026 are kept at a record place; days away from Friday 16 through Sunday 18 October 2026 are said
+  over it through a commitments screen opened at those places as of Monday 12 October 2026; and a
+  commitments screen opened at those places as of Saturday 31 October 2026 is asked for a look-back at
+  "Yuno"
+- **THEN** its line for October 2026 says the fraction "2/20"
+
+### Requirement: A look-back's whole is taken from every day it counts at once
+
+A look-back SHALL say a **whole**: one fraction across everything it counts, from the day the commitment
+is kept from through the last day it counts, and never a percentage. It SHALL say every day the look-back
+counts kept, out of the days it counts due and what a weekly quota owes across all of them: for each day
+an era running on a weekly quota holds, that era's times a week over seven, summed over all those days,
+whichever months they fall in and whichever quota eras hold them, and rounded once to the nearest whole
+number. It SHALL NOT add up what the month lines owe, and so can differ from their sum; where no weekly
+quota holds a day it counts, it SHALL be that sum. A look-back that counts no day due, owed for or kept
+SHALL say a whole of nothing out of nothing.
+
+#### Scenario: a look-back's whole counts every kept day out of every due day since the day it is kept from
+
+- **WHEN** a look-back is asked for at a commitment named "Gym" on a schedule listing Monday,
+  Wednesday and Saturday, kept from 1 January 2026, whose days take a tick, kept on eleven days of
+  February 2026 and on no other day, as of 15 March 2026
+- **THEN** its whole says "11/31", the eleven days kept out of the thirty-one days due across
+  January, February and March 2026 through 15 March 2026
+
+#### Scenario: a look-back's whole is the sum of the months it says
+
+- **WHEN** a look-back is asked for at a commitment named "Sharpen knives" on a schedule of every
+  40 days from 1 January 2026, kept from 1 January 2026, whose days take a tick, kept on 10
+  February 2026 and on no other day, as of 31 May 2026
+- **THEN** its whole says the sum of its months' kept days out of the sum of their due days, "1/4"
+
+#### Scenario: a weekly quota's whole is owed for all its days at once, and can differ from the sum of its months
+
+- **WHEN** a look-back is asked for at a commitment named "Gym" on a schedule of three times a week, kept
+  from 1 January 2026, whose days take a tick, kept on 5 January and 3 February 2026 and on no other day,
+  as of 31 March 2026
+- **THEN** its lines are the months March 2026, February 2026 and January 2026, in that order, saying
+  "0/13", "1/12" and "1/13"
+- **AND** its whole says "2/39", one more owed than the thirty-eight its three lines add up to
+
+#### Scenario: a whole takes in a weekly quota's days and a weekday set's alike
+
+- **WHEN** a look-back is asked for at a commitment named "Gym" whose days take a tick, whose
+  earlier era ran on a schedule of five times a week from 7 January 2026 until 12 February 2026 and
+  whose newest runs on a schedule listing Monday, Wednesday and Saturday from 13 February 2026, kept on
+  8 January, 12 and 14 February and 2 March 2026 and on no other day, as of 31 March 2026
+- **THEN** its lines are the months March 2026, February 2026 and January 2026, in that order, saying
+  "1/13", "2/16" and "1/18"
+- **AND** its whole says "4/46", one fewer owed than the forty-seven its three lines add up to
+
+#### Scenario: a whole two weekly quotas share owes for both their days, summed and rounded once
+
+- **WHEN** a look-back is asked for at a commitment named "Gym" whose days take a tick, whose
+  earlier era ran on a schedule of three times a week from 1 January 2026 until 5 March 2026 and
+  whose newest runs on a schedule of five times a week from 6 March 2026, kept on 5 and 6 March 2026
+  and on no other day, as of 18 March 2026
+- **THEN** its lines are the months March 2026, February 2026 and January 2026, in that order, saying
+  "2/11", "0/12" and "0/13"
+- **AND** its whole says "2/37"
+
+#### Scenario: a look-back that counts no due day at all says a whole of nothing out of nothing
+
+- **WHEN** a look-back is asked for at a commitment named "Gym" on a schedule listing Monday,
+  Wednesday and Saturday, kept from 1 April 2026, whose days take a tick, as of 15 March 2026
+- **THEN** its whole says "0/0"
+
+### Requirement: A look-back counts nothing in a gap, and says its months unbroken through it
+
+A look-back SHALL count no day of a **gap**, the days between one era's day kept until and the next
+era's day kept from, and SHALL say nothing a record holds for a gap day: no kept day, no point and
+no note. A day days away over the commitment hide SHALL be counted as a day of a gap, and a day
+under them holding a record of it as any other day. It SHALL run its month lines unbroken through a gap,
+whatever rhythms the eras either side of it run on, so a month holding only gap days SHALL say a
+fraction of nothing out of nothing. A graph SHALL say every day of a gap among its days, and a
+total's target rule SHALL owe a gap day the target of the era before the gap.
+
+#### Scenario: a tick commitment's look-back says a month in a gap as nothing out of nothing and counts no tick a gap day holds
+
+- **WHEN** a look-back is asked for at a commitment named "Gym" whose days take a tick, whose
+  earlier era ran on a schedule listing Monday, Wednesday and Saturday from 1 January 2026 until
+  31 January 2026 and whose newest runs on that schedule from 1 April 2026, kept on 4 February 2026
+  and on no other day, as of 15 April 2026
+- **THEN** its lines are the months April 2026, March 2026, February 2026 and January 2026, in that
+  order, saying "0/7", "0/0", "0/0" and "0/13"
+- **AND** its whole says "0/20"
+
+#### Scenario: a weekly quota's look-back says a month in a gap as nothing out of nothing
+
+- **WHEN** a look-back is asked for at a commitment named "Gym" whose days take a tick, whose
+  earlier era ran on a schedule of three times a week from 1 January 2026 until 31 January 2026 and
+  whose newest runs on that schedule from 16 March 2026, kept on 7 January and 17 March 2026 and on no
+  other day, as of 22 March 2026
+- **THEN** its lines are the months March 2026, February 2026 and January 2026, in that order, saying
+  "1/3", "0/0" and "1/13"
+- **AND** where its newest era runs instead on a schedule listing Monday, Wednesday and Saturday, and it is
+  kept on no day at all, they say "0/3", "0/0" and "0/13"
+
+#### Scenario: a number commitment's graph says the days of a gap and no number a gap day holds
+
+- **WHEN** a look-back is asked for at a commitment named "Weight" whose days take a number, whose
+  earlier era ran on a schedule listing every day from 1 March 2026 until 3 March 2026 and whose
+  newest runs on that schedule from 6 March 2026, the record holding 72.5 on 2 March 2026, 71 on
+  4 March 2026 and 70 on 7 March 2026, as of 8 March 2026
+- **THEN** its graph says eight days, "1 March 2026" first and "8 March 2026" last
+- **AND** it says two points, "72.5" naming the second of those days and "70" naming the seventh
+
+#### Scenario: a total commitment's target rule runs through a gap at the target of the era before it
+
+- **WHEN** a look-back is asked for at a commitment named "Protein" whose days take a total, whose
+  earlier era ran on a schedule listing every day with a target of 120 from 1 March 2026 until
+  3 March 2026 and whose newest runs on that schedule with a target of 100 from 6 March 2026, the
+  older era holding an addition of 150 on 2 March 2026, as of 8 March 2026
+- **THEN** its target rule says two stretches, the first from the first of its eight days through
+  the fifth saying "120", and the second from the sixth through the eighth saying "100"
+
+#### Scenario: a note commitment's look-back says no note a gap day holds
+
+- **WHEN** a look-back is asked for at a commitment named "Journal" whose days take a note, whose
+  earlier era ran on a schedule listing every day from 1 March 2026 until 3 March 2026 and whose
+  newest runs on that schedule from 6 March 2026, the record holding "Ran 8k." on 2 March 2026,
+  "Rested." on 4 March 2026 and "Swam." on 7 March 2026, as of 8 March 2026
+- **THEN** it says two notes, "Swam." on "7 March 2026" first and "Ran 8k." on "2 March 2026" second
+- **AND** it says "2 notes"
+
+#### Scenario: a tick commitment's look-back counts no day days away hide, and counts a day under them holding a record
+
+- **WHEN** a commitment named "Gym" on a schedule listing all seven weekdays, kept from Thursday
+  1 October 2026, whose days take a tick, is taken on at a roster place; a tick for "Gym" on Monday
+  12 October 2026 is kept at a record place; days away from that Monday through Wednesday 14 October
+  2026 are said over it through a commitments screen opened at those places as of that Monday; and a
+  commitments screen opened at those places as of Thursday 15 October 2026 is asked for a look-back at
+  "Gym"
+- **THEN** its one line is the month October 2026, saying "1/13"
+
+#### Scenario: an every-N-days commitment's look-back counts its due days on the count begun again after days away
+
+- **WHEN** a commitment named "Nails" on a schedule of every 4 days starting on Thursday 1 October
+  2026, kept from that day, whose days take a tick, is taken on at a roster place; days away from
+  Tuesday 13 through Wednesday 14 October 2026 are said over it through a commitments screen opened at
+  that roster place as of Monday 12 October 2026; ticks for "Nails" on Thursday 15 and Monday
+  19 October 2026 are then kept at a record place; and a commitments screen opened at those places as
+  of Saturday 31 October 2026 is asked for a look-back at "Nails"
+- **THEN** its one line is the month October 2026, saying "2/8"
+
+### Requirement: A month line says how many of its days were declined
+
+A tick commitment's look-back SHALL say a declined count on each month line whose days hold a day
+it counts declined, as *A look-back counts the days declined since the day the commitment is kept
+from* counts one: that number, said as a look-back says a number, a single space and the word
+"declined", which SHALL take no plural. A month line whose days hold no such day SHALL say no
+declined count. The declined counts a look-back's month lines say SHALL sum to its declined count.
+
+#### Scenario: a month line says how many of its days were declined beside its fraction
+
+- **WHEN** a look-back is asked for at a commitment named "Gym" on a schedule listing Monday,
+  Wednesday and Saturday, kept from 1 January 2026, whose days take a tick, kept on eleven days of
+  February 2026 and declined on 7 January, 4 March, 7 March and 9 March 2026, holding no other
+  record, as of 15 March 2026
+- **THEN** its line for March 2026 says the fraction "0/6" and the declined count "3 declined"
+- **AND** its line for January 2026 says the fraction "0/13" and the declined count "1 declined"
+- **AND** its line for February 2026 says the fraction "11/12" and no declined count
+
+#### Scenario: a month a weekly quota and a weekday set share says its declined days beside its one count
+
+- **WHEN** a look-back is asked for at a commitment named "Gym" whose days take a tick, whose
+  earlier era ran on a schedule of three times a week from 23 February 2026 until 3 March 2026 and
+  whose newest runs on a schedule listing Monday, Wednesday and Saturday from 4 March 2026, kept on
+  23, 25 and 27 February 2026, on 2 March 2026 and on 7 and 9 March 2026, and declined on 4 March
+  2026, as of 15 March 2026
+- **THEN** its line for March 2026 says the fraction "3/6" and the declined count "1 declined"
+- **AND** its line for February 2026 says the fraction "3/3" and no declined count, and the look-back's
+  declined count says "1"
