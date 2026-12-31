@@ -36,8 +36,6 @@ struct WeekView: View {
     @State private var pressed: Int?
     @State private var shaded: Int?
     @State private var pressGeneration = 0
-    /// Whether the table shown still coasts or is being scrolled to its top.
-    @State private var listMoving = false
 
     /// One day's column, the letters and numbers above and the marks below.
     private let columnWidth: CGFloat = 34
@@ -74,11 +72,7 @@ struct WeekView: View {
             release()
             finishSettleNow()
         }
-        // A table drawn afresh stands still.
-        .onChange(of: screen.week.inWords) { _, _ in
-            release()
-            listMoving = false
-        }
+        .onChange(of: screen.week.inWords) { _, _ in release() }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active {
                 release()
@@ -180,11 +174,6 @@ struct WeekView: View {
                         table(of: week, shown: shown)
                             .id("table")
                     }
-                    .onScrollPhaseChange { _, phase in
-                        if shown {
-                            listMoving = phase == .decelerating || phase == .animating
-                        }
-                    }
                     .scrollBounceBehavior(.basedOnSize)
                     .scrollEdgeEffectStyle(.soft, for: .bottom)
                     .onChange(of: scrollsToTop) { _, _ in
@@ -284,11 +273,11 @@ struct WeekView: View {
         screen.week.days.indices.contains(column) ? screen.week.days[column].date : nil
     }
 
-    /// Takes the finger that came down on `column`, unless a page slides, the list still moves
-    /// or the day holds no date. The column is shaded a moment later, so that a swipe or a
+    /// Takes the finger that came down on `column`, unless a page slides or the day holds no
+    /// date; `ColumnPress` has already turned away one that came down while the list moved. The column is shaded a moment later, so that a swipe or a
     /// scroll shows nothing.
     private func down(_ column: Int) -> Bool {
-        guard !sliding, !listMoving, date(of: column) != nil else {
+        guard !sliding, date(of: column) != nil else {
             return false
         }
         pressed = column
@@ -546,14 +535,19 @@ struct WeekView: View {
     }
 }
 
-/// Puts `press` on a view of the page shown, and nothing on the pages beside it.
+/// Puts `press` on a view of the page shown, and nothing on the pages beside it. The press is
+/// told the view's size: SwiftUI also hands it a finger that came down some way past the edges.
 private struct TakesAPress: ViewModifier {
     let taken: Bool
     let press: ColumnPress
 
+    @State private var size = CGSize.zero
+
     func body(content: Content) -> some View {
         if taken {
-            content.gesture(press)
+            content
+                .onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
+                .gesture(press.within(size))
         } else {
             content
         }
@@ -561,20 +555,29 @@ private struct TakesAPress: ViewModifier {
 }
 
 /// A finger on seven columns side by side: where it came down says the column, and lifting it
-/// opens that one. Given up once it has moved 10 pt. UIKit's press recognizer of no duration,
+/// opens that one. Taken only inside the view it lies on, and not while a list moves under or
+/// below it; given up once it has moved 10 pt. UIKit's press recognizer of no duration,
 /// beside every other gesture and cancelling none: a button, a tap gesture or a drag of
 /// SwiftUI's own either opens a day under a swipe or takes the list's scroll away.
 private struct ColumnPress: UIGestureRecognizerRepresentable {
     let columnWidth: CGFloat
+    /// The size of the view the press lies on.
+    var size = CGSize.zero
     /// The finger came down on this column; answers whether it is taken.
     let down: (Int) -> Bool
     /// The finger left the column it was taken on, `opens` where it was lifted on it.
     let lifted: (_ column: Int?, _ opens: Bool) -> Void
 
+    func within(_ size: CGSize) -> ColumnPress {
+        var press = self
+        press.size = size
+        return press
+    }
+
     final class Coordinator: NSObject, UIGestureRecognizerDelegate {
         /// Where the finger came down, in the window.
         var start = CGPoint.zero
-        /// Whether it came down on a list that had not come to rest, which it only stops.
+        /// Whether it came down while a list had not come to rest.
         var onAMovingList = false
         var column: Int?
 
@@ -582,17 +585,21 @@ private struct ColumnPress: UIGestureRecognizerRepresentable {
             _ recognizer: UIGestureRecognizer, shouldReceive touch: UITouch
         ) -> Bool {
             start = touch.location(in: nil)
-            onAMovingList = false
-            var view = touch.view
-            while let current = view {
-                if let list = current as? UIScrollView,
-                    list.isDecelerating || list.isScrollAnimating
-                {
-                    onAMovingList = true
-                }
-                view = current.superview
-            }
+            onAMovingList = touch.window.map { listMoves(in: $0, at: start.x) } ?? false
             return true
+        }
+
+        /// Whether a list standing across `x` coasts or scrolls by itself. Asked of the whole
+        /// window, for the heads lie outside the list they stand over, and asked afresh of every
+        /// finger: nothing is remembered that a missed event could leave standing.
+        private func listMoves(in view: UIView, at x: CGFloat) -> Bool {
+            if let list = view as? UIScrollView, list.isDecelerating || list.isScrollAnimating {
+                let frame = list.convert(list.bounds, to: nil)
+                if frame.minX <= x, x < frame.maxX {
+                    return true
+                }
+            }
+            return view.subviews.contains { listMoves(in: $0, at: x) }
         }
 
         func gestureRecognizer(
@@ -619,9 +626,13 @@ private struct ColumnPress: UIGestureRecognizerRepresentable {
         let moved = hypot(now.x - finger.start.x, now.y - finger.start.y) >= 10
         switch recognizer.state {
         case .began:
-            let x = context.converter.localLocation.x - (now.x - finger.start.x)
-            let column = min(max(Int(x / columnWidth), 0), 6)
-            if !moved, !finger.onAMovingList, down(column) {
+            let local = context.converter.localLocation
+            let cameDown = CGPoint(
+                x: local.x - (now.x - finger.start.x), y: local.y - (now.y - finger.start.y))
+            let column = min(Int(cameDown.x / columnWidth), 6)
+            if !moved, !finger.onAMovingList,
+                CGRect(origin: .zero, size: size).contains(cameDown), down(column)
+            {
                 finger.column = column
             }
         case .changed:
