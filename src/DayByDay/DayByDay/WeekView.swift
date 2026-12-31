@@ -10,6 +10,10 @@ struct WeekView: View {
     let screen: WeekScreen
     /// Bumped by the tab bar where Week is tapped while it is chosen.
     let tappedAgain: Int
+    /// A date in full, as the week strip says it.
+    let inFull: (CalendarDate) -> String
+    /// Opens a day of the week shown on the day screen.
+    let open: (CalendarDate) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -27,6 +31,13 @@ struct WeekView: View {
     @State private var settleMove: (() -> Void)?
     @State private var settleGeneration = 0
     @State private var scrollsToTop = 0
+    // The column a finger is on, and the column shaded once it has rested there: see
+    // `ColumnPress`. `pressGeneration` ends the wait for a finger that has left.
+    @State private var pressed: Int?
+    @State private var shaded: Int?
+    @State private var pressGeneration = 0
+    /// Whether the table shown still coasts or is being scrolled to its top.
+    @State private var listMoving = false
 
     /// One day's column, the letters and numbers above and the marks below.
     private let columnWidth: CGFloat = 34
@@ -59,9 +70,18 @@ struct WeekView: View {
             }
         }
         // A slide's completion is not promised to arrive from a tab or an app left behind.
-        .onDisappear { finishSettleNow() }
+        .onDisappear {
+            release()
+            finishSettleNow()
+        }
+        // A table drawn afresh stands still.
+        .onChange(of: screen.week.inWords) { _, _ in
+            release()
+            listMoving = false
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active {
+                release()
                 finishSettleNow()
                 snapBackIfNotSettling()
             }
@@ -117,14 +137,14 @@ struct WeekView: View {
             // Each page is keyed by its role and the week shown, so that a move draws all three
             // afresh at the top, while a week returned to keeps its place.
             HStack(spacing: 0) {
-                page(of: screen.previousWeek)
+                page(of: screen.previousWeek, shown: false)
                     .frame(width: width)
                     .accessibilityHidden(true)
                     .id("previous-\(shown)")
-                page(of: screen.week)
+                page(of: screen.week, shown: true)
                     .frame(width: width)
                     .id("shown-\(shown)")
-                page(of: screen.nextWeek)
+                page(of: screen.nextWeek, shown: false)
                     .frame(width: width)
                     .accessibilityHidden(true)
                     .id("next-\(shown)")
@@ -148,17 +168,22 @@ struct WeekView: View {
     }
 
     /// One week's page. `nil` — past where the screen offers a week — draws nothing; the drag
-    /// resists there and never reveals it.
+    /// resists there and never reveals it. Only the page `shown` takes a finger.
     @ViewBuilder
-    private func page(of week: WeekScreen.Week?) -> some View {
+    private func page(of week: WeekScreen.Week?, shown: Bool) -> some View {
         if let week {
             VStack(spacing: 0) {
-                letters(of: week.days)
+                letters(of: week.days, shown: shown)
                 Divider()
                 ScrollViewReader { reader in
                     ScrollView {
-                        table(of: week)
+                        table(of: week, shown: shown)
                             .id("table")
+                    }
+                    .onScrollPhaseChange { _, phase in
+                        if shown {
+                            listMoving = phase == .decelerating || phase == .animating
+                        }
                     }
                     .scrollBounceBehavior(.basedOnSize)
                     .scrollEdgeEffectStyle(.soft, for: .bottom)
@@ -172,39 +197,64 @@ struct WeekView: View {
         }
     }
 
-    /// The letters over the day numbers. Hidden from VoiceOver: each day of a row says its date.
-    private func letters(of days: [WeekScreen.Day]) -> some View {
-        HStack(spacing: 0) {
+    /// The letters over the day numbers. To VoiceOver each day of the page shown is a button
+    /// that says its date and opens it; the pages beside say nothing.
+    @ViewBuilder
+    private func letters(of days: [WeekScreen.Day], shown: Bool) -> some View {
+        let drawn = HStack(spacing: 0) {
             Spacer(minLength: 0)
-            ForEach(Array(days.enumerated()), id: \.offset) { _, day in
-                VStack(spacing: 2) {
-                    Text(day.letter)
-                        .font(.caption2)
-                        .foregroundStyle(day.isToday ? Color.accentColor : Color.secondary)
-                    Text(day.date.map { String($0.day) } ?? " ")
-                        .font(.body)
-                        .monospacedDigit()
-                        .foregroundStyle(day.isToday ? Color.accentColor : Color.primary)
+            HStack(spacing: 0) {
+                ForEach(Array(days.enumerated()), id: \.offset) { _, day in
+                    let head = VStack(spacing: 2) {
+                        Text(day.letter)
+                            .font(.caption2)
+                            .foregroundStyle(day.isToday ? Color.accentColor : Color.secondary)
+                        Text(day.date.map { String($0.day) } ?? " ")
+                            .font(.body)
+                            .monospacedDigit()
+                            .foregroundStyle(day.isToday ? Color.accentColor : Color.primary)
+                    }
+                    .lineLimit(1)
+                    .frame(width: columnWidth)
+
+                    if shown, let date = day.date {
+                        head
+                            // The whole column is the button, not the digits alone.
+                            .contentShape(Rectangle())
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(
+                                day.isToday ? "\(inFull(date)), today" : inFull(date))
+                            .accessibilityAddTraits(.isButton)
+                            .accessibilityAction { open(date) }
+                    } else {
+                        head.accessibilityHidden(true)
+                    }
                 }
-                .lineLimit(1)
-                .frame(width: columnWidth)
             }
+            .padding(.vertical, 4)
+            .modifier(TakesAPress(taken: shown, press: press))
         }
         .padding(.trailing, trailingMargin)
-        .padding(.vertical, 4)
-        .background { band(under: days) }
+        .background { band(under: days, shaded: shown ? shaded : nil) }
         // Seven columns still stand at this size.
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        .accessibilityRepresentation { EmptyView() }
+
+        if shown {
+            drawn
+        } else {
+            drawn.accessibilityRepresentation { EmptyView() }
+        }
     }
 
-    /// Today's light band, down the column of the day that is today.
-    private func band(under days: [WeekScreen.Day]) -> some View {
+    /// Today's light band, down the column of the day that is today, and over the column under a
+    /// resting finger the same, fainter.
+    private func band(under days: [WeekScreen.Day], shaded: Int?) -> some View {
         HStack(spacing: 0) {
             Spacer(minLength: 0)
-            ForEach(Array(days.enumerated()), id: \.offset) { _, day in
+            ForEach(Array(days.enumerated()), id: \.offset) { index, day in
                 Rectangle()
                     .fill(day.isToday ? Color.accentColor.opacity(0.12) : Color.clear)
+                    .overlay(index == shaded ? Color.accentColor.opacity(0.08) : Color.clear)
                     .frame(width: columnWidth)
             }
         }
@@ -212,9 +262,56 @@ struct WeekView: View {
         .accessibilityHidden(true)
     }
 
+    // MARK: - A finger on a column
+
+    /// The press on the heads and on each row's marks.
+    private var press: ColumnPress {
+        ColumnPress(
+            columnWidth: columnWidth,
+            down: down,
+            lifted: { column, opens in
+                let date = opens ? column.flatMap(date(of:)) : nil
+                release()
+                if let date, !sliding {
+                    open(date)
+                }
+            })
+    }
+
+    private var sliding: Bool { settling || dragTranslation != 0 }
+
+    private func date(of column: Int) -> CalendarDate? {
+        screen.week.days.indices.contains(column) ? screen.week.days[column].date : nil
+    }
+
+    /// Takes the finger that came down on `column`, unless a page slides, the list still moves
+    /// or the day holds no date. The column is shaded a moment later, so that a swipe or a
+    /// scroll shows nothing.
+    private func down(_ column: Int) -> Bool {
+        guard !sliding, !listMoving, date(of: column) != nil else {
+            return false
+        }
+        pressed = column
+        pressGeneration += 1
+        let generation = pressGeneration
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(100))
+            if generation == pressGeneration {
+                shaded = pressed
+            }
+        }
+        return true
+    }
+
+    private func release() {
+        pressGeneration += 1
+        pressed = nil
+        shaded = nil
+    }
+
     // MARK: - The table
 
-    private func table(of week: WeekScreen.Week) -> some View {
+    private func table(of week: WeekScreen.Week, shown: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             // The lines above say why there is no row where a place could not be read.
             if week.groups.isEmpty && screen.recordState == .kept && screen.rosterState == .kept {
@@ -242,7 +339,7 @@ struct WeekView: View {
                         Divider()
                             .padding(.leading)
                     }
-                    line(row)
+                    line(row, of: shown ? week.days : nil)
                 }
             }
         }
@@ -250,7 +347,7 @@ struct WeekView: View {
         // Down the rows alone: a week with none has no column to run down.
         .background {
             if !week.groups.isEmpty {
-                band(under: week.days)
+                band(under: week.days, shaded: shown ? shaded : nil)
             }
         }
     }
@@ -264,8 +361,9 @@ struct WeekView: View {
     }
 
     /// One commitment's line: its name, and its seven days beside it — under it where the text is
-    /// so large that the two no longer fit on a line.
-    private func line(_ row: WeekScreen.Row) -> some View {
+    /// so large that the two no longer fit on a line. `days` are the week's where its marks take
+    /// a finger, on the page shown.
+    private func line(_ row: WeekScreen.Row, of days: [WeekScreen.Day]?) -> some View {
         let layout =
             dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .trailing, spacing: 4))
@@ -277,10 +375,14 @@ struct WeekView: View {
                 .padding(.leading)
                 .padding(.trailing, 4)
             HStack(spacing: 0) {
-                ForEach(Array(row.marks.enumerated()), id: \.offset) { _, mark in
-                    cell(mark)
+                ForEach(Array(row.marks.enumerated()), id: \.offset) { index, mark in
+                    cell(mark, under: days?[index].date)
                 }
             }
+            // The row's whole height, where a name of two lines makes it taller than a mark.
+            .frame(maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .modifier(TakesAPress(taken: days != nil, press: press))
         }
         .padding(.trailing, trailingMargin)
         .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? 6 : 0)
@@ -302,9 +404,10 @@ struct WeekView: View {
             .accessibilityLabel([row.name, row.quotaInWords].compactMap { $0 }.joined(separator: ", "))
     }
 
-    /// One day of a line, its place kept whether or not anything stands on it.
+    /// One day of a line, its place kept whether or not anything stands on it. To VoiceOver an
+    /// action on a mark opens `date`, the day it stands under.
     @ViewBuilder
-    private func cell(_ mark: WeekScreen.Mark) -> some View {
+    private func cell(_ mark: WeekScreen.Mark, under date: CalendarDate?) -> some View {
         let drawn = Group {
             if mark.outcome == .notDue {
                 Circle()
@@ -317,7 +420,14 @@ struct WeekView: View {
         .frame(width: columnWidth, height: 38)
         .contentShape(Rectangle())
 
-        if let inWords = mark.inWords {
+        if let inWords = mark.inWords, let date {
+            drawn
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(inWords)
+                .accessibilityAction { open(date) }
+                // Its words stay as they were: it is not called a button.
+                .accessibilityRemoveTraits(.isButton)
+        } else if let inWords = mark.inWords {
             drawn
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(inWords)
@@ -433,5 +543,104 @@ struct WeekView: View {
             return
         }
         settle(to: 0, then: nil)
+    }
+}
+
+/// Puts `press` on a view of the page shown, and nothing on the pages beside it.
+private struct TakesAPress: ViewModifier {
+    let taken: Bool
+    let press: ColumnPress
+
+    func body(content: Content) -> some View {
+        if taken {
+            content.gesture(press)
+        } else {
+            content
+        }
+    }
+}
+
+/// A finger on seven columns side by side: where it came down says the column, and lifting it
+/// opens that one. Given up once it has moved 10 pt. UIKit's press recognizer of no duration,
+/// beside every other gesture and cancelling none: a button, a tap gesture or a drag of
+/// SwiftUI's own either opens a day under a swipe or takes the list's scroll away.
+private struct ColumnPress: UIGestureRecognizerRepresentable {
+    let columnWidth: CGFloat
+    /// The finger came down on this column; answers whether it is taken.
+    let down: (Int) -> Bool
+    /// The finger left the column it was taken on, `opens` where it was lifted on it.
+    let lifted: (_ column: Int?, _ opens: Bool) -> Void
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        /// Where the finger came down, in the window.
+        var start = CGPoint.zero
+        /// Whether it came down on a list that had not come to rest, which it only stops.
+        var onAMovingList = false
+        var column: Int?
+
+        func gestureRecognizer(
+            _ recognizer: UIGestureRecognizer, shouldReceive touch: UITouch
+        ) -> Bool {
+            start = touch.location(in: nil)
+            onAMovingList = false
+            var view = touch.view
+            while let current = view {
+                if let list = current as? UIScrollView,
+                    list.isDecelerating || list.isScrollAnimating
+                {
+                    onAMovingList = true
+                }
+                view = current.superview
+            }
+            return true
+        }
+
+        func gestureRecognizer(
+            _ recognizer: UIGestureRecognizer,
+            shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer
+        ) -> Bool { true }
+    }
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
+
+    func makeUIGestureRecognizer(context: Context) -> UILongPressGestureRecognizer {
+        let recognizer = UILongPressGestureRecognizer()
+        recognizer.minimumPressDuration = 0
+        recognizer.cancelsTouchesInView = false
+        recognizer.delegate = context.coordinator
+        return recognizer
+    }
+
+    func handleUIGestureRecognizerAction(
+        _ recognizer: UILongPressGestureRecognizer, context: Context
+    ) {
+        let finger = context.coordinator
+        let now = recognizer.location(in: nil)
+        let moved = hypot(now.x - finger.start.x, now.y - finger.start.y) >= 10
+        switch recognizer.state {
+        case .began:
+            let x = context.converter.localLocation.x - (now.x - finger.start.x)
+            let column = min(max(Int(x / columnWidth), 0), 6)
+            if !moved, !finger.onAMovingList, down(column) {
+                finger.column = column
+            }
+        case .changed:
+            if moved, finger.column != nil {
+                finger.column = nil
+                lifted(nil, false)
+            }
+        case .ended:
+            if let column = finger.column {
+                finger.column = nil
+                lifted(column, !moved)
+            }
+        case .cancelled, .failed:
+            if finger.column != nil {
+                finger.column = nil
+                lifted(nil, false)
+            }
+        default:
+            break
+        }
     }
 }
