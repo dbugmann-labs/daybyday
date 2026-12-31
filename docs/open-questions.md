@@ -336,17 +336,6 @@ Things that are built, or deliberately not built, in a state someone will trip o
   end state `design.md` accepts for an app killed between the two writes, reached by a second
   failure instead. Found at G7 of `delete-a-commitment-for-good` (#304) and left on purpose; a
   save in progress for deletions would close both.
-- **A swiped look-back graph clips its newest date label.** The dates axis on a number's or a
-  total's graph (#274's code, `LookBackView.swift` dates-label placement) picks its day ticks from
-  the opening scroll position rather than the current one, so the labels slide with the chart and,
-  once it is swiped back, the newest runs past the card's right edge — "18 Se" for "18 September
-  2026". Seen in #275's W.5 walk picture, the first simulator picture of a swiped graph; outside
-  #275's diff, so not fixed there. Found at #275's third G7 pass, 2026-09-23; owed by a chore or
-  the next Story that touches the graph.
-  Tried natively in `look-back-one-title`, 2026-09-28: `AxisValueLabel(collisionResolution:
-  .greedy)` dropped the newest day's label and still clipped one at the plot's edge mid-swipe, and
-  `anchor: .topTrailing` and a 16pt trailing plot padding only moved the clip to the left edge, so
-  this stays open.
 - **A shipped requirement is unreachable after #303, and stays on purpose for a phone upgrading
   from an earlier form.** `openspec/specs/commitment/spec.md` § *A change that carries records
   leaves a save in progress until its roster place is written* is untouched by
@@ -396,25 +385,6 @@ Things that are built, or deliberately not built, in a state someone will trip o
   is shown, the seam tests do — but an acceptance line can be rewritten to describe the picture
   taken, and only a reviewer reading the commit log sees it. Whether `tasks.md` § 11 belongs in the
   digest, or a stop at the walk should be a second G4, is open.
-- **A number graph's year and "All" spans say one month label, and a wide label can overlap the
-  one kept before it.** Found at #274's G7, 2026-09-21, and reshaped by its fifth fix round.
-  `LookBackView`'s dates-axis candidates are every month in the whole domain; where two would
-  touch, the newer replaces the older, so under "Year" on a long history — months about 27pt
-  apart against a ~90pt label — the chain collapses to one label, the newest month at its own
-  position. That replaced the earlier symptom, an oldest-first subset whose leftmost label could
-  name a month not at its position. Two residuals: a replacement is compared only against the
-  entry it replaces, never the one before, so September replacing May can overlap March; and a
-  tick whose label was dropped still draws its gridline, so a month-span page can carry an
-  unlabelled dashed line. A third, seen by the owner on the phone after G7: the day ticks are
-  sampled at the sixths of the window and kept only where they land inside the history, so a
-  two-week history under the month span says one date five days back, and under the three-month
-  span says today by the newest-day fallback — positions, not the days that hold numbers, and
-  never the era rule's day. The owner left all three at G7 as a later shell tidy, not a Story: the
-  seam says every day, every month and every point with its position, and nothing in the delta is
-  contradicted.
-  Tried natively in `look-back-one-title`, 2026-09-28: Charts gave four months under Year and
-  under All on a fifteen-month history, against the one label above, but never the newest month, and it was
-  not taken, to keep one placement scheme on the card.
 - **A values-axis bound wider than 30% of the graph card is drawn truncated.** Found at the same
   G7. The lane beside the chart is clamped to 30% of the card so a long bound cannot squeeze the
   plot to a sliver, and a label that does not fit truncates with an ellipsis, so the axis can read
@@ -1197,6 +1167,44 @@ Things that are built, or deliberately not built, in a state someone will trip o
   Found at the review of `chore/keep-a-drop-on-a-heading` (#486), 2026-12-30, on iOS 27.0 and 27.1.
 
 ## Settled
+
+- 2026-12-31 — **A look-back graph's dates: a clipped newest label, one month label under the year and "All", an unlabelled
+  dashed line, and day ticks at positions that were not the days holding numbers.** Closed by
+  `chore/place-the-graph-dates`, 2026-12-31, from the owner's own report of the same thing (B-105: the dates "seem
+  very random and often they have nothing written"). The graph says no date line any more: under it stand its
+  first and its last day in view, in the kit's words for a day, each under the day it names, and they follow a
+  swipe. On a history shorter than the span the two stand one over the other where they would touch. The kit's
+  list of a graph's months is no longer read by the shell. The two entries as they stood:
+  > **A swiped look-back graph clips its newest date label.** The dates axis on a number's or a
+  > total's graph (#274's code, `LookBackView.swift` dates-label placement) picks its day ticks from
+  > the opening scroll position rather than the current one, so the labels slide with the chart and,
+  > once it is swiped back, the newest runs past the card's right edge — "18 Se" for "18 September
+  > 2026". Seen in #275's W.5 walk picture, the first simulator picture of a swiped graph; outside
+  > #275's diff, so not fixed there. Found at #275's third G7 pass, 2026-09-23; owed by a chore or
+  > the next Story that touches the graph.
+  > Tried natively in `look-back-one-title`, 2026-09-28: `AxisValueLabel(collisionResolution:
+  > .greedy)` dropped the newest day's label and still clipped one at the plot's edge mid-swipe, and
+  > `anchor: .topTrailing` and a 16pt trailing plot padding only moved the clip to the left edge, so
+  > this stays open.
+  > **A number graph's year and "All" spans say one month label, and a wide label can overlap the
+  > one kept before it.** Found at #274's G7, 2026-09-21, and reshaped by its fifth fix round.
+  > `LookBackView`'s dates-axis candidates are every month in the whole domain; where two would
+  > touch, the newer replaces the older, so under "Year" on a long history — months about 27pt
+  > apart against a ~90pt label — the chain collapses to one label, the newest month at its own
+  > position. That replaced the earlier symptom, an oldest-first subset whose leftmost label could
+  > name a month not at its position. Two residuals: a replacement is compared only against the
+  > entry it replaces, never the one before, so September replacing May can overlap March; and a
+  > tick whose label was dropped still draws its gridline, so a month-span page can carry an
+  > unlabelled dashed line. A third, seen by the owner on the phone after G7: the day ticks are
+  > sampled at the sixths of the window and kept only where they land inside the history, so a
+  > two-week history under the month span says one date five days back, and under the three-month
+  > span says today by the newest-day fallback — positions, not the days that hold numbers, and
+  > never the era rule's day. The owner left all three at G7 as a later shell tidy, not a Story: the
+  > seam says every day, every month and every point with its position, and nothing in the delta is
+  > contradicted.
+  > Tried natively in `look-back-one-title`, 2026-09-28: Charts gave four months under Year and
+  > under All on a fifteen-month history, against the one label above, but never the newest month, and it was
+  > not taken, to keep one placement scheme on the card.
 
 - 2026-12-30 — **A long press on a row with nothing in its menu ticks it when the finger lifts.**
   Seen in #393's walk on 2026-10-08, and left to two rows once #452 gave every commitment's row a
