@@ -1,0 +1,74 @@
+import Foundation
+import Testing
+
+@testable import DayByDayKit
+
+private func date(_ year: Int, _ month: Int, _ day: Int) -> CalendarDate {
+    CalendarDate(year: year, month: month, day: day)!
+}
+
+private let everyDay: Schedule = .weekdays([
+    .monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday,
+])
+
+private func commitment(_ name: String, keptFrom: CalendarDate) -> Commitment {
+    Commitment(name: name, schedule: everyDay, keptFrom: keptFrom, kind: .tick)!
+}
+
+@MainActor
+private func day(asOf today: CalendarDate, at places: WeekPlaces) -> DayScreen {
+    DayScreen(
+        startingFrom: [], asOf: today, keepingRecordAt: places.record,
+        keepingRosterAt: places.roster, keepingOneOffsAt: places.oneOffs)
+}
+
+/// Shows `screen` the day `week` holds at `position` among its seven, and returns to it.
+@MainActor
+private func show(_ position: Int, of week: WeekScreen, on screen: DayScreen) throws {
+    screen.showDay(try #require(week.week.days[position].date))
+    screen.returnedTo()
+}
+
+@MainActor
+@Test("the day under a commitment's mark is the day the day screen then stands on, drawn from what its places then hold")
+func theDayUnderACommitmentsMarkIsTheDayTheDayScreenThenStandsOnDrawnFromWhatItsPlacesThenHold()
+    throws
+{
+    let places = WeekPlaces()
+    let gym = commitment("Gym", keptFrom: date(2026, 8, 1))
+    let run = commitment("Run", keptFrom: date(2026, 8, 1))
+    let roster = try RosterStore(at: places.roster)
+    try roster.add(gym)
+    try roster.add(run)
+    let sunday = date(2026, 9, 13)
+    let screen = day(asOf: sunday, at: places)
+    screen.showDay(date(2026, 9, 3))
+    try screen.tick(try #require(screen.dayView.rows.first { $0.name == "Gym" }))
+    screen.showToday()
+    let week = places.week(asOf: sunday)
+    week.showPreviousWeek()
+    #expect(try RosterStore(at: places.roster).delete(run))
+
+    let gymRow = try #require(week.week.groups.flatMap(\.rows).first { $0.name == "Gym" })
+    let kept = gymRow.marks.indices.filter { gymRow.marks[$0].outcome == .kept }
+    #expect(kept.count == 1)
+    let mark = try #require(kept.first)
+    try show(mark, of: week, on: screen)
+
+    #expect(screen.dayPickerReach.opensOn == date(2026, 9, 3))
+    #expect(screen.dayView.rows.map(\.name) == ["Gym"])
+    #expect(screen.dayView.rows.map(\.isKept) == [true])
+
+    try show(mark + 1, of: week, on: screen)
+    try screen.tick(try #require(screen.dayView.rows.first))
+    week.returnedTo()
+
+    let record = try RecordStore(at: places.record)
+    let held = try #require(try RosterStore(at: places.roster).roster.commitments.first)
+    #expect(record.history.isKept(held, on: date(2026, 9, 4)))
+    #expect(week.week.inWords == "31 Aug – 6 Sep 2026")
+    let after = try #require(week.week.groups.flatMap(\.rows).first { $0.name == "Gym" })
+    #expect(after.marks[3].outcome == .kept)
+    #expect(after.marks[4].outcome == .kept)
+    #expect(after.marks[5].outcome == .missed)
+}
