@@ -110,6 +110,8 @@ func eachOfTheSevenDaysOfAWeekIsAWayToThatDayOneBeforeAnythingWasKeptAndOneToCom
     let firstDay = day(asOf: newYear, at: firstPlaces)
     let firstWeek = firstPlaces.week(asOf: newYear)
     #expect(firstWeek.week.days.prefix(5).map(\.date) == [nil, nil, nil, nil, nil])
+    // Stood elsewhere first, so that the first day of all is one the screen has to move to.
+    firstDay.showDay(date(1583, 1, 2))
     for (position, expected) in [(5, newYear), (6, date(1583, 1, 2))] {
         try show(position, of: firstWeek, on: firstDay)
         #expect(firstDay.dayPickerReach.opensOn == expected)
