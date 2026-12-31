@@ -10,14 +10,14 @@ wrong implementation its box names, one at a time and never committed, and is li
 
 ## 1. Before a line is written
 
-- [ ] 1.1 `open-a-page-from-its-row` (#452), `fold-a-finished-group` (#453) and PR #477 are merged, and the branch is rebased onto the `main` that holds them; a conflict in `CONTEXT.md` or ADR-1045 keeps both texts
-- [ ] 1.2 From the repo root, `pnpm run check:scenarios` reports exactly the two titles boxed in § 2 uncovered and no other
-- [ ] 1.3 The two tests go in one new file, `src/DayByDayKit/Tests/DayByDayKitTests/WeekWayToADayTests.swift`; every place a test opens is a fresh temporary one, never a default
+- [x] 1.1 `open-a-page-from-its-row` (#452), `fold-a-finished-group` (#453) and PR #477 are merged, and the branch is rebased onto the `main` that holds them; a conflict in `CONTEXT.md` or ADR-1045 keeps both texts
+- [x] 1.2 From the repo root, `pnpm run check:scenarios` reports exactly the two titles boxed in § 2 uncovered and no other
+- [x] 1.3 The two tests go in one new file, `src/DayByDayKit/Tests/DayByDayKitTests/WeekWayToADayTests.swift`; every place a test opens is a fresh temporary one, never a default
 
 ## 2. The way to a day
 
-- [ ] 2.1 the day under a commitment's mark is the day the day screen then stands on, drawn from what its places then hold — red with `DayScreen.returnedTo()` reading nothing again, and with a week's marks formed one day off its days
-- [ ] 2.2 each of the seven days of a week is a way to that day, one before anything was kept and one to come among them — red with `DayScreen.showDay(_:)` refusing a day before the earliest commitment's, and refusing one after today
+- [x] 2.1 the day under a commitment's mark is the day the day screen then stands on, drawn from what its places then hold — red with `DayScreen.returnedTo()` reading nothing again, and with a week's marks formed one day off its days
+- [x] 2.2 each of the seven days of a week is a way to that day, one before anything was kept and one to come among them — red with `DayScreen.showDay(_:)` refusing a day before the earliest commitment's, and refusing one after today
 
 ## 3. The shell
 

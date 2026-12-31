@@ -72,3 +72,46 @@ func theDayUnderACommitmentsMarkIsTheDayTheDayScreenThenStandsOnDrawnFromWhatIts
     #expect(after.marks[4].outcome == .kept)
     #expect(after.marks[5].outcome == .missed)
 }
+
+@MainActor
+@Test("each of the seven days of a week is a way to that day, one before anything was kept and one to come among them")
+func eachOfTheSevenDaysOfAWeekIsAWayToThatDayOneBeforeAnythingWasKeptAndOneToComeAmongThem()
+    throws
+{
+    let places = WeekPlaces()
+    let gym = commitment("Gym", keptFrom: date(2026, 9, 8))
+    try RosterStore(at: places.roster).add(gym)
+    let wednesday = date(2026, 9, 9)
+    let screen = day(asOf: wednesday, at: places)
+    let week = places.week(asOf: wednesday)
+    let seven = (7...13).map { date(2026, 9, $0) }
+
+    for (position, expected) in seven.enumerated() {
+        try show(position, of: week, on: screen)
+        #expect(screen.dayPickerReach.opensOn == expected)
+        #expect(screen.weekStrip.filter(\.isShown).map(\.date) == [expected])
+        #expect(screen.dayView.rows.map(\.name) == (position == 0 ? [] : ["Gym"]))
+    }
+
+    let unreadable = WeekPlaces()
+    try FileManager.default.createDirectory(
+        at: unreadable.directory, withIntermediateDirectories: true)
+    try Data("not a roster".utf8).write(to: unreadable.roster)
+    let blind = day(asOf: wednesday, at: unreadable)
+    let blindWeek = unreadable.week(asOf: wednesday)
+    for (position, expected) in seven.enumerated() {
+        try show(position, of: blindWeek, on: blind)
+        #expect(blind.dayPickerReach.opensOn == expected)
+        #expect(blind.dayView.rows.isEmpty)
+    }
+
+    let firstPlaces = WeekPlaces()
+    let newYear = date(1583, 1, 1)
+    let firstDay = day(asOf: newYear, at: firstPlaces)
+    let firstWeek = firstPlaces.week(asOf: newYear)
+    #expect(firstWeek.week.days.prefix(5).map(\.date) == [nil, nil, nil, nil, nil])
+    for (position, expected) in [(5, newYear), (6, date(1583, 1, 2))] {
+        try show(position, of: firstWeek, on: firstDay)
+        #expect(firstDay.dayPickerReach.opensOn == expected)
+    }
+}
