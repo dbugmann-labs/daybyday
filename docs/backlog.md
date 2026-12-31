@@ -97,6 +97,163 @@ shape it lacks, not the quota.
 - **Re-read 2026-12-27** — the owner marked it Later, as the first step of a full translation rather than
   on its own.
 
+### B-102 — read and tick a one-off however long its words are
+*Captured 2026-12-31. Decided Yes on the plan page the same day.*
+
+> "One-Offs: If there is long text, it’s not clickable anymore and not everything can be read -
+> there needs to be a solution for that"
+
+- **Trigger** — typing a one-off that is a whole sentence into the bar on the day screen, then
+  finding its row cut off and its tick gone.
+- **Touches** — `one-off` and `day-screen`, the shell's one-off row. Read in the code and not yet
+  shown on a simulator: the row's name is a one-line field with `.fixedSize()`
+  (`ContentView.swift`, `oneOffRowView`), so it grows as wide as its text, runs past the row and
+  pushes the tick out of sight; a tap on the words starts a rename. No requirement asks for one
+  line, and no entry in `docs/open-questions.md` records it.
+- **Principle** — tested against *entered where you stand*: **passes.** The tick is the daily
+  entry, and a row whose tick is out of reach has taken it away.
+- **Open** — the owner left the variant on the recommendation: all of the text, on as many lines as
+  it needs, rather than three lines and the rest on a tap. Do a meal's, a happening's and a
+  commitment's rows carry the same flaw? Nobody has looked.
+- **Open** — a defect in what is built rather than a new thing the app does: a fix on a chore
+  branch, as the drag fix (#486) is, or a Story?
+
+### B-103 — get back to today without a button for it
+*Captured 2026-12-31. Decided Yes on the plan page the same day.*
+
+> "The today button (top left of day screen) is not needed anymore, as again clicking on the
+> “Day” pill at the bottom brings me to today."
+
+- **Trigger** — a day screen showing another day: the `Today` button and a second tap on the Day
+  tab do the same thing.
+- **Touches** — `day-screen`, the shell only. **A reversal of a line in *Decided*:** 2026-09-08, a
+  date picker as its own control "so the Today button survives beside it". The kit's two
+  requirements on the way back to today are what the tab's second tap also calls, so they stand.
+  ADR-1045's amendment describes the button and the walkthrough UI test taps it.
+- **Principle** — tested against *an iPhone, in your hand*: **passes.** The tab is under the thumb
+  and the button is in the far corner; the nearer one is the one kept.
+- **Open** — with the button gone nothing on the screen says how to get back. The owner accepted
+  that on the page; is the date line's "Today," prefix enough of a sign that a day is another day?
+
+### B-104 — see one more row of my day before I scroll
+*Captured 2026-12-31. Decided Yes on the plan page the same day, against the recommendation to wait.*
+
+> "Knowing that, can the screen be shifted more to the top? Or would you tell me to keep it as
+> is? Think about this."
+
+- **Trigger** — opening the app on today: an empty band of about a row's height stands between the
+  status bar and the weekday.
+- **Touches** — `day-screen`, the shell's head. The band is the navigation bar, empty at rest on
+  today already, and it stays because the shrunken head (`chore/shrink-the-head`, #477) shows its
+  small date line there. Removing the button (B-103) frees nothing by itself; this is the bar
+  hidden on the day screen and that line drawn inside the head.
+- **Principle** — tested against *five percent of seven things*: **passes narrowly.** It deepens a
+  screen that works, for one row at rest and none after a scroll, which is why the recommendation
+  was to wait. The owner chose it knowing that.
+- **Open** — a look-back page pushed from the day screen needs the bar back; how the bar comes and
+  goes on that slide, and on the swipe back, is the risk.
+- **Open** — needs B-103. One piece of work with it, or two?
+
+### B-105 — read a graph whose dates I can place
+*Captured 2026-12-31. Decided Yes on the plan page the same day.*
+
+> "Look-back for numbers / totals: The dates that are shown (with the dotted lines) are somehow
+> confusing (they seem very random and often they have nothing written). I don’t think they make
+> sense, so I either want them removed or have something clear."
+
+- **Trigger** — opening the look-back of a commitment that records a number or a total.
+- **Touches** — `look-back`, the shell's graph. The lines are date gridlines at fixed distances
+  back from the newest day, and one per month under Year and All, where a label that would touch
+  its neighbour is dropped and its line stays. No requirement asks for them. **Three entries in
+  `docs/open-questions.md` already describe this** — a swiped graph clips its newest date label;
+  a year and "All" say one month label and a dropped label leaves an unlabelled dashed line; the
+  day ticks are positions and not the days that hold numbers — all left at G7 in September "as a
+  later shell tidy, not a Story".
+- **Principle** — tested against *nothing congratulates you*: **passes**, and the test is beside
+  the point: this takes marks away. Nothing it removes carried a fact.
+- **Open** — the owner left the variant on the recommendation: no lines, and the first and the
+  last day said under the graph. The dashed target rule on a total and the marker a tap sets stay.
+  Is that first and last day of the range shown, or of the days that hold a number?
+- **Open** — the September decision was a shell tidy and not a Story. Does saying two dates where
+  there were several make it one?
+
+### B-106 — read a quota by the month, as I read Gym
+*Captured 2026-12-31. Decided Yes on the plan page the same day.*
+
+> "For quotas, I don’t want the look back to show weeks, but months (how it is e.g. for Gym)"
+
+- **Trigger** — the look-back of a weekly quota (yuno, 5× a week): the month says only its name,
+  and under an open month stands one line per week.
+- **Touches** — `look-back`. A tick on weekdays says "September 2026  11/12" on its month line; a
+  quota era's month line is the name alone and its counting is the week lines. Six requirements
+  hold that, the weekly count, the week lines in a month calendar and the whole among them.
+  `docs/open-questions.md` § *A quota's look-back scrolls its whole out of sight* is the same
+  page's known gap, and this may close it.
+- **Principle** — tested against *five percent of seven things*: **passes.** It makes a quota's
+  page read like every other commitment's rather than adding a new figure to one.
+- **Open** — what a month owes. The recommendation on the page was the quota in proportion to the
+  month's days, the rule a part week already follows, so 5 a week is 22 in a month of 31 days; the
+  rounding is not settled. A week across two months is then split by its days.
+- **Open** — the owner left the variant on the recommendation: the week lines go. The day screen
+  keeps counting by the week, so the two figures are not comparable one to one.
+
+### B-107 — see at a glance which day I moved
+*Captured 2026-12-31. Decided Yes on the plan page the same day.*
+
+> "Month calendar: i like the fact that it shows “to …” and “from …” - but can you please think
+> about whether another indication should be made so the shift is clear with icons? (e.g. some icon
+> on the original day, where “to …” is shown upon clicking)?"
+
+- **Trigger** — a month calendar holding a shifted due day: the day it was moved from is blank
+  like any day off, and the day it landed on carries its ordinary mark.
+- **Touches** — `look-back`, and `week`, whose days say what the month calendar says. **A reversal
+  of a shipped sentence:** "A look-back SHALL say a shift itself in its two days' read-outs alone"
+  (settled at `read-a-day-in-the-calendar`'s grill, 2026-12-29). The kit's day does not yet say
+  that it moved outside the read-out. ADR-1045 governs the marks a day carries.
+- **Principle** — tested against *nothing congratulates you*: **passes.** A sign that a day was
+  moved is a fact about the record and judges nobody.
+- **Open** — the owner left the variant on the recommendation, which was their own idea: a sign on
+  the original day only. Which sign, and does it say which way the day went?
+
+### B-108 — see on a calendar which days something happened
+*Captured 2026-12-31. Decided Yes on the plan page the same day.*
+
+> "For happenings, I would like to have a month view just like for commitments (in the look-back
+> screen)."
+
+> "same as for other commitments: months should be collapsable, clicking on the day should show
+> the notes etc." — the owner's note on the plan page.
+
+- **Trigger** — opening a happening's look-back: each month is a line of words, "2 times", and the
+  days are in the list below.
+- **Touches** — `happening` and `look-back`. A happening's page was left as it was when the month
+  calendars came (#450). The month card is built on kept, missed, declined and not due, none of
+  which a happening has; an occurrence is a day, an optional time and an optional note, and a day
+  can hold several.
+- **Principle** — tested against *five percent of seven things*: **passes.** It brings the thinnest
+  page up to what every commitment's page already has.
+- **Open** — the mark on a day: it must not read as "kept". And a day with two occurrences?
+- **Open** — a tapped day reads out its occurrences with their times and notes. Does the list of
+  occurrences under the months stay once the calendar says the same?
+
+### B-109 — see what happened in a week beside what I kept
+*Captured 2026-12-31. Decided Yes on the plan page the same day.*
+
+> "Also, happenings should be shown in the weekly view."
+
+- **Trigger** — the Week tab: commitments only.
+- **Touches** — `week`. **A reversal of a grill answer two days old:** `add-week-screen`, Settled 8,
+  "One-offs, happenings and birthdays are not on it", with no reason written down. The requirement
+  is one row for each commitment whose look-back counts a day of the week, and no row for any
+  other.
+- **Principle** — tested against *five percent of seven things*: **passes.** It is a thin row for a
+  thing the week does not show at all.
+- **Open** — the owner's answer on the page: happenings only; one-offs and birthdays stay off.
+  Where the rows sit, and whether a happening with nothing in the week has a row. The
+  recommendation was a row only in a week where it happened.
+- **Open** — waits for #455, which changes the same spec, and for B-108, since the week draws a
+  day the way the calendar does.
+
 ## Decided
 
 One line per entry that has left, newest first. This is the dedup index: `/atlas idea` reads it
