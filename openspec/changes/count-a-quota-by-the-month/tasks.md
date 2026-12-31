@@ -16,7 +16,7 @@ All of § 3 is guards, since the week screen does not change. § 2 reaches its l
 
 ## 2. A quota's months
 
-- [ ] 2.1 a weekly quota's month says its kept days out of its quota in proportion to the month's days — catches a month of four weeks, which owes 20 in every month
+- [x] 2.1 a weekly quota's month says its kept days out of its quota in proportion to the month's days — catches a month of four weeks, which owes 20 in every month
 - [ ] 2.2 a weekly quota's month in progress owes through today and no further — catches the whole month owed from its first day, or the whole week from its Monday
 - [ ] 2.3 a weekly quota's months owe nothing before the day it is kept from or after the day it was kept until — catches a tick after the stop counted
 - [ ] 2.4 a month kept past its quota says the days kept, uncapped — catches a count capped at what is owed

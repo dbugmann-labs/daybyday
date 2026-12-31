@@ -177,7 +177,9 @@ public struct LookBack: Hashable, Sendable {
         var due: Int = 0
         var kept: Int = 0
         var declined: Int = 0
-        var hasNonQuotaDay: Bool = false
+        /// What the days a weekly quota holds owe, in sevenths, and how many of them are kept.
+        var quotaSevenths: Int = 0
+        var quotaKept: Int = 0
         /// The reading of each day of the month, the 1st first.
         var readings: [DayReading]
 
@@ -207,7 +209,8 @@ public struct LookBack: Hashable, Sendable {
         func month(today: CalendarDate, source: Source) -> Month {
             Month(
                 inWords: LookBackWords.month(year: yearMonth.year, month: yearMonth.month),
-                fraction: hasNonQuotaDay ? LookBackWords.fraction(kept: kept, due: due) : nil,
+                fraction: LookBackWords.fraction(
+                    kept: kept + quotaKept, due: due + Int((Double(quotaSevenths) / 7).rounded())),
                 declinedInWords: declined > 0 ? LookBackWords.declined(declined) : nil,
                 year: yearMonth.year, month: yearMonth.month,
                 readings: readings, today: today, source: source)
@@ -358,20 +361,20 @@ public struct LookBack: Hashable, Sendable {
             if let era = WeekQuota.link(holding: day, in: eras, history: history) {
                 let isQuota = Self.isWeeklyQuota(era.commitment.schedule)
                 lastEraWasQuota = isQuota
-                if isQuota {
+                if case .weeklyQuota(let quota) = era.commitment.schedule {
                     currentWeek.hasQuotaDay = true
-                    // Read for the calendar alone: the week's line counts it, not the month's.
-                    currentMonth.readings[day.day - 1] = DayReading(
-                        of: day, in: era, asOf: today, history: history)
+                    let reading = DayReading(of: day, in: era, asOf: today, history: history)
+                    currentMonth.readings[day.day - 1] = reading
+                    currentMonth.quotaSevenths += quota.timesPerWeek
+                    if reading == .outcome(.kept) {
+                        currentMonth.quotaKept += 1
+                    }
                 } else {
-                    currentMonth.hasNonQuotaDay = true
                     currentMonth.take(
                         DayReading(of: day, in: era, asOf: today, history: history), of: day)
                 }
             } else if lastEraWasQuota {
                 currentWeek.hasQuotaDay = true
-            } else {
-                currentMonth.hasNonQuotaDay = true
             }
 
             guard day != end, let next = day.adding(days: 1) else {
@@ -391,7 +394,7 @@ public struct LookBack: Hashable, Sendable {
             totalDue += standing.owed
             totalKept += standing.kept
         }
-        for tally in months where tally.hasNonQuotaDay {
+        for tally in months {
             totalDue += tally.due
             totalKept += tally.kept
         }
