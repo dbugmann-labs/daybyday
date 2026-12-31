@@ -3148,11 +3148,10 @@ struct ContentView: View {
     /// row's name is now built the same way, and driving it — see `tasks.md` § 7.4 — is what
     /// actually opened the field and brought the keyboard up.
     ///
-    /// `TextField` draws its own text; it has no `.strikethrough()` the way `Text` does, so a
-    /// done row's struck-through name is drawn by a `Text` `.overlay`, `.allowsHitTesting(false)`
-    /// so the tap still reaches the field beneath it, shown only while not renaming — the field's
-    /// own text is `Color.clear` there rather than removed, so the field itself, and the tap
-    /// target it is, never leaves the tree.
+    /// `TextField` draws its own text; it has no `.strikethrough()` the way `Text` does, so the
+    /// name is drawn by a `Text` under the field, shown only while not renaming — the field's own
+    /// text is `Color.clear` there rather than removed, so the field itself never leaves the tree.
+    /// That `Text` also sizes the pair, which is how a long name wraps (see the body).
     ///
     /// The rest of the row — the mark and the lateness words — is a second, sibling `Button`,
     /// proven reliable by the control above, on the *same* line as the name rather than a second
@@ -3203,24 +3202,37 @@ struct ContentView: View {
         // being edited, not just while it is not.
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 4) {
-                TextField("", text: oneOffRowTextBinding(for: row))
-                    .focused($oneOffFocus, equals: .row(row))
-                    .onSubmit {
-                        // `commitFocusedOneOffField()` commits this row and drops focus, or — a
-                        // rename it finds refused — leaves the row focused with the typed name
-                        // and the cause showing under it; see its own doc comment.
-                        commitFocusedOneOffField()
+                // The name's size comes from this `Text`, which wraps; the field lies over its
+                // first line. It was a `.fixedSize()` field, which grew as wide as its text and
+                // pushed the tick off the screen. The field stays one line, since a vertical one
+                // puts a line break into the name on Return, so a tap on a later line reaches
+                // the `Text` beneath and focuses the field from here. While renaming the row is
+                // one line high and the field scrolls sideways.
+                Text(verbatim: isRenaming ? " " : row.name)
+                    .foregroundStyle(nameColor)
+                    .strikethrough(row.isDone && !isRenaming)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: isRenaming ? .infinity : nil, alignment: .leading)
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        oneOffFocus = .row(row)
                     }
-                    .foregroundStyle(isRenaming ? Color.primary : Color.clear)
-                    .overlay(alignment: .leading) {
-                        if !isRenaming {
-                            Text(row.name)
-                                .foregroundStyle(nameColor)
-                                .strikethrough(row.isDone)
-                                .allowsHitTesting(false)
-                        }
+                    .accessibilityHidden(isRenaming)
+                    .overlay(alignment: .topLeading) {
+                        TextField("", text: oneOffRowTextBinding(for: row))
+                            .focused($oneOffFocus, equals: .row(row))
+                            .onSubmit {
+                                // `commitFocusedOneOffField()` commits this row and drops
+                                // focus, or — a rename it finds refused — leaves the row
+                                // focused with the typed name and the cause showing under it;
+                                // see its own doc comment.
+                                commitFocusedOneOffField()
+                            }
+                            .foregroundStyle(isRenaming ? Color.primary : Color.clear)
                     }
-                    .fixedSize()
+                    // Offered the row's width before the tick button beside it, which keeps the
+                    // minimum it asks for below.
+                    .layoutPriority(1)
 
                 // Lateness words on the same line as the name — as `rowView(_:)`'s own
                 // `commitmentLine` draws a commitment's rhythm — rather than a line of their own
@@ -3262,6 +3274,7 @@ struct ContentView: View {
                                 Text(verbatim: lateInWords)
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
+                                    .fixedSize()
                             }
                             Spacer(minLength: 0)
                             if let markSystemName {
@@ -3274,7 +3287,10 @@ struct ContentView: View {
                                     )
                             }
                         }
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                        .frame(
+                            minWidth: 44, maxWidth: .infinity, maxHeight: .infinity,
+                            alignment: .leading
+                        )
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
