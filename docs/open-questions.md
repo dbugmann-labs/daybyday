@@ -1189,6 +1189,12 @@ Things that are built, or deliberately not built, in a state someone will trip o
   category next under that group, deleting its last commitment or putting it under days away from Lists leaves the rows
   35pt above where they stood: the empty section that `scrollToTop` aims at goes with the heading. At the top of the list
   nothing moves. Seen in 3 of 4 tries at the review of `fold-a-finished-group` (#453), 2026-12-30, on iOS 27.0.
+- **Where a dragged commitment cannot be let go.** The list takes a heading and an arrows row for no place, so the
+  Commitments page works them out itself when a drag ends. What is left goes back at once, and nothing is written:
+  above the first heading and on the page title, the Stopped section, below the list, the bars, off the list to a side,
+  and a heading or arrows row under the tab bar or the title bar. Where the list itself takes a drop it decides the
+  place, also where that is not what a point on the screen suggests. A call coming in during a drag was not tried.
+  Found at the review of `chore/keep-a-drop-on-a-heading` (#486), 2026-12-30, on iOS 27.0 and 27.1.
 
 ## Settled
 

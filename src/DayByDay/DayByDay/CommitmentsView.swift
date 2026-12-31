@@ -219,6 +219,82 @@ struct ReorderingRowElement<Actions: View>: ViewModifier {
     }
 }
 
+/// What a drag can be let go on that the list's reorder container takes for no place, and a
+/// commitment's own row, which tells where a drag was lifted.
+private enum DragPlace: Equatable {
+    case row(Commitment.Identity)
+    case heading(String)
+    case arrows(String)
+}
+
+private final class DragPlaceView: UIView {
+    var place: DragPlace?
+}
+
+/// The marked views of the page, asked where they are only when a drag ends. `DragSession` tells
+/// its location in the lifted row's own coordinates, which only UIKit turns into the window's.
+@MainActor private final class DragPlaces {
+    private let views = NSHashTable<DragPlaceView>.weakObjects()
+    private weak var lifted: DragPlaceView?
+    private var identity: Commitment.Identity?
+
+    func add(_ view: DragPlaceView) { views.add(view) }
+
+    func lift(_ identity: Commitment.Identity) {
+        self.identity = identity
+        lifted = views.allObjects.first { $0.place == .row(identity) && $0.window != nil }
+    }
+
+    /// The heading or arrows row the owner sees at `location`: one under a bar or off the
+    /// screen is not seen, and so is not there. Over an arrows row the list draws the lifted
+    /// row's gap below it, which pushes it up from under the finger: the gap stands for it.
+    func seen(at location: CGPoint) -> DragPlace? {
+        guard let identity, let lifted, let window = lifted.window,
+            let list = enclosing(lifted, UIScrollView.self)
+        else { return nil }
+        let point = lifted.convert(location, to: nil)
+        let shown = list.convert(list.bounds.inset(by: list.adjustedContentInset), to: nil)
+        guard shown.contains(point) else { return nil }
+        let marked = views.allObjects.compactMap { view -> (DragPlace, CGRect, Bool)? in
+            guard view.window == window, let place = view.place,
+                let cell = enclosing(view, UICollectionReusableView.self)
+            else { return nil }
+            return (place, cell.convert(cell.bounds, to: nil), cell.isHidden)
+        }
+        let under = marked.filter { $0.1.contains(point) }
+        if let hit = under.first(where: { $0.0 != .row(identity) && !$0.2 }) {
+            if case .row = hit.0 { return nil }
+            return hit.0
+        }
+        guard let gap = under.first(where: { $0.0 == .row(identity) }) else { return nil }
+        return marked.first {
+            if case .arrows = $0.0 { abs($0.1.maxY - gap.1.minY) < 1 } else { false }
+        }?.0
+    }
+
+    private func enclosing<View: UIView>(_ view: UIView, _: View.Type) -> View? {
+        sequence(first: view, next: \.superview).lazy.compactMap { $0 as? View }.first
+    }
+}
+
+/// Marks what is drawn over it as a `DragPlace`. It draws nothing and takes no touch.
+private struct DragPlaceMark: UIViewRepresentable {
+    let place: DragPlace
+    let places: DragPlaces
+
+    func makeUIView(context: Context) -> DragPlaceView {
+        let view = DragPlaceView()
+        view.isUserInteractionEnabled = false
+        view.place = place
+        places.add(view)
+        return view
+    }
+
+    func updateUIView(_ view: DragPlaceView, context: Context) {
+        view.place = place
+    }
+}
+
 /// The days away the change sheet is opened on.
 private struct DaysAwayTarget: Identifiable {
     let daysAway: DaysAway
@@ -294,6 +370,12 @@ struct CommitmentsView: View {
     /// list waits on it so a refusal the sheet raised is never drawn there while it slides away.
     @State private var daysAwaySheetStillShown = false
     @Environment(\.editMode) private var editMode
+    @State private var dragPlaces = DragPlaces()
+    /// The groups as they stood when the drag under way was lifted.
+    @State private var groupsAtLift: [Roster.Group]?
+    /// Counts the drags the page ends itself: each draws the groups anew, whatever the list
+    /// still draws where the finger left it.
+    @State private var putBacks = 0
 
     /// Which of the four refusals against something already kept — a stop, a kept-side deletion,
     /// a single commitment's move or a whole group's move — belongs in `group`'s own section
@@ -402,6 +484,12 @@ struct CommitmentsView: View {
                             reorderHandle
                         }
                     }
+                    .background {
+                        if editMode?.wrappedValue.isEditing == true {
+                            DragPlaceMark(place: .row(commitment.identity), places: dragPlaces)
+                                .accessibilityHidden(true)
+                        }
+                    }
                     .modifier(
                         ReorderingRowElement(
                             isReordering: editMode?.wrappedValue.isEditing == true,
@@ -454,6 +542,14 @@ struct CommitmentsView: View {
                     // this screen rather than name a group, and the owner's ask was about the
                     // gap above a category.
                     Text(category)
+                        // The mark behind it takes the heading trait away in reorder mode.
+                        .accessibilityAddTraits(.isHeader)
+                        .background {
+                            if editMode?.wrappedValue.isEditing == true {
+                                DragPlaceMark(place: .heading(category), places: dragPlaces)
+                                    .accessibilityHidden(true)
+                            }
+                        }
                         .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 6, trailing: 16))
                 }
             } footer: {
@@ -501,9 +597,14 @@ struct CommitmentsView: View {
                         }
                     }
                     .buttonStyle(.borderless)
+                    .background {
+                        DragPlaceMark(place: .arrows(category), places: dragPlaces)
+                            .accessibilityHidden(true)
+                    }
                     .listRowInsets(EdgeInsets(top: 2, leading: 16, bottom: 2, trailing: 16))
                 }
             }
+            .id(putBacks)
         }
     }
 
@@ -536,6 +637,56 @@ struct CommitmentsView: View {
                     screen.move(commitment, toOffset: index + 2, under: group.category)
                 }
             }
+        }
+    }
+
+    /// Follows a drag from its lift to its end. The list hands over no drop on a heading or an
+    /// arrows row, so one let go there is carried out here.
+    private func follow(_ session: DragSession) {
+        let identity = session.draggedItemIDs(for: Commitment.Identity.self).first
+        switch session.phase {
+        case .initial:
+            groupsAtLift = screen.keptGroups
+            if let identity { dragPlaces.lift(identity) }
+        case .ended:
+            // Some drags report their end twice.
+            guard let lifted = groupsAtLift else { return }
+            groupsAtLift = nil
+            // A drag ends here too when the app is sent away or the page is left, and then
+            // moves nothing.
+            let place =
+                editMode?.wrappedValue.isEditing == true
+                    && UIApplication.shared.applicationState == .active
+                ? dragPlaces.seen(at: session.location) : nil
+            // After a quick drag the list can count the row in the section it was held over, and
+            // UIKit then traps, "invalid number of items in section", on a change made row by
+            // row. Drawing the groups anew in the same update replaces the sections whole,
+            // whatever they count. The Task only leaves the list's callback first.
+            Task {
+                guard screen.keptGroups == lifted, let identity else { return }
+                putBacks += 1
+                drop(identity, on: place)
+            }
+        default:
+            break
+        }
+    }
+
+    /// First in the group under a heading, last in the group above an arrows row.
+    private func drop(_ identity: Commitment.Identity, on place: DragPlace?) {
+        guard let commitment = screen.kept.first(where: { $0.identity == identity }) else {
+            return
+        }
+        switch place {
+        case .heading(let category):
+            screen.move(commitment, toOffset: 0, under: category)
+        case .arrows(let category):
+            guard let group = screen.keptGroups.first(where: { $0.category == category }) else {
+                return
+            }
+            screen.move(commitment, toOffset: group.commitments.count, under: category)
+        case .row, nil:
+            break
         }
     }
 
@@ -777,6 +928,7 @@ struct CommitmentsView: View {
         .reorderContainer(for: Commitment.self, itemID: \.identity, in: String?.self) { difference in
             move(difference)
         }
+        .onDragSessionUpdated { follow($0) }
         // Apple documents `.default` and `.compact` but publishes no point value for either.
         // Measured directly on device (iPhone 17 simulator, iOS 26.5, this SDK): the platform
         // default renders as ~17.7pt between two adjacent sections, confirmed by a calibration
