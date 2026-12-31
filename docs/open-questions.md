@@ -411,31 +411,6 @@ Things that are built, or deliberately not built, in a state someone will trip o
   test is deleted by ADR-1053 and no log was kept. Not this Story's — nothing in its delta or
   diff is implicated — but a real crash of a real build. If it recurs, keep the log before the
   test is thrown away; a walk that dies should do that as a rule.
-- **`LookBack.walkDays` does five jobs.** Found at #273's G7, 2026-09-16. It grew from about
-  forty-five lines to about a hundred and thirty-five when the quota's weeks landed: the day walk,
-  the nil-line filter, two key-to-last-day dictionaries written in the same shape twice, the
-  rhythm-change placement moved down out of `form`, the sort by last counted day, and the totals,
-  returned as `(lines:totalDue:totalKept:)`, which the name does not say. The reviewer traced the
-  logic through the three-era chain and both mixed-boundary directions and mutation-tested the
-  sort, the placement and the newer-quota rule; it is right, and the split it wants — a tally pass
-  and a `lines(from:)` pass, since the placement needs each line's last day — is a refactor left
-  out of the Story's fix round rather than done at its end. Owed by the next Story that changes
-  how a look-back counts, which is #274 or #275 if either reaches this function. *Amended
-  2026-09-22 at #300's G7: #274 archived without reaching it, and #300 deleted the placement and
-  the two dictionaries, so the function is about ninety lines and does three of the five jobs —
-  the walk, the sort and the totals. #300's fix round takes out the sort's leftover tuple and
-  `SortableLine` wrappers; what is still owed is the tally-pass split, by #275 if it reaches the
-  function.* *Amended 2026-09-23 at #275's G4: a total's page says no line, so #275 does not reach
-  `walkDays` and its `design.md` says so; the split is owed by the next Story that changes how a
-  tick or a quota is counted.*
-- **A quota's look-back scrolls its whole out of sight.** Flagged by the designer at #273's
-  layout round, 2026-09-16. A weekly quota's page says one line per week, about fifty-two a year,
-  where a tick's twelve month lines kept the whole card in view; nothing on the page is pinned, so
-  on a quota kept for a year the one summary figure the page has is a screen above the rows. No
-  layout in the mockup fixes it: a pinned card duplicates a figure and a collapsed run hides part
-  of the record, both of which ADR-1045 and `CONTEXT.md` § *Look-back* argue against. A later
-  layout question, once the page exists and has been read on a phone; `design.md` § *Risks* of
-  `look-back-at-a-quota` books it too.
 - **`canChangeMoreThanNameAndCategory` answers for four things, and the kind is a fifth it does
   not cover.** Left at #262's G7, 2026-09-16. The flag `change-range-and-target` renamed is `true`
   on a kept commitment, yet the kind still cannot be changed — the sheet freezes that picker on
@@ -1211,6 +1186,38 @@ Things that are built, or deliberately not built, in a state someone will trip o
   menu: a birthday's row, and a commitment's row while the record cannot be read. Closed by the
   owner's decision that only a tap ticks, on a chore: a press of 0.5 s or more on either row now
   does nothing, and a shorter one ticks as before.
+
+- 2026-12-31 — **`LookBack.walkDays` does five jobs, and a quota's look-back scrolls its whole out of sight.**
+  Both closed by `count-a-quota-by-the-month` (#490), from the owner's want that a quota's look-back say months
+  and no weeks (B-106). A day now goes into its month and nowhere else, so the walk holds one tally: the week's
+  tally, its placing in a month and the unit of a gap day are gone, which is the split the first entry was owed.
+  And a quota's page says one line a month, twelve a year where it said about fifty-two, as a tick's page does,
+  so its whole is no further from its rows than a tick's is. The two entries as they stood:
+  > **`LookBack.walkDays` does five jobs.** Found at #273's G7, 2026-09-16. It grew from about
+  > forty-five lines to about a hundred and thirty-five when the quota's weeks landed: the day walk,
+  > the nil-line filter, two key-to-last-day dictionaries written in the same shape twice, the
+  > rhythm-change placement moved down out of `form`, the sort by last counted day, and the totals,
+  > returned as `(lines:totalDue:totalKept:)`, which the name does not say. The reviewer traced the
+  > logic through the three-era chain and both mixed-boundary directions and mutation-tested the
+  > sort, the placement and the newer-quota rule; it is right, and the split it wants — a tally pass
+  > and a `lines(from:)` pass, since the placement needs each line's last day — is a refactor left
+  > out of the Story's fix round rather than done at its end. Owed by the next Story that changes
+  > how a look-back counts, which is #274 or #275 if either reaches this function. *Amended
+  > 2026-09-22 at #300's G7: #274 archived without reaching it, and #300 deleted the placement and
+  > the two dictionaries, so the function is about ninety lines and does three of the five jobs —
+  > the walk, the sort and the totals. #300's fix round takes out the sort's leftover tuple and
+  > `SortableLine` wrappers; what is still owed is the tally-pass split, by #275 if it reaches the
+  > function.* *Amended 2026-09-23 at #275's G4: a total's page says no line, so #275 does not reach
+  > `walkDays` and its `design.md` says so; the split is owed by the next Story that changes how a
+  > tick or a quota is counted.*
+  > **A quota's look-back scrolls its whole out of sight.** Flagged by the designer at #273's
+  > layout round, 2026-09-16. A weekly quota's page says one line per week, about fifty-two a year,
+  > where a tick's twelve month lines kept the whole card in view; nothing on the page is pinned, so
+  > on a quota kept for a year the one summary figure the page has is a screen above the rows. No
+  > layout in the mockup fixes it: a pinned card duplicates a figure and a collapsed run hides part
+  > of the record, both of which ADR-1045 and `CONTEXT.md` § *Look-back* argue against. A later
+  > layout question, once the page exists and has been read on a phone; `design.md` § *Risks* of
+  > `look-back-at-a-quota` books it too.
 
 - 2026-12-28 — **`CalendarDate.adding(days:)`'s comment names two callers and has eleven.** Closed
   on a chore that opened the file for its own reason: `CalendarDate` counts with integers rather than
