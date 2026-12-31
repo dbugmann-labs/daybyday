@@ -21,16 +21,16 @@ wrong implementation its box names, one at a time and never committed, and is li
 
 ## 3. The shell
 
-- [ ] 3.1 A touch on a head or a mark opens the day of its column as `design.md` § *One touch for a whole column* says, by one recognizer on the heads and one on each row of marks, on the page shown alone; names, headings and the empty table take none
-- [ ] 3.2 The column under a resting finger is shaded as § *The column under a finger* says
-- [ ] 3.3 One function opens the day, in the order § *Opening the day* gives; the week strip, the day picker and "Today" do what they did
-- [ ] 3.4 VoiceOver reads each of the seven heads once, as a button, and each mark once in the words it had, and an action on either opens its day, checked by a test that is not committed
-- [ ] 3.5 On this worktree's own simulator, by a test that is not committed: drags of 12, 40 and 220 pt begun on a mark, slow and fast, sideways and up and down, open no day, and the week still slides and scrolls; the second of two quick taps ticks nothing on Day
-- [ ] 3.6 `WalkthroughUITests` passes unedited, and the app target builds for the simulator with no new warning
+- [x] 3.1 A touch on a head or a mark opens the day of its column as `design.md` § *One touch for a whole column* says, by one recognizer on the heads and one on each row of marks, on the page shown alone; names, headings and the empty table take none
+- [x] 3.2 The column under a resting finger is shaded as § *The column under a finger* says
+- [x] 3.3 One function opens the day, in the order § *Opening the day* gives; the week strip, the day picker and "Today" do what they did
+- [x] 3.4 VoiceOver reads each of the seven heads once, as a button, and each mark once in the words it had, and an action on either opens its day, checked by a test that is not committed
+- [x] 3.5 On this worktree's own simulator, by a test that is not committed: drags of 12, 40 and 220 pt begun on a mark, slow and fast, sideways and up and down, open no day, and the week still slides and scrolls; the second of two quick taps ticks nothing on Day
+- [x] 3.6 `WalkthroughUITests` passes unedited, and the app target builds for the simulator with no new warning
 
 ## 4. The records
 
-- [ ] 4.1 `git diff --stat origin/main...` names nothing under `openspec/specs/` (rule 2) nor `src/DayByDayKit/Sources/`; ADR-1045 and `CONTEXT.md` are as this folder's PR left them and say what shipped
+- [x] 4.1 `git diff --stat origin/main...` names nothing under `openspec/specs/` (rule 2) nor `src/DayByDayKit/Sources/`; ADR-1045 and `CONTEXT.md` are as this folder's PR left them and say what shipped
 
 ## The walk
 
