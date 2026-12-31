@@ -92,13 +92,6 @@ private func date(from calendarDate: CalendarDate) -> Date {
     return Calendar.current.date(from: components)!
 }
 
-/// The note sheet's field. A `UITextView` that takes first responder itself the moment it lands in
-/// a window — `didMoveToWindow`, once — so the keyboard is asked for while the sheet is being
-/// presented and rises alongside it, as it does with the number's alert. The SwiftUI way, a
-/// `TextEditor` with `.task { focused = true }` (B-075), only asked once the sheet had finished
-/// sliding in, a visible pause; `.defaultFocus` does not take on iOS at all. The look is
-/// `TextEditor`'s own — a clear background, the body font, the text view's default insets — and
-/// the text still goes back to the presenter as typed, through the binding.
 /// This app's own words for `calendarDate` in full, "25 September 2026" — day, then month in
 /// full, then year, in fixed British English. Shared by the date row, for the day being shown,
 /// the week strip's accessibility labels and the week screen's heads, so all say a date the same
@@ -109,6 +102,13 @@ private func fullDateInWords(_ calendarDate: CalendarDate) -> String {
             Date.FormatStyle().day().month(.wide).year().locale(Locale(identifier: "en_GB")))
 }
 
+/// The note sheet's field. A `UITextView` that takes first responder itself the moment it lands in
+/// a window — `didMoveToWindow`, once — so the keyboard is asked for while the sheet is being
+/// presented and rises alongside it, as it does with the number's alert. The SwiftUI way, a
+/// `TextEditor` with `.task { focused = true }` (B-075), only asked once the sheet had finished
+/// sliding in, a visible pause; `.defaultFocus` does not take on iOS at all. The look is
+/// `TextEditor`'s own — a clear background, the body font, the text view's default insets — and
+/// the text still goes back to the presenter as typed, through the binding.
 private struct NoteEditorField: UIViewRepresentable {
     @Binding var text: String
     /// `false` where the field is not the point of the sheet it sits in: it opens with the keyboard down.
