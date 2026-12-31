@@ -32,10 +32,10 @@ All of § 3 is guards, since the week screen does not change. § 2 reaches its l
 
 ## 3. The week's two rules, where they now stand
 
-- [ ] 3.1 a week screen says a week inside one month, across two months and across two years — catches the year said twice, or a month said in full
-- [ ] 3.2 a part week's figure rounds what the week owes to the nearest whole number — catches rounding down or up
-- [ ] 3.3 a week a gap cuts says its figure out of the days its quota holds, days to come included — catches the days to come left out, or the day kept before the stop
-- [ ] 3.4 a week two weekly quotas share says its figure out of both their parts, rounded once — catches the newer quota taken for the whole week
+- [x] 3.1 a week screen says a week inside one month, across two months and across two years — catches the year said twice, or a month said in full
+- [x] 3.2 a part week's figure rounds what the week owes to the nearest whole number — catches rounding down or up
+- [x] 3.3 a week a gap cuts says its figure out of the days its quota holds, days to come included — catches the days to come left out, or the day kept before the stop
+- [x] 3.4 a week two weekly quotas share says its figure out of both their parts, rounded once — catches the newer quota taken for the whole week
 
 ## 4. The shell (ADR-1019: no rule the Kit does not state)
 

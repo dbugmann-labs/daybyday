@@ -914,3 +914,72 @@ func aWeekScreenLeavesEveryPlaceByteForByteAsItWasOneItCannotReadAmongThem() thr
     try expectNothingWritten(at: empty)
     #expect(!FileManager.default.fileExists(atPath: empty.directory.path))
 }
+
+@MainActor
+@Test("a week screen says a week inside one month, across two months and across two years")
+func aWeekScreenSaysAWeekInsideOneMonthAcrossTwoMonthsAndAcrossTwoYears() {
+    #expect(WeekPlaces().week(asOf: date(2026, 9, 13)).week.inWords == "7–13 Sep 2026")
+    #expect(WeekPlaces().week(asOf: date(2026, 9, 2)).week.inWords == "31 Aug – 6 Sep 2026")
+    #expect(WeekPlaces().week(asOf: date(2026, 1, 4)).week.inWords == "29 Dec 2025 – 4 Jan 2026")
+}
+
+@MainActor
+@Test("a part week's figure rounds what the week owes to the nearest whole number")
+func aPartWeeksFigureRoundsWhatTheWeekOwesToTheNearestWholeNumber() throws {
+    let sunday = date(2026, 3, 8)
+    func figure(_ times: Int, keptFrom: CalendarDate, kept: [CalendarDate] = []) throws -> String? {
+        let places = WeekPlaces()
+        let gym = commitment("Gym", quota(times), keptFrom: keptFrom)
+        try RosterStore(at: places.roster).add(gym)
+        let record = try RecordStore(at: places.record)
+        for day in kept {
+            try record.add(try #require(Tick(gym, on: day)))
+        }
+        return try row("Gym", in: places.week(asOf: sunday)).quotaInWords
+    }
+
+    #expect(try figure(1, keptFrom: date(2026, 3, 3)) == "0/1")
+    #expect(try figure(3, keptFrom: date(2026, 3, 7)) == "0/1")
+    #expect(try figure(3, keptFrom: sunday) == "0/0")
+    #expect(try figure(3, keptFrom: sunday, kept: [sunday]) == "1/0")
+}
+
+@MainActor
+@Test("a week a gap cuts says its figure out of the days its quota holds, days to come included")
+func aWeekAGapCutsSaysItsFigureOutOfTheDaysItsQuotaHoldsDaysToComeIncluded() throws {
+    let places = WeekPlaces()
+    let gym = commitment("Gym", quota(3), keptFrom: date(2026, 1, 1))
+    let again = try #require(
+        Commitment(era: gym, schedule: quota(3), keptFrom: date(2026, 3, 5), kind: .tick))
+    let roster = try RosterStore(at: places.roster)
+    try roster.add(gym)
+    #expect(try roster.put(era: again, on: gym, keptUntil: date(2026, 3, 2), under: nil))
+    let record = try RecordStore(at: places.record)
+    try record.add(try #require(Tick(gym, on: date(2026, 3, 2))))
+    try record.add(try #require(Tick(again, on: date(2026, 3, 5))))
+
+    let screen = places.week(asOf: date(2026, 3, 5))
+
+    #expect(try row("Gym", in: screen).quotaInWords == "2/2")
+}
+
+@MainActor
+@Test("a week two weekly quotas share says its figure out of both their parts, rounded once")
+func aWeekTwoWeeklyQuotasShareSaysItsFigureOutOfBothTheirPartsRoundedOnce() throws {
+    let places = WeekPlaces()
+    let gym = commitment("Gym", quota(3), keptFrom: date(2026, 2, 23))
+    let newer = try #require(
+        Commitment(era: gym, schedule: quota(5), keptFrom: date(2026, 3, 4), kind: .tick))
+    let roster = try RosterStore(at: places.roster)
+    try roster.add(gym)
+    #expect(try roster.put(era: newer, on: gym, keptUntil: date(2026, 3, 3), under: nil))
+    let record = try RecordStore(at: places.record)
+    try record.add(try #require(Tick(gym, on: date(2026, 3, 2))))
+    try record.add(try #require(Tick(newer, on: date(2026, 3, 5))))
+
+    let screen = places.week(asOf: date(2026, 3, 8))
+
+    #expect(try row("Gym", in: screen).quotaInWords == "2/4")
+    screen.showPreviousWeek()
+    #expect(try row("Gym", in: screen).quotaInWords == "0/3")
+}
