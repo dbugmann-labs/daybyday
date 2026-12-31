@@ -2639,6 +2639,10 @@ whatever the phone's calendar setting says.
 **Amended 2026-12-28**, while writing the delta of `read-a-day-in-the-calendar` (#451). A month is short in one
 more place on a look-back: the other day of a moved due day, "to Wed 16 Dec", in the day screen's words.
 
+**Amended 2026-12-31**, while writing the delta of `count-a-quota-by-the-month` (#490). A look-back says no week
+any more, so its span is said by the **week screen** alone. A weekly quota is still owed by the week on the day
+screen and the week screen; its look-back counts it by the calendar month.
+
 **Part week** — a **week** a **weekly quota** holds on only some of its days: the week it is kept
 from, the week it was kept until, a week a **gap** begins or ends in, and a week its rhythm changes
 in. A part week owes the quota in proportion to the days held — the quota times those days, over
@@ -2649,6 +2653,9 @@ being in progress. A part week that rounds to nothing is still said, owing nothi
 and a row's **standing** owe the same number, and both count the kept days of the week that a weekly
 quota era holds, whichever of them it is; a day another kind of era holds counts in that era's unit. Agreed 2026-09-23 at the grill of `stop-and-resume-as-eras` (#306), replacing the rule
 that a part week owed the whole quota.
+
+**Amended 2026-12-31**, while writing the delta of `count-a-quota-by-the-month` (#490). It is the **week
+screen**'s figure and a row's standing that owe the same number; a **look-back** says no week.
 
 **Standing** — how many days of its **week** a commitment has been kept, counted through a date.
 The **history** answers it for every commitment whatever its schedule, and consults none; it is a
@@ -2880,6 +2887,14 @@ back to the day screen, as choosing its tab is. One page can stand on Day and an
 goes once its commitment is **deleted**, or once a **copy** without it is **restored**; one that was stopped
 keeps its page. A happening's page is as it was, and has no pencil.
 
+**Amended 2026-12-31**, at the grill of `count-a-quota-by-the-month` (#490). A **weekly quota**'s page counts by
+the calendar month, as every other tick's does, and says no week: every sentence above on a quota's weeks and
+their lines no longer holds. A month says the days kept in it out of the quota in proportion to its days, so five
+times a week is 22 in a month of thirty-one days; the month in progress owes up to and including today. Each day
+adds its era's quota, over seven, and the month is rounded once; a **gap** and **days away** add nothing, and the
+count is still never capped. A month a quota shares with another rhythm says one count of both. The **whole** is
+owed for all the quota's days at once and rounded once, so it can differ from the sum of the month lines.
+
 **Graph** — what a number commitment's **look-back** draws: one unbroken trace through its
 **points**, a point for each day that holds a number, over a dates axis running from the day it is
 **kept from** through today or through the day it was **kept until**. The days between two points
@@ -2898,6 +2913,9 @@ the rhythm-changed line. Agreed 2026-09-17 at the grill of `look-back-at-a-numbe
 replaces that last sentence and the vertical rule it names. A **line** on this page is a month line
 or a week line, those two and no third; the graph draws nothing where one **era** gives way to the
 next, and its trace crosses a boundary the way it crosses any two days that hold a number.
+
+**Amended 2026-12-31**, while writing the delta of `count-a-quota-by-the-month` (#490). A **line** is a month
+line and nothing else: the week lines are gone.
 
 **Amended 2026-09-23**, at the grill of `look-back-at-a-total` (#275). A total commitment's
 look-back draws a graph too, one point for each day holding an **addition**, at that day's sum; a
@@ -2978,6 +2996,9 @@ how one went. Agreed 2026-12-27 at the Feature grill of B-094, and settled 2026-
 **Amended 2026-12-28**, at the grill of `read-a-day-in-the-calendar` (#451). "Nothing in one takes a tap but
 its month's line" no longer holds: each day the look-back counts takes one too, and is then **read out** at
 the day itself. A faded day takes none.
+
+**Amended 2026-12-31**, while writing the delta of `count-a-quota-by-the-month` (#490). A month calendar holds its
+month line and no week line, so no week is placed in a month any more.
 
 **Outcome** — what a day was for a commitment, in one of four words. **Kept**: its record keeps it.
 **Declined**: it holds a **decline**. **Missed**: it was **due**, is over, and is neither, a total short of
