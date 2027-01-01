@@ -308,18 +308,19 @@ public final class WeekScreen {
         return LookBackWords.fraction(kept: standing.kept, due: standing.owed)
     }
 
-    /// What one day of a row says: nothing past the calendar's end; after today its date alone;
-    /// otherwise what a month calendar says of it.
+    /// What one day of a row says: nothing past the calendar's end; after today its date and which
+    /// way a due day went from it; otherwise what a month calendar says of it.
     private static func mark(
         on date: CalendarDate?, chain: [WeekQuota.Link], today: CalendarDate, history: History
     ) -> Mark {
         guard let date else {
             return Mark(outcome: nil, inWords: nil, dueDayWent: nil)
         }
-        guard date.days(until: today) >= 0 else {
-            return Mark(outcome: nil, inWords: LookBackWords.day(date), dueDayWent: nil)
-        }
         let link = WeekQuota.link(holding: date, in: chain, history: history)
+        let went = link?.commitment(on: date, in: history).dueDayWent(on: date)
+        guard date.days(until: today) >= 0 else {
+            return Mark(outcome: nil, inWords: LookBackWords.day(date), dueDayWent: went)
+        }
         var outcome: DayOutcome?
         if case .outcome(let held) = DayReading(of: date, in: link, asOf: today, history: history) {
             outcome = held
@@ -327,6 +328,6 @@ public final class WeekScreen {
         return Mark(
             outcome: outcome,
             inWords: LookBackWords.day(date, isToday: date == today, outcome: outcome),
-            dueDayWent: nil)
+            dueDayWent: went)
     }
 }

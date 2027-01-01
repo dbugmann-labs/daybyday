@@ -983,3 +983,49 @@ func aWeekTwoWeeklyQuotasShareSaysItsFigureOutOfBothTheirPartsRoundedOnce() thro
     screen.showPreviousWeek()
     #expect(try row("Gym", in: screen).quotaInWords == "0/3")
 }
+
+@MainActor
+@Test("the week says which way a due day went from a day, one to come included, as the month calendar does")
+func theWeekSaysWhichWayADueDayWentFromADayOneToComeIncluded() throws {
+    let places = WeekPlaces()
+    let gym = commitment("Gym", gymDays)
+    let roster = try RosterStore(at: places.roster)
+    try roster.add(gym)
+    #expect(try roster.shift(gym, from: date(2026, 9, 7), to: date(2026, 9, 8)))
+    #expect(
+        try roster.shift(
+            roster.roster.commitments[0], from: date(2026, 9, 12), to: date(2026, 9, 11)))
+    _ = try RecordStore(at: places.record)
+    let wednesday = date(2026, 9, 9)
+
+    let screen = places.week(asOf: wednesday)
+    let marks = try row("Gym", in: screen).marks
+
+    #expect(marks.map(\.dueDayWent) == [.later, nil, nil, nil, nil, .earlier, nil])
+    #expect(marks[0].outcome == .notDue)
+    #expect(marks[5].outcome == nil)
+    #expect(marks[5].inWords == "12 September 2026")
+    try expectTheMonthCalendar(of: ["Gym"], in: screen, at: places, asOf: wednesday)
+    let said = try calendar(
+        of: "Gym", on: screen.week.days.compactMap(\.date), at: places, asOf: wednesday)
+    #expect(marks.map(\.dueDayWent) == said.map { $0?.dueDayWent })
+
+    let lensPlaces = WeekPlaces()
+    let monday = commitment(
+        "Contact lenses", .everyNDays(DayInterval(days: 14)!, from: date(2026, 9, 7)),
+        keptFrom: date(2026, 9, 7))
+    let lensRoster = try RosterStore(at: lensPlaces.roster)
+    try lensRoster.add(monday)
+    #expect(try lensRoster.shift(monday, from: date(2026, 9, 7), to: wednesday))
+    _ = try RecordStore(at: lensPlaces.record)
+    let friday = date(2026, 9, 11)
+    let day = DayScreen(
+        startingFrom: [], asOf: friday, keepingRecordAt: lensPlaces.record,
+        keepingRosterAt: lensPlaces.roster, keepingOneOffsAt: lensPlaces.oneOffs)
+    try day.tick(try #require(day.dayView.rows.first))
+
+    let lensMarks = try row("Contact lenses", in: lensPlaces.week(asOf: friday)).marks
+
+    #expect(lensMarks.map(\.dueDayWent) == [.later, nil, .later, nil, nil, nil, nil])
+    #expect(lensMarks[4].outcome == .kept)
+}
