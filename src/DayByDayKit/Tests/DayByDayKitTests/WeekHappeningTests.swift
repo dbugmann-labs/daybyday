@@ -242,3 +242,42 @@ func theDayUnderAHappeningsMarkIsTheDayTheDayScreenThenStandsOnWithThatHappening
     #expect(screen.dayView.happeningRows.map(\.name) == ["Kopfweh"])
     #expect(screen.dayView.happeningRows.map(\.timesInWords) == ["07:15, 18:40"])
 }
+
+@MainActor
+@Test(
+    "a week screen pages back to the week of its earliest occurrence, where no commitment is kept from so early a day"
+)
+func aWeekScreenPagesBackToTheWeekOfItsEarliestOccurrenceWhereNoCommitmentIsKeptFromSoEarlyADay()
+    throws
+{
+    let places = WeekPlaces()
+    try RosterStore(at: places.roster).add(commitment("Gym", keptFrom: date(2026, 9, 1)))
+    let made = try makeHappenings(["Augenmigräne", "Kopfweh"], at: places)
+    try note(made[0], on: date(2026, 9, 12), at: places)
+    try note(made[1], on: date(2026, 8, 20), at: places)
+    try HappeningStore(at: happeningPlace(at: places)).stop(made[1])
+    let screen = places.week(asOf: date(2026, 9, 13))
+
+    screen.showPreviousWeek()
+    #expect(screen.week.inWords == "31 Aug – 6 Sep 2026")
+    #expect(screen.week.groups.flatMap(\.rows).map(\.name) == ["Gym"])
+    #expect(screen.week.happenings == nil)
+    screen.showPreviousWeek()
+    #expect(screen.week.inWords == "24–30 Aug 2026")
+    #expect(screen.week.groups.isEmpty)
+    #expect(screen.week.happenings == nil)
+    screen.showPreviousWeek()
+    #expect(screen.week.inWords == "17–23 Aug 2026")
+    #expect(screen.week.groups.isEmpty)
+    #expect(lineNames(screen) == ["Kopfweh"])
+    #expect(screen.nextWeek != nil)
+    #expect(screen.previousWeek == nil)
+
+    let alone = WeekPlaces()
+    let kopfweh = try makeHappenings(["Kopfweh"], at: alone)[0]
+    try note(kopfweh, on: date(2026, 9, 7), at: alone)
+    try note(kopfweh, on: date(2026, 9, 14), at: alone)
+    let inside = alone.week(asOf: date(2026, 9, 13))
+    #expect(inside.previousWeek == nil)
+    #expect(inside.nextWeek == nil)
+}

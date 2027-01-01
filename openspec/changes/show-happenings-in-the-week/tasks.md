@@ -28,7 +28,7 @@ new file, `WeekHappeningTests.swift`, each at fresh temporary places and never a
 
 ## 4. The weeks
 
-- [ ] 4.1 a week screen pages back to the week of its earliest occurrence, where no commitment is kept from so early a day — a guard, 2.1 having brought the rule: catches occurrences asked only where there is no commitment, a stopped happening left out of the paging, or a week offered for an occurrence inside the one shown
+- [x] 4.1 a week screen pages back to the week of its earliest occurrence, where no commitment is kept from so early a day — a guard, 2.1 having brought the rule: catches occurrences asked only where there is no commitment, a stopped happening left out of the paging, or a week offered for an occurrence inside the one shown
 - [ ] 4.2 the week on either side is answered with its happening lines, before it is paged there — catches lines formed for the week shown alone
 - [ ] 4.3 a week screen returned to says what has happened since, and keeps its week once nothing is left in it — catches the happening place read once, or read again by paging
 
