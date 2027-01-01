@@ -525,6 +525,11 @@ leaves it and it is a person's from then on.
 shift in one place: the **read-out** of the day it left, "to Wed 16 Dec", and of the day it landed on,
 "from Tue 15 Dec". Its lines, counts, outcomes and graphs still say none.
 
+**Amended 2027-01-01**, while writing the delta of `mark-a-moved-day` (#491). A look-back says a shift in a second
+place, with no tap: on the day a shift took a due day from, the **month calendar** says which way that due day
+**went**, **later** or **earlier**, and so does the **week screen**. Where a keeping took it on again, both days it left
+say so. The day it landed on says it only in its read-out, as before.
+
 **Free day** — a day a **shift** may put a due day on. For a weekday set or a day of the month, a
 day held by the same **era**, that the era's rhythm is not due on and that no other shift has put a
 due day on, lying in that due day's Monday-to-Sunday week or between the days its rhythm is due on
@@ -3033,6 +3038,11 @@ ring, a dash, and no mark. Outcomes agree with the look-back's fractions on ever
 due, which a fraction counts. Named 2026-12-28 while writing the delta of `add-month-calendar` (#450); the
 **week screen** says the same four.
 
+**Amended 2027-01-01**, at the grill of `mark-a-moved-day` (#491). A day that a **shift** took a due day from is not
+due, and is the one such day with a sign: a grey arrow, pointing right where the due day went later and left where it
+went earlier. It is no fifth outcome, its words stay "not due", and a day after today has it too, faded, with no
+outcome.
+
 **Read-out** — what a **month calendar** says of one day a person taps: the day's **outcome** or what its
 record holds, and its date. A number says its value, a total its sum of its target, short of it or not, a
 note its words, a declined day its reason, and a day a **shift** touched where the due day went or came from;
@@ -3061,6 +3071,10 @@ since no number stands in its place. A commitment has a **row** in a week that c
 the group the day screen shows it in on the last such day, and a **weekly quota** says its figure of that
 week, "4/5". Its pages run from the week the earliest commitment began in to the **present week**, the one
 today lies in, and to none after it. It keeps the week shown while a person is on another tab.
+
+**Amended 2027-01-01**, at the grill of `mark-a-moved-day` (#491). A day a **shift** took a due day from has the arrow
+the month calendar has, in place of the faint dot, and one still to come has it faded, where the other days to come are
+empty. It says so of a day in a month that has no calendar yet as well.
 
 **Amended 2026-12-30**, at the grill of `open-a-day-from-the-week` (#455). Each of its seven days is a way to
 that day: a tap anywhere in the day's column, on its letter and number or on any commitment's mark, stands
