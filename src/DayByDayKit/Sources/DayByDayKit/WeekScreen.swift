@@ -70,10 +70,10 @@ public final class WeekScreen {
     /// What this screen is doing with the happenings, read on their own.
     public private(set) var happeningState: RosterState
 
-    /// Whether a copy could put right what cannot be read: exactly where one of the two cannot
-    /// be read for a cause other than a later version.
+    /// Whether a copy could put right what cannot be read: exactly where the record, the roster or
+    /// the happenings cannot be read for a cause other than a later version.
     public var saysACopyCanBeRestored: Bool {
-        recordState == .unreadable || rosterState == .notKept
+        recordState == .unreadable || rosterState == .notKept || happeningState == .notKept
     }
 
     private let recordPlace: URL
@@ -103,9 +103,10 @@ public final class WeekScreen {
         history = read.history
         recordState = read.recordState
         rosterState = read.rosterState
-        happeningState = .kept
-        let held = Self.readHappenings(at: self.happeningPlace)
+        let came = Self.readHappenings(at: self.happeningPlace)
+        let held = came.happenings
         happenings = held
+        happeningState = came.state
         week = Self.week(
             holding: today, today: today, roster: read.roster, history: read.history,
             happenings: held)
@@ -191,7 +192,9 @@ public final class WeekScreen {
         history = read.history
         recordState = read.recordState
         rosterState = read.rosterState
-        happenings = Self.readHappenings(at: happeningPlace)
+        let came = Self.readHappenings(at: happeningPlace)
+        happenings = came.happenings
+        happeningState = came.state
         week = week(from: shown)
         formNeighbours()
     }
@@ -203,8 +206,11 @@ public final class WeekScreen {
 
     /// What stands at the happening place, read without writing it, as a day screen opens it: on
     /// its own, whatever the record and the roster are.
-    private static func readHappenings(at place: URL) -> Happenings {
-        DayScreen.openHappenings(at: place).store?.happenings ?? Happenings()
+    private static func readHappenings(at place: URL) -> (
+        happenings: Happenings, state: RosterState
+    ) {
+        let opened = DayScreen.openHappenings(at: place)
+        return (opened.store?.happenings ?? Happenings(), opened.state)
     }
 
     /// What stands at the two places, read without writing either. A screen that cannot read one

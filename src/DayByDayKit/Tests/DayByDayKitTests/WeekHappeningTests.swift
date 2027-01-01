@@ -357,3 +357,43 @@ func aWeekScreenReturnedToSaysWhatHasHappenedSinceAndKeepsItsWeekOnceNothingIsLe
     #expect(screen.previousWeek == nil)
     #expect(screen.nextWeek != nil)
 }
+
+@MainActor
+@Test("a week screen that cannot read its happenings says so, and shows its rows alone")
+func aWeekScreenThatCannotReadItsHappeningsSaysSoAndShowsItsRowsAlone() throws {
+    let sunday = date(2026, 9, 13)
+    let cases: [(Data, RosterState, Bool)] = [
+        (Data("not a happening store".utf8), .notKept, true),
+        (Data(#"{"version":999}"#.utf8), .writtenByALaterVersion, false),
+    ]
+
+    for (bytes, said, restorable) in cases {
+        let places = WeekPlaces()
+        try RosterStore(at: places.roster).add(commitment("Gym", keptFrom: date(2026, 9, 1)))
+        try bytes.write(to: happeningPlace(at: places))
+
+        let screen = places.week(asOf: sunday)
+
+        #expect(screen.happeningState == said)
+        #expect(screen.recordState == .kept)
+        #expect(screen.rosterState == .kept)
+        #expect(screen.week.groups.flatMap(\.rows).map(\.name) == ["Gym"])
+        #expect(screen.week.happenings == nil)
+        #expect(screen.previousWeek != nil)
+        #expect(screen.saysACopyCanBeRestored == restorable)
+        let day = DayScreen(
+            startingFrom: [], asOf: sunday, keepingRecordAt: places.record,
+            keepingRosterAt: places.roster, keepingOneOffsAt: places.oneOffs,
+            keepingHappeningsAt: happeningPlace(at: places))
+        #expect(day.happeningState == said)
+        #expect(try Data(contentsOf: happeningPlace(at: places)) == bytes)
+
+        try FileManager.default.removeItem(at: happeningPlace(at: places))
+        let kopfweh = try makeHappenings(["Kopfweh"], at: places)[0]
+        try note(kopfweh, on: date(2026, 9, 9), at: places)
+        screen.returnedTo()
+
+        #expect(screen.happeningState == .kept)
+        #expect(lineNames(screen) == ["Kopfweh"])
+    }
+}
