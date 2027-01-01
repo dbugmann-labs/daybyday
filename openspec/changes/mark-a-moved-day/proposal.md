@@ -13,6 +13,8 @@ not due, and where it went is said only once that day is tapped. The owner wants
 - Where a due day was shifted and then kept later still, both days it left show the sign.
 - The day a due day landed on gets nothing new. The read-outs, the words, what is read aloud, the counts and the
   graphs stay as they are.
+- A shift planned beyond the present month stays out of sight in the calendar until that month comes, and one beyond
+  the present week in the week screen until that week does, because neither screen goes further.
 
 ## Capabilities
 

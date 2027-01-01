@@ -48,14 +48,15 @@ day picker, shift Gym's Monday 14 December 2026 to "Tue 15 Dec" from the row's l
 shift its Saturday 26 December 2026 to "Thu 24 Dec". Tick nothing else of Gym.
 
 W.4 cannot be done on fixed dates: a due day is kept late on today alone. So on Lists define "Water filter", a tick,
-every 14 days, kept from four days before today. On the day screen shift it from that day to two days before today, by
-its row there, and then tick its row on today, which waits since that day. Walked on a Friday, the three days are the
+every 3 days, kept from four days before today. On the day screen shift it from that day to two days before today, by
+its row there; then tick its row on today, which waits since that day; and only then shift its next due day, three days
+after today, to the day after it. Walked on a Friday, the three days are the
 Monday, the Wednesday and the Friday of `grill.md` 8; on any other day the weekdays differ and the picture shows the same.
 
 - [ ] W.1 Gym's page, December 2026 opened by its line and no day tapped: a grey arrow pointing right under 14, a green dot under 15, a grey arrow pointing left under 26, a ring under 24, and no mark under 25.
 - [ ] W.2 The same visit, 14 tapped: the number and its arrow on a dark pill, the arrow light, and a bubble saying "to Tue 15 Dec" over "14 December 2026"; the arrow under 26 as it was.
 - [ ] W.3 Week, paged back to "14–20 Dec 2026": on Gym's line an arrow pointing right under M 14, a green dot under T 15, rings under W 16 and S 19, and faint dots under the other three days.
-- [ ] W.4 Water filter's page, no day tapped: arrows pointing right under the days four and two days before today, a green dot under today, and no mark under the two days between. Where the first of these falls in the month before, that month is opened too, and where the two do not fit one picture a second one named for this box shows it.
+- [ ] W.4 Water filter's page, no day tapped: arrows pointing right under the days four and two days before today, a green dot under today, and no mark under the two days between; and, faded with its number, an arrow pointing right under the day three days after today, which today's month does not hold on its last three days: the picture then goes without it, and its comment says so. Where the first of these falls in the month before, that month is opened too, and where the two do not fit one picture a second one named for this box shows it.
 - [ ] W.5 `phone:` On Day, shift one of the owner's own due days from its row's long press, then open that commitment's page: the day it left shows the arrow, pointing the way it went, and is found without a tap.
 - [ ] W.6 **The handover**: W.1 to W.4 on the final build are posted to the PR with `pnpm run walk -- --post-only <pr>` before hand-back, never with `gh pr comment --attach`, and the implementer ticks this box on that comment's URL:
 

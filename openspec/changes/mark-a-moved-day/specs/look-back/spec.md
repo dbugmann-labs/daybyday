@@ -96,8 +96,9 @@ be the same, and neither SHALL the two month calendars holding that day be.
   went from it
 - **AND** alike with the day kept from left alone, and "Gym" stopped as of the day it was kept until, Sunday
   6 September 2026, and taken up again from Wednesday 9 September 2026
-- **AND** alike with its due day on Monday 14 September 2026 shifted to Tuesday 15 September 2026 instead, and
-  "Gym" stopped as of the day it was kept until, Wednesday 9 September 2026, as of that Wednesday
+- **AND** with the day kept from left alone, its due day on Monday 14 September 2026 shifted to Tuesday
+  15 September 2026 instead, and "Gym" stopped as of the day it was kept until, Wednesday 9 September 2026, it
+  says as of that Wednesday 14 September 2026 not counted, and of no day that a due day went from it
 
 #### Scenario: two look-backs that say differently which way a due day went are not the same, and neither are their calendars
 
@@ -118,7 +119,7 @@ the shift took that due day from as due. On a weekday set or a day of the month,
 is shifted into SHALL count it beside its own due days, and the month it left SHALL count one due day
 fewer, however few that leaves. On every N days, every due day after the shift SHALL be counted
 where the count running on from the day it landed puts it, in whichever month that falls. A
-look-back SHALL say a shift itself in its month calendars alone. A due day shifted again
+look-back SHALL say a shift itself on the days of its month calendars alone. A due day shifted again
 SHALL be counted only where it last landed.
 
 #### Scenario: a weekday-set day shifted into the next month is counted due and kept there

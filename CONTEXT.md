@@ -3072,15 +3072,15 @@ the group the day screen shows it in on the last such day, and a **weekly quota*
 week, "4/5". Its pages run from the week the earliest commitment began in to the **present week**, the one
 today lies in, and to none after it. It keeps the week shown while a person is on another tab.
 
-**Amended 2027-01-01**, at the grill of `mark-a-moved-day` (#491). A day a **shift** took a due day from has the arrow
-the month calendar has, in place of the faint dot, and one still to come has it faded, where the other days to come are
-empty. It says so of a day in a month that has no calendar yet as well.
-
 **Amended 2026-12-30**, at the grill of `open-a-day-from-the-week` (#455). Each of its seven days is a way to
 that day: a tap anywhere in the day's column, on its letter and number or on any commitment's mark, stands
 the app on the **Day** tab on that day, from the top of its list, as a tap on the **week strip** does. A mark
 leads to the day it stands under and to nothing about its commitment. The week screen still enters nothing and
 keeps its week; a name, a heading and the empty part of the table take no tap.
+
+**Amended 2027-01-01**, at the grill of `mark-a-moved-day` (#491). A day a **shift** took a due day from has the arrow
+the month calendar has, in place of the faint dot, and one still to come has it faded, where the other days to come are
+empty. It says so of a day in a month that has no calendar yet as well.
 
 **Era** — one commitment's span of being kept on one rhythm: from the day it is kept from through
 the day it was kept until, or through today while it is still kept. A **rhythm change** ends
