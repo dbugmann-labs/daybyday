@@ -39,16 +39,16 @@ new file, `WeekHappeningTests.swift`, each at fresh temporary places and never a
 
 ## 6. The shell (ADR-1019: no rule the Kit does not state)
 
-- [ ] 6.1 The week draws its happening lines as `design.md` § *The shell* and § *What the shell draws* have them, on the page shown and on the two beside it, and a week with happening lines alone begins with their heading, with today's band behind them
-- [ ] 6.2 A tap on a happening's mark, and on a day of its line with no mark, opens that day on Day, and its name takes no tap: by a UI test that is not committed
-- [ ] 6.3 In dark, the number in a dot is the colour of the week's page, on today's band too, and a "10" keeps inside its column; on a happening's own page the marks look as before, by pictures before and after; the simulator's settings put back after
-- [ ] 6.4 VoiceOver's label of a line is the name and `timesReadAloud`, and of a day its `inWords`, with an action that opens it, by a UI test that is not committed
-- [ ] 6.5 The day screen and the week screen say happenings that cannot be read in one pair of sentences, drawn from `StoreLines.swift`; the week's card stands under the condition `design.md` § *The shell* names, read off two pictures that are not posted: with happenings a later version wrote and everything else kept, it says so alone and offers no copy; with both the record and the happenings unreadable, it says both
-- [ ] 6.6 `git diff --stat origin/main... -- src/DayByDay/` lists `WeekView.swift`, `LookBackMonths.swift`, `StoreLines.swift` and `ContentView.swift` alone, the last for the two sentences moved out; the app target builds for the simulator with no new warning, and `WalkthroughUITests` passes unedited
+- [x] 6.1 The week draws its happening lines as `design.md` § *The shell* and § *What the shell draws* have them, on the page shown and on the two beside it, and a week with happening lines alone begins with their heading, with today's band behind them
+- [x] 6.2 A tap on a happening's mark, and on a day of its line with no mark, opens that day on Day, and its name takes no tap: by a UI test that is not committed
+- [x] 6.3 In dark, the number in a dot is the colour of the week's page, on today's band too, and a "10" keeps inside its column; on a happening's own page the marks look as before, by pictures before and after; the simulator's settings put back after
+- [x] 6.4 VoiceOver's label of a line is the name and `timesReadAloud`, and of a day its `inWords`, with an action that opens it, by a UI test that is not committed
+- [x] 6.5 The day screen and the week screen say happenings that cannot be read in one pair of sentences, drawn from `StoreLines.swift`; the week's card stands under the condition `design.md` § *The shell* names, read off two pictures that are not posted: with happenings a later version wrote and everything else kept, it says so alone and offers no copy; with both the record and the happenings unreadable, it says both
+- [x] 6.6 `git diff --stat origin/main... -- src/DayByDay/` lists `WeekView.swift`, `LookBackMonths.swift`, `StoreLines.swift` and `ContentView.swift` alone, the last for the two sentences moved out; the app target builds for the simulator with no new warning, and `WalkthroughUITests` passes unedited
 
 ## 7. The records
 
-- [ ] 7.1 `git diff --stat origin/main... -- openspec/specs/` reports nothing (rule 2), and `CONTEXT.md` and ADR-1045 are as this folder's PR left them and say what shipped
+- [x] 7.1 `git diff --stat origin/main... -- openspec/specs/` reports nothing (rule 2), and `CONTEXT.md` and ADR-1045 are as this folder's PR left them and say what shipped
 
 ## The walk
 
@@ -65,7 +65,7 @@ opens. Tick nothing: the lines of the day-one commitments have rings and faint d
 
 ## 8. The gates and the archive handover
 
-- [ ] 8.1 `openspec validate show-happenings-in-the-week --strict` exits 0, and `pnpm run checks` is clean
-- [ ] 8.2 `pnpm run verify` is green, and `pnpm run kit -- --all` passes with 11 more tests than `origin/main` reports, both counts read off runs
+- [x] 8.1 `openspec validate show-happenings-in-the-week --strict` exits 0, and `pnpm run checks` is clean
+- [x] 8.2 `pnpm run verify` is green, and `pnpm run kit -- --all` passes with 11 more tests than `origin/main` reports, both counts read off runs
 - [ ] 8.3 **G7** — the reviewer's findings are answered, and the PR is rebased onto current `main`
 - [ ] 8.4 **The archive handover — `implementer` ticks this in its last commit before the archive**, once every other box is ticked, W.4 by the conductor on the owner's word, and the walk comment's URL is in W.5. The janitor runs `openspec archive show-happenings-in-the-week --yes`, never a hand-applied version of the sync, then reads the spec diff: `week` alone moves, gaining three requirements with eight scenarios, changing four others that gain one scenario each but for the one on what cannot be read, and renaming one of those four. **Any other drift is a stop and a report, never a hand-edit**: the archive path is denied to every edit, so a box left unticked here cannot be reached afterwards.
