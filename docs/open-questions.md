@@ -26,8 +26,9 @@ want the app to *do*, it was in the wrong file: capture it with `/atlas idea` an
 - **When the Apple Developer Program is paid for.** ADR-1001 treats the membership as mandatory; the app
   runs on the free tier and its seven-day profile. The owner answered on 2026-12-27, to a proposal
   recommending it now: "I am thinking about doing it, yes.. but I will wait a little bit before doing
-  so, after all these changes are implemented." So nothing built from B-088 to B-097 may assume a paid
-  team, and the question comes back when the last of them has merged.
+  so, after all these changes are implemented." Asked again on 2027-01-01, when the last of B-088 to
+  B-097 had merged, they answered "Later". So nothing may assume a paid team, and the owner brings the
+  question back; no merge does.
 
 - **When an ADR number is claimed.** Today it is taken at Stage 4, when the file is written,
   and merged at Stage 9 — so two branches open at once can both write the same number and
@@ -1125,15 +1126,21 @@ Things that are built, or deliberately not built, in a state someone will trip o
 - **The line under a meal that goes back can be missing.** After a drag towards the other group the row returns and the
   divider below it is sometimes not drawn, until the next move that is kept or the end of reorder mode. A bare list of two
   sections loses it too. Seen in picture W.4 of `reorder-meals` (#458), 2026-12-30, on iOS 27.0.
-- **A restore that failed and could not be undone at once can still take a later change with it.** Two ways, both met only
-  when writing fails twice in a row, both run at the review of `carry-meals-in-a-copy` (#459), 2026-12-30. (1) A restore's
-  write and its rollback both fail, the places can be written again, and a meal is added before the app is reopened: the add
-  is answered as kept, the copy it writes undoes the restore over it (`CopyPlace.readStores`), and the meal is gone once the
-  page is closed. By reading, a present idea is lost the same way; ADR-1071 counts one writer beside a restore and does not
-  see this. (2) A restore in progress that cannot be undone when a restore is asked for, and can be by the time it is
-  confirmed, is written over by the second one (`RestoreInProgress.restore`): what the phone held before the first is lost,
-  and from an older copy the sheet has said that the meals stay. To undo a standing restore before anything is written, and
-  to refuse where that fails, would close both.
+- **A restore that failed and could not be undone at once can still take a later change with it.** It takes three failures in
+  a row: the restore's write, its rollback, and the undo that closing Settings tries again (`DayScreen.returnedTo`). Two ways.
+  (1) The places can then be written again, and a change is made before anything undoes the restore: it is answered as kept,
+  and the next undo, by the copy that follows it (`CopyPlace.readStores`) or else by the next opening, puts the places back
+  over it. Birthday ticks, happenings, their occurrences and present ideas are always open to it, meals where the copy spoke of
+  them, and ticks and one-offs where the day screen was open before the restore; a screen that opened the record, the roster
+  and the one-offs while the restore stood holds none of the three and keeps nothing. ADR-1071 counts one writer beside a
+  restore and does not see this. (2) A restore that could not be undone when a second was asked for, and can be when that is
+  confirmed, is written over by it (`RestoreInProgress.restore`): meals the first had already replaced are lost, though from
+  an older copy the sheet has said that they stay. Both were run at the review of `carry-meals-in-a-copy` (#459),
+  2026-12-30, which counted two failures; the third and the kinds were read from the code on 2027-01-01. For (1) the four
+  stores would be withheld as the three are, and for (2) the standing restore undone at the confirming, going on as today
+  where that fails: a refusal there would leave no way out of a restore in progress that cannot be read. The owner was
+  asked on 2027-01-01 and left it as it is: there is no one place where such a check could sit, and the case is too rare
+  for the work.
 - **A folded line on the day screen takes a tap on 28 pt of height only.** A finished group drawn
   as one line is a heading's cell, 28 pt high over the full width, and the list hands touches to that
   cell alone: nothing between two lines takes a tap. That is under the 44 pt the platform asks of a
