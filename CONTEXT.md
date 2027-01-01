@@ -3082,6 +3082,14 @@ keeps its week; a name, a heading and the empty part of the table take no tap.
 the month calendar has, in place of the faint dot, and one still to come has it faded, where the other days to come are
 empty. It says so of a day in a month that has no calendar yet as well.
 
+**Amended 2027-01-01**, at the grill of `show-happenings-in-the-week` (#493). At its foot, headed "Happenings", it has
+a **happening line** for each **happening** that came in the week, a **stopped** one among them, in the order they were
+made: a mark on each day it came, with the number where it came more than once, and after the name how often it came that
+week, "3x". A happening that did not come has no line, for it was not owed. It is no row and has no **outcome**, and is
+not the **happening row** of a **day view**, which says times. That figure is the one total the week screen says beside a
+weekly quota's. Its pages run back to the earliest **occurrence** where that lies before every commitment began.
+**One-offs** and **birthdays** stay off it.
+
 **Era** — one commitment's span of being kept on one rhythm: from the day it is kept from through
 the day it was kept until, or through today while it is still kept. A **rhythm change** ends
 one era and begins the next by **superseding** — the old commitment held
