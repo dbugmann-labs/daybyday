@@ -61,7 +61,7 @@ opens. Tick nothing: the lines of the day-one commitments have rings and faint d
 - [x] W.2 Week, one more week back: the commitments' lines, and no heading "Happenings" and no line under them.
 - [x] W.3 The week of W.1 at the largest accessibility text size, its list scrolled to the foot: each of the two names with its figure, large, and under it on a line of its own the same marks under the same days, no larger than in W.1. The text size is put back after.
 - [ ] W.4 `phone:` On Week, the owner's present week, or the last one that has any, shows their own happenings under "Happenings", each dot under the day it came; a tap on one opens that day.
-- [x] W.5 **The handover**: W.1 to W.3 on the final build are posted to the PR with `pnpm run walk -- --post-only <pr>` before hand-back, never with `gh pr comment --attach`, and the implementer ticks this box on that comment's URL
+- [x] W.5 **The handover**: W.1 to W.3 on the final build are posted to the PR with `pnpm run walk -- --post-only <pr>` before hand-back, never with `gh pr comment --attach`, and the implementer ticks this box on that comment's URL: https://github.com/dbugmann-labs/daybyday/pull/501#issuecomment-8289242802
 
 ## 8. The gates and the archive handover
 
