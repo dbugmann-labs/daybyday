@@ -4,6 +4,12 @@
   2026-09-09, where that Story dissolved; this record is written by `chore/mark-the-offered-row`,
   which that grill named in its place
 - Date: 2026-09-09
+- Amended: 2027-01-01 — **a day a due day was shifted away from has an arrow.** The amendments of 2026-12-28 and
+  2026-12-29 below give a day not due no mark in the month calendar and a faint dot in the week; such a day now has a
+  grey arrow in both, pointing right where the due day went later and left where it went earlier. It is told by its
+  shape, as every mark is, in the secondary colour and never the accent, which says today or a target. A day after
+  today has it too, at decision 5's opacity: in the calendar with its whole cell, which takes no tap, and in the week
+  the arrow alone, whose column still opens that day. Nothing counts the arrows. Written by `mark-a-moved-day` (#491).
 - Amended: 2027-01-01 — **a day something happened is marked in the text's colour, and says how many.** A
   happening's page has a month calendar too, and its dot is never green: green says kept, and a happening is not
   kept. A day it came more than once has that number in its dot, the owner's choice against one mark whatever the

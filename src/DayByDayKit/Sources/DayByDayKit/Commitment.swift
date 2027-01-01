@@ -233,6 +233,14 @@ public struct Commitment: Sendable {
         return shifts.first { $0.value == date }.map { .cameFrom($0.key) }
     }
 
+    /// Which way a shift took the due day on `date`, `nil` where none took one from it.
+    func dueDayWent(on date: CalendarDate) -> ShiftDirection? {
+        guard case .wentTo(let other) = dueDayMove(on: date) else {
+            return nil
+        }
+        return date.days(until: other) > 0 ? .later : .earlier
+    }
+
     public func isDue(on date: CalendarDate) -> Bool {
         guard keptFrom.days(until: date) >= 0 else {
             return false

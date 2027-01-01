@@ -398,7 +398,11 @@ struct WeekView: View {
     @ViewBuilder
     private func cell(_ mark: WeekScreen.Mark, under date: CalendarDate?) -> some View {
         let drawn = Group {
-            if mark.outcome == .notDue {
+            if let dueDayWent = mark.dueDayWent {
+                // No outcome is a day still to come.
+                OutcomeMark(outcome: mark.outcome, dueDayWent: dueDayWent, size: 14)
+                    .opacity(mark.outcome == nil ? 0.5 : 1)
+            } else if mark.outcome == .notDue {
                 Circle()
                     .fill(Color.secondary.opacity(0.5))
                     .frame(width: 4, height: 4)

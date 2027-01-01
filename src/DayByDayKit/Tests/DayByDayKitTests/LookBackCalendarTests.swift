@@ -545,3 +545,218 @@ func aMonthCalendarSaysTodayInWordsAfterItsDate() throws {
     let stopped = try lookBack(at: gym, keptUntil: date(2026, 3, 10), asOf: today)
     #expect(try day(stopped, "March 2026", 14).inWords == "14 March 2026, today")
 }
+
+/// The days of a month that a due day went from, by number, and which way.
+private func went(_ lookBack: LookBack, _ inWords: String) throws -> [Int: ShiftDirection] {
+    var said: [Int: ShiftDirection] = [:]
+    for day in try month(lookBack, inWords).rows.joined().compactMap({ $0 }) {
+        said[day.number] = day.dueDayWent
+    }
+    return said
+}
+
+/// Places holding `held`, its due days shifted in the order given, and nothing kept.
+private func shifted(
+    _ held: Commitment, _ shifts: (from: CalendarDate, to: CalendarDate)...
+) throws -> Places {
+    let places = Places()
+    let roster = try RosterStore(at: places.roster)
+    try roster.add(held)
+    for shift in shifts {
+        #expect(try roster.shift(roster.roster.commitments[0], from: shift.from, to: shift.to))
+    }
+    _ = try RecordStore(at: places.record)
+    return places
+}
+
+/// The look-back at the one commitment kept at `places`, as of `today`.
+@MainActor
+private func lookBack(at places: Places, asOf today: CalendarDate) throws -> LookBack {
+    let screen = places.screen(asOf: today)
+    return try #require(screen.lookBack(at: screen.kept[0]))
+}
+
+@MainActor
+@Test(
+    "a month calendar says a due day went later from the day a shift took it from, and nothing of the day it landed on"
+)
+func aMonthCalendarSaysADueDayWentLaterFromTheDayAShiftTookItFrom() throws {
+    let total = Commitment.Kind.total(target: Commitment.Target(120)!)
+    for kind in [Commitment.Kind.tick, .number(range: nil), total, .note] {
+        let gym = commitment(keptFrom: date(2026, 8, 1), kind: kind)
+        let held = try lookBack(
+            at: shifted(gym, (date(2026, 8, 31), date(2026, 9, 1))), asOf: date(2026, 9, 6))
+
+        #expect(try went(held, "August 2026") == [31: .later])
+        #expect(try went(held, "September 2026") == [:])
+        let left = try day(held, "August 2026", 31)
+        #expect(left.outcome == .notDue)
+        #expect(left.inWords == "31 August 2026, not due")
+    }
+}
+
+@MainActor
+@Test(
+    "a month calendar says a due day went earlier from a day it was shifted back from, into the month before too"
+)
+func aMonthCalendarSaysADueDayWentEarlierFromADayItWasShiftedBackFrom() throws {
+    let held = try lookBack(
+        at: shifted(lenses, (date(2026, 9, 8), date(2026, 9, 5))), asOf: date(2026, 9, 30))
+
+    #expect(try went(held, "September 2026") == [8: .earlier])
+
+    let finances = commitment("Finances", .dayOfMonth(DayOfMonth(day: 1)!))
+    let paid = try lookBack(
+        at: shifted(finances, (date(2026, 9, 1), date(2026, 8, 31))), asOf: date(2026, 9, 30))
+
+    #expect(try went(paid, "September 2026") == [1: .earlier])
+    #expect(try went(paid, "August 2026") == [:])
+}
+
+/// Places holding `held`, shifted once, and its waiting row then ticked on a day screen opened
+/// as of `kept`.
+@MainActor
+private func shiftedAndKept(
+    _ held: Commitment, from: CalendarDate, to: CalendarDate, asOf kept: CalendarDate
+) throws -> Places {
+    let places = try shifted(held, (from, to))
+    let screen = DayScreen(
+        startingFrom: [], asOf: kept, keepingRecordAt: places.record,
+        keepingRosterAt: places.roster, keepingOneOffsAt: places.oneOffs)
+    let row = try #require(screen.dayView.rows.first)
+    #expect(row.isWaiting)
+    try screen.tick(row)
+    return places
+}
+
+@MainActor
+@Test("a month calendar says which way a due day went from each of two days it left one after the other")
+func aMonthCalendarSaysWhichWayADueDayWentFromEachOfTwoDaysItLeft() throws {
+    let monday = commitment(
+        "Contact lenses", .everyNDays(DayInterval(days: 14)!, from: date(2026, 9, 7)),
+        keptFrom: date(2026, 9, 7))
+    let friday = date(2026, 9, 11)
+    let held = try lookBack(
+        at: shiftedAndKept(monday, from: date(2026, 9, 7), to: date(2026, 9, 9), asOf: friday),
+        asOf: friday)
+
+    #expect(try went(held, "September 2026") == [7: .later, 9: .later])
+    #expect(try day(held, "September 2026", 11).outcome == .kept)
+
+    let wednesday = date(2026, 9, 9)
+    let back = try lookBack(
+        at: shiftedAndKept(lenses, from: date(2026, 9, 8), to: date(2026, 9, 5), asOf: wednesday),
+        asOf: wednesday)
+
+    #expect(try went(back, "September 2026") == [8: .earlier, 5: .later])
+    #expect(try went(back, "August 2026") == [:])
+}
+
+@MainActor
+@Test("a month calendar says nothing of a day a due day came back to, or a person shifted it on from")
+func aMonthCalendarSaysNothingOfADayADueDayCameBackToOrWasShiftedOnFrom() throws {
+    let gym = commitment(keptFrom: date(2026, 8, 1))
+    let places = try shifted(
+        gym, (date(2026, 8, 31), date(2026, 9, 1)), (date(2026, 9, 1), date(2026, 9, 3)))
+    let today = date(2026, 9, 6)
+
+    let on = try lookBack(at: places, asOf: today)
+    #expect(try went(on, "August 2026") == [31: .later])
+    #expect(try went(on, "September 2026") == [:])
+
+    let roster = try RosterStore(at: places.roster)
+    #expect(
+        try roster.shift(
+            roster.roster.commitments[0], from: date(2026, 9, 3), to: date(2026, 8, 31)))
+
+    let back = try lookBack(at: places, asOf: today)
+    #expect(try went(back, "August 2026") == [:])
+    #expect(try went(back, "September 2026") == [:])
+
+    let tuesday = date(2026, 9, 8)
+    let came = try lookBack(
+        at: shiftedAndKept(lenses, from: tuesday, to: date(2026, 9, 5), asOf: tuesday),
+        asOf: tuesday)
+    #expect(try went(came, "September 2026") == [5: .later])
+}
+
+@MainActor
+@Test("a month calendar says which way a due day went from a day after today, which stays not counted")
+func aMonthCalendarSaysWhichWayADueDayWentFromADayAfterToday() throws {
+    let gym = commitment(keptFrom: date(2026, 8, 1))
+    let places = try shifted(
+        gym, (date(2026, 9, 12), date(2026, 9, 10)), (date(2026, 9, 14), date(2026, 9, 15)))
+
+    let held = try lookBack(at: places, asOf: date(2026, 9, 9))
+
+    #expect(try went(held, "September 2026") == [12: .earlier, 14: .later])
+    for number in [12, 14] {
+        let ahead = try day(held, "September 2026", number)
+        #expect(!ahead.isCounted)
+        #expect(ahead.outcome == nil)
+        #expect(ahead.readOut == nil)
+    }
+    let saturday = try day(held, "September 2026", 12)
+    #expect(saturday.inWords == "12 September 2026")
+    #expect(saturday.readAloud == "12 September 2026")
+
+    let onMonday = try lookBack(at: places, asOf: date(2026, 9, 14))
+    let monday = try day(onMonday, "September 2026", 14)
+    #expect(monday.isToday)
+    #expect(monday.outcome == .notDue)
+    #expect(monday.dueDayWent == .later)
+    #expect(monday.readOut?.headline == "to Tue 15 Sep")
+}
+
+@MainActor
+@Test("a month calendar says of no day the commitment is not kept on that a due day went from it")
+func aMonthCalendarSaysOfNoDayTheCommitmentIsNotKeptOnThatADueDayWentFromIt() throws {
+    let gym = commitment(keptFrom: date(2026, 8, 1))
+    let monday = date(2026, 9, 7)
+
+    let moved = try shifted(gym, (monday, date(2026, 9, 8)))
+    let screen = moved.screen(asOf: date(2026, 9, 13))
+    #expect(
+        screen.change(
+            screen.kept[0], toName: "Gym", on: .weekdays([.monday, .wednesday, .saturday]),
+            keptFrom: date(2026, 9, 8), under: nil) == nil)
+    let later = try #require(screen.lookBack(at: screen.kept[0]))
+    #expect(try !day(later, "September 2026", 7).isCounted)
+    #expect(try went(later, "September 2026") == [:])
+
+    let takenUp = try shifted(gym, (monday, date(2026, 9, 8)))
+    let stopping = try RosterStore(at: takenUp.roster)
+    try stopping.retire(stopping.roster.commitments[0], keptUntil: date(2026, 9, 6))
+    let wednesday = takenUp.screen(asOf: date(2026, 9, 9))
+    #expect(wednesday.keepAgain(wednesday.stopped[0]) == nil)
+    let again = try #require(wednesday.lookBack(at: wednesday.kept[0]))
+    #expect(try !day(again, "September 2026", 7).isCounted)
+    #expect(try day(again, "September 2026", 9).isCounted)
+    #expect(try went(again, "September 2026") == [:])
+
+    let stopped = try shifted(gym, (date(2026, 9, 14), date(2026, 9, 15)))
+    let stop = try RosterStore(at: stopped.roster)
+    try stop.retire(stop.roster.commitments[0], keptUntil: date(2026, 9, 9))
+    let after = stopped.screen(asOf: date(2026, 9, 9))
+    let ended = try #require(after.lookBack(at: after.stopped[0]))
+    #expect(try !day(ended, "September 2026", 14).isCounted)
+    #expect(try went(ended, "September 2026") == [:])
+}
+
+@MainActor
+@Test("two look-backs that say differently which way a due day went are not the same, and neither are their calendars")
+func twoLookBacksThatSayDifferentlyWhichWayADueDayWentAreNotTheSame() throws {
+    let gym = commitment(keptFrom: date(2026, 8, 1))
+    func asked(movedTo other: CalendarDate) throws -> LookBack {
+        try lookBack(at: shifted(gym, (date(2026, 9, 12), other)), asOf: date(2026, 9, 9))
+    }
+
+    let earlier = try asked(movedTo: date(2026, 9, 10))
+    let later = try asked(movedTo: date(2026, 9, 13))
+    #expect(earlier != later)
+    #expect(try month(earlier, "September 2026") != month(later, "September 2026"))
+
+    let again = try asked(movedTo: date(2026, 9, 10))
+    #expect(earlier == again)
+    #expect(try month(earlier, "September 2026") == month(again, "September 2026"))
+}

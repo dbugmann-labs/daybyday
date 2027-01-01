@@ -4,6 +4,12 @@ public enum DayOutcome: Hashable, Sendable {
     case kept, missed, declined, notDue
 }
 
+/// Which way a due day a shift moved went: to an earlier day or a later one —
+/// `openspec/changes/mark-a-moved-day/design.md` § *The seam*.
+public enum ShiftDirection: Hashable, Sendable {
+    case earlier, later
+}
+
 extension LookBack {
     /// A month's days in rows of seven, Monday first, a place outside the month holding none:
     /// `first` is the month's 1st, and `day` answers each of its days by its number. Both kinds
@@ -65,6 +71,10 @@ extension LookBack {
 
         public var number: Int { date.day }
         public var isCounted: Bool { reading != .uncounted }
+        /// Which way the due day a shift took from this day went.
+        public var dueDayWent: ShiftDirection? {
+            source.commitment(on: date)?.dueDayWent(on: date)
+        }
         public var outcome: DayOutcome? {
             if case .outcome(let outcome) = reading { outcome } else { nil }
         }

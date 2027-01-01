@@ -36,7 +36,9 @@ extension LookBack.Month: CalendarMonth {
 extension LookBack.Day: CalendarDay {
     var takesTap: Bool { isCounted }
     var isFaded: Bool { !isCounted }
-    func mark(size: CGFloat) -> OutcomeMark { OutcomeMark(outcome: outcome, size: size) }
+    func mark(size: CGFloat) -> OutcomeMark {
+        OutcomeMark(outcome: outcome, dueDayWent: dueDayWent, size: size)
+    }
     func bubble() -> some View { DayBubble(day: self) }
 }
 
@@ -514,10 +516,11 @@ private struct BubbleLayout: Layout {
 }
 
 /// What a day was, drawn at `size` across and told apart by shape alone: kept a filled circle,
-/// missed a ring, declined a dash, and nothing for a day not due or one with no outcome, its
-/// place kept.
+/// missed a ring, declined a dash, an arrow for a day a shift took a due day from, and nothing
+/// for any other day not due or with no outcome, its place kept.
 struct OutcomeMark: View {
     let outcome: DayOutcome?
+    var dueDayWent: ShiftDirection?
     let size: CGFloat
 
     var body: some View {
@@ -530,10 +533,40 @@ struct OutcomeMark: View {
             case .declined:
                 Capsule().fill(Color.secondary).frame(height: size / 4)
             case .notDue, nil:
-                Color.clear
+                if let dueDayWent {
+                    ShiftArrow(direction: dueDayWent, lineWidth: size * 0.16)
+                        .stroke(
+                            Color.secondary,
+                            style: StrokeStyle(
+                                lineWidth: size * 0.16, lineCap: .round, lineJoin: .round))
+                } else {
+                    Color.clear
+                }
             }
         }
         .frame(width: size, height: size)
+    }
+}
+
+/// An arrow across its frame, pointing right for later and left for earlier, drawn in from the
+/// edges by half its stroke.
+private struct ShiftArrow: Shape {
+    let direction: ShiftDirection
+    let lineWidth: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        let inner = rect.insetBy(dx: lineWidth / 2, dy: lineWidth / 2)
+        let (tail, tip) =
+            direction == .later ? (inner.minX, inner.maxX) : (inner.maxX, inner.minX)
+        let head = inner.height * 0.4
+        let back = direction == .later ? tip - head : tip + head
+        var path = Path()
+        path.move(to: CGPoint(x: tail, y: inner.midY))
+        path.addLine(to: CGPoint(x: tip, y: inner.midY))
+        path.move(to: CGPoint(x: back, y: inner.midY - head))
+        path.addLine(to: CGPoint(x: tip, y: inner.midY))
+        path.addLine(to: CGPoint(x: back, y: inner.midY + head))
+        return path
     }
 }
 
