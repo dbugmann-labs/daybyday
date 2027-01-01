@@ -331,6 +331,9 @@ final class WalkUITests: XCTestCase {
         shot("02 a day back, the date row without Today")
 
         app.tabBars.buttons["Day"].tap()
+        let today = NSPredicate(format: "value BEGINSWITH 'Today, '")
+        expectation(for: today, evaluatedWith: app.buttons["DayDate"])
+        waitForExpectations(timeout: 30)
         shot("03 back on today after a tap on the Day tab")
     }
 

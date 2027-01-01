@@ -234,7 +234,7 @@ private final class HeadScroll {
 
     /// Past half-way the line says the day and the title has faded out; up to there the
     /// title does. Never both and never neither.
-    func barSaysDay(slid: CGFloat) -> Bool {
+    func lineSaysDay(slid: CGFloat) -> Bool {
         shut(slid: slid) > 0.5
     }
 }
@@ -333,7 +333,7 @@ private struct HeadTitle: ViewModifier {
 
     func body(content: Content) -> some View {
         Group {
-            if head.barSaysDay(slid: slid) {
+            if head.lineSaysDay(slid: slid) {
                 content.hidden()
             } else {
                 content
@@ -351,12 +351,12 @@ private struct HeadTitle: ViewModifier {
 
 /// The head's one line, `hidden()` until the title has gone, so VoiceOver always finds one of the
 /// two.
-private struct BarLine: ViewModifier {
+private struct HeadLine: ViewModifier {
     let head: HeadScroll
     let slid: CGFloat
 
     func body(content: Content) -> some View {
-        if head.barSaysDay(slid: slid) {
+        if head.lineSaysDay(slid: slid) {
             content
         } else {
             content.hidden()
@@ -380,7 +380,7 @@ private struct HeadReturn: ViewModifier {
         ) {
             guard (try? await Task.sleep(for: .milliseconds(150))) != nil, !refused,
                 !head.fingerDown, !head.atFoot, head.scrolled > 0.5,
-                !head.barSaysDay(slid: 0)
+                !head.lineSaysDay(slid: 0)
             else {
                 return
             }
@@ -877,6 +877,11 @@ struct ContentView: View {
     @State private var pickingDay = false
     // How far the list of the day shown is scrolled, and the head with it: see `HeadScroll`.
     @State private var head = HeadScroll()
+    // Whether a page on the Day stack is on screen, until it has left altogether.
+    @State private var pageStands = false
+    // The safe area above the Day stack's root, as it is and as it was last without the bar.
+    @State private var topInset: CGFloat = 0
+    @State private var topInsetWithoutBar: CGFloat = 0
     // The window's height, whatever the keyboard takes of it: a short one cuts the date row to
     // one line at the largest text rather than give the list's room to a second.
     @State private var windowHeight: CGFloat = 0
@@ -994,7 +999,7 @@ struct ContentView: View {
         }
     }
 
-    /// The day screen's content and its toolbar, apart from `dayStackPresentations` so the
+    /// The day screen's content, head and bar, apart from `dayStackPresentations` so the
     /// compiler checks each on its own: one `body` holding all of it took 150ms to type-check.
     private var dayStackBase: some View {
         pagedDayContent
@@ -1006,6 +1011,14 @@ struct ContentView: View {
         .safeAreaInset(edge: .top, spacing: 0) {
             dayHead
         }
+        // What is above the head, with and without the bar: their difference is the bar's room,
+        // which is nothing where the bar's buttons stand at the side.
+        .onGeometryChange(for: CGFloat.self, of: { $0.safeAreaInsets.top }) { top in
+            topInset = top
+            if !pageStands {
+                topInsetWithoutBar = top
+            }
+        }
         .sheet(isPresented: $pickingDay) {
             dayPickerSheet
         }
@@ -1015,7 +1028,10 @@ struct ContentView: View {
             head.listAtTop()
         }
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.hidden, for: .navigationBar)
+        // With a page on the stack the bar stays, empty, or the way back would take the page's
+        // title and buttons with it. `dayHead` stands in its room meanwhile.
+        .toolbarVisibility(pageStands ? .visible : .hidden, for: .navigationBar)
+        .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
         // ADR-1045's 2026-09-28 amendment: "one light impact for every change the screen
         // keeps, and a selection tick when a day turns, never the success haptic". Neither
         // trigger's value is read — `keeping(_:)` and the day-turn call sites bump a counter
@@ -1098,8 +1114,10 @@ struct ContentView: View {
             dayLine
                 .padding(.horizontal)
                 .frame(height: 44)
-                .modifier(BarLine(head: head, slid: pageSlid))
+                .modifier(HeadLine(head: head, slid: pageSlid))
         }
+        // Where the bar is there, its room is taken back: see `dayStackBase`.
+        .padding(.top, pageStands ? min(0, topInsetWithoutBar - topInset) : 0)
     }
 
     /// The day is the title: the weekday in full, large, and the date row under it, which is the
@@ -1380,6 +1398,9 @@ struct ContentView: View {
                     LookBackView(screen: opened.page.screen, commitment: opened.page.commitment) {
                         screen.returnedTo()
                     }
+                    // Gone only once the way back has landed, never while it is under way.
+                    .onAppear { pageStands = true }
+                    .onDisappear { pageStands = false }
                 }
         }
     }
@@ -2023,7 +2044,7 @@ struct ContentView: View {
         return screen.offersGoingBackToToday ? words : "Today, \(words)"
     }
 
-    /// The day and the month alone, for the bar's line where the date in full does not fit.
+    /// The day and the month alone, for the head's line where the date in full does not fit.
     private var shortDateInWords: String {
         date(from: screen.dayPickerReach.opensOn)
             .formatted(Date.FormatStyle().day().month(.wide).locale(Locale(identifier: "en_GB")))
