@@ -43,8 +43,8 @@ is to come: W.4 then opens the Sunday, and its comment says so.
 - [x] W.3 Week chosen again — the same week as in W.1.
 - [x] W.4 Day, after a tap on the letter and number of a day to come in the present week — that day, its rows faded.
 - [x] W.5 Week, on the present week, a finger resting on a mark of another day than today — its whole column shaded from the letter down, fainter than today's band. The picture is taken from a second thread while the test holds its press.
-- [ ] W.6 phone: on Week, swipes and scrolls begun on marks, slow and fast, and a touch that stops a coasting list open nothing; a tap with the thumb opens the day meant, and one more right after it ticks nothing.
-- [x] W.7 **The handover** — W.1 to W.5, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and the implementer ticks this on that comment's URL
+- [x] W.6 phone: on Week, swipes and scrolls begun on marks, slow and fast, and a touch that stops a coasting list open nothing; a tap with the thumb opens the day meant, and one more right after it ticks nothing.
+- [x] W.7 **The handover** — W.1 to W.5, taken on the final build, are posted to the PR with `pnpm run walk -- --post-only <pr>`, never `gh pr comment --attach`, before hand-back, and the implementer ticks this on that comment's URL: https://github.com/dbugmann-labs/daybyday/pull/483#issuecomment-8254649342
 
 ## 5. The gates and the archive handover
 
