@@ -207,6 +207,13 @@ want the app to *do*, it was in the wrong file: capture it with `/atlas idea` an
 
 Things that are built, or deliberately not built, in a state someone will trip over.
 
+- **No test says a save in progress leaves the week's happenings as they are.** Seen at the G7
+  review of `show-happenings-in-the-week` (#493), 2027-01-01. `week` says a restore or a save in
+  progress beside its record place changes nothing the week says of its happenings. The test for
+  that rule sets up a restore and no save (`WeekHappeningTests.swift`), as its scenario does, and
+  the older tests with a save in progress set up no happenings: a change that let an unfinished
+  save empty the happenings passed every test. The shipped code is right. Owed by whoever next
+  changes how the week reads its happenings: one more case in that test.
 - **The arrow of a shifted day is pale on today's blue pill.** Seen at the G7 review of
   `mark-a-moved-day` (#491), 2027-01-01, on an iOS 27.0 simulator: when today is the day a due day
   was shifted away from and is tapped in its month calendar, the grey arrow stands on the blue pill
@@ -1134,10 +1141,11 @@ Things that are built, or deliberately not built, in a state someone will trip o
   old, at the largest text on an iPhone SE: the bubble runs past the top of the page, where scrolling does not
   reach. `design.md` of #451 says it is whole. At the size the app has by default the same reason fits. Found at #451's review,
   2026-12-29.
-- **Two Purposes say what is no longer so.** `look-back`'s says its page is reached "from a commitment on the commitments
+- **Three Purposes say what is no longer so.** `look-back`'s says its page is reached "from a commitment on the commitments
   screen" and "enters nothing": since #452 it is reached from the day too, and a commitment is changed from it, though
   nothing is entered on a day. `happening`'s names "the section of the commitments screen", which #448 made a page of its
-  own. No delta heading reaches a Purpose, and only `/opsx:archive` writes those files. The requirements are right.
+  own. `week`'s says "every commitment against the seven days": since #493 the week shows the happenings that came in it
+  too. No delta heading reaches a Purpose, and only `/opsx:archive` writes those files. The requirements are right.
 - **A meal let go on the "Selected" heading goes back.** In reorder mode on the Meals page a gap opens at the first place
   while the finger is on the heading, 4 pt or more above the first row, but iOS's list takes a heading for no place: the meal
   returns at once and nothing is written. Let go inside the first row it lands. The lower group has no heading and lands
