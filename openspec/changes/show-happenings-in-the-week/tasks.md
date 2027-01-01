@@ -57,11 +57,11 @@ A fresh install on the real date, light; `pnpm run walk` uninstalls the app, so 
 on its Tuesday and twice on its Thursday, and Augenmigräne once on its Saturday, each from the bolt and saved as the sheet
 opens. Tick nothing: the lines of the day-one commitments have rings and faint dots and no green.
 
-- [ ] W.1 Week, paged to the week before the present one: under every commitment the heading "Happenings" and two lines. "Kopfweh 3x" has a black dot under Tuesday and a larger one with a white "2" under Thursday; "Augenmigräne 1x" has a dot under Saturday; both figures are small and grey, no other day of the two lines has a mark, and nothing in them is green.
-- [ ] W.2 Week, one more week back: the commitments' lines, and no heading "Happenings" and no line under them.
-- [ ] W.3 The week of W.1 at the largest accessibility text size, its list scrolled to the foot: each of the two names with its figure, large, and under it on a line of its own the same marks under the same days, no larger than in W.1. The text size is put back after.
+- [x] W.1 Week, paged to the week before the present one: under every commitment the heading "Happenings" and two lines. "Kopfweh 3x" has a black dot under Tuesday and a larger one with a white "2" under Thursday; "Augenmigräne 1x" has a dot under Saturday; both figures are small and grey, no other day of the two lines has a mark, and nothing in them is green.
+- [x] W.2 Week, one more week back: the commitments' lines, and no heading "Happenings" and no line under them.
+- [x] W.3 The week of W.1 at the largest accessibility text size, its list scrolled to the foot: each of the two names with its figure, large, and under it on a line of its own the same marks under the same days, no larger than in W.1. The text size is put back after.
 - [ ] W.4 `phone:` On Week, the owner's present week, or the last one that has any, shows their own happenings under "Happenings", each dot under the day it came; a tap on one opens that day.
-- [ ] W.5 **The handover**: W.1 to W.3 on the final build are posted to the PR with `pnpm run walk -- --post-only <pr>` before hand-back, never with `gh pr comment --attach`, and the implementer ticks this box on that comment's URL
+- [x] W.5 **The handover**: W.1 to W.3 on the final build are posted to the PR with `pnpm run walk -- --post-only <pr>` before hand-back, never with `gh pr comment --attach`, and the implementer ticks this box on that comment's URL
 
 ## 8. The gates and the archive handover
 
