@@ -35,6 +35,7 @@ public final class WeekScreen {
     public struct Mark: Hashable, Sendable {
         public let outcome: DayOutcome?
         public let inWords: String?
+        public let dueDayWent: ShiftDirection?
     }
 
     private static let letters = ["M", "T", "W", "T", "F", "S", "S"]
@@ -313,10 +314,10 @@ public final class WeekScreen {
         on date: CalendarDate?, chain: [WeekQuota.Link], today: CalendarDate, history: History
     ) -> Mark {
         guard let date else {
-            return Mark(outcome: nil, inWords: nil)
+            return Mark(outcome: nil, inWords: nil, dueDayWent: nil)
         }
         guard date.days(until: today) >= 0 else {
-            return Mark(outcome: nil, inWords: LookBackWords.day(date))
+            return Mark(outcome: nil, inWords: LookBackWords.day(date), dueDayWent: nil)
         }
         let link = WeekQuota.link(holding: date, in: chain, history: history)
         var outcome: DayOutcome?
@@ -325,6 +326,7 @@ public final class WeekScreen {
         }
         return Mark(
             outcome: outcome,
-            inWords: LookBackWords.day(date, isToday: date == today, outcome: outcome))
+            inWords: LookBackWords.day(date, isToday: date == today, outcome: outcome),
+            dueDayWent: nil)
     }
 }

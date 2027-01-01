@@ -9,8 +9,8 @@ breaking the rule its box names in a copy (`pnpm run kit -- --copy <name>`), wat
 
 ## 1. Before a rule is written
 
-- [ ] 1.1 From the repo root, `pnpm run check:scenarios` reports exactly the 10 titles boxed in § 2 and § 3 uncovered and no other, on a branch rebased onto current `main`
-- [ ] 1.2 The type and members of `design.md` § *The seam* exist and answer no direction for now, and every carried test passes unedited
+- [x] 1.1 From the repo root, `pnpm run check:scenarios` reports exactly the 10 titles boxed in § 2 and § 3 uncovered and no other, on a branch rebased onto current `main`
+- [x] 1.2 The type and members of `design.md` § *The seam* exist and answer no direction for now, and every carried test passes unedited
 
 ## 2. The month calendar, through `CommitmentsScreen.lookBack(at:)`
 
