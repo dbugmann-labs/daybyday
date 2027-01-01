@@ -58,7 +58,7 @@ Monday, the Wednesday and the Friday of `grill.md` 8; on any other day the weekd
 - [x] W.3 Week, paged back to "14–20 Dec 2026": on Gym's line an arrow pointing right under M 14, a green dot under T 15, rings under W 16 and S 19, and faint dots under the other three days.
 - [x] W.4 Water filter's page, no day tapped: arrows pointing right under the days four and two days before today, a green dot under today, and no mark under the two days between; and, faded with its number, an arrow pointing right under the day three days after today, which today's month does not hold on its last three days: the picture then goes without it, and its comment says so. Where the first of these falls in the month before, that month is opened too, and where the two do not fit one picture a second one named for this box shows it.
 - [x] W.5 `phone:` On Day, shift one of the owner's own due days from its row's long press, then open that commitment's page: the day it left shows the arrow, pointing the way it went, and is found without a tap.
-- [x] W.6 **The handover**: W.1 to W.4 on the final build are posted to the PR with `pnpm run walk -- --post-only <pr>` before hand-back, never with `gh pr comment --attach`, and the implementer ticks this box on that comment's URL: https://github.com/dbugmann-labs/daybyday/pull/499#issuecomment-8286467725
+- [x] W.6 **The handover**: W.1 to W.4 on the final build are posted to the PR with `pnpm run walk -- --post-only <pr>` before hand-back, never with `gh pr comment --attach`, and the implementer ticks this box on that comment's URL: https://github.com/dbugmann-labs/daybyday/pull/499#issuecomment-8288243646
 
 ## 6. The gates and the archive handover
 
