@@ -281,3 +281,32 @@ func aWeekScreenPagesBackToTheWeekOfItsEarliestOccurrenceWhereNoCommitmentIsKept
     #expect(inside.previousWeek == nil)
     #expect(inside.nextWeek == nil)
 }
+
+@MainActor
+@Test("the week on either side is answered with its happening lines, before it is paged there")
+func theWeekOnEitherSideIsAnsweredWithItsHappeningLinesBeforeItIsPagedThere() throws {
+    let places = WeekPlaces()
+    let kopfweh = try makeHappenings(["Kopfweh"], at: places)[0]
+    for day in [date(2026, 8, 25), date(2026, 8, 25), date(2026, 9, 8)] {
+        try note(kopfweh, on: day, at: places)
+    }
+    let screen = places.week(asOf: date(2026, 9, 13))
+    screen.showPreviousWeek()
+
+    let before = try #require(screen.previousWeek)
+    let beforeLines = try #require(before.happenings?.lines)
+    #expect(beforeLines.map(\.name) == ["Kopfweh"])
+    #expect(before.days[1].date == date(2026, 8, 25))
+    #expect(beforeLines.first?.marks.map(\.times) == [0, 2, 0, 0, 0, 0, 0])
+    #expect(beforeLines.first?.timesInWords == "2x")
+    let after = try #require(screen.nextWeek)
+    let afterLines = try #require(after.happenings?.lines)
+    #expect(after.days[1].date == date(2026, 9, 8))
+    #expect(afterLines.first?.marks.map(\.times) == [0, 1, 0, 0, 0, 0, 0])
+    #expect(afterLines.first?.timesInWords == "1x")
+    #expect(screen.week.happenings == nil)
+
+    screen.showPreviousWeek()
+
+    #expect(screen.week == before)
+}
