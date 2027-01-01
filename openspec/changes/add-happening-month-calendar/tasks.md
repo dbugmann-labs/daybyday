@@ -63,11 +63,11 @@ in it. On Lists' "Happenings" page make "Kopfweh" and "Augenmigräne". Then, on 
 the next morning", on that day again at 07:15 with "Woke up with it.", on 20 December 2026 with no time and no note,
 and on today at the time the sheet offers. Note nothing of "Augenmigräne".
 
-- [ ] W.1 Kopfweh's page as it opens: "Since" 8 December 2026; the present month open and saying "1 time", today's number in the accent colour over a dark dot with no number in it, every day before today at full strength and every day after it, where the month has any left, faded; December 2026 shut and saying "3 times"; under them "4 times" and the first card of the list.
-- [ ] W.2 The same visit, December 2026 opened and its 8th tapped: that number and a dot with "2" in it on a dark pill, and a bubble at the day saying "07:15" beside "Woke up with it.", "18:40" beside two lines of the longer note, the second ending in "…", and "8 December 2026"; the 20th over a dot with no number, no green anywhere, and no day of the month faded.
-- [ ] W.3 Augenmigräne's page: its name and "Nothing noted yet.", and no "Since", no months and no count.
+- [x] W.1 Kopfweh's page as it opens: "Since" 8 December 2026; the present month open and saying "1 time", today's number in the accent colour over a dark dot with no number in it, every day before today at full strength and every day after it, where the month has any left, faded; December 2026 shut and saying "3 times"; under them "4 times" and the first card of the list.
+- [x] W.2 The same visit, December 2026 opened and its 8th tapped: that number and a dot with "2" in it on a dark pill, and a bubble at the day saying "07:15" beside "Woke up with it.", "18:40" beside two lines of the longer note, the second ending in "…", and "8 December 2026"; the 20th over a dot with no number, no green anywhere, and no day of the month faded.
+- [x] W.3 Augenmigräne's page: its name and "Nothing noted yet.", and no "Since", no months and no count.
 - [ ] W.4 `phone:` On the page of one of the owner's own happenings, open and shut its months and tap a day it happened on: each tap meets the day it means, and what it says is what they noted.
-- [ ] W.5 **The handover**: W.1 to W.3 on the final build are posted to the PR with `pnpm run walk -- --post-only <pr>` before hand-back, never with `gh pr comment --attach`, and the implementer ticks this box on that comment's URL:
+- [x] W.5 **The handover**: W.1 to W.3 on the final build are posted to the PR with `pnpm run walk -- --post-only <pr>` before hand-back, never with `gh pr comment --attach`, and the implementer ticks this box on that comment's URL:
 
 ## 9. The gates and the archive handover
 
