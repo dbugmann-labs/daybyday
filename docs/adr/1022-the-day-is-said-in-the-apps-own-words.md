@@ -4,6 +4,9 @@
   day back to a person
 - Date: 2026-09-03
 - Deciders: Diego Bugmann
+- Amended: 2027-01-01 — what tells a person whether they are on today is the date row, which begins with
+  "Today" there and nowhere else; the *Today* button that told them is gone (ADR-1045, decision 13).
+  Written by `chore/lift-the-day-head`
 - Amended: 2026-09-09 — the day title is the weekday alone, so the app owns seven names and no form;
   the date is the day picker's and therefore the device's
 
@@ -67,8 +70,9 @@ The day screen has since grown a **day picker**, which renders the date itself a
 title; the title spelling the same day out in full stopped fitting the row, and #182 settled that
 the title says the weekday and the picker says the date. So the twelve month names are deleted, the
 seven weekday names shorten to the three-letter forms `schedule` already uses, and the word *Today*
-goes — what tells a person they are not on today is the *Today* button, which is drawn only where
-the screen offers the way back.
+goes from it — what tells a person whether they are on today is the date row under the weekday, which
+the shell draws and which begins with "Today" only where the screen offers no way back. Until
+2027-01-01 a *Today* button told them, drawn only where the screen offered one.
 
 **The half of this decision that is reversed is named rather than buried: the date is now the
 device's.** A compact `DatePicker` cannot be persuaded to say the weekday instead — on iOS

@@ -21,9 +21,8 @@ final class WalkthroughUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
 
-        // The *Today* button is offered only off the today the screen was handed
-        // (`add-offered-today-control`, #174); on that today its slot is empty and the date row
-        // under the title says "Today" instead, so both states are proved here rather than
+        // The date row under the weekday says whether this is today: it begins with "Today" there
+        // and on no other day (ADR-1045, decision 13), so both states are proved here rather than
         // assumed. The move between them is ADR-1042's horizontal swipe, the same recognizer a
         // row that offers nothing still sits under. `add-adjacent-day-views` pages the day's rows
         // across three `List`s rather than one (`design.md` § *What the shell draws*), so
@@ -32,19 +31,25 @@ final class WalkthroughUITests: XCTestCase {
         // any drag.
         let list = app.collectionViews["CurrentDayList"]
         _ = list.waitForExistence(timeout: 60)
-        let todayButton = app.buttons["Today"]
+        let dateRow = app.buttons["DayDate"]
         XCTAssertTrue(
-            app.buttons["DayDate"].waitForExistence(timeout: 60),
-            "the day screen drew no date row on today")
-        XCTAssertFalse(todayButton.exists, "the Today button was offered on today itself")
+            dateRow.waitForExistence(timeout: 60), "the day screen drew no date row on today")
+        let onToday = NSPredicate(format: "value BEGINSWITH 'Today, '")
+        XCTAssertTrue(
+            onToday.evaluate(with: dateRow), "the date row did not say Today on today")
         list.swipeRight()
 
-        // The three fixed controls of the day screen. If the body failed to build, or a binding
-        // was misspelled so a subtree never rendered, this is where it shows.
-        XCTAssertTrue(
-            todayButton.waitForExistence(timeout: 60),
-            "the day screen drew no Today button")
-        XCTAssertTrue(todayButton.isEnabled, "the Today button was not tappable off today")
+        // The fixed controls of the day screen. If the body failed to build, or a binding was
+        // misspelled so a subtree never rendered, this is where it shows.
+        expectation(for: NSCompoundPredicate(notPredicateWithSubpredicate: onToday),
+                    evaluatedWith: dateRow)
+        waitForExpectations(timeout: 60)
+
+        // A second tap on the Day tab is the way back.
+        app.tabBars.buttons["Day"].tap()
+        expectation(for: onToday, evaluatedWith: dateRow)
+        waitForExpectations(timeout: 60)
+        list.swipeRight()
 
         // A row for something the day-one week asks for, on the day now being shown. Which
         // commitments are due on the day the test happens to run is the kit's business and

@@ -10,6 +10,12 @@
   number. It counts what was written and nothing that was owed, as the count over a note's page does, and a day it
   did not come has no mark. Decision 5's opacity falls only on a day still to come, and never on the days before the
   first. Written by `add-happening-month-calendar` (#492).
+- Amended: 2027-01-01 — **the day screen's head has no *Today* button, and starts under the status bar.**
+  A second tap on the **Day** tab is the way back to today, so the leading slot the 2026-09-28 amendment
+  below left to the button is empty on every day, and the weekday takes the room the empty bar held at
+  rest. Decision 13 is added and says where everything stands; decisions 6 and 12 lose the button. The
+  owner's decision of 2026-12-31, the second half against the recommendation to wait. Written by
+  `chore/lift-the-day-head`.
 - Amended: 2026-12-31 — **a weekly quota's look-back counts per month.** The amendments of 2026-09-15 and
   2026-09-16 below put its fraction per week, "2/3", on the record's side of the line; it is per calendar
   month now, "19/22", as a weekday set's is, and the whole is owed for all the quota's days at once, rounded
@@ -259,9 +265,10 @@ set and the owner's to tune at `pnpm run phone`. Start near half strength — 0.
 inert row reads as inert without becoming unreadable; the row still says what that day will ask of
 you, so it may not fade to the point of not being read.
 
-**6. Category headings do not fade.** Nor does the day title, nor the chevrons either side of it, nor
-the *Today* button. A heading was never a target on any day, and the other three are still targets on
-a day that has not arrived — the fade is about what a row offers, and it belongs to rows. On the
+**6. Category headings do not fade.** Nor does anything in the head: the weekday, the date row, the
+chevrons either side of the week strip where they have a week to page to. A heading was never a target
+on any day, and the head's controls are still targets on a day that has not arrived — the fade is about
+what a row offers, and it belongs to rows. On the
 **week strip** it belongs to a slot that holds no date, past an end of the calendar, and to nothing
 else there: a strip day with a date is a target however early it is, the day being shown aside.
 
@@ -386,8 +393,10 @@ is covered without any of this being reopened.
 This sits one step earlier than the decisions above rather than beside them: they say how what is
 offered is *drawn*, and this says who knows. A day screen gives out neither the today it was handed
 nor the day it is showing, so nothing holding one of them can compare the two; the way back to today
-is therefore something the screen answers, and a caller deciding whether to draw that control asks it
-and nothing else. **The answer is about the control and not about the position.** It must not be
+is therefore something the screen answers, and a caller deciding whether to offer it asks the screen
+and nothing else. Two ask it since decision 13: a second tap on the **Day** tab, which goes to today
+where the way back is offered and scrolls the list to its top where it is not, and the date row, which
+says "Today" where it is not. **The answer is about the control and not about the position.** It must not be
 phrased as, or stand in for, whether the screen is showing its today — the two coincide, and saying
 the second would make the screen's own today readable through an answer that exists to hide it, and
 would leave the next control added anywhere judged by an answer that was never about it. Offering
@@ -395,6 +404,34 @@ none is not a refusal either: the way back stays something a day screen does fro
 showing, including from its today, where it leaves the screen showing that today. `CONTEXT.md`
 § *Offered* holds the rule — what bounds an offer is what the screen holds the answer to — and this
 is why it lands on the screen for this control.
+
+**13. The head of the day screen starts right under the status bar, and carries no way back to
+today.** Added 2027-01-01. The *Today* button is gone from every day and nothing takes its place. The
+way back is a second tap on the **Day** tab, as it already was beside the button: a page open on that
+tab closes first, the next tap goes to today, and on today a tap scrolls the list to its top. None of
+that changes.
+
+*At rest, on today and on any other day alike*, the weekday in full is the first thing under the status
+bar, at the leading edge, as far below the status bar's foot as it stood below the bar until now: a
+touch, and none at the accessibility text sizes. No empty bar stands above it. The date row, the week
+strip, the store lines and the day's rows follow with the gaps they had, so all of them stand higher by
+the height of the bar, which is about one more row of the day. Between today and another day nothing in
+the head moves, appears or goes: the date row reads "Today, 1 January 2027" on the one and
+"31 December 2026" on the other, and the strip marks the day.
+
+*Scrolled*, the head ends where it ended before, so nothing is gained there. The weekday and the date
+row rise with the list, fade out by half-way and are cut off at the status bar's foot, never drawn
+behind the clock. From half-way the single line with the weekday and the date stands centred under the
+status bar, where it stands now, and a tap on it opens the day picker. The strip comes to rest under that
+line and the rows pass behind the head. What is shorter is the way there: the head gives up the title's
+height less the line's, and no longer the title's whole height.
+
+*What holds through both*: the title and the line are never both there and never both gone, for the eye
+and for VoiceOver; the room the lists keep for the head is the same however far it is pushed up, so no
+row moves but under the finger; a list let go with the head less than half shut goes back to its top; a
+day turned to has its head whole; every control in the head takes a tap over the whole of what it draws,
+the date row included, now that it stands where the bar's own view may be. How the bar's room is
+given up is the implementer's. The other tabs, and the pages opened on this one, keep their bars.
 
 ### Where each decision lands, and which of them a person sees every day
 
@@ -412,7 +449,7 @@ of these amendments has moved lines the table names.
 | 9 — plain label colour on the name | `:210`, and the composition at `:229`–`:236` | **every day**, on every row |
 | 11 — a kept row's name is struck through | `:233`, on the child `Text` handed to `commitmentLine` | **every day**, on every kept row |
 | 3, 5 — the whole label recedes | the bare-label branch at `:284`–`:289` | only a day that has not arrived |
-| 6 — headings, title, chevrons and *Today* untouched | `:292` and the day header above `dayList` | — |
+| 6 — headings, title and chevrons untouched | `:292` and the day header above `dayList` | — |
 | 7, 10 — chevron unchanged, and now the only mark on an unkept row of any kind | `:258`–`:262` | — |
 
 Decisions 8, 9 and 11 change the screen the owner looks at five times a day, and the reversal of
@@ -433,6 +470,14 @@ twice, the strikethrough, and now the circle — were about a day that has arriv
   colour" is withdrawn**, after one day of standing restored; what the line gains beyond the colour
   is the strikethrough. Updating that line is the conductor's, not this branch's:
   **`chore/mark-the-offered-row` does not edit `docs/backlog.md`.**
+- **Nothing on the screen says that the Day tab goes to today, and under the keyboard it is out of
+  reach.** That is the price of decision 13. The button said its own name and could be tapped while a
+  one-off was being typed; the tab says "Day", and the keyboard stands over it until it is put away. The
+  date row still says whether this is today, and the strip marks today within its own week. The trigger
+  for reopening it is the owner looking for the way back and not finding it.
+- **The smoke test and the sample walk look for the button, and have to stop.** Both take it as proof
+  that a swipe left today; the date row's words, which then no longer begin with "Today", are that proof
+  now. `WalkthroughUITests.swift` and `docs/running-the-app.md` § *The walk* move with the shell.
 - **The trailing slot is spent for a kept tick row and free again for an unkept one.** That price
   was booked knowingly against decision 4 and the reversal hands half of it back: a later want for
   something on an unkept tick row — a long-press affordance, a per-row indicator — has the slot to

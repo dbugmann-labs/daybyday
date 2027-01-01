@@ -7,6 +7,11 @@
   and walked twice on a device by the Story `add-adjacent-day-views` (#184). The motion is
   reverted. **This chore ships the tightened gap and no motion at all.**
 - Date: 2026-09-09
+- Amended: 2027-01-01 — **the way back to today still replaces, and is no longer a button.** It is a
+  second tap on the **Day** tab (ADR-1045, decision 13). The first of the two reasons the Decision gave
+  for not animating it was the button's and goes with it; the second carries it alone. Where this file
+  says the `Today` button elsewhere, it says what stood there when it was written. Written by
+  `chore/lift-the-day-head`.
 - Amended: 2026-09-09 — the released motion was built and tried on a device, and the device
   answered. Retitled with the remedy, because the old title said the old one.
 - Amended: 2026-09-10 — **the remedy is now specified**, by the delta of `add-adjacent-day-views`
@@ -116,10 +121,10 @@ direction the chevrons already point. This fixes *which way*, not *how*: a chevr
 track, so what a chevron tap draws is a question the Story's grill owes an answer to (see the
 consequences), and whatever it draws points the same way a swipe does.
 
-*The `Today` button does not animate. It replaces*, for both of its reasons. It is a button, so it
-acknowledges its own press and needs nothing borrowed from the day list to say it was heard — that
-is this record's own Context read back. And it is a jump of arbitrary distance, thirty days back
-being as ordinary as one, so a one-day slide would misstate how far the screen travelled. There is
+*The way back to today does not animate. It replaces.* It is a jump of arbitrary distance, thirty days
+back being as ordinary as one, so a one-day slide would misstate how far the screen travelled. While it
+was a `Today` button there was a second reason, that a button acknowledges its own press; a second tap
+on the **Day** tab is answered by the date row instead, which then begins with "Today". There is
 no drawing of a single step that is honest about a jump. The kit could not tell the shell that
 direction today in any case, for the reason given above.
 
