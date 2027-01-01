@@ -128,3 +128,32 @@ func aWeekNothingHappenedInHoldsNoHappeningsAndAWeekWithNoRowHoldsItsHappeningLi
     #expect(screen.week.groups.flatMap(\.rows).map(\.name) == ["Gym"])
     #expect(screen.week.happenings == nil)
 }
+
+@MainActor
+private func line(_ name: String, in screen: WeekScreen) throws -> WeekScreen.HappeningLine {
+    try #require(screen.week.happenings?.lines.first { $0.name == name })
+}
+
+@MainActor
+@Test(
+    "a happening line says how many times the happening came on each day, one to come included, and in the week"
+)
+func aHappeningLineSaysHowManyTimesTheHappeningCameOnEachDayOneToComeIncludedAndInTheWeek() throws {
+    let places = WeekPlaces()
+    let made = try makeHappenings(["Kopfweh", "Augenmigräne"], at: places)
+    for day in [6, 7, 9, 9, 11, 14] {
+        try note(made[0], on: date(2026, 9, day), at: places)
+    }
+    try note(made[1], on: date(2026, 9, 8), at: places)
+
+    let screen = places.week(asOf: date(2026, 9, 9))
+
+    let kopfweh = try line("Kopfweh", in: screen)
+    #expect(kopfweh.marks.map(\.times) == [1, 0, 2, 0, 1, 0, 0])
+    #expect(kopfweh.timesInWords == "4x")
+    #expect(kopfweh.timesReadAloud == "4 times")
+    let migraene = try line("Augenmigräne", in: screen)
+    #expect(migraene.marks.map(\.times) == [0, 1, 0, 0, 0, 0, 0])
+    #expect(migraene.timesInWords == "1x")
+    #expect(migraene.timesReadAloud == "1 time")
+}
