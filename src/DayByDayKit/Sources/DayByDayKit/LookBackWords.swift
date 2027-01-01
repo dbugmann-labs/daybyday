@@ -129,6 +129,12 @@ enum LookBackWords {
         "\(number(Decimal(count))) \(count == 1 ? "time" : "times")"
     }
 
+    /// A count of occurrences as a week's happening line says it after the name: its number and
+    /// an "x", "3x".
+    static func timesShort(_ count: Int) -> String {
+        "\(number(Decimal(count)))x"
+    }
+
     /// What a day was, as a month calendar says it after the day.
     static func outcome(_ outcome: DayOutcome) -> String {
         switch outcome {

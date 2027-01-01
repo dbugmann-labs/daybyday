@@ -11,8 +11,8 @@ new file, `WeekHappeningTests.swift`, each at fresh temporary places and never a
 
 ## 1. Before a rule is written
 
-- [ ] 1.1 From the repo root, `CI=true pnpm run check:scenarios`, which exits 1 and lists every title where the bare command names only the next, reports exactly the 11 titles boxed in § 2 to § 5 uncovered and no other, on a branch rebased onto current `main`
-- [ ] 1.2 The types and members of `design.md` § *The seam* exist, a week answering no happenings for now and the happenings said to be kept; `DayScreen`'s opening of the happening place is the one both screens use; and every carried test passes unedited
+- [x] 1.1 From the repo root, `CI=true pnpm run check:scenarios`, which exits 1 and lists every title where the bare command names only the next, reports exactly the 11 titles boxed in § 2 to § 5 uncovered and no other, on a branch rebased onto current `main`
+- [x] 1.2 The types and members of `design.md` § *The seam* exist, a week answering no happenings for now and the happenings said to be kept; `DayScreen`'s opening of the happening place is the one both screens use; and every carried test passes unedited
 
 ## 2. The lines
 

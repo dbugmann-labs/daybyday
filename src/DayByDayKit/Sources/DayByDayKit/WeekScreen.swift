@@ -2,7 +2,9 @@ import Foundation
 import Observation
 
 /// Every commitment against one week, Monday through Sunday, over a record place and a roster
-/// place. See `openspec/changes/add-week-screen/design.md` § *The seam*.
+/// place, and the happenings that came in it over a happening place. See
+/// `openspec/changes/add-week-screen/design.md` § *The seam* and
+/// `openspec/changes/show-happenings-in-the-week/design.md` § *The seam*.
 @MainActor
 @Observable
 public final class WeekScreen {
@@ -11,6 +13,8 @@ public final class WeekScreen {
         public let inWords: String
         public let days: [Day]
         public let groups: [Group]
+        /// The week's happening lines under their heading, `nil` where no happening came.
+        public let happenings: HappeningGroup?
     }
 
     /// One of a week's seven days: its letter, its date — `nil` past either end of the calendar —
@@ -38,6 +42,23 @@ public final class WeekScreen {
         public let dueDayWent: ShiftDirection?
     }
 
+    public struct HappeningGroup: Hashable, Sendable {
+        public let heading: String
+        public let lines: [HappeningLine]
+    }
+
+    public struct HappeningLine: Hashable, Sendable {
+        public let name: String
+        public let timesInWords: String
+        public let timesReadAloud: String
+        public let marks: [HappeningMark]
+    }
+
+    public struct HappeningMark: Hashable, Sendable {
+        public let times: Int
+        public let inWords: String?
+    }
+
     private static let letters = ["M", "T", "W", "T", "F", "S", "S"]
 
     public private(set) var week: Week
@@ -46,6 +67,8 @@ public final class WeekScreen {
     /// What this screen is doing with the record, and with the roster, as a day screen says it.
     public private(set) var recordState: DayScreen.RecordState
     public private(set) var rosterState: RosterState
+    /// What this screen is doing with the happenings, read on their own.
+    public private(set) var happeningState: RosterState
 
     /// Whether a copy could put right what cannot be read: exactly where one of the two cannot
     /// be read for a cause other than a later version.
@@ -64,7 +87,8 @@ public final class WeekScreen {
     public init(
         asOf today: CalendarDate,
         keepingRecordAt recordPlace: URL = DayScreen.recordPlace,
-        keepingRosterAt rosterPlace: URL = DayScreen.rosterPlace
+        keepingRosterAt rosterPlace: URL = DayScreen.rosterPlace,
+        keepingHappeningsAt happeningPlace: URL? = nil
     ) {
         self.recordPlace = recordPlace
         self.rosterPlace = rosterPlace
@@ -75,6 +99,7 @@ public final class WeekScreen {
         history = read.history
         recordState = read.recordState
         rosterState = read.rosterState
+        happeningState = .kept
         week = Self.week(holding: today, today: today, roster: read.roster, history: read.history)
         formNeighbours()
     }
@@ -227,7 +252,8 @@ public final class WeekScreen {
         return Week(
             inWords: LookBackWords.week(from: held.first!, through: held.last!),
             days: zip(letters, dates).map { Day(letter: $0, date: $1, isToday: $1 == today) },
-            groups: groups(on: dates, today: today, roster: roster, history: history))
+            groups: groups(on: dates, today: today, roster: roster, history: history),
+            happenings: nil)
     }
 
     /// The groups of the week whose days are `dates`, in the order the day screen draws them in
