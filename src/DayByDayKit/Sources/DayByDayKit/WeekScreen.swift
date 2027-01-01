@@ -266,14 +266,14 @@ public final class WeekScreen {
             inWords: LookBackWords.week(from: held.first!, through: held.last!),
             days: zip(letters, dates).map { Day(letter: $0, date: $1, isToday: $1 == today) },
             groups: groups(on: dates, today: today, roster: roster, history: history),
-            happenings: group(of: happenings, on: dates))
+            happenings: group(of: happenings, on: dates, today: today))
     }
 
     /// The happening lines of the week whose days are `dates`: one for each happening, stopped or
     /// not, that came on one of them, in the order the happenings were made. Every occurrence of a
     /// day counts, whether that day is today's, before it or after.
     private static func group(
-        of happenings: Happenings, on dates: [CalendarDate?]
+        of happenings: Happenings, on dates: [CalendarDate?], today: CalendarDate
     ) -> HappeningGroup? {
         let lines = happenings.all.compactMap { happening -> HappeningLine? in
             let times = dates.map { date in
@@ -286,7 +286,13 @@ public final class WeekScreen {
             return HappeningLine(
                 name: happening.name, timesInWords: LookBackWords.timesShort(inTheWeek),
                 timesReadAloud: LookBackWords.times(inTheWeek),
-                marks: times.map { HappeningMark(times: $0, inWords: nil) })
+                marks: zip(dates, times).map { date, count in
+                    HappeningMark(
+                        times: count,
+                        inWords: date.map {
+                            LookBackWords.day($0, isToday: $0 == today, times: count)
+                        })
+                })
         }
         return lines.isEmpty ? nil : HappeningGroup(heading: "Happenings", lines: lines)
     }

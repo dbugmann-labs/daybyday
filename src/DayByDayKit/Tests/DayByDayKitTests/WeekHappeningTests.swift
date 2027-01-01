@@ -157,3 +157,58 @@ func aHappeningLineSaysHowManyTimesTheHappeningCameOnEachDayOneToComeIncludedAnd
     #expect(migraene.timesInWords == "1x")
     #expect(migraene.timesReadAloud == "1 time")
 }
+
+@MainActor
+@Test("a happening line says a day in the words the happening's month calendar says it in")
+func aHappeningLineSaysADayInTheWordsTheHappeningsMonthCalendarSaysItIn() throws {
+    let places = WeekPlaces()
+    let kopfweh = try makeHappenings(["Kopfweh"], at: places)[0]
+    for day in [7, 9, 9] {
+        try note(kopfweh, on: date(2026, 9, day), at: places)
+    }
+    let wednesday = date(2026, 9, 9)
+
+    let screen = places.week(asOf: wednesday)
+
+    let marks = try line("Kopfweh", in: screen).marks
+    #expect(
+        marks.prefix(4).map(\.inWords) == [
+            "7 September 2026, 1 time", "8 September 2026", "9 September 2026, today, 2 times",
+            "10 September 2026",
+        ])
+    let commitments = CommitmentsScreen(
+        asOf: wednesday, keepingRosterAt: places.roster, keepingRecordAt: places.record,
+        keepingOneOffsAt: places.oneOffs, keepingHappeningsAt: happeningPlace(at: places))
+    let lookBack = try #require(commitments.lookBack(at: kopfweh))
+    let september = try #require(lookBack.months.first { $0.inWords == "September 2026" })
+    let calendar = september.rows.flatMap { $0 }.compactMap { $0 }
+        .filter { (7...13).contains($0.number) }
+    #expect(calendar.count == 7)
+    #expect(marks.map(\.times) == calendar.map(\.occurrences.count))
+    #expect(marks.map(\.inWords) == calendar.map(\.inWords))
+
+    let later = WeekPlaces()
+    let fieber = try makeHappenings(["Fieber"], at: later)[0]
+    try note(fieber, on: date(2026, 10, 1), at: later)
+    let sunday = date(2026, 10, 4)
+    let october = later.week(asOf: sunday)
+    #expect(try line("Fieber", in: october).marks[2].inWords == "30 September 2026")
+    let months = try #require(
+        CommitmentsScreen(
+            asOf: sunday, keepingRosterAt: later.roster, keepingRecordAt: later.record,
+            keepingOneOffsAt: later.oneOffs, keepingHappeningsAt: happeningPlace(at: later)
+        ).lookBack(at: fieber)
+    ).months
+    #expect(months.filter { !$0.rows.isEmpty }.map(\.inWords) == ["October 2026"])
+
+    let first = WeekPlaces()
+    let husten = try makeHappenings(["Husten"], at: first)[0]
+    let newYear = date(1583, 1, 1)
+    try note(husten, on: newYear, at: first)
+    let firstMarks = try line("Husten", in: first.week(asOf: newYear)).marks
+    #expect(firstMarks.map(\.times) == [0, 0, 0, 0, 0, 1, 0])
+    #expect(
+        firstMarks.map(\.inWords) == [
+            nil, nil, nil, nil, nil, "1 January 1583, today, 1 time", "2 January 1583",
+        ])
+}
