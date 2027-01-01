@@ -207,6 +207,14 @@ want the app to *do*, it was in the wrong file: capture it with `/atlas idea` an
 
 Things that are built, or deliberately not built, in a state someone will trip over.
 
+- **The arrow of a shifted day is pale on today's blue pill.** Seen at the G7 review of
+  `mark-a-moved-day` (#491), 2027-01-01, on an iOS 27.0 simulator: when today is the day a due day
+  was shifted away from and is tapped in its month calendar, the grey arrow stands on the blue pill
+  at a contrast of about 1.9 to 1 in light and 1.8 to 1 in dark. Its shape still reads, and the
+  bubble beside it says "to …" in words. On the black or white pill of any other tapped day it is
+  6.4 and 3.4 to 1. The pill draws every mark this way, the declined dash included, so this is the
+  shipped treatment showing on a new mark and not a fault of the arrow alone. Owed by whoever next
+  changes how a tapped day draws its mark.
 - **A very tall bubble in a happening's month calendar is put away before its end is read.** Seen at
   the G7 review of `add-happening-month-calendar` (#492), 2027-01-01, on iOS 27.0 and 27.1
   simulators at the largest accessibility text size: tap a day with ten occurrences, each with a

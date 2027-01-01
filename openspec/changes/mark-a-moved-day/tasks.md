@@ -54,7 +54,7 @@ after today, to the day after it. Walked on a Friday, the three days are the
 Monday, the Wednesday and the Friday of `grill.md` 8; on any other day the weekdays differ and the picture shows the same.
 
 - [x] W.1 Gym's page, December 2026 opened by its line and no day tapped: a grey arrow pointing right under 14, a green dot under 15, a grey arrow pointing left under 26, a ring under 24, and no mark under 25.
-- [x] W.2 The same visit, 14 tapped: the number and its arrow on a dark pill, the arrow light, and a bubble saying "to Tue 15 Dec" over "14 December 2026"; the arrow under 26 as it was.
+- [x] W.2 The same visit, 14 tapped: the number and its arrow on a dark pill, the arrow grey as the ring is, and a bubble saying "to Tue 15 Dec" over "14 December 2026"; the arrow under 26 as it was.
 - [x] W.3 Week, paged back to "14–20 Dec 2026": on Gym's line an arrow pointing right under M 14, a green dot under T 15, rings under W 16 and S 19, and faint dots under the other three days.
 - [x] W.4 Water filter's page, no day tapped: arrows pointing right under the days four and two days before today, a green dot under today, and no mark under the two days between; and, faded with its number, an arrow pointing right under the day three days after today, which today's month does not hold on its last three days: the picture then goes without it, and its comment says so. Where the first of these falls in the month before, that month is opened too, and where the two do not fit one picture a second one named for this box shows it.
 - [ ] W.5 `phone:` On Day, shift one of the owner's own due days from its row's long press, then open that commitment's page: the day it left shows the arrow, pointing the way it went, and is found without a tap.
