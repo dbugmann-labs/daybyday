@@ -612,3 +612,70 @@ func aMonthCalendarSaysADueDayWentEarlierFromADayItWasShiftedBackFrom() throws {
     #expect(try went(paid, "September 2026") == [1: .earlier])
     #expect(try went(paid, "August 2026") == [:])
 }
+
+/// Places holding `held`, shifted once, and its waiting row then ticked on a day screen opened
+/// as of `kept`.
+@MainActor
+private func shiftedAndKept(
+    _ held: Commitment, from: CalendarDate, to: CalendarDate, asOf kept: CalendarDate
+) throws -> Places {
+    let places = try shifted(held, (from, to))
+    let screen = DayScreen(
+        startingFrom: [], asOf: kept, keepingRecordAt: places.record,
+        keepingRosterAt: places.roster, keepingOneOffsAt: places.oneOffs)
+    let row = try #require(screen.dayView.rows.first)
+    #expect(row.isWaiting)
+    try screen.tick(row)
+    return places
+}
+
+@MainActor
+@Test("a month calendar says which way a due day went from each of two days it left one after the other")
+func aMonthCalendarSaysWhichWayADueDayWentFromEachOfTwoDaysItLeft() throws {
+    let monday = commitment(
+        "Contact lenses", .everyNDays(DayInterval(days: 14)!, from: date(2026, 9, 7)),
+        keptFrom: date(2026, 9, 7))
+    let friday = date(2026, 9, 11)
+    let held = try lookBack(
+        at: shiftedAndKept(monday, from: date(2026, 9, 7), to: date(2026, 9, 9), asOf: friday),
+        asOf: friday)
+
+    #expect(try went(held, "September 2026") == [7: .later, 9: .later])
+    #expect(try day(held, "September 2026", 11).outcome == .kept)
+
+    let wednesday = date(2026, 9, 9)
+    let back = try lookBack(
+        at: shiftedAndKept(lenses, from: date(2026, 9, 8), to: date(2026, 9, 5), asOf: wednesday),
+        asOf: wednesday)
+
+    #expect(try went(back, "September 2026") == [8: .earlier, 5: .later])
+    #expect(try went(back, "August 2026") == [:])
+}
+
+@MainActor
+@Test("a month calendar says nothing of a day a due day came back to, or a person shifted it on from")
+func aMonthCalendarSaysNothingOfADayADueDayCameBackToOrWasShiftedOnFrom() throws {
+    let gym = commitment(keptFrom: date(2026, 8, 1))
+    let places = try shifted(
+        gym, (date(2026, 8, 31), date(2026, 9, 1)), (date(2026, 9, 1), date(2026, 9, 3)))
+    let today = date(2026, 9, 6)
+
+    let on = try lookBack(at: places, asOf: today)
+    #expect(try went(on, "August 2026") == [31: .later])
+    #expect(try went(on, "September 2026") == [:])
+
+    let roster = try RosterStore(at: places.roster)
+    #expect(
+        try roster.shift(
+            roster.roster.commitments[0], from: date(2026, 9, 3), to: date(2026, 8, 31)))
+
+    let back = try lookBack(at: places, asOf: today)
+    #expect(try went(back, "August 2026") == [:])
+    #expect(try went(back, "September 2026") == [:])
+
+    let tuesday = date(2026, 9, 8)
+    let came = try lookBack(
+        at: shiftedAndKept(lenses, from: tuesday, to: date(2026, 9, 5), asOf: tuesday),
+        asOf: tuesday)
+    #expect(try went(came, "September 2026") == [5: .later])
+}
