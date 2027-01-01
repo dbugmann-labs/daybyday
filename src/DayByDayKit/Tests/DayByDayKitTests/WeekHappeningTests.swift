@@ -212,3 +212,33 @@ func aHappeningLineSaysADayInTheWordsTheHappeningsMonthCalendarSaysItIn() throws
             nil, nil, nil, nil, nil, "1 January 1583, today, 1 time", "2 January 1583",
         ])
 }
+
+@MainActor
+@Test(
+    "the day under a happening's mark is the day the day screen then stands on, with that happening's row"
+)
+func theDayUnderAHappeningsMarkIsTheDayTheDayScreenThenStandsOnWithThatHappeningsRow() throws {
+    let places = WeekPlaces()
+    let kopfweh = try makeHappenings(["Kopfweh"], at: places)[0]
+    try note(kopfweh, on: date(2026, 9, 3), time: TimeOfDay(hour: 18, minute: 40), at: places)
+    try note(kopfweh, on: date(2026, 9, 3), time: TimeOfDay(hour: 7, minute: 15), at: places)
+    try note(kopfweh, on: date(2026, 9, 4), time: TimeOfDay(hour: 9, minute: 0), at: places)
+    let sunday = date(2026, 9, 13)
+    let screen = DayScreen(
+        startingFrom: [], asOf: sunday, keepingRecordAt: places.record,
+        keepingRosterAt: places.roster, keepingOneOffsAt: places.oneOffs,
+        keepingHappeningsAt: happeningPlace(at: places))
+    let week = places.week(asOf: sunday)
+    week.showPreviousWeek()
+
+    let marks = try line("Kopfweh", in: week).marks
+    let two = marks.indices.filter { marks[$0].times == 2 }
+    #expect(two.count == 1)
+    let position = try #require(two.first)
+    screen.showDay(try #require(week.week.days[position].date))
+    screen.returnedTo()
+
+    #expect(screen.dayPickerReach.opensOn == date(2026, 9, 3))
+    #expect(screen.dayView.happeningRows.map(\.name) == ["Kopfweh"])
+    #expect(screen.dayView.happeningRows.map(\.timesInWords) == ["07:15, 18:40"])
+}
