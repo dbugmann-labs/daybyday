@@ -2895,6 +2895,11 @@ adds its era's quota, over seven, and the month is rounded once; a **gap** and *
 count is still never capped. A month a quota shares with another rhythm says one count of both. The **whole** is
 owed for all the quota's days at once and rounded once, so it can differ from the sum of the month lines.
 
+**Amended 2027-01-01**, at the grill of `add-happening-month-calendar` (#492). "A happening's page is as it was",
+said twice above, no longer holds for its months: each is a **month calendar** now, its line still saying how
+often the **happening** came in it, "3 times". The count of all of them and the list of its **occurrences**, newest
+first, stay under the months. It still has no pencil, and nothing is entered on it.
+
 **Graph** — what a number commitment's **look-back** draws: one unbroken trace through its
 **points**, a point for each day that holds a number, over a dates axis running from the day it is
 **kept from** through today or through the day it was **kept until**. The days between two points
@@ -3000,6 +3005,12 @@ the day itself. A faded day takes none.
 **Amended 2026-12-31**, while writing the delta of `count-a-quota-by-the-month` (#490). A month calendar holds its
 month line and no week line, so no week is placed in a month any more.
 
+**Amended 2027-01-01**, at the grill of `add-happening-month-calendar` (#492). A **happening** has one too, for each
+month its **look-back** counts. Its days have no **outcome**, since a happening is not kept: a day it came on has a
+mark in the text's colour, with the number in it where it came more than once, and only such a day takes a tap. A day
+**still to come**, after today and with no **occurrence**, is the only one faded; the days before the earliest
+occurrence are not, because a happening is not kept from a day.
+
 **Outcome** — what a day was for a commitment, in one of four words. **Kept**: its record keeps it.
 **Declined**: it holds a **decline**. **Missed**: it was **due**, is over, and is neither, a total short of
 its target and a due day of a number or a note holding nothing included. **Not due**: anything else the
@@ -3019,6 +3030,11 @@ day, one on a page at a time, put away by a second tap or a tap on an empty plac
 between visits. A note is cut there after six lines, being whole below the calendar; a reason never is. Not
 the bubble of a **graph**'s point, which it looks like and leaves alone. Named 2026-12-28 while writing the
 delta of `read-a-day-in-the-calendar` (#451).
+
+**Amended 2027-01-01**, at the grill of `add-happening-month-calendar` (#492). On a **happening**'s page it is the
+day's **occurrences**, each with its time and its note, earliest first and those with no time last: the order of a
+**happening row**, and the opposite of the list under the months. A note is cut there after two lines, as the list
+folds it, and is whole in the list.
 
 **Week screen** — every **commitment** against the seven days of one **week**, Monday to Sunday, each
 day kept, missed, declined or not due. It is paged a week at a time and shows no more than one, and a

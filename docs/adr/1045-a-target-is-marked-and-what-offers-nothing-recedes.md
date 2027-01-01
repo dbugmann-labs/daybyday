@@ -4,6 +4,12 @@
   2026-09-09, where that Story dissolved; this record is written by `chore/mark-the-offered-row`,
   which that grill named in its place
 - Date: 2026-09-09
+- Amended: 2027-01-01 — **a day something happened is marked in the text's colour, and says how many.** A
+  happening's page has a month calendar too, and its dot is never green: green says kept, and a happening is not
+  kept. A day it came more than once has that number in its dot, the owner's choice against one mark whatever the
+  number. It counts what was written and nothing that was owed, as the count over a note's page does, and a day it
+  did not come has no mark. Decision 5's opacity falls only on a day still to come, and never on the days before the
+  first. Written by `add-happening-month-calendar` (#492).
 - Amended: 2026-12-31 — **a weekly quota's look-back counts per month.** The amendments of 2026-09-15 and
   2026-09-16 below put its fraction per week, "2/3", on the record's side of the line; it is per calendar
   month now, "19/22", as a weekday set's is, and the whole is owed for all the quota's days at once, rounded
