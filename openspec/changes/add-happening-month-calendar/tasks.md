@@ -16,8 +16,8 @@ reaches its look-back through `CommitmentsScreen.lookBack(at:)`.
 
 ## 2. The months and their days
 
-- [ ] 2.1 a happening's look-back says a month calendar for each month it counts, one with no occurrence among them — catches an empty month left without a calendar, or a stop that ends the months
-- [ ] 2.2 a happening's month calendar says every day of its month in the place of its weekday, Monday first — catches a week begun on Sunday, or a sixth row lost
+- [x] 2.1 a happening's look-back says a month calendar for each month it counts, one with no occurrence among them — catches an empty month left without a calendar, or a stop that ends the months
+- [x] 2.2 a happening's month calendar says every day of its month in the place of its weekday, Monday first — catches a week begun on Sunday, or a sixth row lost
 
 ## 3. How many times
 

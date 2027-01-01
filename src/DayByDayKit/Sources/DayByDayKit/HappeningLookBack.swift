@@ -13,7 +13,7 @@ public struct HappeningLookBack: Hashable, Sendable {
         /// The month's days in rows of seven, Monday first, a place outside the month holding
         /// none.
         public var rows: [[Day?]] {
-            []
+            LookBack.rows(ofTheMonthFrom: days[0].date) { days[$0 - 1] }
         }
     }
 
