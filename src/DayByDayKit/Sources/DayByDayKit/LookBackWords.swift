@@ -68,7 +68,11 @@ enum LookBackWords {
     /// A day as a happening's month calendar says it: the day, "today" where it is today, and how
     /// many times the happening came where it came.
     static func day(_ date: CalendarDate, isToday: Bool, times: Int) -> String {
-        day(date)
+        var words = day(date, isToday: isToday, outcome: nil)
+        if times > 0 {
+            words += ", " + Self.times(times)
+        }
+        return words
     }
 
     /// A week as the span of its seven days, `start` through `end` — inside one calendar month,

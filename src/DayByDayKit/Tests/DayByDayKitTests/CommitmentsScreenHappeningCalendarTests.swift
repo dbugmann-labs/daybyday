@@ -298,3 +298,47 @@ func aHappeningsMonthCalendarReadsOutTheDaysTheHappeningCameOnAndNoOtherOneAfter
     #expect(readOut == [2: ["18:40"], 20: ["09:00"]])
     #expect(october.count == 31)
 }
+
+@MainActor
+@Test(
+    "a happening's month calendar says a day in words as its date, whether it is today, and how many times it came"
+)
+func aHappeningsMonthCalendarSaysADayInWordsAsItsDateWhetherItIsTodayAndHowManyTimesItCame() throws
+{
+    let place = freshHappeningPlace()
+    let kopfweh = try makeHappenings(["Kopfweh"], at: place)[0]
+    try note(kopfweh, on: date(2026, 10, 2), at: time(7, 15), at: place)
+    try note(kopfweh, on: date(2026, 10, 2), at: time(18, 40), at: place)
+    try note(kopfweh, on: date(2026, 10, 3), at: time(9, 0), at: place)
+
+    let lookBack = try #require(screen(asOf: date(2026, 10, 3), at: place).lookBack(at: kopfweh))
+
+    let words = try days(of: "October 2026", in: lookBack).map(\.inWords)
+    #expect(
+        Array(words.prefix(4)) == [
+            "1 October 2026", "2 October 2026, 2 times", "3 October 2026, today, 1 time",
+            "4 October 2026",
+        ])
+    let later = try #require(screen(asOf: date(2026, 10, 4), at: place).lookBack(at: kopfweh))
+    let wordsLater = try days(of: "October 2026", in: later).map(\.inWords)
+    #expect(wordsLater[2] == "3 October 2026, 1 time")
+    #expect(wordsLater[3] == "4 October 2026, today")
+}
+
+@MainActor
+@Test("a happening's month calendar says a day read out aloud with each occurrence's time and note")
+func aHappeningsMonthCalendarSaysADayReadOutAloudWithEachOccurrencesTimeAndNote() throws {
+    let place = freshHappeningPlace()
+    let kopfweh = try makeHappenings(["Kopfweh"], at: place)[0]
+    let day = date(2026, 10, 8)
+    try note(kopfweh, on: day, at: nil, saying: "links", at: place)
+    try note(kopfweh, on: day, at: time(18, 40), at: place)
+    try note(kopfweh, on: day, at: time(7, 15), saying: "Woke up with it", at: place)
+
+    let lookBack = try #require(screen(asOf: date(2026, 10, 25), at: place).lookBack(at: kopfweh))
+
+    let aloud = try days(of: "October 2026", in: lookBack).map(\.readAloud)
+    #expect(aloud[7] == "8 October 2026, 3 times, 07:15, Woke up with it, 18:40, no time, links")
+    #expect(aloud[8] == "9 October 2026")
+    #expect(aloud[24] == "25 October 2026, today")
+}

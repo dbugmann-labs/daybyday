@@ -28,8 +28,14 @@ public struct HappeningLookBack: Hashable, Sendable {
 
         public var number: Int { date.day }
         public var dayInWords: String { LookBackWords.day(date) }
-        public var inWords: String { dayInWords }
-        public var readAloud: String { inWords }
+        public var inWords: String {
+            LookBackWords.day(date, isToday: isToday, times: occurrences.count)
+        }
+        /// The day said to be read aloud: `inWords`, then each occurrence's time and note.
+        public var readAloud: String {
+            let said = occurrences.flatMap { [$0.timeInWords, $0.note] }.compactMap { $0 }
+            return ([inWords] + said).joined(separator: ", ")
+        }
     }
 
     public struct SaidOccurrence: Hashable, Sendable {
