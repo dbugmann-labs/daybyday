@@ -11,12 +11,12 @@ new file, `WeekHappeningTests.swift`, each at fresh temporary places and never a
 
 ## 1. Before a rule is written
 
-- [ ] 1.1 From the repo root, `pnpm run check:scenarios` reports exactly the 11 titles boxed in § 2 to § 5 uncovered and no other, on a branch rebased onto current `main`
+- [ ] 1.1 From the repo root, `CI=true pnpm run check:scenarios`, which exits 1 and lists every title where the bare command names only the next, reports exactly the 11 titles boxed in § 2 to § 5 uncovered and no other, on a branch rebased onto current `main`
 - [ ] 1.2 The types and members of `design.md` § *The seam* exist, a week answering no happenings for now and the happenings said to be kept; `DayScreen`'s opening of the happening place is the one both screens use; and every carried test passes unedited
 
 ## 2. The lines
 
-- [ ] 2.1 a happening has a line only in a week it came in, under the name it now has — catches a line for every happening in every week, or a name remembered from when it was noted
+- [ ] 2.1 a happening has a line only in a week it came in, under the name it now has — catches a line for every happening in every week, or a name remembered from when it was noted; it holds no commitment and pages back a week, so it brings the paging rule of § 4 with it
 - [ ] 2.2 the happening lines stand under one heading in the order the happenings were made, a stopped one among them — catches the day screen's list, which has no stopped one, or the order noted
 - [ ] 2.3 a week nothing happened in holds no happenings, and a week with no row holds its happening lines alone — catches a heading over nothing, or days away read for a happening
 
@@ -28,7 +28,7 @@ new file, `WeekHappeningTests.swift`, each at fresh temporary places and never a
 
 ## 4. The weeks
 
-- [ ] 4.1 a week screen pages back to the week of its earliest occurrence, where no commitment is kept from so early a day — catches the stop at the earliest commitment, a stopped happening left out, or a week offered for an occurrence inside the one shown
+- [ ] 4.1 a week screen pages back to the week of its earliest occurrence, where no commitment is kept from so early a day — a guard, 2.1 having brought the rule: catches occurrences asked only where there is no commitment, a stopped happening left out of the paging, or a week offered for an occurrence inside the one shown
 - [ ] 4.2 the week on either side is answered with its happening lines, before it is paged there — catches lines formed for the week shown alone
 - [ ] 4.3 a week screen returned to says what has happened since, and keeps its week once nothing is left in it — catches the happening place read once, or read again by paging
 
@@ -43,7 +43,7 @@ new file, `WeekHappeningTests.swift`, each at fresh temporary places and never a
 - [ ] 6.2 A tap on a happening's mark, and on a day of its line with no mark, opens that day on Day, and its name takes no tap: by a UI test that is not committed
 - [ ] 6.3 In dark, the number in a dot is the colour of the week's page, on today's band too, and a "10" keeps inside its column; on a happening's own page the marks look as before, by pictures before and after; the simulator's settings put back after
 - [ ] 6.4 VoiceOver's label of a line is the name and `timesReadAloud`, and of a day its `inWords`, with an action that opens it, by a UI test that is not committed
-- [ ] 6.5 The day screen and the week screen say happenings that cannot be read in one pair of sentences, drawn from `StoreLines.swift`; with both the record and the happenings unreadable the week's card says both, read off a picture that is not posted
+- [ ] 6.5 The day screen and the week screen say happenings that cannot be read in one pair of sentences, drawn from `StoreLines.swift`; the week's card stands under the condition `design.md` § *The shell* names, read off two pictures that are not posted: with happenings a later version wrote and everything else kept, it says so alone and offers no copy; with both the record and the happenings unreadable, it says both
 - [ ] 6.6 `git diff --stat origin/main... -- src/DayByDay/` lists `WeekView.swift`, `LookBackMonths.swift`, `StoreLines.swift` and `ContentView.swift` alone, the last for the two sentences moved out; the app target builds for the simulator with no new warning, and `WalkthroughUITests` passes unedited
 
 ## 7. The records

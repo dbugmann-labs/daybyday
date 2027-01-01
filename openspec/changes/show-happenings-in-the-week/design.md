@@ -46,6 +46,11 @@ A happening line stands beside `groups`, in a member of its own, as the day view
   day screen's order) would need "but not a happening's".
 - *Rejected:* a case beside the outcomes on `Mark`, which #491 changes too.
 
+What makes two `Row`s equal does not change. Two happening lines are equal where their name, figure and seven marks are:
+the synthesised equality, with no identity in it, so a happening deleted and made again under its name, with the same
+marks, is the same line. Nothing on a line leads to its happening, so nothing is lost by that. Two weeks are equal only
+where their `happenings` are too, and that is what has the page drawn again.
+
 ### The count is stated in `week`, not read off a look-back
 
 The week has days of months a happening's look-back has no calendar for: those before its earliest month. So the line
@@ -69,6 +74,9 @@ That a copy can be restored is then said for the happenings too, as the day scre
 - **The heading and the lines** are drawn as a category's: the heading in its style after a divider, which a week with no
   group before it does not have; then a line each, with hairlines between. The name has `timesInWords` after it in a
   quota figure's place and style. Columns, press, today's band and large text are those of a commitment's line.
+- **The lines are keyed by position**, in a `ForEach` of their own after the groups', as commitment rows are. Two
+  happenings cannot share a name, but a key by name would make a renamed line a new one, and a line holds no state that
+  a key would have to carry along.
 - **The mark** is `TimesMark` at 14, told the colour its number is drawn in: the plain page here, the card where it
   stands today. A day with none draws nothing, not the faint dot. Nothing is faded, a day to come included.
 - **VoiceOver** hears the name with `timesReadAloud`, and each day its words with the action that opens it, as in a
@@ -77,7 +85,9 @@ That a copy can be restored is then said for the happenings too, as the day scre
   the roster were read: its words as they are, for they are true of both such weeks. A week with happening lines alone
   has its heading and them, and no sentence.
 - **Happenings that cannot be read** are said in the card over the table, in the day screen's two sentences, moved out
-  of `ContentView.swift` into `StoreLines.swift` so that both screens say one text.
+  of `ContentView.swift` into `StoreLines.swift` so that both screens say one text. The card is drawn where the record,
+  the roster or the happenings are anything but kept, or a copy can be restored. Today's condition does not ask after the
+  happenings, and those a later version wrote, alone, meet no other part of it: the week would lack them and not say why.
 
 ### What is shared with #491
 
