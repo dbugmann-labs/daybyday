@@ -1671,3 +1671,12 @@ found nothing.
   - **Order** — the two chores side by side, then the head beside #490, then #491 beside #492, then #493.
     #491 and #493 also wait for #455, which changes `week`.
   - **Not taken** — B-072, as the owner left it on 2026-12-27.
+- 2027-01-01 — pass over 1 want (B-072), the thirty-seventh, on `chore/backlog`, `origin/main` at fe433c2.
+  - **Sweep** — no silence that had not already been answered. The day-one week's nine rhythms are all in
+    `schedule`. Since the thirty-sixth pass `main` gained #483, #486, #494 to #500; only #493 is open, and it
+    is being built. What `docs/open-questions.md` gained is defects in what is built and no want. One verb is
+    missing on purpose: a happening cannot be moved among the others, as commitments, groups and meals can.
+    `add-happening`'s grill (#375) left that as "a want of its own if the order ever matters"; offered to the
+    owner at this pass and not captured.
+  - **Promoted** — nothing, by the owner's decision at the stop.
+  - **Not taken** — B-072, as the owner left it on 2026-12-27.
