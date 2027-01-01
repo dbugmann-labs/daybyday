@@ -92,6 +92,16 @@ private func date(from calendarDate: CalendarDate) -> Date {
     return Calendar.current.date(from: components)!
 }
 
+/// This app's own words for `calendarDate` in full, "25 September 2026" — day, then month in
+/// full, then year, in fixed British English. Shared by the date row, for the day being shown,
+/// the week strip's accessibility labels and the week screen's heads, so all say a date the same
+/// way.
+private func fullDateInWords(_ calendarDate: CalendarDate) -> String {
+    date(from: calendarDate)
+        .formatted(
+            Date.FormatStyle().day().month(.wide).year().locale(Locale(identifier: "en_GB")))
+}
+
 /// The note sheet's field. A `UITextView` that takes first responder itself the moment it lands in
 /// a window — `didMoveToWindow`, once — so the keyboard is asked for while the sheet is being
 /// presented and rises alongside it, as it does with the number's alert. The SwiftUI way, a
@@ -773,6 +783,10 @@ struct ContentView: View {
     // of taps on the tab while it is chosen, which the week's view acts on.
     @State private var weekScreen: WeekScreen?
     @State private var weekTappedAgain = 0
+    // How many days have been opened from the week, part of the day lists' identity, and whether
+    // the Day tab takes no touch yet after the last: see `openFromWeek(_:)`.
+    @State private var daysOpened = 0
+    @State private var dayUntouchable = false
     // The screen behind the Commitments, Happenings or Days away page, formed as the page is
     // pushed and dropped as the path empties.
     @State private var commitmentsScreen: CommitmentsScreen?
@@ -1335,10 +1349,22 @@ struct ContentView: View {
         TabView(selection: Binding(get: { tab }, set: { choose($0) })) {
             Tab("Day", systemImage: "checkmark", value: AppTab.day) {
                 dayStack
+                    // The second of two quick taps on the week would tick the row that has come
+                    // to stand under the finger.
+                    .overlay {
+                        if dayUntouchable {
+                            Color.clear
+                                .contentShape(Rectangle())
+                                .ignoresSafeArea()
+                                .accessibilityHidden(true)
+                        }
+                    }
             }
             Tab("Week", systemImage: "calendar", value: AppTab.week) {
                 if let weekScreen {
-                    WeekView(screen: weekScreen, tappedAgain: weekTappedAgain)
+                    WeekView(
+                        screen: weekScreen, tappedAgain: weekTappedAgain,
+                        inFull: fullDateInWords, open: openFromWeek)
                 }
             }
             Tab("Lists", systemImage: "list.bullet", value: AppTab.lists) {
@@ -1358,6 +1384,42 @@ struct ContentView: View {
                         screen.returnedTo()
                     }
                 }
+        }
+    }
+
+    /// Opens `day`, tapped on the week screen, on the Day tab: the day alone, whole and from the
+    /// top of its list, whatever stood there before. Choosing Week has already committed a one-off
+    /// being typed and landed a day still sliding.
+    private func openFromWeek(_ day: CalendarDate) {
+        // Of two quick taps the first one's day stands.
+        guard tab == .week else {
+            return
+        }
+        // A strip still sliding would move on a week from the day opened.
+        finishWeekStripSettleNow()
+        // Or a commitment's page is seen sliding off the day.
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            closeDayPage()
+        }
+        let before = screen.dayPickerReach.opensOn
+        screen.showDay(day)
+        screen.returnedTo()
+        head.openWhole()
+        // The day already shown starts at its top too.
+        daysOpened += 1
+        if screen.dayPickerReach.opensOn != before {
+            daysTurned += 1
+        }
+        tab = .day
+        dayUntouchable = true
+        let opened = daysOpened
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(400))
+            if opened == daysOpened {
+                dayUntouchable = false
+            }
         }
     }
 
@@ -1959,16 +2021,6 @@ struct ContentView: View {
             .formatted(Date.FormatStyle().weekday(.wide).locale(Locale(identifier: "en_GB")))
     }
 
-    /// This app's own words for `calendarDate` in full, "25 September 2026" — day, then month in
-    /// full, then year, in fixed British English. Shared by `dateRowInWords`, for the day being
-    /// shown, and by `weekStripDay(_:)`'s accessibility label, for a week strip day's own date, so
-    /// the two say a date the same way rather than each carrying its own `Date.FormatStyle`.
-    private func fullDateInWords(_ calendarDate: CalendarDate) -> String {
-        date(from: calendarDate)
-            .formatted(
-                Date.FormatStyle().day().month(.wide).year().locale(Locale(identifier: "en_GB")))
-    }
-
     /// The date row's words: "25 September 2026", the look-back's form, and
     /// "Today, 25 September 2026" on today — where `screen.offersGoingBackToToday` is false and
     /// the toolbar offers no Today button, so "Today" is said here and only here.
@@ -2274,7 +2326,8 @@ struct ContentView: View {
             // Each list is keyed by its role and the day shown, so every day move draws all
             // three afresh at the top: a list that was scrolled and then became a neighbour, or a
             // neighbour that becomes the day, never carries an old offset into the day it opens.
-            let shownDay = "\(screen.dayPickerReach.opensOn)"
+            // A day opened from the week counts too, so that the day already shown does as well.
+            let shownDay = "\(screen.dayPickerReach.opensOn)-\(daysOpened)"
             HStack(spacing: 0) {
                 dayList(for: screen.previousDayView)
                     .frame(width: width)

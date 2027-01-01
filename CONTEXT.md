@@ -3033,8 +3033,13 @@ same reasons and never by a rule of its own; only a day **not due** looks differ
 since no number stands in its place. A commitment has a **row** in a week that counts a day of it, under
 the group the day screen shows it in on the last such day, and a **weekly quota** says its figure of that
 week, "4/5". Its pages run from the week the earliest commitment began in to the **present week**, the one
-today lies in, and to none after it. It keeps the week shown while a person is on another tab. A day on it
-becomes a way to that day with `open-a-day-from-the-week` (#455), and until then nothing on it takes a tap.
+today lies in, and to none after it. It keeps the week shown while a person is on another tab.
+
+**Amended 2026-12-30**, at the grill of `open-a-day-from-the-week` (#455). Each of its seven days is a way to
+that day: a tap anywhere in the day's column, on its letter and number or on any commitment's mark, stands
+the app on the **Day** tab on that day, from the top of its list, as a tap on the **week strip** does. A mark
+leads to the day it stands under and to nothing about its commitment. The week screen still enters nothing and
+keeps its week; a name, a heading and the empty part of the table take no tap.
 
 **Era** — one commitment's span of being kept on one rhythm: from the day it is kept from through
 the day it was kept until, or through today while it is still kept. A **rhythm change** ends
