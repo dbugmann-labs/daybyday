@@ -78,6 +78,7 @@ public final class WeekScreen {
 
     private let recordPlace: URL
     private let rosterPlace: URL
+    private let happeningPlace: URL
     private var today: CalendarDate
     /// The first day of the week shown: its Monday, or the calendar's first day.
     private var shown: CalendarDate
@@ -93,6 +94,8 @@ public final class WeekScreen {
     ) {
         self.recordPlace = recordPlace
         self.rosterPlace = rosterPlace
+        self.happeningPlace =
+            happeningPlace ?? DayScreen.happeningPlace(besideRecordAt: recordPlace)
         self.today = today
         shown = WeekQuota.monday(of: today)
         let read = Self.read(recordAt: recordPlace, rosterAt: rosterPlace)
@@ -101,9 +104,7 @@ public final class WeekScreen {
         recordState = read.recordState
         rosterState = read.rosterState
         happeningState = .kept
-        let opened = DayScreen.openHappenings(
-            at: happeningPlace ?? DayScreen.happeningPlace(besideRecordAt: recordPlace))
-        let held = opened.store?.happenings ?? Happenings()
+        let held = Self.readHappenings(at: self.happeningPlace)
         happenings = held
         week = Self.week(
             holding: today, today: today, roster: read.roster, history: read.history,
@@ -111,12 +112,12 @@ public final class WeekScreen {
         formNeighbours()
     }
 
-    /// Reads both places again and goes on showing the week shown, with what they now hold.
+    /// Reads its places again and goes on showing the week shown, with what they now hold.
     public func returnedTo() {
         readAgain()
     }
 
-    /// Takes `today` as this screen's today and reads both places again. Shows the present week
+    /// Takes `today` as this screen's today and reads its places again. Shows the present week
     /// where `today` is later than the last one, or where the week shown would be after the
     /// present one; otherwise the week it showed.
     public func shown(asOf today: CalendarDate) {
@@ -128,7 +129,7 @@ public final class WeekScreen {
         readAgain()
     }
 
-    /// Shows the week before the one shown, where this screen offers it. Reads neither place.
+    /// Shows the week before the one shown, where this screen offers it. Reads no place.
     public func showPreviousWeek() {
         guard let previousWeek, let start = previousStart else {
             return
@@ -139,7 +140,7 @@ public final class WeekScreen {
         self.previousWeek = previousStart.map(week(from:))
     }
 
-    /// Shows the week after the one shown, where this screen offers it. Reads neither place.
+    /// Shows the week after the one shown, where this screen offers it. Reads no place.
     public func showNextWeek() {
         guard let nextWeek, let start = nextStart else {
             return
@@ -151,7 +152,7 @@ public final class WeekScreen {
         self.nextWeek = nextStart.map(week(from:))
     }
 
-    /// Shows the present week, reading neither place; left as it is where it shows it already.
+    /// Shows the present week, reading no place; left as it is where it shows it already.
     public func showPresentWeek() {
         let present = WeekQuota.monday(of: today)
         guard shown != present else {
@@ -190,6 +191,7 @@ public final class WeekScreen {
         history = read.history
         recordState = read.recordState
         rosterState = read.rosterState
+        happenings = Self.readHappenings(at: happeningPlace)
         week = week(from: shown)
         formNeighbours()
     }
@@ -197,6 +199,12 @@ public final class WeekScreen {
     private func formNeighbours() {
         previousWeek = previousStart.map(week(from:))
         nextWeek = nextStart.map(week(from:))
+    }
+
+    /// What stands at the happening place, read without writing it, as a day screen opens it: on
+    /// its own, whatever the record and the roster are.
+    private static func readHappenings(at place: URL) -> Happenings {
+        DayScreen.openHappenings(at: place).store?.happenings ?? Happenings()
     }
 
     /// What stands at the two places, read without writing either. A screen that cannot read one

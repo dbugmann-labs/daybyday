@@ -310,3 +310,50 @@ func theWeekOnEitherSideIsAnsweredWithItsHappeningLinesBeforeItIsPagedThere() th
 
     #expect(screen.week == before)
 }
+
+@MainActor
+@Test(
+    "a week screen returned to says what has happened since, and keeps its week once nothing is left in it"
+)
+func aWeekScreenReturnedToSaysWhatHasHappenedSinceAndKeepsItsWeekOnceNothingIsLeftInIt() throws {
+    let places = WeekPlaces()
+    let kopfweh = try makeHappenings(["Kopfweh"], at: places)[0]
+    try note(kopfweh, on: date(2026, 9, 1), at: places)
+    let sunday = date(2026, 9, 13)
+    let screen = places.week(asOf: sunday)
+    screen.showPreviousWeek()
+    let day = DayScreen(
+        startingFrom: [], asOf: sunday, keepingRecordAt: places.record,
+        keepingRosterAt: places.roster, keepingOneOffsAt: places.oneOffs,
+        keepingHappeningsAt: happeningPlace(at: places))
+    day.showDay(date(2026, 9, 3))
+    let now = try #require(Moment(on: sunday, hour: 18, minute: 0))
+    #expect(day.note(kopfweh, at: nil, saying: "", asOf: now) == nil)
+    let store = try HappeningStore(at: happeningPlace(at: places))
+    #expect(try store.rename(kopfweh, to: "Migräne"))
+
+    screen.showNextWeek()
+    screen.showPreviousWeek()
+
+    #expect(lineNames(screen) == ["Kopfweh"])
+    #expect(try line("Kopfweh", in: screen).timesInWords == "1x")
+
+    screen.returnedTo()
+
+    #expect(screen.week.inWords == "31 Aug – 6 Sep 2026")
+    #expect(lineNames(screen) == ["Migräne"])
+    let migraene = try line("Migräne", in: screen)
+    #expect(migraene.marks.map(\.times) == [0, 1, 0, 1, 0, 0, 0])
+    #expect(migraene.timesInWords == "2x")
+
+    let held = try HappeningStore(at: happeningPlace(at: places))
+    for occurrence in held.happenings.occurrences {
+        #expect(try held.takeBack(occurrence))
+    }
+    screen.returnedTo()
+
+    #expect(screen.week.inWords == "31 Aug – 6 Sep 2026")
+    #expect(screen.week.happenings == nil)
+    #expect(screen.previousWeek == nil)
+    #expect(screen.nextWeek != nil)
+}
