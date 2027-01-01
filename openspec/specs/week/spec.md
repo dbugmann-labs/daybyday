@@ -42,6 +42,9 @@ say no outcome, whatever the schedule names and whatever the record holds there.
 in the words that calendar says a day in, a day with no outcome being its date alone, with "today" where it
 is today.
 
+Of each day of its week, one later than today or in a month with no calendar yet included, it SHALL say
+which way a due day went, or that none did, by the rule a month calendar says it by.
+
 #### Scenario: the week says what the month calendar says of a shifted day, a declined one and one that waited
 
 - **WHEN** "Gym", on a schedule listing Monday, Wednesday and Saturday, and "Contact lenses", on a schedule
@@ -102,6 +105,41 @@ is today.
   2026 and on no other day
 - **THEN** it says the first four days of Gym's row as "7 September 2026, kept", "8 September 2026, not due",
   "9 September 2026, today" and "10 September 2026"
+
+#### Scenario: the week says which way a due day went from a day, one to come included, as the month calendar does
+
+- **WHEN** "Gym", on a schedule listing Monday, Wednesday and Saturday, kept from 1 August 2026 and taking a
+  tick, is taken on at a roster place; its due days on Monday 7 and Saturday 12 September 2026 are shifted there
+  to Tuesday 8 and Friday 11 September 2026; and a week screen is opened at that roster place and a record place
+  where nothing has been kept as of Wednesday 9 September 2026
+- **THEN** it says of 7 September 2026 that its due day went later, of 12 September 2026 that it went earlier, and
+  of no other day that one went
+- **AND** it says 7 September 2026 not due, and 12 September 2026 with no outcome, as "12 September 2026"
+- **AND** on each of the seven days it says of Gym what the month calendar of its look-back says, asked for
+  through a commitments screen opened at those places as of that Wednesday
+- **AND** of "Contact lenses", on a schedule of every 14 days starting on that Monday, kept from that day, whose
+  due day on it is shifted to that Wednesday and whose waiting row is ticked as of Friday 11 September 2026, a week
+  screen opened as of that Friday says of 7 and of 9 September 2026 that its due day went later, and 11 September
+  2026 kept, with none gone from it
+
+#### Scenario: the week says which way a due day went from a day in a month that has no calendar yet
+
+- **WHEN** "Gym", on a schedule listing Monday, Wednesday and Saturday, kept from 1 August 2026 and taking a
+  tick, is taken on at a roster place; its due day on Saturday 3 October 2026 is shifted there to Friday 2 October
+  2026; and a week screen is opened at that roster place and a record place where nothing has been kept as of
+  Wednesday 30 September 2026
+- **THEN** it says "28 Sep – 4 Oct 2026", and of 3 October 2026 that its due day went earlier, and of no other day
+  that one went
+- **AND** a look-back at Gym, asked for through a commitments screen opened at those places as of that Wednesday,
+  says no month calendar for October 2026
+
+#### Scenario: the week says no due day went from a day after the one a commitment was kept until
+
+- **WHEN** "Gym", on a schedule listing Monday, Wednesday and Saturday, kept from 1 August 2026 and taking a
+  tick, is taken on at a roster place; its due day on Saturday 12 September 2026 is shifted there to Friday
+  11 September 2026; it is then stopped there as of the day it was kept until, Wednesday 9 September 2026; and a
+  week screen is opened at that roster place and a record place where nothing has been kept as of that Wednesday
+- **THEN** it holds a row for Gym, which says 7 September 2026 missed and of no day that a due day went from it
 
 ### Requirement: A week screen gives a row to each commitment a day of its week counts for
 
