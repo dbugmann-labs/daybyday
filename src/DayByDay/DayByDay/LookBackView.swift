@@ -111,7 +111,7 @@ struct LookBackView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding([.horizontal, .bottom])
-            .coordinateSpace(.named(LookBackMonths.pageSpace))
+            .coordinateSpace(.named(TappedDay.pageSpace))
         }
         // Any place that takes no tap of its own, the page below its content among them, puts a
         // day's bubble away. What takes one, or keeps the bubble, has its own gesture, which wins.
@@ -1018,37 +1018,20 @@ private struct LookBackDateRow: View {
     }
 }
 
-/// One line of the table under a happening's "Months": its label, its value right-aligned in
-/// monospaced digits, and the divider under it. Two `GridRow`s, so it belongs in a `Grid`.
-private struct LookBackGridLine: View {
-    let label: String
-    let value: String
-
-    var body: some View {
-        GridRow {
-            Text(label)
-            Text(value)
-                .monospacedDigit()
-                .gridColumnAlignment(.trailing)
-        }
-        GridRow {
-            Divider()
-                .gridCellColumns(2)
-        }
-    }
-}
-
 /// One happening seen on its own. Reached by a `NavigationLink` on `CommitmentsView`'s happening
 /// row. Draws `HappeningLookBack` as it is said and decides nothing: the large title is the name,
-/// the head card holds "Since", then "Months", the count and one card per occurrence. Where the
+/// the head card holds "Since", then the months, the count and one card per occurrence. Where the
 /// look-back says no occurrence, the page is the title and "Nothing noted yet." alone.
-/// `openspec/changes/add-happening-look-back/design.md` § *What the shell draws*.
+/// `openspec/changes/add-happening-look-back/design.md` § *What the shell draws*, and
+/// `add-happening-month-calendar/design.md` § *What the shell draws* for the months.
 struct HappeningLookBackView: View {
     let screen: CommitmentsScreen
     let happening: Happening
 
     @State private var openOccurrences: Set<Int> = []
     @State private var isCutByIndex: [Int: Bool] = [:]
+    /// The day tapped in a month calendar, held and never read here, as `LookBackView` holds its.
+    @State private var tappedDay = TappedDay()
 
     var body: some View {
         let lookBack = screen.lookBack(at: happening)
@@ -1068,15 +1051,9 @@ struct HappeningLookBackView: View {
                                 Color(.secondarySystemGroupedBackground),
                                 in: RoundedRectangle(cornerRadius: 12))
                         }
-                        Text("Months")
-                            .font(.headline)
-                            .padding(.horizontal)
-                        Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 6) {
-                            ForEach(Array(lookBack.months.enumerated()), id: \.offset) { _, month in
-                                LookBackGridLine(label: month.inWords, value: month.countInWords)
-                            }
-                        }
-                        .padding(.horizontal)
+                        // Over what follows it, so that a day's bubble stands over the list.
+                        LookBackMonths(months: lookBack.months, tappedDay: tappedDay)
+                            .zIndex(1)
                         if let count = lookBack.countInWords {
                             Text(count)
                                 .font(.headline)
@@ -1093,6 +1070,16 @@ struct HappeningLookBackView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding([.horizontal, .bottom])
+            .coordinateSpace(.named(TappedDay.pageSpace))
+        }
+        // As on a commitment's page: a place that takes no tap of its own puts the bubble away.
+        .contentShape(Rectangle())
+        .onTapGesture { tappedDay.place = nil }
+        // Where nothing is noted any more the months are gone, and their bubble with them.
+        .onChange(of: lookBack?.occurrences.isEmpty) { _, isEmpty in
+            if isEmpty == true {
+                tappedDay.place = nil
+            }
         }
         .background(Color(.systemGroupedBackground))
         .navigationTitle(lookBack?.name ?? "")
@@ -1134,8 +1121,11 @@ struct HappeningLookBackView: View {
                 }
                 .buttonStyle(.plain)
             } else {
+                // A card with nothing to unfold leaves a day's bubble, as a folded one does.
                 content
                     .padding()
+                    .contentShape(Rectangle())
+                    .onTapGesture {}
             }
         }
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))

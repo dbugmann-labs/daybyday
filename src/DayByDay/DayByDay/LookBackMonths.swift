@@ -1,12 +1,68 @@
 import DayByDayKit
 import SwiftUI
 
+/// A month of either kind of page, a commitment's or a happening's: what its line says and the days
+/// of its calendar. A page hands in only what differs, by what its month and its day answer here —
+/// `openspec/changes/add-happening-month-calendar/design.md` § *The shell*.
+protocol CalendarMonth: Equatable {
+    associatedtype Day: CalendarDay
+    var inWords: String { get }
+    /// The line's trailing words, and the caption under the name, where there are any.
+    var trailingWords: String? { get }
+    var captionWords: String? { get }
+    var rows: [[Day?]] { get }
+}
+
+/// A day of either kind of calendar.
+protocol CalendarDay {
+    associatedtype Mark: View
+    associatedtype Bubble: View
+    var number: Int { get }
+    var isToday: Bool { get }
+    var inWords: String { get }
+    var readAloud: String { get }
+    var takesTap: Bool { get }
+    var isFaded: Bool { get }
+    /// What stands under the number, `size` being a mark's size at the text size in use.
+    @MainActor func mark(size: CGFloat) -> Mark
+    @MainActor func bubble() -> Bubble
+}
+
+extension LookBack.Month: CalendarMonth {
+    var trailingWords: String? { fraction }
+    var captionWords: String? { declinedInWords }
+}
+
+extension LookBack.Day: CalendarDay {
+    var takesTap: Bool { isCounted }
+    var isFaded: Bool { !isCounted }
+    func mark(size: CGFloat) -> OutcomeMark { OutcomeMark(outcome: outcome, size: size) }
+    func bubble() -> some View { DayBubble(day: self) }
+}
+
+extension HappeningLookBack.Month: CalendarMonth {
+    var trailingWords: String? { countInWords }
+    var captionWords: String? { nil }
+}
+
+extension HappeningLookBack.Day: CalendarDay {
+    var takesTap: Bool { !occurrences.isEmpty }
+    var isFaded: Bool { isToCome }
+    func mark(size: CGFloat) -> TimesMark { TimesMark(times: occurrences.count, size: size) }
+    func bubble() -> some View { OccurrencesBubble(day: self) }
+}
+
 /// The day a hand tapped in a month calendar of a page, if any: one on a page, nothing kept between
 /// visits. A plain observed object that no `body` forming anything reads, so that a tap evaluates the
 /// day cells and the bubble and never `LookBackView` or a month's card —
 /// `openspec/changes/read-a-day-in-the-calendar/design.md` § *The bubble*.
 @Observable
 final class TappedDay {
+    /// The coordinates of the page's content, which the page names, and of a month's card, so that a
+    /// day knows the room above it inside the card.
+    static let pageSpace = "LookBackPage"
+    static let cardSpace = "LookBackMonthCard"
+
     /// A day, by its month's name and its number, so that it outlives a look-back formed again.
     struct Place: Equatable {
         let month: String
@@ -21,13 +77,13 @@ final class TappedDay {
 }
 
 /// The tapped day and where its cell stands, handed up to the one overlay that draws the bubble.
-private struct TappedDayAnchor: PreferenceKey {
+private struct TappedDayAnchor<Day: CalendarDay>: PreferenceKey {
     struct Cell {
-        let day: LookBack.Day
+        let day: Day
         let bounds: Anchor<CGRect>
     }
 
-    static let defaultValue: Cell? = nil
+    static var defaultValue: Cell? { nil }
 
     static func reduce(value: inout Cell?, nextValue: () -> Cell?) {
         value = value ?? nextValue()
@@ -35,21 +91,18 @@ private struct TappedDayAnchor: PreferenceKey {
 }
 
 /// The months of a look-back under the heading "Months", newest first: a month line each, and
-/// under an open one its calendar. Draws what `LookBack.Month` hands it and states
+/// under an open one its calendar. Draws what its months hand it and states
 /// no rule of its own — `openspec/changes/add-month-calendar/design.md` § *The shell* and § *What
 /// the shell draws*. A day tapped says its read-out in a bubble at the day, one for the whole page,
 /// drawn over all the months so that no card clips it — `read-a-day-in-the-calendar/design.md`
 /// § *The bubble*, § *The taps* and § *The tapped day*.
 ///
 /// A view of its own because it holds which months are open: opening or shutting one evaluates
-/// this `body` and never `LookBackView`'s, which walks every day to form the look-back. The
+/// this `body` and never the page's, which walks the record to form the look-back. The
 /// months stack lazily, so a long history draws no more than is near the screen.
-struct LookBackMonths: View {
-    let months: [LookBack.Month]
+struct LookBackMonths<Month: CalendarMonth>: View {
+    let months: [Month]
     let tappedDay: TappedDay
-
-    /// The coordinates of the page's content, which `LookBackView` names.
-    static let pageSpace = "LookBackPage"
 
     /// The open months by name: the newest at the start of a visit, and a month that becomes the
     /// newest while the page is up, as where the app comes back in a new month. Every other month
@@ -57,7 +110,7 @@ struct LookBackMonths: View {
     @State private var openMonths: Set<String>
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    init(months: [LookBack.Month], tappedDay: TappedDay) {
+    init(months: [Month], tappedDay: TappedDay) {
         self.months = months
         self.tappedDay = tappedDay
         _openMonths = State(initialValue: Set(months.first.map { [$0.inWords] } ?? []))
@@ -83,14 +136,14 @@ struct LookBackMonths: View {
                     }
                 }
             }
-            .overlayPreferenceValue(TappedDayAnchor.self) { cell in
+            .overlayPreferenceValue(TappedDayAnchor<Month.Day>.self) { cell in
                 if let cell {
                     GeometryReader { proxy in
                         BubbleLayout(
                             cell: proxy[cell.bounds], roomAbove: tappedDay.roomAbove,
                             roomBelow: tappedDay.roomBelow
                         ) {
-                            DayBubble(day: cell.day)
+                            cell.day.bubble()
                                 .onTapGesture { tappedDay.place = nil }
                         }
                     }
@@ -113,9 +166,9 @@ struct LookBackMonths: View {
     }
 
     /// A month's line, all of it one button: the name, a chevron that turns down when open, the
-    /// fraction trailing, and the declined count beneath the name. In large text the fraction
-    /// stands on a line of its own, so that the name never breaks inside a word.
-    private func monthLine(_ month: LookBack.Month, isOpen: Bool) -> some View {
+    /// month's words trailing, and its caption beneath the name. In large text the trailing words
+    /// stand on a line of their own, so that the name never breaks inside a word.
+    private func monthLine(_ month: Month, isOpen: Bool) -> some View {
         let layout =
             dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
@@ -144,15 +197,15 @@ struct LookBackMonths: View {
                             .foregroundStyle(Color.accentColor)
                             .rotationEffect(.degrees(isOpen ? 90 : 0))
                     }
-                    if let declinedInWords = month.declinedInWords {
-                        Text(declinedInWords)
+                    if let caption = month.captionWords {
+                        Text(caption)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                if let fraction = month.fraction {
-                    Text(fraction)
+                if let trailing = month.trailingWords {
+                    Text(trailing)
                         .monospacedDigit()
                         .fixedSize()
                 }
@@ -166,20 +219,18 @@ struct LookBackMonths: View {
         // Name and caption, then fraction and state: SwiftUI has no modifier that says a button
         // is open, so the value says it.
         .accessibilityLabel(
-            [month.inWords, month.declinedInWords].compactMap { $0 }.joined(separator: ", "))
+            [month.inWords, month.captionWords].compactMap { $0 }.joined(separator: ", "))
         .accessibilityValue(
-            [month.fraction, isOpen ? "open" : "closed"].compactMap { $0 }.joined(separator: ", "))
+            [month.trailingWords, isOpen ? "open" : "closed"].compactMap { $0 }
+                .joined(separator: ", "))
     }
 }
 
 /// An open month's card: the letters of the week over its days in seven equal columns, Monday
 /// first.
-private struct MonthCalendarCard: View {
-    let month: LookBack.Month
+private struct MonthCalendarCard<Month: CalendarMonth>: View {
+    let month: Month
     let tappedDay: TappedDay
-
-    /// The card's own coordinates, so that a day knows the room above it inside the card.
-    static let space = "LookBackMonthCard"
 
     @ScaledMetric(relativeTo: .body) private var scaledMarkSize: CGFloat = 11
 
@@ -219,15 +270,15 @@ private struct MonthCalendarCard: View {
             .padding(.vertical, 6)
         }
         .lookBackCard()
-        .coordinateSpace(.named(Self.space))
+        .coordinateSpace(.named(TappedDay.cardSpace))
     }
 }
 
 /// One day of a month calendar. A day with a read-out is a button over its whole cell, at least
 /// 44 pt high; tapped, its number and mark stand on a filled pill, in the opposite appearance. A day
-/// the look-back does not count is faded and takes no tap.
-private struct DayCell: View {
-    let day: LookBack.Day
+/// without one takes no tap, and is faded where its page says so.
+private struct DayCell<Day: CalendarDay>: View {
+    let day: Day
     let month: String
     let tappedDay: TappedDay
     let markSize: CGFloat
@@ -237,17 +288,17 @@ private struct DayCell: View {
     private var place: TappedDay.Place { TappedDay.Place(month: month, number: day.number) }
 
     var body: some View {
-        // A counted day is one with a read-out, and asking for this one forms none.
-        if day.isCounted {
+        // Asking whether a day takes a tap forms no read-out.
+        if day.takesTap {
             tappable
         } else {
             face(isTapped: false)
-                .opacity(0.5)
+                .opacity(day.isFaded ? 0.5 : 1)
                 .padding(.vertical, 3)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(day.inWords)
-                // A day that stops being counted while tapped takes its bubble with it, for good.
+                // A day that stops taking a tap while tapped takes its bubble with it, for good.
                 .onAppear {
                     if tappedDay.place == place {
                         tappedDay.place = nil
@@ -287,8 +338,8 @@ private struct DayCell: View {
                     .accessibilityAddTraits(isTapped ? .isSelected : [])
                 }
             }
-            .anchorPreference(key: TappedDayAnchor.self, value: .bounds) { bounds in
-                isTapped ? TappedDayAnchor.Cell(day: day, bounds: bounds) : nil
+            .anchorPreference(key: TappedDayAnchor<Day>.self, value: .bounds) { bounds in
+                isTapped ? TappedDayAnchor<Day>.Cell(day: day, bounds: bounds) : nil
             }
     }
 
@@ -302,10 +353,10 @@ private struct DayCell: View {
         }
         tappedDay.roomAbove = min(
             proxy.frame(in: .scrollView(axis: .vertical)).minY,
-            proxy.frame(in: .named(MonthCalendarCard.space)).minY)
+            proxy.frame(in: .named(TappedDay.cardSpace)).minY)
         tappedDay.roomBelow =
             max(
-                proxy.bounds(of: .named(LookBackMonths.pageSpace))?.maxY ?? 0,
+                proxy.bounds(of: .named(TappedDay.pageSpace))?.maxY ?? 0,
                 proxy.bounds(of: .scrollView(axis: .vertical))?.maxY ?? 0
             ) - proxy.size.height
         tappedDay.place = place
@@ -318,7 +369,7 @@ private struct DayCell: View {
             Text(String(day.number))
                 .monospacedDigit()
                 .foregroundStyle(day.isToday && !isTapped ? Color.accentColor : Color.primary)
-            OutcomeMark(outcome: day.outcome, size: markSize)
+            day.mark(size: markSize)
         }
         .environment(
             \.colorScheme,
@@ -326,9 +377,30 @@ private struct DayCell: View {
     }
 }
 
-/// What the tapped day was or held, drawn like the graph's own bubble: the word, the reason or
-/// note and where a due day came from, over the date. A note is cut at six lines, its card below
-/// having it whole; a reason is never cut. Hidden from VoiceOver, which hears the day itself say it.
+/// A day's bubble, drawn like the graph's own: what the page says of the day over its date. Hidden
+/// from VoiceOver, which hears the day itself say it.
+private struct BubbleFrame<Content: View>: View {
+    let dayInWords: String
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(spacing: 2) {
+            content
+            Text(dayInWords)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
+        .multilineTextAlignment(.center)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 5)
+        .background(Color(.systemGroupedBackground), in: RoundedRectangle(cornerRadius: 8))
+        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.secondary.opacity(0.3)))
+        .accessibilityHidden(true)
+    }
+}
+
+/// What the tapped day was or held: the word, the reason or note and where a due day came from. A
+/// note is cut at six lines, its card below having it whole; a reason is never cut.
 private struct DayBubble: View {
     /// The day and not its read-out: the overlay around this is run again at each step of a scroll,
     /// and the read-out is formed here, once for each day this is handed.
@@ -341,7 +413,7 @@ private struct DayBubble: View {
     }
 
     private func bubble(_ readOut: LookBack.ReadOut) -> some View {
-        VStack(spacing: 2) {
+        BubbleFrame(dayInWords: readOut.dayInWords) {
             if let headline = readOut.headline {
                 Text(headline)
                     .font(.footnote.weight(.semibold))
@@ -360,16 +432,56 @@ private struct DayBubble: View {
                 Text(cameFrom)
                     .font(.footnote)
             }
-            Text(readOut.dayInWords)
-                .font(.caption2)
-                .foregroundStyle(.secondary)
         }
-        .multilineTextAlignment(.center)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 5)
-        .background(Color(.systemGroupedBackground), in: RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.secondary.opacity(0.3)))
-        .accessibilityHidden(true)
+    }
+}
+
+/// The tapped day of a happening: a line for each occurrence, its time in a column left of its note,
+/// the note cut at two lines, the list below having it whole. At an accessibility text size a note
+/// stands under its time.
+private struct OccurrencesBubble: View {
+    let day: HappeningLookBack.Day
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        BubbleFrame(dayInWords: day.dayInWords) {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(Array(day.occurrences.enumerated()), id: \.offset) { _, occurrence in
+                        VStack(alignment: .leading, spacing: 0) {
+                            time(occurrence)
+                            note(occurrence)
+                        }
+                    }
+                }
+            } else {
+                Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 8, verticalSpacing: 4) {
+                    ForEach(Array(day.occurrences.enumerated()), id: \.offset) { _, occurrence in
+                        GridRow {
+                            time(occurrence)
+                            note(occurrence)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func time(_ occurrence: HappeningLookBack.SaidOccurrence) -> some View {
+        Text(occurrence.timeInWords)
+            .font(.footnote.monospacedDigit())
+            .fixedSize()
+    }
+
+    @ViewBuilder
+    private func note(_ occurrence: HappeningLookBack.SaidOccurrence) -> some View {
+        if let note = occurrence.note {
+            Text(note)
+                .font(.footnote)
+                .multilineTextAlignment(.leading)
+                .lineLimit(2)
+        }
     }
 }
 
@@ -422,5 +534,35 @@ struct OutcomeMark: View {
             }
         }
         .frame(width: size, height: size)
+    }
+}
+
+/// How often a happening came on a day: a dot for once, and from twice a larger one with the number
+/// in it, which widens from ten. Every mark stands in a place as high as the larger dot, so that the
+/// numbers of a row keep one line. Drawn in the text colour, never green: green says kept.
+struct TimesMark: View {
+    let times: Int
+    let size: CGFloat
+
+    /// The larger dot, 15 pt where the smaller is 11.
+    private var large: CGFloat { size * 15 / 11 }
+
+    var body: some View {
+        Group {
+            if times > 1 {
+                Text(String(times))
+                    .font(.system(size: large * 0.7, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(Color(.secondarySystemGroupedBackground))
+                    .fixedSize()
+                    .padding(.horizontal, large * 0.15)
+                    .frame(minWidth: large, minHeight: large, maxHeight: large)
+                    .background(Color.primary, in: Capsule())
+            } else {
+                Circle()
+                    .fill(times == 1 ? Color.primary : Color.clear)
+                    .frame(width: size, height: size)
+            }
+        }
+        .frame(height: large)
     }
 }

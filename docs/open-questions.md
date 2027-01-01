@@ -207,6 +207,18 @@ want the app to *do*, it was in the wrong file: capture it with `/atlas idea` an
 
 Things that are built, or deliberately not built, in a state someone will trip over.
 
+- **A very tall bubble in a happening's month calendar is put away before its end is read.** Seen at
+  the G7 review of `add-happening-month-calendar` (#492), 2027-01-01, on iOS 27.0 and 27.1
+  simulators at the largest accessibility text size: tap a day with ten occurrences, each with a
+  two-line note, and scroll down to read the bubble. As its tenth entry reaches the foot of the
+  screen the bubble goes, so the rest of that entry and the date under it cannot be read there;
+  scrolling back up brings it back. The bubble lives as long as its day's row of the month, and the
+  page's lazy stack drops that row once it is far above the screen (`LookBackMonths.swift`). Nothing
+  is lost, because every occurrence is in the list under the months, and it takes about ten long
+  entries at the largest size; at the default size a bubble of ten stands whole. The change's
+  `design.md` § *Risks* says such a bubble "is whole, and the page scrolls under it", which is not
+  so in this one case. Whether a commitment's very long reason is put away the same way was not
+  found out. Owed by whoever next changes the month calendar's bubble.
 - **At the largest text size, a tap beside a long late one-off's name does not tick it.** Seen at the
   review of `chore/wrap-a-long-one-off`, 2026-12-31, on an iOS 27.0 simulator at the largest
   accessibility size, on a one-off whose name wraps over several lines and whose lateness words stand

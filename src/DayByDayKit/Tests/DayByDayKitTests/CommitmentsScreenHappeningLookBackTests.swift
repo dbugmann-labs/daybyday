@@ -253,17 +253,18 @@ func aHappeningsLookBackCountsEachCalendarMonthFromTheEarliestOccurrencesThrough
     let lookBack = try #require(screen(at: place).lookBack(at: kopfweh))
 
     #expect(
-        lookBack.months == [
-            .init(inWords: "October 2026", countInWords: "2 times"),
-            .init(inWords: "September 2026", countInWords: "0 times"),
-            .init(inWords: "August 2026", countInWords: "3 times"),
-            .init(inWords: "July 2026", countInWords: "1 time"),
+        lookBack.months.map { [$0.inWords, $0.countInWords] } == [
+            ["October 2026", "2 times"],
+            ["September 2026", "0 times"],
+            ["August 2026", "3 times"],
+            ["July 2026", "1 time"],
         ])
     #expect(lookBack.countInWords == "6 times")
 
     let later = try #require(screen(asOf: date(2026, 11, 15), at: place).lookBack(at: kopfweh))
     #expect(later.months.count == 5)
-    #expect(later.months.first == .init(inWords: "November 2026", countInWords: "0 times"))
+    #expect(later.months.first.map { [$0.inWords, $0.countInWords] }
+            == ["November 2026", "0 times"])
 }
 
 @MainActor
@@ -277,10 +278,10 @@ func aHappeningsLookBackRunsItsMonthsUnbrokenAcrossTheTurnOfAYear() throws {
     let lookBack = try #require(screen(asOf: date(2026, 2, 5), at: place).lookBack(at: kopfweh))
 
     #expect(
-        lookBack.months == [
-            .init(inWords: "February 2026", countInWords: "1 time"),
-            .init(inWords: "January 2026", countInWords: "0 times"),
-            .init(inWords: "December 2025", countInWords: "1 time"),
+        lookBack.months.map { [$0.inWords, $0.countInWords] } == [
+            ["February 2026", "1 time"],
+            ["January 2026", "0 times"],
+            ["December 2025", "1 time"],
         ])
 }
 
@@ -299,9 +300,9 @@ func aHappeningsLookBackSaysAnOccurrenceOnADayAfterTheOneTheScreenHoldsAndCounts
     #expect(lookBack.occurrences.map(\.dayInWords) == ["1 November 2026", "20 October 2026"])
     #expect(lookBack.countInWords == "2 times")
     #expect(
-        lookBack.months == [
-            .init(inWords: "November 2026", countInWords: "1 time"),
-            .init(inWords: "October 2026", countInWords: "1 time"),
+        lookBack.months.map { [$0.inWords, $0.countInWords] } == [
+            ["November 2026", "1 time"],
+            ["October 2026", "1 time"],
         ])
 }
 

@@ -2533,7 +2533,7 @@ public final class CommitmentsScreen {
     /// month, or through the latest occurrence's where that is later; newest first, a month holding
     /// none said "0 times". None where there is no occurrence.
     private static func months(
-        of newestFirst: [Occurrence], through today: CalendarDate
+        of newestFirst: [Occurrence], noted: [Occurrence], through today: CalendarDate
     ) -> [HappeningLookBack.Month] {
         guard let earliest = newestFirst.last, let latest = newestFirst.first else {
             return []
@@ -2544,11 +2544,28 @@ public final class CommitmentsScreen {
         for occurrence in newestFirst {
             counts[index(occurrence.day), default: 0] += 1
         }
+        let onDay = Dictionary(grouping: noted, by: \.day)
         return stride(from: end, through: index(earliest.day), by: -1).map { month in
-            .init(
-                inWords: LookBackWords.month(year: month / 12, month: month % 12 + 1),
-                countInWords: LookBackWords.times(counts[month, default: 0]))
+            let (year, number) = (month / 12, month % 12 + 1)
+            let first = CalendarDate(year: year, month: number, day: 1)!
+            let days = (1...first.daysInMonth).map { dayNumber in
+                let date = CalendarDate(year: year, month: number, day: dayNumber)!
+                let came = Happenings.inRowOrder(onDay[date, default: []])
+                return HappeningLookBack.Day(
+                    date: date, isToday: date == today,
+                    isToCome: today.days(until: date) > 0 && came.isEmpty,
+                    occurrences: came.map(Self.said))
+            }
+            return .init(
+                inWords: LookBackWords.month(year: year, month: number),
+                countInWords: LookBackWords.times(counts[month, default: 0]), days: days)
         }
+    }
+
+    private static func said(_ occurrence: Occurrence) -> HappeningLookBack.SaidOccurrence {
+        .init(
+            dayInWords: LookBackWords.day(occurrence.day),
+            timeInWords: occurrence.timeInWords, note: occurrence.note)
     }
 
     /// The look-back at `happening` — one happening seen on its own. `nil` where `happening` is not
@@ -2575,15 +2592,13 @@ public final class CommitmentsScreen {
             }
             return lhs.offset > rhs.offset
         }.map(\.element)
-        let said = newestFirst.map {
-            HappeningLookBack.SaidOccurrence(
-                dayInWords: LookBackWords.day($0.day), timeInWords: $0.timeInWords, note: $0.note)
-        }
+        let said = newestFirst.map(Self.said)
         return HappeningLookBack(
             name: listed.name,
             sinceInWords: newestFirst.last.map { LookBackWords.day($0.day) },
             countInWords: newestFirst.isEmpty ? nil : LookBackWords.times(newestFirst.count),
-            months: Self.months(of: newestFirst, through: dayToKeepFrom), occurrences: said)
+            months: Self.months(of: newestFirst, noted: came, through: dayToKeepFrom),
+            occurrences: said)
     }
 
     /// The person has come back to this screen from the day screen: a torn restore and a torn
