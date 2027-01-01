@@ -72,7 +72,9 @@ extension LookBack {
         public var number: Int { date.day }
         public var isCounted: Bool { reading != .uncounted }
         /// Which way the due day a shift took from this day went.
-        public var dueDayWent: ShiftDirection? { nil }
+        public var dueDayWent: ShiftDirection? {
+            source.commitment(on: date)?.dueDayWent(on: date)
+        }
         public var outcome: DayOutcome? {
             if case .outcome(let outcome) = reading { outcome } else { nil }
         }

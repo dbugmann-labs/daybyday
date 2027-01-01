@@ -545,3 +545,52 @@ func aMonthCalendarSaysTodayInWordsAfterItsDate() throws {
     let stopped = try lookBack(at: gym, keptUntil: date(2026, 3, 10), asOf: today)
     #expect(try day(stopped, "March 2026", 14).inWords == "14 March 2026, today")
 }
+
+/// The days of a month that a due day went from, by number, and which way.
+private func went(_ lookBack: LookBack, _ inWords: String) throws -> [Int: ShiftDirection] {
+    var said: [Int: ShiftDirection] = [:]
+    for day in try month(lookBack, inWords).rows.joined().compactMap({ $0 }) {
+        said[day.number] = day.dueDayWent
+    }
+    return said
+}
+
+/// Places holding `held`, its due days shifted in the order given, and nothing kept.
+private func shifted(
+    _ held: Commitment, _ shifts: (from: CalendarDate, to: CalendarDate)...
+) throws -> Places {
+    let places = Places()
+    let roster = try RosterStore(at: places.roster)
+    try roster.add(held)
+    for shift in shifts {
+        #expect(try roster.shift(roster.roster.commitments[0], from: shift.from, to: shift.to))
+    }
+    _ = try RecordStore(at: places.record)
+    return places
+}
+
+/// The look-back at the one commitment kept at `places`, as of `today`.
+@MainActor
+private func lookBack(at places: Places, asOf today: CalendarDate) throws -> LookBack {
+    let screen = places.screen(asOf: today)
+    return try #require(screen.lookBack(at: screen.kept[0]))
+}
+
+@MainActor
+@Test(
+    "a month calendar says a due day went later from the day a shift took it from, and nothing of the day it landed on"
+)
+func aMonthCalendarSaysADueDayWentLaterFromTheDayAShiftTookItFrom() throws {
+    let total = Commitment.Kind.total(target: Commitment.Target(120)!)
+    for kind in [Commitment.Kind.tick, .number(range: nil), total, .note] {
+        let gym = commitment(keptFrom: date(2026, 8, 1), kind: kind)
+        let held = try lookBack(
+            at: shifted(gym, (date(2026, 8, 31), date(2026, 9, 1))), asOf: date(2026, 9, 6))
+
+        #expect(try went(held, "August 2026") == [31: .later])
+        #expect(try went(held, "September 2026") == [:])
+        let left = try day(held, "August 2026", 31)
+        #expect(left.outcome == .notDue)
+        #expect(left.inWords == "31 August 2026, not due")
+    }
+}
