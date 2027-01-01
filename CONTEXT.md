@@ -1456,7 +1456,9 @@ is always another day to pick and there is nothing for it to be **offered** or n
 the one way it differs from the `Today` button beside it. Distinct from the **commitments screen**'s
 date picker, which picks the day a commitment is **kept from**: that one picks a date to define a
 commitment, this one picks a day to look at, and they are never the same control. Agreed 2026-09-09
-at the grill of `add-day-picker` (#176).
+at the grill of `add-day-picker` (#176). **Since 2027-01-01 there is no `Today` button** for it to stand
+beside: tapping the Day tab again is the way back to today (ADR-1045 decision 13), and the picker
+stands beside the chevrons alone.
 
 **Amended 2026-09-09**, at the grill of `shorten-day-title` (#182). The picker sits **between the
 chevrons**, and it is **what says the date** — the day of the month, the month and the year the day
