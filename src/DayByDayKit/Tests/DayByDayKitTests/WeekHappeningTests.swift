@@ -397,3 +397,43 @@ func aWeekScreenThatCannotReadItsHappeningsSaysSoAndShowsItsRowsAlone() throws {
         #expect(lineNames(screen) == ["Kopfweh"])
     }
 }
+
+@MainActor
+@Test(
+    "a week screen that cannot read its record or its roster still shows its happening lines and pages back to them"
+)
+func aWeekScreenThatCannotReadItsRecordOrItsRosterStillShowsItsHappeningLinesAndPagesBackToThem()
+    throws
+{
+    let garbage = Data("not a record".utf8)
+    let breakings: [(WeekPlaces) throws -> Void] = [
+        { try garbage.write(to: $0.record) },
+        { try garbage.write(to: $0.roster) },
+        { try garbage.write(to: RestoreInProgress.place(besideRecordAt: $0.record)) },
+    ]
+
+    for (index, breaking) in breakings.enumerated() {
+        let places = WeekPlaces()
+        try RosterStore(at: places.roster).add(commitment("Gym"))
+        let kopfweh = try makeHappenings(["Kopfweh"], at: places)[0]
+        try note(kopfweh, on: date(2026, 9, 1), at: places)
+        try note(kopfweh, on: date(2026, 9, 8), at: places)
+        try breaking(places)
+
+        let screen = places.week(asOf: date(2026, 9, 13))
+
+        if index == 0 {
+            #expect(screen.recordState == .unreadable)
+        }
+        #expect(screen.happeningState == .kept)
+        #expect(screen.week.groups.isEmpty)
+        #expect(lineNames(screen) == ["Kopfweh"])
+        #expect(try line("Kopfweh", in: screen).timesInWords == "1x")
+        screen.showPreviousWeek()
+        #expect(screen.week.inWords == "31 Aug – 6 Sep 2026")
+        #expect(screen.week.groups.isEmpty)
+        #expect(lineNames(screen) == ["Kopfweh"])
+        #expect(try line("Kopfweh", in: screen).timesInWords == "1x")
+        #expect(screen.previousWeek == nil)
+    }
+}

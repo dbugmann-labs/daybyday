@@ -35,7 +35,7 @@ new file, `WeekHappeningTests.swift`, each at fresh temporary places and never a
 ## 5. Where a place cannot be read
 
 - [x] 5.1 a week screen that cannot read its happenings says so, and shows its rows alone — catches a fault left unsaid, a week emptied by it, or a copy offered for a later version
-- [ ] 5.2 a week screen that cannot read its record or its roster still shows its happening lines and pages back to them — catches the early return of an unreadable record taking the happenings with it
+- [x] 5.2 a week screen that cannot read its record or its roster still shows its happening lines and pages back to them — catches the early return of an unreadable record taking the happenings with it
 
 ## 6. The shell (ADR-1019: no rule the Kit does not state)
 
