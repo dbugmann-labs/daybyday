@@ -30,15 +30,15 @@ breaking the rule its box names in a copy (`pnpm run kit -- --copy <name>`), wat
 
 ## 4. The shell (ADR-1019: no rule the Kit does not state)
 
-- [ ] 4.1 Both screens draw the arrow as `design.md` § *The shell* and § *What the shell draws* have it, from one view, and no other mark, number or row moves by it
-- [ ] 4.2 A coming day's arrow is faded on both screens, takes no tap in the calendar, and in the week leaves its column opening that day: read off pictures of an uncommitted UI test or preview, with a shifted day after today that the present month and the present week both hold
-- [ ] 4.3 In dark, and at the largest accessibility text size, the arrow is told from the dash and the ring at a glance, on and off the pill; the simulator's settings put back after
-- [ ] 4.4 VoiceOver says of a shifted day what it said before, on both screens, tapped and not, by an uncommitted UI test
-- [ ] 4.5 `git diff --stat origin/main... -- src/DayByDay/` lists `LookBackMonths.swift` and `WeekView.swift` alone; the app target builds for the simulator with no new warning, and `WalkthroughUITests` passes unedited
+- [x] 4.1 Both screens draw the arrow as `design.md` § *The shell* and § *What the shell draws* have it, from one view, and no other mark, number or row moves by it
+- [x] 4.2 A coming day's arrow is faded on both screens, takes no tap in the calendar, and in the week leaves its column opening that day: read off pictures of an uncommitted UI test or preview, with a shifted day after today that the present month and the present week both hold
+- [x] 4.3 In dark, and at the largest accessibility text size, the arrow is told from the dash and the ring at a glance, on and off the pill; the simulator's settings put back after
+- [x] 4.4 VoiceOver says of a shifted day what it said before, on both screens, tapped and not, by an uncommitted UI test
+- [x] 4.5 `git diff --stat origin/main... -- src/DayByDay/` lists `LookBackMonths.swift` and `WeekView.swift` alone; the app target builds for the simulator with no new warning, and `WalkthroughUITests` passes unedited
 
 ## 5. The records
 
-- [ ] 5.1 `git diff --stat origin/main... -- openspec/specs/` reports nothing (rule 2), and `CONTEXT.md` and ADR-1045 are as this folder's PR left them and say what shipped
+- [x] 5.1 `git diff --stat origin/main... -- openspec/specs/` reports nothing (rule 2), and `CONTEXT.md` and ADR-1045 are as this folder's PR left them and say what shipped
 
 ## The walk
 
