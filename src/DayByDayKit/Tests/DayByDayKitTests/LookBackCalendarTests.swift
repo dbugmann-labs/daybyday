@@ -679,3 +679,84 @@ func aMonthCalendarSaysNothingOfADayADueDayCameBackToOrWasShiftedOnFrom() throws
         asOf: tuesday)
     #expect(try went(came, "September 2026") == [5: .later])
 }
+
+@MainActor
+@Test("a month calendar says which way a due day went from a day after today, which stays not counted")
+func aMonthCalendarSaysWhichWayADueDayWentFromADayAfterToday() throws {
+    let gym = commitment(keptFrom: date(2026, 8, 1))
+    let places = try shifted(
+        gym, (date(2026, 9, 12), date(2026, 9, 10)), (date(2026, 9, 14), date(2026, 9, 15)))
+
+    let held = try lookBack(at: places, asOf: date(2026, 9, 9))
+
+    #expect(try went(held, "September 2026") == [12: .earlier, 14: .later])
+    for number in [12, 14] {
+        let ahead = try day(held, "September 2026", number)
+        #expect(!ahead.isCounted)
+        #expect(ahead.outcome == nil)
+        #expect(ahead.readOut == nil)
+    }
+    let saturday = try day(held, "September 2026", 12)
+    #expect(saturday.inWords == "12 September 2026")
+    #expect(saturday.readAloud == "12 September 2026")
+
+    let onMonday = try lookBack(at: places, asOf: date(2026, 9, 14))
+    let monday = try day(onMonday, "September 2026", 14)
+    #expect(monday.isToday)
+    #expect(monday.outcome == .notDue)
+    #expect(monday.dueDayWent == .later)
+    #expect(monday.readOut?.headline == "to Tue 15 Sep")
+}
+
+@MainActor
+@Test("a month calendar says of no day the commitment is not kept on that a due day went from it")
+func aMonthCalendarSaysOfNoDayTheCommitmentIsNotKeptOnThatADueDayWentFromIt() throws {
+    let gym = commitment(keptFrom: date(2026, 8, 1))
+    let monday = date(2026, 9, 7)
+
+    let moved = try shifted(gym, (monday, date(2026, 9, 8)))
+    let screen = moved.screen(asOf: date(2026, 9, 13))
+    #expect(
+        screen.change(
+            screen.kept[0], toName: "Gym", on: .weekdays([.monday, .wednesday, .saturday]),
+            keptFrom: date(2026, 9, 8), under: nil) == nil)
+    let later = try #require(screen.lookBack(at: screen.kept[0]))
+    #expect(try !day(later, "September 2026", 7).isCounted)
+    #expect(try went(later, "September 2026") == [:])
+
+    let takenUp = try shifted(gym, (monday, date(2026, 9, 8)))
+    let stopping = try RosterStore(at: takenUp.roster)
+    try stopping.retire(stopping.roster.commitments[0], keptUntil: date(2026, 9, 6))
+    let wednesday = takenUp.screen(asOf: date(2026, 9, 9))
+    #expect(wednesday.keepAgain(wednesday.stopped[0]) == nil)
+    let again = try #require(wednesday.lookBack(at: wednesday.kept[0]))
+    #expect(try !day(again, "September 2026", 7).isCounted)
+    #expect(try day(again, "September 2026", 9).isCounted)
+    #expect(try went(again, "September 2026") == [:])
+
+    let stopped = try shifted(gym, (date(2026, 9, 14), date(2026, 9, 15)))
+    let stop = try RosterStore(at: stopped.roster)
+    try stop.retire(stop.roster.commitments[0], keptUntil: date(2026, 9, 9))
+    let after = stopped.screen(asOf: date(2026, 9, 9))
+    let ended = try #require(after.lookBack(at: after.stopped[0]))
+    #expect(try !day(ended, "September 2026", 14).isCounted)
+    #expect(try went(ended, "September 2026") == [:])
+}
+
+@MainActor
+@Test("two look-backs that say differently which way a due day went are not the same, and neither are their calendars")
+func twoLookBacksThatSayDifferentlyWhichWayADueDayWentAreNotTheSame() throws {
+    let gym = commitment(keptFrom: date(2026, 8, 1))
+    func asked(movedTo other: CalendarDate) throws -> LookBack {
+        try lookBack(at: shifted(gym, (date(2026, 9, 12), other)), asOf: date(2026, 9, 9))
+    }
+
+    let earlier = try asked(movedTo: date(2026, 9, 10))
+    let later = try asked(movedTo: date(2026, 9, 13))
+    #expect(earlier != later)
+    #expect(try month(earlier, "September 2026") != month(later, "September 2026"))
+
+    let again = try asked(movedTo: date(2026, 9, 10))
+    #expect(earlier == again)
+    #expect(try month(earlier, "September 2026") == month(again, "September 2026"))
+}

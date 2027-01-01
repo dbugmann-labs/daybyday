@@ -18,9 +18,9 @@ breaking the rule its box names in a copy (`pnpm run kit -- --copy <name>`), wat
 - [x] 2.2 a month calendar says a due day went earlier from a day it was shifted back from, into the month before too — catches an arrow that always points later, or the count's moved due days marked too
 - [x] 2.3 a month calendar says which way a due day went from each of two days it left one after the other — catches one sign for the whole chain, or both read off its first and last day
 - [x] 2.4 a month calendar says nothing of a day a due day came back to, or a person shifted it on from — catches every shift's two ends marked, or the later of two days that lead to each other
-- [ ] 2.5 a month calendar says which way a due day went from a day after today, which stays not counted — catches a sign held back until its day is counted, or a coming day given an outcome with it
-- [ ] 2.6 a month calendar says of no day the commitment is not kept on that a due day went from it — catches a shift read off the newest era whichever era holds the day
-- [ ] 2.7 two look-backs that say differently which way a due day went are not the same, and neither are their calendars — catches an equality over the months' readings alone; it passes as written, so prove it as a guard
+- [x] 2.5 a month calendar says which way a due day went from a day after today, which stays not counted — catches a sign held back until its day is counted, or a coming day given an outcome with it
+- [x] 2.6 a month calendar says of no day the commitment is not kept on that a due day went from it — catches a shift read off the newest era whichever era holds the day
+- [x] 2.7 two look-backs that say differently which way a due day went are not the same, and neither are their calendars — catches an equality over the months' readings alone; it passes as written, so prove it as a guard
 
 ## 3. The week, through `WeekScreen.week`
 
