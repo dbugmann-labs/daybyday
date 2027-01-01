@@ -18,7 +18,7 @@ new file, `WeekHappeningTests.swift`, each at fresh temporary places and never a
 
 - [x] 2.1 a happening has a line only in a week it came in, under the name it now has — catches a line for every happening in every week, or a name remembered from when it was noted; it holds no commitment and pages back a week, so it brings the paging rule of § 4 with it
 - [x] 2.2 the happening lines stand under one heading in the order the happenings were made, a stopped one among them — catches the day screen's list, which has no stopped one, or the order noted
-- [ ] 2.3 a week nothing happened in holds no happenings, and a week with no row holds its happening lines alone — catches a heading over nothing, or days away read for a happening
+- [x] 2.3 a week nothing happened in holds no happenings, and a week with no row holds its happening lines alone — catches a heading over nothing, or days away read for a happening
 
 ## 3. What a line says
 

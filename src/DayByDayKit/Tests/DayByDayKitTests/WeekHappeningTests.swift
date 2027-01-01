@@ -101,3 +101,30 @@ func theHappeningLinesStandUnderOneHeadingInTheOrderTheHappeningsWereMadeAStoppe
     #expect(screen.week.groups.map { $0.rows.map(\.name) } == [["Gym"], ["Sweep"]])
     #expect(screen.week.groups == bare.week(asOf: sunday).week.groups)
 }
+
+@MainActor
+@Test(
+    "a week nothing happened in holds no happenings, and a week with no row holds its happening lines alone"
+)
+func aWeekNothingHappenedInHoldsNoHappeningsAndAWeekWithNoRowHoldsItsHappeningLinesAlone() throws {
+    let places = WeekPlaces()
+    let gym = commitment("Gym", keptFrom: date(2026, 9, 1))
+    try RosterStore(at: places.roster).add(gym)
+    let commitments = CommitmentsScreen(
+        asOf: date(2026, 9, 7), keepingRosterAt: places.roster, keepingRecordAt: places.record,
+        keepingOneOffsAt: places.oneOffs)
+    #expect(
+        commitments.sayDaysAway(
+            named: "", from: date(2026, 9, 7), through: date(2026, 9, 13), over: [gym]) == nil)
+    let kopfweh = try makeHappenings(["Kopfweh"], at: places)[0]
+    try note(kopfweh, on: date(2026, 9, 8), at: places)
+
+    let screen = places.week(asOf: date(2026, 9, 13))
+
+    #expect(screen.week.groups.isEmpty)
+    #expect(lineNames(screen) == ["Kopfweh"])
+    screen.showPreviousWeek()
+    #expect(screen.week.inWords == "31 Aug – 6 Sep 2026")
+    #expect(screen.week.groups.flatMap(\.rows).map(\.name) == ["Gym"])
+    #expect(screen.week.happenings == nil)
+}
