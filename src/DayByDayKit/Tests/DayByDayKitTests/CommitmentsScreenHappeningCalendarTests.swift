@@ -143,3 +143,86 @@ func aHappeningsMonthCalendarSaysHowManyTimesTheHappeningCameOnEachDay() throws 
     #expect(counts[6] == 0)
     #expect(lookBack.months.first?.countInWords == "10 times")
 }
+
+@MainActor
+@Test(
+    "a happening's month calendar says the days after today as still to come, and none before the earliest occurrence"
+)
+func aHappeningsMonthCalendarSaysTheDaysAfterTodayAsStillToComeAndNoneBeforeTheEarliestOccurrence()
+    throws
+{
+    let place = freshHappeningPlace()
+    let kopfweh = try makeHappenings(["Kopfweh"], at: place)[0]
+    try note(kopfweh, on: date(2026, 7, 14), at: time(18, 0), at: place)
+
+    let lookBack = try #require(screen(asOf: date(2026, 7, 20), at: place).lookBack(at: kopfweh))
+
+    let july = try days(of: "July 2026", in: lookBack)
+    #expect(july.filter(\.isToCome).map(\.number) == Array(21...31))
+    #expect(july.filter(\.isToday).map(\.number) == [20])
+
+    let later = try #require(screen(asOf: date(2026, 8, 1), at: place).lookBack(at: kopfweh))
+    let julyLater = try days(of: "July 2026", in: later)
+    #expect(julyLater.count == 31)
+    #expect(julyLater.allSatisfy { !$0.isToCome && !$0.isToday })
+    let august = try days(of: "August 2026", in: later)
+    #expect(august.filter(\.isToCome).map(\.number) == Array(2...31))
+}
+
+@MainActor
+@Test(
+    "a day after today that holds an occurrence is not still to come in a happening's month calendar"
+)
+func aDayAfterTodayThatHoldsAnOccurrenceIsNotStillToComeInAHappeningsMonthCalendar() throws {
+    let place = freshHappeningPlace()
+    let kopfweh = try makeHappenings(["Kopfweh"], at: place)[0]
+    try note(kopfweh, on: date(2026, 10, 20), at: time(9, 0), at: place)
+    try note(kopfweh, on: date(2026, 11, 4), at: time(9, 0), at: place)
+
+    let lookBack = try #require(screen(asOf: date(2026, 10, 31), at: place).lookBack(at: kopfweh))
+
+    let november = try days(of: "November 2026", in: lookBack)
+    #expect(november.count == 30)
+    let fourth = try #require(november.first { $0.number == 4 })
+    #expect(fourth.occurrences.count == 1)
+    #expect(!fourth.isToCome)
+    #expect(november.filter(\.isToCome).map(\.number) == Array(1...30).filter { $0 != 4 })
+    #expect(november.allSatisfy { !$0.isToday })
+}
+
+@MainActor
+@Test("days away change nothing a happening's month calendar says")
+func daysAwayChangeNothingAHappeningsMonthCalendarSays() throws {
+    let place = freshHappeningPlace()
+    let kopfweh = try makeHappenings(["Kopfweh"], at: place)[0]
+    try note(kopfweh, on: date(2026, 10, 13), at: time(9, 0), at: place)
+    let directory = freshDirectory()
+    let roster = directory.appendingPathComponent("roster.json")
+    let record = directory.appendingPathComponent("record.json")
+    let gym = try #require(
+        Commitment(
+            name: "Gym",
+            schedule: .weekdays([
+                .monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday,
+            ]),
+            keptFrom: date(2026, 10, 1), kind: .tick))
+    try RosterStore(at: roster).add(gym)
+    func commitments(asOf day: CalendarDate) -> CommitmentsScreen {
+        CommitmentsScreen(
+            asOf: day, keepingRosterAt: roster, keepingRecordAt: record,
+            keepingHappeningsAt: place)
+    }
+    #expect(
+        commitments(asOf: date(2026, 10, 12)).sayDaysAway(
+            named: "Mallorca", from: date(2026, 10, 12), through: date(2026, 10, 18), over: [gym])
+            == nil)
+
+    let lookBack = try #require(commitments(asOf: date(2026, 10, 15)).lookBack(at: kopfweh))
+
+    let october = try days(of: "October 2026", in: lookBack)
+    #expect(october.filter { !$0.occurrences.isEmpty }.map(\.number) == [13])
+    #expect(october.first { $0.number == 13 }?.occurrences.count == 1)
+    #expect(october.filter(\.isToCome).map(\.number) == Array(16...31))
+    let withoutARoster = screen(asOf: date(2026, 10, 15), at: place).lookBack(at: kopfweh)
+    #expect(lookBack == withoutARoster)
+}

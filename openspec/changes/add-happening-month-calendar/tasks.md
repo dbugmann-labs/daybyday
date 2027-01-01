@@ -25,9 +25,9 @@ reaches its look-back through `CommitmentsScreen.lookBack(at:)`.
 
 ## 4. Still to come
 
-- [ ] 4.1 a happening's month calendar says the days after today as still to come, and none before the earliest occurrence — catches a commitment's fade carried over to the days before the first
-- [ ] 4.2 a day after today that holds an occurrence is not still to come in a happening's month calendar — catches the date alone deciding it
-- [ ] 4.3 days away change nothing a happening's month calendar says — catches a day read as a commitment's is
+- [x] 4.1 a happening's month calendar says the days after today as still to come, and none before the earliest occurrence — catches a commitment's fade carried over to the days before the first
+- [x] 4.2 a day after today that holds an occurrence is not still to come in a happening's month calendar — catches the date alone deciding it
+- [x] 4.3 days away change nothing a happening's month calendar says — catches a day read as a commitment's is
 
 ## 5. What a day says
 

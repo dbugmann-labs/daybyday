@@ -2550,9 +2550,11 @@ public final class CommitmentsScreen {
             let first = CalendarDate(year: year, month: number, day: 1)!
             let days = (1...first.daysInMonth).map { dayNumber in
                 let date = CalendarDate(year: year, month: number, day: dayNumber)!
+                let came = onDay[date, default: []]
                 return HappeningLookBack.Day(
-                    date: date, isToday: date == today, isToCome: false,
-                    occurrences: onDay[date, default: []].map(Self.said))
+                    date: date, isToday: date == today,
+                    isToCome: today.days(until: date) > 0 && came.isEmpty,
+                    occurrences: came.map(Self.said))
             }
             return .init(
                 inWords: LookBackWords.month(year: year, month: number),
