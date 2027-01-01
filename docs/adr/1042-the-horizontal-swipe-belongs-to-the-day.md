@@ -5,6 +5,10 @@
   in place of a fourth Story
 - Date: 2026-09-08
 - Deciders: Diego Bugmann
+- Amended: 2027-01-01 — **the `Today` button no longer stays beside the swipe.** The Decision kept it
+  with the chevrons; the way back to today is a second tap on the **Day** tab now, and ADR-1045's
+  decision 13 says what the head draws. The swipe and who owns it are untouched. Written by
+  `chore/lift-the-day-head`
 - Amended: 2026-09-28 — **the week strip takes a horizontal swipe of its own, inside its own
   bounds.** A swipe across the strip pages it to the week before or after and moves the day with
   it; a swipe on the rows still moves one day. This is the *A control that owns its own bounds*
@@ -66,8 +70,9 @@ would. It calls the same two members the chevrons call and does nothing they do 
 the two ends of the calendar, where a day screen stays exactly as it is (`CONTEXT.md` § *Day
 navigation*).
 
-**It sits beside the chevrons rather than replacing them.** The chevrons stay, and so does the
-`Today` button. A gesture nothing on the screen depicts is a gesture a person has to be told about,
+**It sits beside the chevrons rather than replacing them.** The chevrons stay. So did the
+`Today` button, until a second tap on the **Day** tab took its place on 2027-01-01. A gesture nothing
+on the screen depicts is a gesture a person has to be told about,
 and the chevrons are what tells them.
 
 **The screen owns the horizontal swipe on this screen, permanently. No row on a day screen may ever

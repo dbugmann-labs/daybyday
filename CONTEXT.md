@@ -1152,7 +1152,7 @@ what a **roster store** holds is only ever what it was given. Agreed 2026-09-04 
 record is keyed to a date rather than to the time it was entered.
 
 **Offered** — a control is offered when the screen can honour it, and a screen draws as a target
-only what it offers. A *Today* button on the day already showing as today has nowhere to route to;
+only what it offers. The way back to today has nowhere to go on a day screen already showing today;
 a row for a day that has not arrived has no record it can take. Neither is drawn as something to
 tap — though the row itself stays, because it still says what that day will ask of you, and only
 its tap goes. This is **one rule and not two**, agreed 2026-09-08 at the Feature grill that
@@ -1170,6 +1170,11 @@ strip** reads it the same way: a strip day is offered where the screen can show 
 shown is not a target, and nor is a day past an end of the calendar, which the strip does know of
 because it holds no date there. A day before anything was **kept from** is a target like any other,
 since `reach-any-past-day` (#419).
+
+**Amended 2027-01-01**, by `chore/lift-the-day-head`. The way back to today has no control of its own on
+the day screen: it is a second tap on the **Day** tab, and the *Today* button is gone. The tab is drawn
+on every day and the rule still holds, since it always has something to do: where the way back is not
+offered, a second tap scrolls the list to its top. ADR-1045.
 
 **Day view** — what one calendar date asks of you and what you did about it: the commitments due
 on that date, each with whether it is kept, in the order it was handed them. Like due-ness, it is a
@@ -1427,6 +1432,10 @@ others — it commits a focused field for departure first and replaces the day w
 head does not move with a swipe; a swipe that carries the day into another week redraws the strip in
 place once the day lands. ADR-1042, amended the same day.
 
+**Amended 2027-01-01**, by `chore/lift-the-day-head`. The `Today` button is gone: a day screen moves
+straight back to today on a second tap on the **Day** tab. It still replaces the day where it stands,
+because it is a jump of any distance. ADR-1043 and ADR-1045, amended the same day.
+
 **Adjacent day view** — the day view of the day before or the day after the one a **day screen** is
 showing, answered without moving onto it. There is none past either end of the calendar. It is formed
 exactly as the shown day's is, from the screen's record and from the commitments its **roster** had
@@ -1497,8 +1506,8 @@ only as the strip's mark, which is described under § *Week strip* and has no na
 ADR-1048, amended the same day.
 
 **Date row** — the line under the day's name on a day screen that says the date being shown, in
-the app's own words: "28 September 2026", with *Today* in front on the **today**, since that is the
-one place the word appears once no `Today` button is offered. A tap on it opens the **day picker**.
+the app's own words: "28 September 2026", with *Today* in front on the **today** and on no other day,
+which is how the head says whether this is today. A tap on it opens the **day picker**.
 It says the month and the year, which nothing else on the head does. Named 2026-09-28, at the grill
 of `add-week-strip` (#346), for what `chore/day-as-title` (PR #345) drew.
 
@@ -1508,8 +1517,8 @@ things and nothing else: which of the seven is the day being shown, and which is
 says nothing about how any day went, whether kept, missed or due, because seven days in a row is the
 shape a streak is drawn in (§ *Product principles*, *Nothing congratulates you*). It holds the week
 the shown day lies in. It can be paged to the week before or after without moving the shown day, and
-a paged week marks no day as shown. Any move of the day, whether a swipe, the day picker, *Today* or
-a tap on the strip, brings it back to the shown day's week. When it lands, the chevrons leave, and
+a paged week marks no day as shown. Any move of the day, whether a swipe, the day picker, the way back
+to today or a tap on the strip, brings it back to the shown day's week. When it lands, the chevrons leave, and
 the strip is what shows the day swipe. Agreed 2026-09-28 at the grooming pass for B-065; how far back
 it pages, and what it does with a day before the **reach**, are for that Story's grill.
 
