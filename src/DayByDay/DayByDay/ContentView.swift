@@ -3148,16 +3148,18 @@ struct ContentView: View {
     /// row's name is now built the same way, and driving it — see `tasks.md` § 7.4 — is what
     /// actually opened the field and brought the keyboard up.
     ///
-    /// `TextField` draws its own text; it has no `.strikethrough()` the way `Text` does, so a
-    /// done row's struck-through name is drawn by a `Text` `.overlay`, `.allowsHitTesting(false)`
-    /// so the tap still reaches the field beneath it, shown only while not renaming — the field's
-    /// own text is `Color.clear` there rather than removed, so the field itself, and the tap
-    /// target it is, never leaves the tree.
+    /// `TextField` draws its own text; it has no `.strikethrough()` the way `Text` does, so the
+    /// name is drawn by a `Text` under the field, shown only while not renaming — the field's own
+    /// text is `Color.clear` there rather than removed, so the field itself never leaves the tree.
+    /// That `Text` also sizes the pair, which is how a long name wraps (see the body).
     ///
     /// The rest of the row — the mark and the lateness words — is a second, sibling `Button`,
     /// proven reliable by the control above, on the *same* line as the name rather than a second
     /// line below it: `.frame(maxWidth: .infinity, maxHeight: .infinity)`, so it fills the row's
-    /// own remaining width and matches its own height, and ticks or takes back exactly where
+    /// own remaining width and matches the height the name's `Text` gives the line. At
+    /// accessibility text sizes the three no longer fit side by side, so the lateness words go
+    /// under the name, as a `Button` of their own with the same action. Either way a tap ticks or
+    /// takes back exactly where
     /// `offersTick(asOf:)` says so. `lateInWords` is its own `Text` rather than folded into the
     /// name's the way `rowView(_:)` folds a commitment's rhythm in with `commitmentLine` — a
     /// shared `Text` has no seam two independent `Button`s can split — but sits beside the mark
@@ -3176,11 +3178,12 @@ struct ContentView: View {
     /// row's separator the same length as a commitment row's, and only a late row ever needed
     /// it.** Measured 2026-09-16, unmodified: the separator under an on-time one-off (no
     /// `lateInWords`) already started at the same leading x, 32.0pt, as the commitment rows
-    /// above it — `List` had picked the `TextField`'s own leading edge, the first child it found.
+    /// above it — `List` had picked the leading edge of the first child it found, then the name's
+    /// `TextField` and now its `Text`.
     /// Under a *late* one-off it instead started at 110.67pt and ran only 259.33pt instead of
     /// 338.0 — cut short by exactly the 78.67pt the `lateInWords` `Text` sits to the right of the
     /// name by, because `List` picked *that* view's leading edge once it was there to compete
-    /// with the `TextField`'s. Pinning the guide to this `VStack`'s own leading edge, the same
+    /// with the name's. Pinning the guide to this `VStack`'s own leading edge, the same
     /// one `rowView(_:)`'s commitment rows read without asking (a plain `Text` has no separate
     /// leading child to compete), fixes both cases at once rather than only the one this was
     /// driven to find.
@@ -3191,6 +3194,30 @@ struct ContentView: View {
         let markSystemName: String? = row.isDone ? "checkmark" : nil
         let markColor: Color = Color.green
         let offersTick = row.offersTick(asOf: today())
+        let latenessGoesUnder = typeSize.isAccessibilitySize
+        let tickOrTakeBack = {
+            // A day swipe that started on this tick is the swipe's, not the tick's.
+            guard Date() >= swipeClaimsTicksUntil else {
+                return
+            }
+            if offersTick {
+                // A tick or a take-back is the only mutation `\.key` (rather than the row's own
+                // value) lets `List` see as a move, so this is the only place `withAnimation`
+                // belongs on a one-off row (`design.md` § *A one-off row's key, and the animation
+                // in the shell*) — not the one animated change on this screen: the scroll to a
+                // freshly entered row and the day swipe's settle are animated too. A rename still
+                // re-keys and fades; a remove takes the row away outright, which needs no re-key
+                // at all. Reduce Motion turns this animation off the same way `settle(to:then:)`
+                // already turns the day swipe's off.
+                if reduceMotion {
+                    keeping { try screen.tick(row) }
+                } else {
+                    withAnimation {
+                        keeping { try screen.tick(row) }
+                    }
+                }
+            }
+        }
 
         // The name and the rest of the row share one line; the notices sit on a second line
         // below both, in one place rather than one copy per branch — a phone check on b3860c8
@@ -3203,24 +3230,37 @@ struct ContentView: View {
         // being edited, not just while it is not.
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 4) {
-                TextField("", text: oneOffRowTextBinding(for: row))
-                    .focused($oneOffFocus, equals: .row(row))
-                    .onSubmit {
-                        // `commitFocusedOneOffField()` commits this row and drops focus, or — a
-                        // rename it finds refused — leaves the row focused with the typed name
-                        // and the cause showing under it; see its own doc comment.
-                        commitFocusedOneOffField()
+                // The name's size comes from this `Text`, which wraps; the field lies over its
+                // first line. It was a `.fixedSize()` field, which grew as wide as its text and
+                // pushed the tick off the screen. The field stays one line, since a vertical one
+                // puts a line break into the name on Return, so a tap on a later line reaches
+                // the `Text` beneath and focuses the field from here. While renaming the row is
+                // one line high and the field scrolls sideways.
+                Text(verbatim: isRenaming ? " " : row.name)
+                    .foregroundStyle(nameColor)
+                    .strikethrough(row.isDone && !isRenaming)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: isRenaming ? .infinity : nil, alignment: .leading)
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        oneOffFocus = .row(row)
                     }
-                    .foregroundStyle(isRenaming ? Color.primary : Color.clear)
-                    .overlay(alignment: .leading) {
-                        if !isRenaming {
-                            Text(row.name)
-                                .foregroundStyle(nameColor)
-                                .strikethrough(row.isDone)
-                                .allowsHitTesting(false)
-                        }
+                    .accessibilityHidden(isRenaming)
+                    .overlay(alignment: .topLeading) {
+                        TextField("", text: oneOffRowTextBinding(for: row))
+                            .focused($oneOffFocus, equals: .row(row))
+                            .onSubmit {
+                                // `commitFocusedOneOffField()` commits this row and drops
+                                // focus, or — a rename it finds refused — leaves the row
+                                // focused with the typed name and the cause showing under it;
+                                // see its own doc comment.
+                                commitFocusedOneOffField()
+                            }
+                            .foregroundStyle(isRenaming ? Color.primary : Color.clear)
                     }
-                    .fixedSize()
+                    // Offered the row's width before the tick button beside it, which keeps the
+                    // minimum it asks for below.
+                    .layoutPriority(1)
 
                 // Lateness words on the same line as the name — as `rowView(_:)`'s own
                 // `commitmentLine` draws a commitment's rhythm — rather than a line of their own
@@ -3229,49 +3269,33 @@ struct ContentView: View {
                 // tall enough to tap by hand is what made every one-off row noticeably thicker
                 // than a commitment row, empty space and all, on the phone. `.frame(maxHeight:
                 // .infinity)` is what actually keeps it tappable without that: it stretches this
-                // `Button` to match its own row's height — set by the `TextField` beside it, or
+                // `Button` to match its own row's height — set by the name's `Text` beside it, or
                 // by the List's own row minimum where that is taller — rather than this `Button`
                 // setting the row's height itself, the way the deleted `minHeight: 44` did.
                 if !isRenaming {
-                    Button {
-                        // A day swipe that started on this tick is the swipe's, not the tick's.
-                        guard Date() >= swipeClaimsTicksUntil else {
-                            return
-                        }
-                        if offersTick {
-                            // A tick or a take-back is the only mutation `\.key` (rather than the
-                            // row's own value) lets `List` see as a move, so this is the only
-                            // place `withAnimation` belongs on a one-off row (`design.md` § *A
-                            // one-off row's key, and the animation in the shell*) — not the one
-                            // animated change on this screen: the scroll to a freshly entered row
-                            // and the day swipe's settle are animated too. A rename still re-keys
-                            // and fades; a remove takes the row away outright, which needs no
-                            // re-key at all. Reduce Motion turns this animation off the same way
-                            // `settle(to:then:)` already turns the day swipe's off.
-                            if reduceMotion {
-                                keeping { try screen.tick(row) }
-                            } else {
-                                withAnimation {
-                                    keeping { try screen.tick(row) }
+                    Button(action: tickOrTakeBack) {
+                        // The clear strip is the 44pt floor. A `minWidth` here would be all the
+                        // button asks for, however wide the words are, and a long name would
+                        // leave them cut off.
+                        ZStack(alignment: .leading) {
+                            Color.clear.frame(width: 44, height: 0)
+                            HStack {
+                                if !latenessGoesUnder, let lateInWords = row.lateInWords {
+                                    Text(verbatim: lateInWords)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                        .fixedSize()
                                 }
-                            }
-                        }
-                    } label: {
-                        HStack {
-                            if let lateInWords = row.lateInWords {
-                                Text(verbatim: lateInWords)
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                            Spacer(minLength: 0)
-                            if let markSystemName {
-                                Image(systemName: markSystemName)
-                                    .foregroundStyle(markColor)
-                                    .transition(
-                                        AsymmetricTransition(
-                                            insertion: .symbolEffect(.drawOn),
-                                            removal: .symbolEffect(.drawOff))
-                                    )
+                                Spacer(minLength: 0)
+                                if let markSystemName {
+                                    Image(systemName: markSystemName)
+                                        .foregroundStyle(markColor)
+                                        .transition(
+                                            AsymmetricTransition(
+                                                insertion: .symbolEffect(.drawOn),
+                                                removal: .symbolEffect(.drawOff))
+                                        )
+                                }
                             }
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -3279,6 +3303,17 @@ struct ContentView: View {
                     }
                     .buttonStyle(.plain)
                 }
+            }
+            if !isRenaming, latenessGoesUnder, let lateInWords = row.lateInWords {
+                Button(action: tickOrTakeBack) {
+                    Text(verbatim: lateInWords)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
             if row == screen.notice?.oneOffRow {
                 Text(screen.notice?.cause ?? "Not saved. Try again.")

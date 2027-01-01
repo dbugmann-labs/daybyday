@@ -206,6 +206,15 @@ want the app to *do*, it was in the wrong file: capture it with `/atlas idea` an
 
 Things that are built, or deliberately not built, in a state someone will trip over.
 
+- **At the largest text size, a tap beside a long late one-off's name does not tick it.** Seen at the
+  review of `chore/wrap-a-long-one-off`, 2026-12-31, on an iOS 27.0 simulator at the largest
+  accessibility size, on a one-off whose name wraps over several lines and whose lateness words stand
+  under it. Five taps on the lateness words each ticked; five in the tick's own area, to the right of
+  the name, ticked none, and a sweep down that area found its upper part dead and its lower part
+  live. On `main` before the chore the same row could not be ticked there at all, its tick area being
+  off screen, so this is no regression, and at the default size 49 taps of 49 did what they should.
+  The cause was not found. Not tried on a phone, where the simulator's lost taps do not apply. Owed
+  by whoever next changes the one-off's row.
 - **Coming back to the day screen with "New one-off" being typed in raises the keyboard over the
   field.** Tap the field, open a screen the day screen pushes, and come back: UIKit gives the
   keyboard back to the field, but the field is drawn underneath it, with no checkmark showing. That
