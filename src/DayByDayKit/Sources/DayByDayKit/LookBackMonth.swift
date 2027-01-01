@@ -5,6 +5,21 @@ public enum DayOutcome: Hashable, Sendable {
 }
 
 extension LookBack {
+    /// A month's days in rows of seven, Monday first, a place outside the month holding none:
+    /// `first` is the month's 1st, and `day` answers each of its days by its number. Both kinds
+    /// of month calendar lay their days out here.
+    static func rows<Day>(ofTheMonthFrom first: CalendarDate, _ day: (Int) -> Day) -> [[Day?]] {
+        // Off the weekday, not by walking back to a Monday: January 1583 opens the range.
+        var places: [Day?] = Array(repeating: nil, count: first.weekday.placeFromMonday)
+        for number in 1...first.daysInMonth {
+            places.append(day(number))
+        }
+        while places.count % 7 != 0 {
+            places.append(nil)
+        }
+        return stride(from: 0, to: places.count, by: 7).map { Array(places[$0..<$0 + 7]) }
+    }
+
     /// One calendar month of a look-back: its month line, where it has one.
     public struct Month: Hashable, Sendable {
         public let inWords: String
@@ -24,19 +39,12 @@ extension LookBack {
         /// when*.
         public var rows: [[Day?]] {
             let first = CalendarDate(year: year, month: month, day: 1)!
-            // Off the weekday, not by walking back to a Monday: January 1583 opens the range.
-            var places: [Day?] = Array(repeating: nil, count: first.weekday.placeFromMonday)
-            for number in 1...first.daysInMonth {
+            return LookBack.rows(ofTheMonthFrom: first) { number in
                 let date = CalendarDate(year: year, month: month, day: number)!
-                places.append(
-                    Day(
-                        date: date, reading: readings[number - 1], isToday: date == today,
-                        source: source))
+                return Day(
+                    date: date, reading: readings[number - 1], isToday: date == today,
+                    source: source)
             }
-            while places.count % 7 != 0 {
-                places.append(nil)
-            }
-            return stride(from: 0, to: places.count, by: 7).map { Array(places[$0..<$0 + 7]) }
         }
 
         /// This month as a number's, a total's or a note's look-back says it: no month line and no

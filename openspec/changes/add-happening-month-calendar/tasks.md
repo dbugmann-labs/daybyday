@@ -10,9 +10,9 @@ reaches its look-back through `CommitmentsScreen.lookBack(at:)`.
 
 ## 1. Before a rule is written
 
-- [ ] 1.1 From the repo root, `pnpm run check:scenarios` reports exactly the 12 titles boxed in § 2 to § 6 uncovered and no other, on a branch rebased onto current `main`
-- [ ] 1.2 The types and members of `design.md` § *The seam* exist, a month holding its days and each day answering no occurrence for now; the three carried tests that build a `HappeningLookBack.Month` to compare with (the counts of each month, the turn of the year, the occurrence after today) compare its name and its count instead; and every other carried test passes unedited
-- [ ] 1.3 `LookBack.Month.rows` and `Happenings.occurrences(of:on:)` take their layout and their order from the two functions now shared, and no carried test of either changes
+- [x] 1.1 From the repo root, `pnpm run check:scenarios` reports exactly the 12 titles boxed in § 2 to § 6 uncovered and no other, on a branch rebased onto current `main`
+- [x] 1.2 The types and members of `design.md` § *The seam* exist, a month holding its days and each day answering no occurrence for now; the three carried tests that build a `HappeningLookBack.Month` to compare with (the counts of each month, the turn of the year, the occurrence after today) compare its name and its count instead; and every other carried test passes unedited
+- [x] 1.3 `LookBack.Month.rows` and `Happenings.occurrences(of:on:)` take their layout and their order from the two functions now shared, and no carried test of either changes
 
 ## 2. The months and their days
 

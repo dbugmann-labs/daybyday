@@ -2,9 +2,34 @@
 /// same happening answers the same one. `openspec/changes/add-happening-look-back/design.md`
 /// § *The seam*.
 public struct HappeningLookBack: Hashable, Sendable {
+    /// One calendar month: its line, and its days, so that two months saying a day differently are
+    /// not the same.
     public struct Month: Hashable, Sendable {
         public let inWords: String
         public let countInWords: String
+        /// Every day of the month, the 1st first.
+        let days: [Day]
+
+        /// The month's days in rows of seven, Monday first, a place outside the month holding
+        /// none.
+        public var rows: [[Day?]] {
+            []
+        }
+    }
+
+    /// One day of a happening's month calendar.
+    public struct Day: Hashable, Sendable {
+        let date: CalendarDate
+        public let isToday: Bool
+        /// After today, and with no occurrence.
+        public let isToCome: Bool
+        /// The day's read-out, in its order; empty where the day has none.
+        public let occurrences: [SaidOccurrence]
+
+        public var number: Int { date.day }
+        public var dayInWords: String { LookBackWords.day(date) }
+        public var inWords: String { dayInWords }
+        public var readAloud: String { inWords }
     }
 
     public struct SaidOccurrence: Hashable, Sendable {

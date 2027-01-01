@@ -2545,9 +2545,16 @@ public final class CommitmentsScreen {
             counts[index(occurrence.day), default: 0] += 1
         }
         return stride(from: end, through: index(earliest.day), by: -1).map { month in
-            .init(
-                inWords: LookBackWords.month(year: month / 12, month: month % 12 + 1),
-                countInWords: LookBackWords.times(counts[month, default: 0]))
+            let (year, number) = (month / 12, month % 12 + 1)
+            let first = CalendarDate(year: year, month: number, day: 1)!
+            let days = (1...first.daysInMonth).map { dayNumber in
+                let date = CalendarDate(year: year, month: number, day: dayNumber)!
+                return HappeningLookBack.Day(
+                    date: date, isToday: date == today, isToCome: false, occurrences: [])
+            }
+            return .init(
+                inWords: LookBackWords.month(year: year, month: number),
+                countInWords: LookBackWords.times(counts[month, default: 0]), days: days)
         }
     }
 
