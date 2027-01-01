@@ -68,3 +68,36 @@ func aHappeningHasALineOnlyInAWeekItCameInUnderTheNameItNowHas() throws {
     #expect(screen.week.inWords == "31 Aug – 6 Sep 2026")
     #expect(lineNames(screen) == ["Migräne", "Augenmigräne"])
 }
+
+@MainActor
+@Test(
+    "the happening lines stand under one heading in the order the happenings were made, a stopped one among them"
+)
+func theHappeningLinesStandUnderOneHeadingInTheOrderTheHappeningsWereMadeAStoppedOneAmongThem()
+    throws
+{
+    let places = WeekPlaces()
+    let bare = WeekPlaces()
+    let gym = commitment("Gym")
+    let sweep = commitment("Sweep")
+    for place in [places, bare] {
+        let roster = try RosterStore(at: place.roster)
+        try roster.add(gym, under: "Sport")
+        try roster.add(sweep)
+    }
+    let made = try makeHappenings(["Kopfweh", "Augenmigräne", "Schlecht geschlafen"], at: places)
+    try note(made[1], on: date(2026, 9, 11), at: places)
+    try note(made[2], on: date(2026, 9, 7), at: places)
+    try note(made[0], on: date(2026, 9, 9), at: places)
+    try HappeningStore(at: happeningPlace(at: places)).stop(made[0])
+    let sunday = date(2026, 9, 13)
+
+    let screen = places.week(asOf: sunday)
+
+    let group = try #require(screen.week.happenings)
+    #expect(group.heading == "Happenings")
+    #expect(group.lines.map(\.name) == ["Kopfweh", "Augenmigräne", "Schlecht geschlafen"])
+    #expect(screen.week.groups.map(\.category) == ["Sport", nil])
+    #expect(screen.week.groups.map { $0.rows.map(\.name) } == [["Gym"], ["Sweep"]])
+    #expect(screen.week.groups == bare.week(asOf: sunday).week.groups)
+}
