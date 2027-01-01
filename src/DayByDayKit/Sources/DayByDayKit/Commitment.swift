@@ -235,10 +235,10 @@ public struct Commitment: Sendable {
 
     /// Which way a shift took the due day on `date`, `nil` where none took one from it.
     func dueDayWent(on date: CalendarDate) -> ShiftDirection? {
-        guard case .wentTo = dueDayMove(on: date) else {
+        guard case .wentTo(let other) = dueDayMove(on: date) else {
             return nil
         }
-        return .later
+        return date.days(until: other) > 0 ? .later : .earlier
     }
 
     public func isDue(on date: CalendarDate) -> Bool {

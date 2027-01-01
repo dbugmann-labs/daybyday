@@ -594,3 +594,21 @@ func aMonthCalendarSaysADueDayWentLaterFromTheDayAShiftTookItFrom() throws {
         #expect(left.inWords == "31 August 2026, not due")
     }
 }
+
+@MainActor
+@Test(
+    "a month calendar says a due day went earlier from a day it was shifted back from, into the month before too"
+)
+func aMonthCalendarSaysADueDayWentEarlierFromADayItWasShiftedBackFrom() throws {
+    let held = try lookBack(
+        at: shifted(lenses, (date(2026, 9, 8), date(2026, 9, 5))), asOf: date(2026, 9, 30))
+
+    #expect(try went(held, "September 2026") == [8: .earlier])
+
+    let finances = commitment("Finances", .dayOfMonth(DayOfMonth(day: 1)!))
+    let paid = try lookBack(
+        at: shifted(finances, (date(2026, 9, 1), date(2026, 8, 31))), asOf: date(2026, 9, 30))
+
+    #expect(try went(paid, "September 2026") == [1: .earlier])
+    #expect(try went(paid, "August 2026") == [:])
+}

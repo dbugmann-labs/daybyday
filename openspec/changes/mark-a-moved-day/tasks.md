@@ -15,7 +15,7 @@ breaking the rule its box names in a copy (`pnpm run kit -- --copy <name>`), wat
 ## 2. The month calendar, through `CommitmentsScreen.lookBack(at:)`
 
 - [x] 2.1 a month calendar says a due day went later from the day a shift took it from, and nothing of the day it landed on — catches 31 August compared with 1 September by day number, or a mark on the landing day
-- [ ] 2.2 a month calendar says a due day went earlier from a day it was shifted back from, into the month before too — catches an arrow that always points later, or the count's moved due days marked too
+- [x] 2.2 a month calendar says a due day went earlier from a day it was shifted back from, into the month before too — catches an arrow that always points later, or the count's moved due days marked too
 - [ ] 2.3 a month calendar says which way a due day went from each of two days it left one after the other — catches one sign for the whole chain, or both read off its first and last day
 - [ ] 2.4 a month calendar says nothing of a day a due day came back to, or a person shifted it on from — catches every shift's two ends marked, or the later of two days that lead to each other
 - [ ] 2.5 a month calendar says which way a due day went from a day after today, which stays not counted — catches a sign held back until its day is counted, or a coming day given an outcome with it
