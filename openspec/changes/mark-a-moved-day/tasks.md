@@ -25,8 +25,8 @@ breaking the rule its box names in a copy (`pnpm run kit -- --copy <name>`), wat
 ## 3. The week, through `WeekScreen.week`
 
 - [x] 3.1 the week says which way a due day went from a day, one to come included, as the month calendar does — catches the week's stop at today taking the sign with it
-- [ ] 3.2 the week says which way a due day went from a day in a month that has no calendar yet — catches a sign looked up in the look-back's calendars
-- [ ] 3.3 the week says no due day went from a day after the one a commitment was kept until — catches the newest era asked of every day of the week
+- [x] 3.2 the week says which way a due day went from a day in a month that has no calendar yet — catches a sign looked up in the look-back's calendars
+- [x] 3.3 the week says no due day went from a day after the one a commitment was kept until — catches the newest era asked of every day of the week
 
 ## 4. The shell (ADR-1019: no rule the Kit does not state)
 

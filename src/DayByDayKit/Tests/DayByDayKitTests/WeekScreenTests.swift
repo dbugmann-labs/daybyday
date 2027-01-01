@@ -1029,3 +1029,41 @@ func theWeekSaysWhichWayADueDayWentFromADayOneToComeIncluded() throws {
     #expect(lensMarks.map(\.dueDayWent) == [.later, nil, .later, nil, nil, nil, nil])
     #expect(lensMarks[4].outcome == .kept)
 }
+
+@MainActor
+@Test("the week says which way a due day went from a day in a month that has no calendar yet")
+func theWeekSaysWhichWayADueDayWentFromADayInAMonthWithNoCalendarYet() throws {
+    let places = WeekPlaces()
+    let gym = commitment("Gym", gymDays)
+    let roster = try RosterStore(at: places.roster)
+    try roster.add(gym)
+    #expect(try roster.shift(gym, from: date(2026, 10, 3), to: date(2026, 10, 2)))
+    _ = try RecordStore(at: places.record)
+    let today = date(2026, 9, 30)
+
+    let screen = places.week(asOf: today)
+
+    #expect(screen.week.inWords == "28 Sep – 4 Oct 2026")
+    #expect(
+        try row("Gym", in: screen).marks.map(\.dueDayWent)
+            == [nil, nil, nil, nil, nil, .earlier, nil])
+    let october = try calendar(of: "Gym", on: [date(2026, 10, 3)], at: places, asOf: today)
+    #expect(october == [nil])
+}
+
+@MainActor
+@Test("the week says no due day went from a day after the one a commitment was kept until")
+func theWeekSaysNoDueDayWentFromADayAfterTheOneACommitmentWasKeptUntil() throws {
+    let places = WeekPlaces()
+    let gym = commitment("Gym", gymDays)
+    let roster = try RosterStore(at: places.roster)
+    try roster.add(gym)
+    #expect(try roster.shift(gym, from: date(2026, 9, 12), to: date(2026, 9, 11)))
+    try roster.retire(roster.roster.commitments[0], keptUntil: date(2026, 9, 9))
+    _ = try RecordStore(at: places.record)
+
+    let marks = try row("Gym", in: places.week(asOf: date(2026, 9, 9))).marks
+
+    #expect(marks[0].outcome == .missed)
+    #expect(marks.map(\.dueDayWent) == Array(repeating: nil, count: 7))
+}
