@@ -83,6 +83,7 @@ public final class WeekScreen {
     private var shown: CalendarDate
     private var roster: Roster
     private var history: History
+    private var happenings: Happenings
 
     public init(
         asOf today: CalendarDate,
@@ -100,7 +101,13 @@ public final class WeekScreen {
         recordState = read.recordState
         rosterState = read.rosterState
         happeningState = .kept
-        week = Self.week(holding: today, today: today, roster: read.roster, history: read.history)
+        let opened = DayScreen.openHappenings(
+            at: happeningPlace ?? DayScreen.happeningPlace(besideRecordAt: recordPlace))
+        let held = opened.store?.happenings ?? Happenings()
+        happenings = held
+        week = Self.week(
+            holding: today, today: today, roster: read.roster, history: read.history,
+            happenings: held)
         formNeighbours()
     }
 
@@ -156,9 +163,13 @@ public final class WeekScreen {
     }
 
     /// The first day of the week before the one shown, where it is offered: exactly while a
-    /// commitment on the roster, kept or stopped, is kept from a day before the one shown begins.
+    /// commitment on the roster, kept or stopped, is kept from a day before the one shown begins,
+    /// or an occurrence of a happening lies on such a day.
     private var previousStart: CalendarDate? {
-        guard let earliest = roster.earliestKeptFrom, earliest.days(until: shown) > 0 else {
+        let earliestCame = happenings.occurrences.map(\.day).min { $0.days(until: $1) > 0 }
+        let earliest = [roster.earliestKeptFrom, earliestCame].compactMap { $0 }
+            .min { $0.days(until: $1) > 0 }
+        guard let earliest, earliest.days(until: shown) > 0 else {
             return nil
         }
         return shown.adding(days: -1).map(WeekQuota.monday(of:))
@@ -238,13 +249,15 @@ public final class WeekScreen {
     }
 
     private func week(from start: CalendarDate) -> Week {
-        Self.week(holding: start, today: today, roster: roster, history: history)
+        Self.week(
+            holding: start, today: today, roster: roster, history: history, happenings: happenings)
     }
 
     /// The week holding `date`, each of its seven days by letter and — `nil` past either end of
     /// the calendar — by date.
     private static func week(
-        holding date: CalendarDate, today: CalendarDate, roster: Roster, history: History
+        holding date: CalendarDate, today: CalendarDate, roster: Roster, history: History,
+        happenings: Happenings
     ) -> Week {
         let place = date.weekday.placeFromMonday
         let dates = (0..<7).map { date.adding(days: $0 - place) }
@@ -253,7 +266,23 @@ public final class WeekScreen {
             inWords: LookBackWords.week(from: held.first!, through: held.last!),
             days: zip(letters, dates).map { Day(letter: $0, date: $1, isToday: $1 == today) },
             groups: groups(on: dates, today: today, roster: roster, history: history),
-            happenings: nil)
+            happenings: group(of: happenings, on: held))
+    }
+
+    /// The happening lines of the week whose days on the calendar are `held`: one for each
+    /// happening, stopped or not, that came on one of them, in the order the happenings were made.
+    private static func group(
+        of happenings: Happenings, on held: [CalendarDate]
+    ) -> HappeningGroup? {
+        let lines = happenings.all.compactMap { happening -> HappeningLine? in
+            let came = held.contains { !happenings.occurrences(of: happening, on: $0).isEmpty }
+            guard came else {
+                return nil
+            }
+            return HappeningLine(
+                name: happening.name, timesInWords: "", timesReadAloud: "", marks: [])
+        }
+        return lines.isEmpty ? nil : HappeningGroup(heading: "Happenings", lines: lines)
     }
 
     /// The groups of the week whose days are `dates`, in the order the day screen draws them in

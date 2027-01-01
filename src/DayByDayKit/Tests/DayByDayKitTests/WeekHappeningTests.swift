@@ -1,0 +1,70 @@
+import Foundation
+import Testing
+
+@testable import DayByDayKit
+
+private func date(_ year: Int, _ month: Int, _ day: Int) -> CalendarDate {
+    CalendarDate(year: year, month: month, day: day)!
+}
+
+private let everyDay: Schedule = .weekdays([
+    .monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday,
+])
+
+private func commitment(
+    _ name: String, keptFrom: CalendarDate = date(2026, 8, 1)
+) -> Commitment {
+    Commitment(name: name, schedule: everyDay, keptFrom: keptFrom, kind: .tick)!
+}
+
+/// The happening place a week screen given none of its own reads: beside the record place.
+private func happeningPlace(at places: WeekPlaces) -> URL {
+    places.directory.appendingPathComponent("happenings.json")
+}
+
+@discardableResult
+private func makeHappenings(_ names: [String], at places: WeekPlaces) throws -> [Happening] {
+    let store = try HappeningStore(at: happeningPlace(at: places))
+    return try names.map { name in
+        let happening = try #require(Happening(name: name))
+        try store.add(happening)
+        return happening
+    }
+}
+
+/// An occurrence of `happening` noted on `day`.
+private func note(
+    _ happening: Happening, on day: CalendarDate, time: TimeOfDay? = nil,
+    at places: WeekPlaces
+) throws {
+    let store = try HappeningStore(at: happeningPlace(at: places))
+    #expect(try store.note(Occurrence(of: happening, on: day, at: time, saying: nil)))
+}
+
+@MainActor
+private func lineNames(_ screen: WeekScreen) -> [String] {
+    screen.week.happenings?.lines.map(\.name) ?? []
+}
+
+@MainActor
+@Test("a happening has a line only in a week it came in, under the name it now has")
+func aHappeningHasALineOnlyInAWeekItCameInUnderTheNameItNowHas() throws {
+    let places = WeekPlaces()
+    let made = try makeHappenings(
+        ["Kopfweh", "Augenmigräne", "Schlecht geschlafen", "Fieber", "Krank"], at: places)
+    try note(made[0], on: date(2026, 9, 2), at: places)
+    try note(made[0], on: date(2026, 9, 7), at: places)
+    try note(made[1], on: date(2026, 9, 6), at: places)
+    try note(made[2], on: date(2026, 9, 14), at: places)
+    try note(made[4], on: date(2026, 9, 9), at: places)
+    let store = try HappeningStore(at: happeningPlace(at: places))
+    #expect(try store.rename(made[0], to: "Migräne"))
+    #expect(try store.delete(made[4]))
+
+    let screen = places.week(asOf: date(2026, 9, 13))
+
+    #expect(lineNames(screen) == ["Migräne"])
+    screen.showPreviousWeek()
+    #expect(screen.week.inWords == "31 Aug – 6 Sep 2026")
+    #expect(lineNames(screen) == ["Migräne", "Augenmigräne"])
+}
