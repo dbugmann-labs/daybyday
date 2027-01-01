@@ -342,3 +342,43 @@ func aHappeningsMonthCalendarSaysADayReadOutAloudWithEachOccurrencesTimeAndNote(
     #expect(aloud[8] == "9 October 2026")
     #expect(aloud[24] == "25 October 2026, today")
 }
+
+@MainActor
+@Test(
+    "two of a happening's month calendars that say a day differently are not the same, however alike their lines"
+)
+func twoOfAHappeningsMonthCalendarsThatSayADayDifferentlyAreNotTheSameHoweverAlikeTheirLines()
+    throws
+{
+    func happeningPlace(second: Int, saying words: String? = nil) throws -> (URL, Happening) {
+        let place = freshHappeningPlace()
+        let kopfweh = try makeHappenings(["Kopfweh"], at: place)[0]
+        try note(kopfweh, on: date(2026, 10, 3), at: time(9, 0), at: place)
+        try note(kopfweh, on: date(2026, 10, second), at: time(9, 0), saying: words, at: place)
+        return (place, kopfweh)
+    }
+    let places = [
+        try happeningPlace(second: 5), try happeningPlace(second: 6),
+        try happeningPlace(second: 5, saying: "links"),
+    ]
+    func lookBack(_ index: Int, asOf day: CalendarDate) throws -> HappeningLookBack {
+        let (place, kopfweh) = places[index]
+        return try #require(screen(asOf: day, at: place).lookBack(at: kopfweh))
+    }
+    let tenth = date(2026, 10, 10)
+
+    let lookBacks = try (0..<3).map { try lookBack($0, asOf: tenth) }
+
+    for said in lookBacks {
+        #expect(said.months.map(\.inWords) == ["October 2026"])
+        #expect(said.months.map(\.countInWords) == ["2 times"])
+    }
+    for (first, second) in [(0, 1), (0, 2), (1, 2)] {
+        #expect(lookBacks[first].months[0] != lookBacks[second].months[0])
+        #expect(lookBacks[first] != lookBacks[second])
+    }
+    let eleventh = try lookBack(0, asOf: date(2026, 10, 11))
+    #expect(eleventh.months[0] != lookBacks[0].months[0])
+    #expect(try lookBack(0, asOf: tenth).months[0] == lookBacks[0].months[0])
+    #expect(try lookBack(0, asOf: tenth) == lookBacks[0])
+}

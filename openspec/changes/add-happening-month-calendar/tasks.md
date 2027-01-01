@@ -39,7 +39,7 @@ reaches its look-back through `CommitmentsScreen.lookBack(at:)`.
 
 ## 6. What a month is
 
-- [ ] 6.1 two of a happening's month calendars that say a day differently are not the same, however alike their lines — catches an equality over the month's name and count
+- [x] 6.1 two of a happening's month calendars that say a day differently are not the same, however alike their lines — catches an equality over the month's name and count
 
 ## 7. The shell (ADR-1019: no rule the Kit does not state)
 
