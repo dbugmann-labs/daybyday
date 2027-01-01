@@ -1951,20 +1951,7 @@ struct ContentView: View {
                         .foregroundStyle(.red)
                     }
 
-                    switch screen.happeningState {
-                    case .kept:
-                        EmptyView()
-                    case .notKept:
-                        Text("The happenings could not be read.")
-                            .font(.caption)
-                            .foregroundStyle(.red)
-                    case .writtenByALaterVersion:
-                        Text(
-                            "The happenings were written by a newer version of DayByDay and must not be deleted."
-                        )
-                        .font(.caption)
-                        .foregroundStyle(.red)
-                    }
+                    HappeningStoreLine(state: screen.happeningState)
                 }
             }
         }

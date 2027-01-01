@@ -1,11 +1,13 @@
 import DayByDayKit
 import SwiftUI
 
-/// Every commitment against one week: the week's words between two arrows, standing still, and
-/// under them three pages side by side — the week before, the week shown and the week after —
-/// each its letters and numbers over a scrolling table. Draws what `WeekScreen` hands it and
-/// reckons no date and states no rule of its own — `openspec/changes/add-week-screen/design.md`
-/// § *The shell* and § *What the shell draws*.
+/// Every commitment against one week, and the happenings that came in it: the week's words between
+/// two arrows, standing still, and under them three pages side by side — the week before, the week
+/// shown and the week after — each its letters and numbers over a scrolling table. Draws what
+/// `WeekScreen` hands it and reckons no date and states no rule of its own —
+/// `openspec/changes/add-week-screen/design.md` and
+/// `openspec/changes/show-happenings-in-the-week/design.md`, § *The shell* and § *What the shell
+/// draws* in each.
 struct WeekView: View {
     let screen: WeekScreen
     /// Bumped by the tab bar where Week is tapped while it is chosen.
@@ -45,13 +47,13 @@ struct WeekView: View {
         VStack(spacing: 0) {
             head
             if screen.recordState != .kept || screen.rosterState != .kept
-                || screen.saysACopyCanBeRestored
+                || screen.happeningState != .kept || screen.saysACopyCanBeRestored
             {
                 StoreLines(
                     recordState: screen.recordState, rosterState: screen.rosterState,
                     saysACopyCanBeRestored: screen.saysACopyCanBeRestored
                 ) {
-                    EmptyView()
+                    HappeningStoreLine(state: screen.happeningState)
                 }
                 .padding(.horizontal)
                 .padding(.bottom, 8)
@@ -303,7 +305,9 @@ struct WeekView: View {
     private func table(of week: WeekScreen.Week, shown: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             // The lines above say why there is no row where a place could not be read.
-            if week.groups.isEmpty && screen.recordState == .kept && screen.rosterState == .kept {
+            if week.groups.isEmpty && week.happenings == nil && screen.recordState == .kept
+                && screen.rosterState == .kept
+            {
                 Text("No commitments this week.")
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity)
@@ -331,11 +335,26 @@ struct WeekView: View {
                     line(row, of: shown ? week.days : nil)
                 }
             }
+            if let happenings = week.happenings {
+                if !week.groups.isEmpty {
+                    Divider()
+                }
+                heading(happenings.heading)
+                    .accessibilityAddTraits(.isHeader)
+                // By position, as the rows: a line holds no state a key would carry along.
+                ForEach(Array(happenings.lines.enumerated()), id: \.offset) { index, happening in
+                    if index > 0 {
+                        Divider()
+                            .padding(.leading)
+                    }
+                    line(happening, of: shown ? week.days : nil)
+                }
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        // Down the rows alone: a week with none has no column to run down.
+        // Down the lines alone: a week with none has no column to run down.
         .background {
-            if !week.groups.isEmpty {
+            if !week.groups.isEmpty || week.happenings != nil {
                 band(under: week.days, shaded: shown ? shaded : nil)
             }
         }
@@ -349,53 +368,89 @@ struct WeekView: View {
             .padding(.top, 8)
     }
 
-    /// One commitment's line: its name, and its seven days beside it — under it where the text is
-    /// so large that the two no longer fit on a line. `days` are the week's where its marks take
-    /// a finger, on the page shown.
+    /// One commitment's line. `days` are the week's where its marks take a finger, on the page
+    /// shown.
     private func line(_ row: WeekScreen.Row, of days: [WeekScreen.Day]?) -> some View {
+        line(taking: days != nil) {
+            name(of: row)
+        } cells: {
+            ForEach(Array(row.marks.enumerated()), id: \.offset) { index, mark in
+                cell(mark, under: days?[index].date)
+            }
+        }
+    }
+
+    /// One happening's line, as a commitment's.
+    private func line(_ happening: WeekScreen.HappeningLine, of days: [WeekScreen.Day]?)
+        -> some View
+    {
+        line(taking: days != nil) {
+            name(of: happening)
+        } cells: {
+            ForEach(Array(happening.marks.enumerated()), id: \.offset) { index, mark in
+                cell(mark, under: days?[index].date)
+            }
+        }
+    }
+
+    /// A line: its name, and its seven days beside it — under it where the text is so large that
+    /// the two no longer fit on a line.
+    private func line(
+        taking: Bool, @ViewBuilder name: () -> some View, @ViewBuilder cells: () -> some View
+    ) -> some View {
         let layout =
             dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .trailing, spacing: 4))
             : AnyLayout(HStackLayout(spacing: 0))
 
         return layout {
-            name(of: row)
+            name()
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.leading)
                 .padding(.trailing, 4)
             HStack(spacing: 0) {
-                ForEach(Array(row.marks.enumerated()), id: \.offset) { index, mark in
-                    cell(mark, under: days?[index].date)
-                }
+                cells()
             }
             // The row's whole height, where a name of two lines makes it taller than a mark.
             .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
-            .modifier(TakesAPress(taken: days != nil, press: press))
+            .modifier(TakesAPress(taken: taking, press: press))
         }
         .padding(.trailing, trailingMargin)
         .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? 6 : 0)
         .frame(minHeight: 38)
     }
 
-    /// The name with a weekly quota's figure small after it. No limit of lines: a limit would cut
-    /// the figure off a long name.
+    /// The name with a weekly quota's figure small after it.
     private func name(of row: WeekScreen.Row) -> some View {
-        var text = AttributedString(row.name)
-        if let quota = row.quotaInWords {
-            var figure = AttributedString(" \(quota)")
-            figure.font = .footnote
-            figure.foregroundColor = .secondary
-            text.append(figure)
+        name(
+            row.name, figure: row.quotaInWords,
+            saying: [row.name, row.quotaInWords].compactMap { $0 }.joined(separator: ", "))
+    }
+
+    /// A happening's name with how often it came small after it, read aloud in words.
+    private func name(of happening: WeekScreen.HappeningLine) -> some View {
+        name(
+            happening.name, figure: happening.timesInWords,
+            saying: "\(happening.name), \(happening.timesReadAloud)")
+    }
+
+    /// A name with its figure small after it. No limit of lines: a limit would cut the figure off
+    /// a long name.
+    private func name(_ name: String, figure: String?, saying label: String) -> some View {
+        var text = AttributedString(name)
+        if let figure {
+            var after = AttributedString(" \(figure)")
+            after.font = .footnote
+            after.foregroundColor = .secondary
+            text.append(after)
         }
         return Text(text)
             .padding(.vertical, 2)
-            .accessibilityLabel([row.name, row.quotaInWords].compactMap { $0 }.joined(separator: ", "))
+            .accessibilityLabel(label)
     }
 
-    /// One day of a line, its place kept whether or not anything stands on it. To VoiceOver an
-    /// action on a mark opens `date`, the day it stands under.
-    @ViewBuilder
+    /// One day of a commitment's line, its place kept whether or not anything stands on it.
     private func cell(_ mark: WeekScreen.Mark, under date: CalendarDate?) -> some View {
         let drawn = Group {
             if let dueDayWent = mark.dueDayWent {
@@ -410,17 +465,36 @@ struct WeekView: View {
                 OutcomeMark(outcome: mark.outcome, size: 14)
             }
         }
-        .frame(width: columnWidth, height: 38)
-        .contentShape(Rectangle())
+        return day(drawn, saying: mark.inWords, under: date)
+    }
 
-        if let inWords = mark.inWords, let date {
+    /// One day of a happening's line: nothing where it did not come, its number in the colour of
+    /// the page the week stands on.
+    private func cell(_ mark: WeekScreen.HappeningMark, under date: CalendarDate?) -> some View {
+        day(
+            TimesMark(times: mark.times, size: 14, numberColor: Color(.systemBackground)),
+            saying: mark.inWords, under: date)
+    }
+
+    /// A mark in its day's place. To VoiceOver it says `inWords`, and an action on it opens
+    /// `date`, the day it stands under.
+    @ViewBuilder
+    private func day(_ mark: some View, saying inWords: String?, under date: CalendarDate?)
+        -> some View
+    {
+        let drawn =
+            mark
+            .frame(width: columnWidth, height: 38)
+            .contentShape(Rectangle())
+
+        if let inWords, let date {
             drawn
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(inWords)
                 .accessibilityAction { open(date) }
                 // Its words stay as they were: it is not called a button.
                 .accessibilityRemoveTraits(.isButton)
-        } else if let inWords = mark.inWords {
+        } else if let inWords {
             drawn
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(inWords)
