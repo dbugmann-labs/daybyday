@@ -21,7 +21,7 @@ reaches its look-back through `CommitmentsScreen.lookBack(at:)`.
 
 ## 3. How many times
 
-- [ ] 3.1 a happening's month calendar says how many times the happening came on each day — catches occurrences alike counted once, or another happening's counted in
+- [x] 3.1 a happening's month calendar says how many times the happening came on each day — catches occurrences alike counted once, or another happening's counted in
 
 ## 4. Still to come
 
