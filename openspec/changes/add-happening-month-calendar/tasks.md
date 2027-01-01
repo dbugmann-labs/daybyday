@@ -43,17 +43,17 @@ reaches its look-back through `CommitmentsScreen.lookBack(at:)`.
 
 ## 7. The shell (ADR-1019: no rule the Kit does not state)
 
-- [ ] 7.1 The happening's page draws its months as `design.md` § *The shell* and § *What the shell draws* have them: lines that open and shut, the newest open as the page opens, the marks, the pill, the bubble and its taps; `LookBackGridLine` is gone, and "Since", the count, the list and "Nothing noted yet." are as they were
-- [ ] 7.2 Gym's page before and after this diff, on one simulator and the same record, in light and in dark, with a day tapped: the pictures are the same but for the clock
-- [ ] 7.3 A tap on a day evaluates neither `HappeningLookBackView.body` nor a month's card again, read off a `Self._logChanges()` that is not committed
-- [ ] 7.4 With a bubble open, a card of the list, folded or with nothing to unfold, and another month's line leave it standing, a folded card and the line still taking one tap as before; and an occurrence taken back on the Day tab takes its mark and its bubble with it, by a UI test that is not committed
-- [ ] 7.5 In dark, and at the largest accessibility text size on a 375 pt phone: the number in a dot is legible on and off the pill, a "10" stands inside its mark, and the bubble keeps inside the cards' edges with each note under its time; the simulator's settings put back after
-- [ ] 7.6 VoiceOver's label of a day is `inWords`, a tapped day's `readAloud`, and a day it did not happen on is no button, by a UI test that is not committed
-- [ ] 7.7 `git diff --stat origin/main... -- src/DayByDay/` lists `LookBackMonths.swift` and `LookBackView.swift` alone; the app target builds for the simulator with no new warning, and `WalkthroughUITests` passes unedited
+- [x] 7.1 The happening's page draws its months as `design.md` § *The shell* and § *What the shell draws* have them: lines that open and shut, the newest open as the page opens, the marks, the pill, the bubble and its taps; `LookBackGridLine` is gone, and "Since", the count, the list and "Nothing noted yet." are as they were
+- [x] 7.2 Gym's page before and after this diff, on one simulator and the same record, in light and in dark, with a day tapped: the pictures are the same but for the clock
+- [x] 7.3 A tap on a day evaluates neither `HappeningLookBackView.body` nor a month's card again, read off a `Self._logChanges()` that is not committed
+- [x] 7.4 With a bubble open, a card of the list, folded or with nothing to unfold, and another month's line leave it standing, a folded card and the line still taking one tap as before; and an occurrence taken back on the Day tab takes its mark and its bubble with it, by a UI test that is not committed
+- [x] 7.5 In dark, and at the largest accessibility text size on a 375 pt phone: the number in a dot is legible on and off the pill, a "10" stands inside its mark, and the bubble keeps inside the cards' edges with each note under its time; the simulator's settings put back after
+- [x] 7.6 VoiceOver's label of a day is `inWords`, a tapped day's `readAloud`, and a day it did not happen on is no button, by a UI test that is not committed
+- [x] 7.7 `git diff --stat origin/main... -- src/DayByDay/` lists `LookBackMonths.swift` and `LookBackView.swift` alone; the app target builds for the simulator with no new warning, and `WalkthroughUITests` passes unedited
 
 ## 8. The records
 
-- [ ] 8.1 `git diff --stat origin/main... -- openspec/specs/` reports nothing (rule 2), and `CONTEXT.md` and ADR-1045 are as this folder's PR left them and say what shipped
+- [x] 8.1 `git diff --stat origin/main... -- openspec/specs/` reports nothing (rule 2), and `CONTEXT.md` and ADR-1045 are as this folder's PR left them and say what shipped
 
 ## The walk
 
@@ -71,7 +71,7 @@ and on today at the time the sheet offers. Note nothing of "Augenmigräne".
 
 ## 9. The gates and the archive handover
 
-- [ ] 9.1 `openspec validate add-happening-month-calendar --strict` exits 0, and `pnpm run checks` is clean
-- [ ] 9.2 `pnpm run verify` is green, and `pnpm run kit -- --all` passes with 12 more tests than `origin/main` reports, both counts read off runs
+- [x] 9.1 `openspec validate add-happening-month-calendar --strict` exits 0, and `pnpm run checks` is clean
+- [x] 9.2 `pnpm run verify` is green, and `pnpm run kit -- --all` passes with 12 more tests than `origin/main` reports, both counts read off runs
 - [ ] 9.3 **G7** — the reviewer's findings are answered, and the PR is rebased onto current `main`
 - [ ] 9.4 **The archive handover — `implementer` ticks this in its last commit before the archive**, once every other box is ticked, W.4 by the conductor on the owner's word, and the walk comment's URL is in W.5. The janitor runs `openspec archive add-happening-month-calendar --yes`, never a hand-applied version of the sync, then reads the spec diff: `happening` alone moves, gaining six requirements and 12 scenarios and changing one requirement. **Any other drift is a stop and a report, never a hand-edit**: the archive path is denied to every edit, so a box left unticked here cannot be reached afterwards.
