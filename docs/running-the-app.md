@@ -325,8 +325,13 @@ final class WalkUITests: XCTestCase {
         shot("01 the day screen on today, the day-one roster")
 
         list.swipeRight()
-        XCTAssertTrue(app.buttons["Today"].waitForExistence(timeout: 30), "no Today button")
-        shot("02 a day back, the Today button below the title")
+        let dayBack = NSPredicate(format: "NOT value BEGINSWITH 'Today, '")
+        expectation(for: dayBack, evaluatedWith: app.buttons["DayDate"])
+        waitForExpectations(timeout: 30)
+        shot("02 a day back, the date row without Today")
+
+        app.tabBars.buttons["Day"].tap()
+        shot("03 back on today after a tap on the Day tab")
     }
 
     @MainActor
