@@ -2550,7 +2550,7 @@ public final class CommitmentsScreen {
             let first = CalendarDate(year: year, month: number, day: 1)!
             let days = (1...first.daysInMonth).map { dayNumber in
                 let date = CalendarDate(year: year, month: number, day: dayNumber)!
-                let came = onDay[date, default: []]
+                let came = Happenings.inRowOrder(onDay[date, default: []])
                 return HappeningLookBack.Day(
                     date: date, isToday: date == today,
                     isToCome: today.days(until: date) > 0 && came.isEmpty,

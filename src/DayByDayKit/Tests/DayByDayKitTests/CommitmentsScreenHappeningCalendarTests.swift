@@ -226,3 +226,75 @@ func daysAwayChangeNothingAHappeningsMonthCalendarSays() throws {
     let withoutARoster = screen(asOf: date(2026, 10, 15), at: place).lookBack(at: kopfweh)
     #expect(lookBack == withoutARoster)
 }
+
+@MainActor
+@Test(
+    "a happening's month calendar reads out a day's occurrences earliest first, those with no time last"
+)
+func aHappeningsMonthCalendarReadsOutADaysOccurrencesEarliestFirstThoseWithNoTimeLast() throws {
+    let place = freshHappeningPlace()
+    let kopfweh = try makeHappenings(["Kopfweh"], at: place)[0]
+    let day = date(2026, 10, 8)
+    try note(kopfweh, on: day, at: nil, saying: "first", at: place)
+    try note(kopfweh, on: day, at: time(18, 40), saying: "Behind the left eye", at: place)
+    try note(kopfweh, on: day, at: time(7, 15), saying: "Woke up with it.", at: place)
+    try note(kopfweh, on: day, at: time(18, 40), saying: "links", at: place)
+    try note(kopfweh, on: day, at: nil, at: place)
+
+    let lookBack = try #require(screen(asOf: date(2026, 10, 25), at: place).lookBack(at: kopfweh))
+
+    let eighth = try #require(
+        days(of: "October 2026", in: lookBack).first { $0.number == 8 })
+    #expect(eighth.dayInWords == "8 October 2026")
+    #expect(
+        eighth.occurrences.map(\.timeInWords) == ["07:15", "18:40", "18:40", "no time", "no time"])
+    #expect(
+        eighth.occurrences.map(\.note)
+            == ["Woke up with it.", "Behind the left eye", "links", "first", nil])
+    #expect(
+        lookBack.occurrences.map(\.timeInWords) == ["18:40", "18:40", "07:15", "no time", "no time"])
+    #expect(
+        lookBack.occurrences.map(\.note)
+            == ["links", "Behind the left eye", "Woke up with it.", nil, "first"])
+}
+
+@MainActor
+@Test("a happening's month calendar reads out an occurrence's note whole, every line break kept")
+func aHappeningsMonthCalendarReadsOutAnOccurrencesNoteWholeEveryLineBreakKept() throws {
+    let place = freshHappeningPlace()
+    let kopfweh = try makeHappenings(["Kopfweh"], at: place)[0]
+    let note5 = "One.\nTwo.\nThree.\nFour.\nFive."
+    try note(kopfweh, on: date(2026, 10, 8), at: time(7, 15), saying: note5, at: place)
+
+    let lookBack = try #require(screen(asOf: date(2026, 10, 25), at: place).lookBack(at: kopfweh))
+
+    let eighth = try #require(
+        days(of: "October 2026", in: lookBack).first { $0.number == 8 })
+    #expect(eighth.occurrences.map(\.timeInWords) == ["07:15"])
+    #expect(eighth.occurrences.map(\.note) == ["One.\nTwo.\nThree.\nFour.\nFive."])
+}
+
+@MainActor
+@Test(
+    "a happening's month calendar reads out the days the happening came on and no other, one after today included"
+)
+func aHappeningsMonthCalendarReadsOutTheDaysTheHappeningCameOnAndNoOtherOneAfterTodayIncluded()
+    throws
+{
+    let place = freshHappeningPlace()
+    let made = try makeHappenings(["Augenmigräne", "Kopfweh"], at: place)
+    let (augenmigraene, kopfweh) = (made[0], made[1])
+    try note(kopfweh, on: date(2026, 10, 2), at: time(18, 40), at: place)
+    try note(kopfweh, on: date(2026, 10, 20), at: time(9, 0), at: place)
+    try note(augenmigraene, on: date(2026, 10, 1), at: time(9, 0), at: place)
+
+    let lookBack = try #require(screen(asOf: date(2026, 10, 3), at: place).lookBack(at: kopfweh))
+
+    let october = try days(of: "October 2026", in: lookBack)
+    let readOut = Dictionary(
+        uniqueKeysWithValues: october.filter { !$0.occurrences.isEmpty }.map {
+            ($0.number, $0.occurrences.map(\.timeInWords))
+        })
+    #expect(readOut == [2: ["18:40"], 20: ["09:00"]])
+    #expect(october.count == 31)
+}

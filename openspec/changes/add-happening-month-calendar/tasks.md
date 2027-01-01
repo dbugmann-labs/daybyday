@@ -31,9 +31,9 @@ reaches its look-back through `CommitmentsScreen.lookBack(at:)`.
 
 ## 5. What a day says
 
-- [ ] 5.1 a happening's month calendar reads out a day's occurrences earliest first, those with no time last — catches the list's order, or that order reversed
-- [ ] 5.2 a happening's month calendar reads out an occurrence's note whole, every line break kept — catches the two lines cut in the Kit
-- [ ] 5.3 a happening's month calendar reads out the days the happening came on and no other, one after today included — catches a read-out of an empty today, or none for a day to come
+- [x] 5.1 a happening's month calendar reads out a day's occurrences earliest first, those with no time last — catches the list's order, or that order reversed
+- [x] 5.2 a happening's month calendar reads out an occurrence's note whole, every line break kept — catches the two lines cut in the Kit
+- [x] 5.3 a happening's month calendar reads out the days the happening came on and no other, one after today included — catches a read-out of an empty today, or none for a day to come
 - [ ] 5.4 a happening's month calendar says a day in words as its date, whether it is today, and how many times it came — catches "0 times" said of an empty day, or "1 times"
 - [ ] 5.5 a happening's month calendar says a day read out aloud with each occurrence's time and note — catches the date said twice, or the list's order
 
