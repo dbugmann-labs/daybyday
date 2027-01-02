@@ -49,7 +49,7 @@ say no outcome on any day.
 It SHALL say its happening's name and its seven days and nothing else: no total of them for the week, neither
 beside the name nor to be read aloud.
 
-#### Scenario: a happening line says how many times the happening came on each day, one to come included, and in the week
+#### Scenario: a happening line says how many times the happening came on each day, one to come included
 
 - **WHEN** a week screen is opened as of Wednesday 9 September 2026 at places holding "Kopfweh", noted once each
   on Sunday 6, Monday 7, Friday 11 and Monday 14 September 2026 and twice on Wednesday 9 September 2026, both
