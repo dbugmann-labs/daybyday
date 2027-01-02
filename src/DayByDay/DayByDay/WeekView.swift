@@ -428,11 +428,9 @@ struct WeekView: View {
             saying: [row.name, row.quotaInWords].compactMap { $0 }.joined(separator: ", "))
     }
 
-    /// A happening's name with how often it came small after it, read aloud in words.
+    /// A happening's name, with nothing after it.
     private func name(of happening: WeekScreen.HappeningLine) -> some View {
-        name(
-            happening.name, figure: happening.timesInWords,
-            saying: "\(happening.name), \(happening.timesReadAloud)")
+        name(happening.name, figure: nil, saying: happening.name)
     }
 
     /// A name with its figure small after it. No limit of lines: a limit would cut the figure off
