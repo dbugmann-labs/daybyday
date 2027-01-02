@@ -330,7 +330,7 @@ func aWeekScreenReturnedToSaysWhatHasHappenedSinceAndKeepsItsWeekOnceNothingIsLe
     screen.showPreviousWeek()
 
     #expect(lineNames(screen) == ["Kopfweh"])
-    #expect(try line("Kopfweh", in: screen).timesInWords == "1x")
+    #expect(try line("Kopfweh", in: screen).marks.map(\.times) == [0, 1, 0, 0, 0, 0, 0])
 
     screen.returnedTo()
 
@@ -338,7 +338,6 @@ func aWeekScreenReturnedToSaysWhatHasHappenedSinceAndKeepsItsWeekOnceNothingIsLe
     #expect(lineNames(screen) == ["Migräne"])
     let migraene = try line("Migräne", in: screen)
     #expect(migraene.marks.map(\.times) == [0, 1, 0, 1, 0, 0, 0])
-    #expect(migraene.timesInWords == "2x")
 
     let held = try HappeningStore(at: happeningPlace(at: places))
     for occurrence in held.happenings.occurrences {
