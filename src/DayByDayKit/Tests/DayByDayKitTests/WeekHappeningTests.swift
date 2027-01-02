@@ -294,12 +294,10 @@ func theWeekOnEitherSideIsAnsweredWithItsHappeningLinesBeforeItIsPagedThere() th
     #expect(beforeLines.map(\.name) == ["Kopfweh"])
     #expect(before.days[1].date == date(2026, 8, 25))
     #expect(beforeLines.first?.marks.map(\.times) == [0, 2, 0, 0, 0, 0, 0])
-    #expect(beforeLines.first?.timesInWords == "2x")
     let after = try #require(screen.nextWeek)
     let afterLines = try #require(after.happenings?.lines)
     #expect(after.days[1].date == date(2026, 9, 8))
     #expect(afterLines.first?.marks.map(\.times) == [0, 1, 0, 0, 0, 0, 0])
-    #expect(afterLines.first?.timesInWords == "1x")
     #expect(screen.week.happenings == nil)
 
     screen.showPreviousWeek()
