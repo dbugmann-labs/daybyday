@@ -49,8 +49,6 @@ public final class WeekScreen {
 
     public struct HappeningLine: Hashable, Sendable {
         public let name: String
-        public let timesInWords: String
-        public let timesReadAloud: String
         public let marks: [HappeningMark]
     }
 
@@ -293,13 +291,11 @@ public final class WeekScreen {
             let times = dates.map { date in
                 date.map { happenings.occurrences(of: happening, on: $0).count } ?? 0
             }
-            let inTheWeek = times.reduce(0, +)
-            guard inTheWeek > 0 else {
+            guard times.contains(where: { $0 > 0 }) else {
                 return nil
             }
             return HappeningLine(
-                name: happening.name, timesInWords: LookBackWords.timesShort(inTheWeek),
-                timesReadAloud: LookBackWords.times(inTheWeek),
+                name: happening.name,
                 marks: zip(dates, times).map { date, count in
                     HappeningMark(
                         times: count,

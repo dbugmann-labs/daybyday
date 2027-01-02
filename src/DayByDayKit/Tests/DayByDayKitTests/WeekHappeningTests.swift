@@ -421,12 +421,11 @@ func aWeekScreenThatCannotReadItsRecordOrItsRosterStillShowsItsHappeningLinesAnd
         #expect(screen.happeningState == .kept)
         #expect(screen.week.groups.isEmpty)
         #expect(lineNames(screen) == ["Kopfweh"])
-        #expect(try line("Kopfweh", in: screen).timesInWords == "1x")
+        #expect(try line("Kopfweh", in: screen).marks.map(\.times) == [0, 1, 0, 0, 0, 0, 0])
         screen.showPreviousWeek()
         #expect(screen.week.inWords == "31 Aug – 6 Sep 2026")
         #expect(screen.week.groups.isEmpty)
         #expect(lineNames(screen) == ["Kopfweh"])
-        #expect(try line("Kopfweh", in: screen).timesInWords == "1x")
         #expect(screen.previousWeek == nil)
     }
 }
