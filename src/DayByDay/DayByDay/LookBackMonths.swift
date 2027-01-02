@@ -572,10 +572,12 @@ private struct ShiftArrow: Shape {
 
 /// How often a happening came on a day: a dot for once, and from twice a larger one with the number
 /// in it, which widens from ten. Every mark stands in a place as high as the larger dot, so that the
-/// numbers of a row keep one line. Drawn in the text colour, never green: green says kept.
+/// numbers of a row keep one line. Drawn in the text colour, never green: green says kept. The
+/// number is drawn in `numberColor`, that of what the mark stands on: a card, or the week's page.
 struct TimesMark: View {
     let times: Int
     let size: CGFloat
+    var numberColor = Color(.secondarySystemGroupedBackground)
 
     /// The larger dot, 15 pt where the smaller is 11.
     private var large: CGFloat { size * 15 / 11 }
@@ -585,7 +587,7 @@ struct TimesMark: View {
             if times > 1 {
                 Text(String(times))
                     .font(.system(size: large * 0.7, weight: .semibold).monospacedDigit())
-                    .foregroundStyle(Color(.secondarySystemGroupedBackground))
+                    .foregroundStyle(numberColor)
                     .fixedSize()
                     .padding(.horizontal, large * 0.15)
                     .frame(minWidth: large, minHeight: large, maxHeight: large)

@@ -2,7 +2,9 @@ import Foundation
 import Observation
 
 /// Every commitment against one week, Monday through Sunday, over a record place and a roster
-/// place. See `openspec/changes/add-week-screen/design.md` § *The seam*.
+/// place, and the happenings that came in it over a happening place. See
+/// `openspec/changes/add-week-screen/design.md` § *The seam* and
+/// `openspec/changes/show-happenings-in-the-week/design.md` § *The seam*.
 @MainActor
 @Observable
 public final class WeekScreen {
@@ -11,6 +13,8 @@ public final class WeekScreen {
         public let inWords: String
         public let days: [Day]
         public let groups: [Group]
+        /// The week's happening lines under their heading, `nil` where no happening came.
+        public let happenings: HappeningGroup?
     }
 
     /// One of a week's seven days: its letter, its date — `nil` past either end of the calendar —
@@ -38,6 +42,21 @@ public final class WeekScreen {
         public let dueDayWent: ShiftDirection?
     }
 
+    public struct HappeningGroup: Hashable, Sendable {
+        public let heading: String
+        public let lines: [HappeningLine]
+    }
+
+    public struct HappeningLine: Hashable, Sendable {
+        public let name: String
+        public let marks: [HappeningMark]
+    }
+
+    public struct HappeningMark: Hashable, Sendable {
+        public let times: Int
+        public let inWords: String?
+    }
+
     private static let letters = ["M", "T", "W", "T", "F", "S", "S"]
 
     public private(set) var week: Week
@@ -46,28 +65,35 @@ public final class WeekScreen {
     /// What this screen is doing with the record, and with the roster, as a day screen says it.
     public private(set) var recordState: DayScreen.RecordState
     public private(set) var rosterState: RosterState
+    /// What this screen is doing with the happenings, read on their own.
+    public private(set) var happeningState: RosterState
 
-    /// Whether a copy could put right what cannot be read: exactly where one of the two cannot
-    /// be read for a cause other than a later version.
+    /// Whether a copy could put right what cannot be read: exactly where the record, the roster or
+    /// the happenings cannot be read for a cause other than a later version.
     public var saysACopyCanBeRestored: Bool {
-        recordState == .unreadable || rosterState == .notKept
+        recordState == .unreadable || rosterState == .notKept || happeningState == .notKept
     }
 
     private let recordPlace: URL
     private let rosterPlace: URL
+    private let happeningPlace: URL
     private var today: CalendarDate
     /// The first day of the week shown: its Monday, or the calendar's first day.
     private var shown: CalendarDate
     private var roster: Roster
     private var history: History
+    private var happenings: Happenings
 
     public init(
         asOf today: CalendarDate,
         keepingRecordAt recordPlace: URL = DayScreen.recordPlace,
-        keepingRosterAt rosterPlace: URL = DayScreen.rosterPlace
+        keepingRosterAt rosterPlace: URL = DayScreen.rosterPlace,
+        keepingHappeningsAt happeningPlace: URL? = nil
     ) {
         self.recordPlace = recordPlace
         self.rosterPlace = rosterPlace
+        self.happeningPlace =
+            happeningPlace ?? DayScreen.happeningPlace(besideRecordAt: recordPlace)
         self.today = today
         shown = WeekQuota.monday(of: today)
         let read = Self.read(recordAt: recordPlace, rosterAt: rosterPlace)
@@ -75,16 +101,22 @@ public final class WeekScreen {
         history = read.history
         recordState = read.recordState
         rosterState = read.rosterState
-        week = Self.week(holding: today, today: today, roster: read.roster, history: read.history)
+        let came = Self.readHappenings(at: self.happeningPlace)
+        let held = came.happenings
+        happenings = held
+        happeningState = came.state
+        week = Self.week(
+            holding: today, today: today, roster: read.roster, history: read.history,
+            happenings: held)
         formNeighbours()
     }
 
-    /// Reads both places again and goes on showing the week shown, with what they now hold.
+    /// Reads its places again and goes on showing the week shown, with what they now hold.
     public func returnedTo() {
         readAgain()
     }
 
-    /// Takes `today` as this screen's today and reads both places again. Shows the present week
+    /// Takes `today` as this screen's today and reads its places again. Shows the present week
     /// where `today` is later than the last one, or where the week shown would be after the
     /// present one; otherwise the week it showed.
     public func shown(asOf today: CalendarDate) {
@@ -96,7 +128,7 @@ public final class WeekScreen {
         readAgain()
     }
 
-    /// Shows the week before the one shown, where this screen offers it. Reads neither place.
+    /// Shows the week before the one shown, where this screen offers it. Reads no place.
     public func showPreviousWeek() {
         guard let previousWeek, let start = previousStart else {
             return
@@ -107,7 +139,7 @@ public final class WeekScreen {
         self.previousWeek = previousStart.map(week(from:))
     }
 
-    /// Shows the week after the one shown, where this screen offers it. Reads neither place.
+    /// Shows the week after the one shown, where this screen offers it. Reads no place.
     public func showNextWeek() {
         guard let nextWeek, let start = nextStart else {
             return
@@ -119,7 +151,7 @@ public final class WeekScreen {
         self.nextWeek = nextStart.map(week(from:))
     }
 
-    /// Shows the present week, reading neither place; left as it is where it shows it already.
+    /// Shows the present week, reading no place; left as it is where it shows it already.
     public func showPresentWeek() {
         let present = WeekQuota.monday(of: today)
         guard shown != present else {
@@ -131,9 +163,13 @@ public final class WeekScreen {
     }
 
     /// The first day of the week before the one shown, where it is offered: exactly while a
-    /// commitment on the roster, kept or stopped, is kept from a day before the one shown begins.
+    /// commitment on the roster, kept or stopped, is kept from a day before the one shown begins,
+    /// or an occurrence of a happening lies on such a day.
     private var previousStart: CalendarDate? {
-        guard let earliest = roster.earliestKeptFrom, earliest.days(until: shown) > 0 else {
+        let earliestCame = happenings.occurrences.map(\.day).min { $0.days(until: $1) > 0 }
+        let earliest = [roster.earliestKeptFrom, earliestCame].compactMap { $0 }
+            .min { $0.days(until: $1) > 0 }
+        guard let earliest, earliest.days(until: shown) > 0 else {
             return nil
         }
         return shown.adding(days: -1).map(WeekQuota.monday(of:))
@@ -154,6 +190,9 @@ public final class WeekScreen {
         history = read.history
         recordState = read.recordState
         rosterState = read.rosterState
+        let came = Self.readHappenings(at: happeningPlace)
+        happenings = came.happenings
+        happeningState = came.state
         week = week(from: shown)
         formNeighbours()
     }
@@ -161,6 +200,15 @@ public final class WeekScreen {
     private func formNeighbours() {
         previousWeek = previousStart.map(week(from:))
         nextWeek = nextStart.map(week(from:))
+    }
+
+    /// What stands at the happening place, read without writing it, as a day screen opens it: on
+    /// its own, whatever the record and the roster are.
+    private static func readHappenings(at place: URL) -> (
+        happenings: Happenings, state: RosterState
+    ) {
+        let opened = DayScreen.openHappenings(at: place)
+        return (opened.store?.happenings ?? Happenings(), opened.state)
     }
 
     /// What stands at the two places, read without writing either. A screen that cannot read one
@@ -213,13 +261,15 @@ public final class WeekScreen {
     }
 
     private func week(from start: CalendarDate) -> Week {
-        Self.week(holding: start, today: today, roster: roster, history: history)
+        Self.week(
+            holding: start, today: today, roster: roster, history: history, happenings: happenings)
     }
 
     /// The week holding `date`, each of its seven days by letter and — `nil` past either end of
     /// the calendar — by date.
     private static func week(
-        holding date: CalendarDate, today: CalendarDate, roster: Roster, history: History
+        holding date: CalendarDate, today: CalendarDate, roster: Roster, history: History,
+        happenings: Happenings
     ) -> Week {
         let place = date.weekday.placeFromMonday
         let dates = (0..<7).map { date.adding(days: $0 - place) }
@@ -227,7 +277,34 @@ public final class WeekScreen {
         return Week(
             inWords: LookBackWords.week(from: held.first!, through: held.last!),
             days: zip(letters, dates).map { Day(letter: $0, date: $1, isToday: $1 == today) },
-            groups: groups(on: dates, today: today, roster: roster, history: history))
+            groups: groups(on: dates, today: today, roster: roster, history: history),
+            happenings: group(of: happenings, on: dates, today: today))
+    }
+
+    /// The happening lines of the week whose days are `dates`: one for each happening, stopped or
+    /// not, that came on one of them, in the order the happenings were made. Every occurrence of a
+    /// day counts, whether that day is today's, before it or after.
+    private static func group(
+        of happenings: Happenings, on dates: [CalendarDate?], today: CalendarDate
+    ) -> HappeningGroup? {
+        let lines = happenings.all.compactMap { happening -> HappeningLine? in
+            let times = dates.map { date in
+                date.map { happenings.occurrences(of: happening, on: $0).count } ?? 0
+            }
+            guard times.contains(where: { $0 > 0 }) else {
+                return nil
+            }
+            return HappeningLine(
+                name: happening.name,
+                marks: zip(dates, times).map { date, count in
+                    HappeningMark(
+                        times: count,
+                        inWords: date.map {
+                            LookBackWords.day($0, isToday: $0 == today, times: count)
+                        })
+                })
+        }
+        return lines.isEmpty ? nil : HappeningGroup(heading: "Happenings", lines: lines)
     }
 
     /// The groups of the week whose days are `dates`, in the order the day screen draws them in

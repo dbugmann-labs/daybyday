@@ -342,7 +342,7 @@ public final class DayScreen {
 
     /// Opens the happening place at `place`, telling apart the one refusal a person can act on
     /// differently, a later form, from every other. Writes nothing.
-    private static func openHappenings(at place: URL) -> (store: HappeningStore?, state: RosterState) {
+    static func openHappenings(at place: URL) -> (store: HappeningStore?, state: RosterState) {
         do {
             return (try HappeningStore(at: place), .kept)
         } catch HappeningStoreError.laterForm {

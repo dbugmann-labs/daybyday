@@ -4,6 +4,11 @@
   2026-09-09, where that Story dissolved; this record is written by `chore/mark-the-offered-row`,
   which that grill named in its place
 - Date: 2026-09-09
+- Amended: 2027-01-01 — **the week says what happened too.** At the foot of the week screen
+  each happening that came in the week has a line, its days marked as its month calendar marks them: in the text's
+  colour, never green, with the number where it came more than once. Nothing adds those days up: the amendment of
+  2026-12-27 below, that the week screen says no total, holds for a happening's line too. A happening that did not come
+  has no line, so its absence is never shown as a miss. Written by `show-happenings-in-the-week` (#493).
 - Amended: 2027-01-01 — **a day a due day was shifted away from has an arrow.** The amendments of 2026-12-28 and
   2026-12-29 below give a day not due no mark in the month calendar and a faint dot in the week; such a day now has a
   grey arrow in both, pointing right where the due day went later and left where it went earlier. It is told by its
