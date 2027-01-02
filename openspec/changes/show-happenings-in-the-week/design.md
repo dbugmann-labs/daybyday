@@ -15,10 +15,10 @@ turns on, read off this worktree:
 
 ## Goals / Non-Goals
 
-**Goals:** every line, count, figure and word, and every week offered, drivable through `WeekScreen` with no simulator.
+**Goals:** every line, count and word, and every week offered, drivable through `WeekScreen` with no simulator.
 
 **Non-Goals:** one-offs and birthdays stay off the week. No time and no note is shown on it, nothing is entered on it,
-and no line of a commitment changes. No total beyond one happening's own week.
+and no line of a commitment changes. No total for the week on a happening's line, drawn or spoken.
 
 ## Decisions
 
@@ -31,9 +31,8 @@ public init(asOf:keepingRecordAt:keepingRosterAt:keepingHappeningsAt happeningPl
 public private(set) var happeningState: RosterState                          // WeekScreen
 public let happenings: HappeningGroup?                                       // WeekScreen.Week, nil where none came
 public struct HappeningGroup: Hashable, Sendable { heading: String, lines: [HappeningLine] }
-public struct HappeningLine: Hashable, Sendable { name, timesInWords, timesReadAloud: String, marks: [HappeningMark] }
+public struct HappeningLine: Hashable, Sendable { name: String, marks: [HappeningMark] }
 public struct HappeningMark: Hashable, Sendable { times: Int, inWords: String? }
-static func LookBackWords.timesShort(_ count: Int) -> String                 // internal, "3x"
 ```
 
 The three shipped parameters and their defaults stay as they are. `DayScreen`'s private opening of the happening place
@@ -46,7 +45,7 @@ A happening line stands beside `groups`, in a member of its own, as the day view
   day screen's order) would need "but not a happening's".
 - *Rejected:* a case beside the outcomes on `Mark`, which #491 changes too.
 
-What makes two `Row`s equal does not change. Two happening lines are equal where their name, figure and seven marks are:
+What makes two `Row`s equal does not change. Two happening lines are equal where their name and seven marks are:
 the synthesised equality, with no identity in it, so a happening deleted and made again under its name, with the same
 marks, is the same line. Nothing on a line leads to its happening, so nothing is lost by that. Two weeks are equal only
 where their `happenings` are too, and that is what has the page drawn again.
@@ -55,11 +54,6 @@ where their `happenings` are too, and that is what has the page drawn again.
 
 The week has days of months a happening's look-back has no calendar for: those before its earliest month. So the line
 counts the occurrences itself, and borrows only the words, which one shipped function forms for both.
-
-### The figure is "3x", and is read aloud as "3 times"
-
-The owner's own wording for the eye (Settled 4). VoiceOver would say "three x", so the Kit hands the count in the
-look-back's words beside it. A quota's figure has no such second wording and keeps what it has.
 
 ### The two halves of the week are read apart
 
@@ -72,14 +66,14 @@ That a copy can be restored is then said for the happenings too, as the day scre
 ### The shell (ADR-1019: no rule the Kit does not state)
 
 - **The heading and the lines** are drawn as a category's: the heading in its style after a divider, which a week with no
-  group before it does not have; then a line each, with hairlines between. The name has `timesInWords` after it in a
-  quota figure's place and style. Columns, press, today's band and large text are those of a commitment's line.
+  group before it does not have; then a line each, with hairlines between. Nothing follows the name.
+  Columns, press, today's band and large text are those of a commitment's line.
 - **The lines are keyed by position**, in a `ForEach` of their own after the groups', as commitment rows are. Two
   happenings cannot share a name, but a key by name would make a renamed line a new one, and a line holds no state that
   a key would have to carry along.
 - **The mark** is `TimesMark` at 14, told the colour its number is drawn in: the plain page here, the card where it
   stands today. A day with none draws nothing, not the faint dot. Nothing is faded, a day to come included.
-- **VoiceOver** hears the name with `timesReadAloud`, and each day its words with the action that opens it, as in a
+- **VoiceOver** hears the name alone, and each day its words with the action that opens it, as in a
   commitment's line.
 - **"No commitments this week."** stands where the week holds neither a row nor a happening line and both the record and
   the roster were read: its words as they are, for they are true of both such weeks. A week with happening lines alone
@@ -121,8 +115,8 @@ A. Counted dot
  Yuno 3/5         K   .   K   K  |.|
  ------------------------------------------
  Happenings
- Kopfweh 3x           *      (2) | |          *   = dot in the text colour, once
- Augenmigräne 1x                 |*|          (n) = larger dot, number inside it
+ Kopfweh              *      (2) | |          *   = dot in the text colour, once
+ Augenmigräne                    |*|          (n) = larger dot, number inside it
    days it did not happen: nothing
    largest text: marks on a line under the name, same size
 ```

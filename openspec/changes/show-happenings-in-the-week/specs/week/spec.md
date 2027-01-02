@@ -38,7 +38,7 @@ row, and the week's groups, its rows and what they say SHALL be the same with an
 - **THEN** it holds no group and no row, and holds one happening line, "Kopfweh"
 - **AND** paged to the week before, it holds a row for Gym, no happening line and no heading "Happenings"
 
-### Requirement: A happening line says how many times its happening came on each day, and in the week
+### Requirement: A happening line says how many times its happening came on each day, and no total for the week
 
 A happening line SHALL say of each of its week's seven days, in their order, how many occurrences of its
 happening lie on it: none on a day it did not come, a day later than today counted as any other, and each
@@ -46,19 +46,16 @@ occurrence counted once for every time it is held. It SHALL say each day that ho
 happening's month calendar says a day in, and SHALL say nothing in words on a day that holds none. It SHALL
 say no outcome on any day.
 
-It SHALL say a **figure**, the seven counts added up, as that number and an "x" with no space between them,
-"1x" for one; and SHALL say the same number to be read aloud as a happening's look-back says a count, "1
-time" and "3 times".
+It SHALL say its happening's name and its seven days and nothing else: no total of them for the week, neither
+beside the name nor to be read aloud.
 
 #### Scenario: a happening line says how many times the happening came on each day, one to come included, and in the week
 
 - **WHEN** a week screen is opened as of Wednesday 9 September 2026 at places holding "Kopfweh", noted once each
   on Sunday 6, Monday 7, Friday 11 and Monday 14 September 2026 and twice on Wednesday 9 September 2026, both
   times with no time and no note, and "Augenmigräne", noted once, on Tuesday 8 September 2026
-- **THEN** Kopfweh's line says one on 7, two on 9 and one on 11 September 2026 and none on the other four days,
-  and says the figure "4x", read aloud "4 times"
-- **AND** Augenmigräne's line says one on 8 September 2026 and none on the other six days, and says the figure
-  "1x", read aloud "1 time"
+- **THEN** Kopfweh's line says one on 7, two on 9 and one on 11 September 2026 and none on the other four days
+- **AND** Augenmigräne's line says one on 8 September 2026 and none on the other six days
 
 #### Scenario: a happening line says a day in the words the happening's month calendar says it in
 
@@ -111,7 +108,7 @@ or a save in progress beside its record place SHALL change nothing it says of it
   every day, kept from 1 August 2026, and "Kopfweh", noted on Tuesday 1 and Tuesday 8 September 2026, where the
   record place holds a run of bytes that is not a record
 - **THEN** it says its record cannot be read and its happenings are kept, and holds no row and a happening line for
-  Kopfweh, which says "1x"
+  Kopfweh, which says one on 8 September 2026
 - **AND** paged to the week before, it holds no row and a happening line for Kopfweh, and offers no week before that
 - **AND** it holds the same lines and offers the same weeks with a record that can be read and a roster place holding
   such bytes, and with a restore in progress that cannot be read standing beside the record place
@@ -187,8 +184,8 @@ left to be read or added later. Being asked for either SHALL change nothing abou
 
 - **WHEN** a week screen opened as of Sunday 13 September 2026, at places holding no commitment and "Kopfweh", noted
   twice on Tuesday 25 August 2026 and once on Tuesday 8 September 2026, is paged to the week before
-- **THEN** the week it answers before that one holds a happening line for Kopfweh that says two on 25 August 2026 and
-  the figure "2x", and the week it answers after it one that says one on 8 September 2026 and "1x"
+- **THEN** the week it answers before that one holds a happening line for Kopfweh that says two on 25 August 2026,
+  and the week it answers after it one that says one on 8 September 2026
 - **AND** the week it shows holds no happening line
 - **AND** paged before, it shows the first of the two, equal in every part to what it answered
 
@@ -240,8 +237,9 @@ present week, it SHALL show it, and SHALL be left as it was where it shows it al
   Tuesday 1 September 2026, is paged to the week before; a day screen opened at those places notes Kopfweh on Thursday
   3 September 2026; Kopfweh is renamed "Migräne" at the happening place; and the week screen is then returned to
 - **THEN** it says "31 Aug – 6 Sep 2026" and holds one happening line, "Migräne", which says one on 1 and one on
-  3 September 2026 and the figure "2x"
-- **AND** paged after and before again just before it was returned to, it still said "Kopfweh" and "1x"
+  3 September 2026
+- **AND** paged after and before again just before it was returned to, it still said "Kopfweh", with one on
+  1 September 2026 and none on 3 September 2026
 - **AND** once both occurrences are taken back and it is returned to, it says "31 Aug – 6 Sep 2026", holds no happening
   line, offers no week before and offers the week after
 
