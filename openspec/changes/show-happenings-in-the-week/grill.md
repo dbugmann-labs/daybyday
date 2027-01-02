@@ -1,6 +1,7 @@
 # Grill — show-happenings-in-the-week
 
-*Seven questions over two rounds, the second the layout round, 2027-01-01, on top of the owner's choice on the plan page
+*Seven questions over two rounds, the second the layout round, 2027-01-01, with Settled 4 changed by the owner at G7
+on 2027-01-02, on top of the owner's choice on the plan page
 of 2026-12-31 (B-109: "Also, happenings should be shown in the weekly view", with one-offs and birthdays staying
 off the week). One fact agent, on `origin/main` as #492 left it (daea856), which holds a happening's month
 calendars (#492) and the column that opens its day (#455).*
@@ -18,11 +19,12 @@ calendars (#492) and the column that opens its day (#455).*
 3. **A tap on a happening's mark opens that day, as every other mark of the week does.** One rule for a column,
    whatever line the finger lands on (#455). *Chosen over a bubble with the day's times and notes, which would
    make one kind of line behave unlike the rest; the day screen's row has the times, and a tap there the notes.*
-4. **A happening's line says how often it happened that week, after its name: "3x".** Small and grey, in the place
-   a quota's line has its figure ("0/5"), two on one day counting as two, and "1x" for once. *The owner's choice
-   against the recommendation, which was no figure, and in their own wording: the picker offered "3 times" and
-   they wrote "3x". ADR-1045's sentence of 2026-12-27, that the week screen says no total, is knowingly given
-   this one exception, as a quota's figure already is one.*
+4. **A happening's line says no total for the week: its name, and its marks.** Nothing after the name, drawn or
+   spoken; how often it came on one day is said by that day's mark alone (Settled 6). *Changed by the owner at G7
+   on 2027-01-02, having seen the walk: "the '3x' that I decided besides the name is not needed, I want it
+   removed." On 2027-01-01 they had chosen "3x" after the name, small and grey, against the recommendation of no
+   figure. ADR-1045's sentence of 2026-12-27, that the week screen says no total, therefore holds for a
+   happening's line without exception.*
 5. **The week pages back to the earlier of the two: the day the earliest commitment is kept from, or the earliest
    occurrence of any happening.** So no noted occurrence is out of the week's reach, and a week before every
    commitment holds the "Happenings" group and nothing else. *Asked because an occurrence can be noted on any
@@ -40,7 +42,7 @@ calendars (#492) and the column that opens its day (#455).*
      title, and the column that opens its day.
 7. **The walk is three pictures and one step on the phone.**
    - A week in which a happening was noted once on one day and twice on another: its line under "Happenings",
-     its marks under those two days, and "3x" after its name.
+     its marks under those two days, and nothing after its name.
    - A week in which nothing happened: no "Happenings" group at all.
    - The first picture at the largest accessibility text size.
    - `phone:` the owner's own current week shows their own happenings.
@@ -50,7 +52,7 @@ calendars (#492) and the column that opens its day (#455).*
 ## Terms landed in CONTEXT.md
 
 None by the grill. No new thing was named: the week gains a group of lines for a thing that has its entry
-(**Happening**, **Occurrence**). `spec-author` amends § *Week screen* to say the group, its heading and the figure.
+(**Happening**, **Occurrence**). `spec-author` amends § *Week screen* to say the group and its heading.
 
 ## Layout
 
@@ -82,8 +84,8 @@ A. Counted dot
  Yuno 3/5         K   .   K   K  |.|
  ------------------------------------------
  Happenings
- Kopfweh 3x           *      (2) | |          *   = dot in the text colour, once
- Augenmigräne 1x                 |*|          (n) = larger dot, number inside it
+ Kopfweh              *      (2) | |          *   = dot in the text colour, once
+ Augenmigräne                    |*|          (n) = larger dot, number inside it
    days it did not happen: nothing
    largest text: marks on a line under the name, same size
 ```
