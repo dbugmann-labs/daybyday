@@ -1006,8 +1006,8 @@ struct ContentView: View {
         // The head is the day screen's own, not the system's large title, so that it can give up
         // the weekday and the date while the list is scrolled. As a top inset it keeps one height
         // for the lists however far it is pushed up, so no row moves but under the finger. It starts
-        // at the status bar's foot, with no navigation bar: an empty one takes the taps under it
-        // (ADR-1045).
+        // at the status bar's foot. The navigation bar is hidden, as an empty one takes the taps
+        // under it (ADR-1045), except while a page is on the stack: see below.
         .safeAreaInset(edge: .top, spacing: 0) {
             dayHead
         }

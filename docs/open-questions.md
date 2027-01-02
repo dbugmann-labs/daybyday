@@ -1008,18 +1008,6 @@ Things that are built, or deliberately not built, in a state someone will trip o
   by the implementer of `collapse-a-same-day-rhythm-change` (#305), 2026-09-23, and worked around
   there by where a comment was placed; the tool is unchanged and wants a chore.
 
-- **A jump tapped during a swipe's settle lands one day off.** A carried swipe moves the day only
-  once its settle animation finishes (`ContentView.swift`, `settle(to:then:)`, about 0.35 s). A
-  control that jumps and is tapped inside that window runs first: a week strip day or the `Today`
-  button calls `showDay`/`showToday`, and then the settle's `showNextDay()` or `showPreviousDay()`
-  runs on top, so the screen ends one day off where the tap asked: past it after a leftward swipe,
-  short of it after a rightward one. The `Today` button has had this
-  since the swipe landed; the week strip makes it easier to hit because it sits right above where
-  the thumb swipes. No test covers it, and fixing it means cancelling or ignoring a pending settle
-  for every control that jumps, not only for the strip. Found at `add-week-strip`'s (#346) G7,
-  2026-09-28, and left out of that Story's fix round by the owner; wants a Story or a shell chore of
-  its own. Captured as B-068 in `docs/backlog.md`, 2026-09-28.
-
 - **A one-off name field emptied letter by letter can keep its first letter.** On the phone, the
   owner typed into a one-off field, edited, and deleted every letter; "very often" the field went
   on showing the first one. They were not sure whether it was the one-off entry or a row's rename
@@ -1186,6 +1174,22 @@ Things that are built, or deliberately not built, in a state someone will trip o
   Found at the review of `chore/keep-a-drop-on-a-heading` (#486), 2026-12-30, on iOS 27.0 and 27.1.
 
 ## Settled
+
+- 2027-01-02 — **A jump tapped during a swipe's settle lands on the day tapped.** Closed by
+  `chore/day-paging` (#362). The Day tab tapped again, a week strip day and the day picker each drop
+  the slide in flight before they jump, and choosing another tab lands it, so a day opened from the
+  week finds none pending. The entry as it stood:
+  > **A jump tapped during a swipe's settle lands one day off.** A carried swipe moves the day only
+  > once its settle animation finishes (`ContentView.swift`, `settle(to:then:)`, about 0.35 s). A
+  > control that jumps and is tapped inside that window runs first: a week strip day or the `Today`
+  > button calls `showDay`/`showToday`, and then the settle's `showNextDay()` or `showPreviousDay()`
+  > runs on top, so the screen ends one day off where the tap asked: past it after a leftward swipe,
+  > short of it after a rightward one. The `Today` button has had this
+  > since the swipe landed; the week strip makes it easier to hit because it sits right above where
+  > the thumb swipes. No test covers it, and fixing it means cancelling or ignoring a pending settle
+  > for every control that jumps, not only for the strip. Found at `add-week-strip`'s (#346) G7,
+  > 2026-09-28, and left out of that Story's fix round by the owner; wants a Story or a shell chore of
+  > its own. Captured as B-068 in `docs/backlog.md`, 2026-09-28.
 
 - 2026-12-31 — **A look-back graph's dates: a clipped newest label, one month label under the year and "All", an unlabelled
   dashed line, and day ticks at positions that were not the days holding numbers.** Closed by
