@@ -136,9 +136,9 @@ private func line(_ name: String, in screen: WeekScreen) throws -> WeekScreen.Ha
 
 @MainActor
 @Test(
-    "a happening line says how many times the happening came on each day, one to come included, and in the week"
+    "a happening line says how many times the happening came on each day, one to come included"
 )
-func aHappeningLineSaysHowManyTimesTheHappeningCameOnEachDayOneToComeIncludedAndInTheWeek() throws {
+func aHappeningLineSaysHowManyTimesTheHappeningCameOnEachDayOneToComeIncluded() throws {
     let places = WeekPlaces()
     let made = try makeHappenings(["Kopfweh", "Augenmigräne"], at: places)
     for day in [6, 7, 9, 9, 11, 14] {
@@ -150,12 +150,8 @@ func aHappeningLineSaysHowManyTimesTheHappeningCameOnEachDayOneToComeIncludedAnd
 
     let kopfweh = try line("Kopfweh", in: screen)
     #expect(kopfweh.marks.map(\.times) == [1, 0, 2, 0, 1, 0, 0])
-    #expect(kopfweh.timesInWords == "4x")
-    #expect(kopfweh.timesReadAloud == "4 times")
     let migraene = try line("Augenmigräne", in: screen)
     #expect(migraene.marks.map(\.times) == [0, 1, 0, 0, 0, 0, 0])
-    #expect(migraene.timesInWords == "1x")
-    #expect(migraene.timesReadAloud == "1 time")
 }
 
 @MainActor

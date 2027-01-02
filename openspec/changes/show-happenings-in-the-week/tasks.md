@@ -22,7 +22,7 @@ new file, `WeekHappeningTests.swift`, each at fresh temporary places and never a
 
 ## 3. What a line says
 
-- [ ] 3.1 a happening line says how many times the happening came on each day, one to come included — catches the counts stopped at today, two alike counted once, or one of another week counted in
+- [x] 3.1 a happening line says how many times the happening came on each day, one to come included — catches the counts stopped at today, two alike counted once, or one of another week counted in
 - [x] 3.2 a happening line says a day in the words the happening's month calendar says it in — catches a day looked up in the look-back's calendars, or "0 times" on an empty day
 - [x] 3.3 the day under a happening's mark is the day the day screen then stands on, with that happening's row — catches marks formed one place off their days
 
